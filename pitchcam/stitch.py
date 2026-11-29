@@ -3,9 +3,11 @@
     python3 stitch.py left.mp4 right.mp4 -o pano.mp4
 
 1. Lines the videos up in time: PitchCam's session.json if present, else the audio, or --offset.
-2. Works out how the two cameras overlap once, from one frame pair.
-3. Re-uses that same geometry for every frame (fast, no wobble), with a
-   narrow blend in the middle of the overlap and a clean rectangular crop.
+2. Builds an empty-pitch picture per camera (median of many frames removes the players).
+3. Measures the lens curvature (fisheye) automatically: the right amount of correction is the
+   one where the two cameras' matching points agree best. Can be forced with --lens.
+4. Works out how the two corrected cameras fit together, once, from the empty-pitch pictures.
+5. Every frame, picks a join line that goes around players, so nobody is cut in half or shown twice.
 
 Needs: pip install opencv-python-headless numpy scipy, and ffmpeg.
 """
@@ -19,6 +21,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+NO_PIXEL = -1e4
+
+
+# ---------- input ----------
 
 def probe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -30,14 +36,14 @@ def probe(path):
 
 
 def audio_offset(a_path, b_path, rate=8000):
-    """Seconds to skip in B so it lines up with A (negative: skip in A instead)."""
+    """Seconds the right video is ahead (skip that much of it). Also returns match strength."""
     from scipy.signal import fftconvolve
 
     def pcm(p):
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
-                             capture_output=True, check=True).stdout
+                             capture_output=True).stdout
         x = np.frombuffer(raw, np.int16).astype(np.float32)
-        return x - x.mean()
+        return x - x.mean() if len(x) else x
 
     a, b = pcm(a_path), pcm(b_path)
     if len(a) < rate or len(b) < rate:
@@ -46,8 +52,7 @@ def audio_offset(a_path, b_path, rate=8000):
     peak = int(np.argmax(c))
     lag = peak - (len(b) - 1)  # a[n] ~ b[n - lag]
     far = np.abs(np.arange(len(c)) - peak) > rate // 10
-    confidence = c[peak] / np.abs(c[far]).max()  # >2 means one clear match
-    return -lag / rate, confidence
+    return -lag / rate, c[peak] / np.abs(c[far]).max()
 
 
 def frame_at(path, t):
@@ -60,23 +65,85 @@ def frame_at(path, t):
 
 def reader(path, start, w, h):
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", path, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
-                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)  # quiet "broken pipe" when we stop early
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     n = w * h * 3
-    while True:
-        buf = p.stdout.read(n)
-        if len(buf) < n:
-            break
-        yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+    try:
+        while True:
+            buf = p.stdout.read(n)
+            if len(buf) < n:
+                break
+            yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+    finally:
+        p.kill()
 
 
-def calibrate(frames_by_time):
-    """Run OpenCV's panorama estimator on the first frame pair it succeeds on."""
-    for t, pair in frames_by_time:
-        s = cv2.Stitcher.create(cv2.Stitcher_PANORAMA)
-        if s.estimateTransform(pair) == cv2.Stitcher_OK and len(s.component()) == 2:
-            print(f"Calibrated on frames at {t:.1f}s")
-            return s
-    sys.exit("Could not find enough overlap between the cameras. Is the same area visible in both?")
+# ---------- lens ----------
+
+def fisheye_maps(f, size):
+    """Maps that turn a fisheye frame into a straight-line (rectilinear) one of the same size."""
+    w, h = size
+    K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
+    nK = K.copy()
+    nK[0, 0] = nK[1, 1] = f * 0.5  # zoomed out so the whole fisheye picture still fits
+    return cv2.fisheye.initUndistortRectifyMap(K, np.zeros(4), np.eye(3), nK, size, cv2.CV_32FC1)
+
+
+def match_points(a, b):
+    h = a.shape[0]
+    mask = np.zeros(a.shape[:2], np.uint8)
+    mask[int(h * 0.2):] = 255  # mostly pitch, skip sky
+    sift = cv2.SIFT_create(8000)
+    kA, dA = sift.detectAndCompute(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), mask)
+    kB, dB = sift.detectAndCompute(cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), mask)
+    if dA is None or dB is None:
+        return np.zeros((0, 2)), np.zeros((0, 2))
+    good = [m[0] for m in cv2.BFMatcher().knnMatch(dA, dB, k=2) if len(m) == 2 and m[0].distance < 0.7 * m[1].distance]
+    return (np.float64([kA[m.queryIdx].pt for m in good]), np.float64([kB[m.trainIdx].pt for m in good]))
+
+
+def lens_score(pA, pB, f, size):
+    """How many matching points one straight-line mapping explains, after correcting with focal f."""
+    if f is None:
+        uA, uB, tol = pA, pB, 1.5
+    else:
+        w, h = size
+        K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
+        uA = cv2.fisheye.undistortPoints(pA[:, None], K, np.zeros(4))[:, 0]
+        uB = cv2.fisheye.undistortPoints(pB[:, None], K, np.zeros(4))[:, 0]
+        tol = 1.5 / f
+    best = 0
+    for _ in range(3):  # RANSAC is random; take the best of a few runs
+        _, inl = cv2.findHomography(uB, uA, cv2.RANSAC, tol, maxIters=5000)
+        if inl is not None:
+            best = max(best, int(inl.sum()))
+    return best
+
+
+def find_lens(bgA, bgB, size):
+    pA, pB = match_points(bgA, bgB)
+    if len(pA) < 30:
+        print("Lens: too few matching points, no correction")
+        return None
+    w = size[0]
+    candidates = [None] + [w * k for k in (0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8, 1.0, 1.3)]
+    scores = {f: lens_score(pA, pB, f, size) for f in candidates}
+    best = max(scores, key=lambda k: scores[k])
+    if best is not None:  # refine around the best value
+        for f in np.linspace(best * 0.9, best * 1.1, 9):
+            scores[float(f)] = lens_score(pA, pB, float(f), size)
+        best = max(scores, key=lambda k: scores[k])
+    print(f"Lens: {'no correction' if best is None else f'fisheye f={best:.0f}px'} "
+          f"({scores[best]} of {len(pA)} matching points agree; uncorrected: {scores[None]})", flush=True)
+    return best
+
+
+# ---------- geometry ----------
+
+def calibrate(images):
+    s = cv2.Stitcher.create(cv2.Stitcher_PANORAMA)
+    if s.estimateTransform(images) == cv2.Stitcher_OK and len(s.component()) == 2:
+        return s
+    return None
 
 
 def build_maps(s, size, out_width):
@@ -99,29 +166,28 @@ def build_maps(s, size, out_width):
     return maps(scale * out_width / (x1 - x0))  # rebuild directly at output size (faster per frame)
 
 
-def layout(maps, size):
-    """Canvas placement, blend weights and a crop with no black edges."""
+def canvas_maps(maps, raw_size, lens):
+    """One map per camera from the shared, cropped panorama straight to the raw video pixels."""
     x0 = min(r[0] for r, _, _ in maps); y0 = min(r[1] for r, _, _ in maps)
     W = max(r[0] + xm.shape[1] for r, xm, _ in maps) - x0  # maps are 1px larger than the roi
     H = max(r[1] + xm.shape[0] for r, xm, _ in maps) - y0
-    white = np.full((size[1], size[0]), 255, np.uint8)
-    masks = []
-    for (r, xm, ym) in maps:
-        m = np.zeros((H, W), np.uint8)
-        warped = cv2.remap(white, xm, ym, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-        warped = cv2.erode(warped, np.ones((5, 5), np.uint8))  # drop soft edge pixels
-        m[r[1] - y0:r[1] - y0 + warped.shape[0], r[0] - x0:r[0] - x0 + warped.shape[1]] = warped
-        masks.append(m)
-    # Seam = middle of the overlap; blend only a narrow band around it so moving players don't ghost.
-    d0 = cv2.distanceTransform(masks[0], cv2.DIST_L2, 5)
-    d1 = cv2.distanceTransform(masks[1], cv2.DIST_L2, 5)
-    band = max(8.0, W / 200)
-    alpha = np.clip((d0 - d1) / band + 0.5, 0, 1)
-    alpha[(masks[0] > 0) & (masks[1] == 0)] = 1
-    alpha[(masks[1] > 0) & (masks[0] == 0)] = 0
-    valid = (masks[0] > 0) | (masks[1] > 0)
-    crop = largest_rect(valid)
-    return (x0, y0, W, H), alpha.astype(np.float32)[..., None], crop
+    full = []
+    for r, xm, ym in maps:
+        X = np.full((H, W), NO_PIXEL, np.float32); Y = X.copy()
+        X[r[1] - y0:r[1] - y0 + xm.shape[0], r[0] - x0:r[0] - x0 + xm.shape[1]] = xm
+        Y[r[1] - y0:r[1] - y0 + ym.shape[0], r[0] - x0:r[0] - x0 + ym.shape[1]] = ym
+        if lens is not None:  # panorama -> corrected picture -> raw fisheye pixel, in one map
+            X, Y = (cv2.remap(m, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=NO_PIXEL) for m in lens)
+        full.append((X, Y))
+    masks = [valid_mask(X, Y, raw_size) for X, Y in full]
+    t, b, l, r = largest_rect(masks[0] | masks[1])
+    b = t + (b - t) // 2 * 2; r = l + (r - l) // 2 * 2  # even size for the video encoder
+    return [(X[t:b, l:r].copy(), Y[t:b, l:r].copy()) for X, Y in full]
+
+
+def valid_mask(X, Y, size, erode=5):
+    m = ((X >= 0) & (X <= size[0] - 1) & (Y >= 0) & (Y <= size[1] - 1)).astype(np.uint8)
+    return cv2.erode(m, np.ones((erode, erode), np.uint8)) > 0  # drop soft edge pixels
 
 
 def largest_rect(valid):
@@ -140,11 +206,41 @@ def largest_rect(valid):
     return t, b, l, r
 
 
+def warp(f, XY):
+    return cv2.remap(f, XY[0], XY[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+
+
+# ---------- seam ----------
+
+def dp_seam(cost, prev, lam):
+    """Cheapest top-to-bottom path (moves at most 1px sideways per row), kept near last frame's path."""
+    h, w = cost.shape
+    if prev is not None:
+        cost = cost + lam * np.abs(np.arange(w, dtype=np.float32)[None, :] - prev[:, None])
+    acc = cost[0].copy()
+    back = np.zeros((h, w), np.int8)
+    cols = np.arange(w)
+    inf = np.float32(1e9)
+    for r in range(1, h):
+        opts = np.vstack([np.r_[inf, acc[:-1]], acc, np.r_[acc[1:], inf]])
+        i = opts.argmin(0)
+        back[r] = i - 1
+        acc = cost[r] + opts[i, cols]
+    x = np.empty(h, np.int64)
+    x[-1] = int(acc.argmin())
+    for r in range(h - 1, 0, -1):
+        x[r - 1] = x[r] + back[r, x[r]]
+    return x
+
+
+# ---------- main ----------
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("left"); ap.add_argument("right")
     ap.add_argument("-o", "--out", default="pano.mp4")
-    ap.add_argument("--offset", type=float, help="seconds the right video is ahead (skip in right). Default: from audio")
+    ap.add_argument("--offset", type=float, help="seconds the right video is ahead (skip in right). Default: automatic")
+    ap.add_argument("--lens", default="auto", help="'auto', 'none', or a fisheye focal length in pixels")
     ap.add_argument("--width", type=int, default=3840, help="panorama width before cropping")
     ap.add_argument("--seconds", type=float, help="only stitch this many seconds")
     ap.add_argument("--still", help="also save one stitched frame as an image")
@@ -154,6 +250,7 @@ def main():
     wB, hB, _, durB = probe(a.right)
     if (wA, hA) != (wB, hB):
         sys.exit("Both videos must have the same resolution.")
+    size = (wA, hA)
 
     off = a.offset
     sj = Path(a.left).parent / "session.json"  # PitchCam recordings: exact sync from sensor timestamps
@@ -172,12 +269,41 @@ def main():
     if a.seconds:
         length = min(length, a.seconds)
 
-    tries = [length * f for f in (0.5, 0.25, 0.75, 0.1, 0.9)]
-    s = calibrate((t, [frame_at(a.left, sA + t), frame_at(a.right, sB + t)]) for t in tries)
-    maps = build_maps(s, (wA, hA), a.width)
-    (x0, y0, W, H), alpha, (t, b, l, r) = layout(maps, (wA, hA))
-    ow, oh = (r - l) // 2 * 2, (b - t) // 2 * 2
-    print(f"Panorama {ow}x{oh}, {length:.1f}s at {fps:g} fps")
+    # Empty-pitch pictures: the median over many moments removes the moving players.
+    span = min(durA - sA, durB - sB)
+    pairs = [(frame_at(a.left, sA + span * (i + 0.5) / 25), frame_at(a.right, sB + span * (i + 0.5) / 25)) for i in range(25)]
+    pairs = [p for p in pairs if p[0] is not None and p[1] is not None]
+    bgA = np.median(np.stack([p[0] for p in pairs]), axis=0).astype(np.uint8)
+    bgB = np.median(np.stack([p[1] for p in pairs]), axis=0).astype(np.uint8)
+
+    f_lens = find_lens(bgA, bgB, size) if a.lens == "auto" else (None if a.lens == "none" else float(a.lens))
+    lens = fisheye_maps(f_lens, size) if f_lens else None
+    fix = (lambda img: cv2.remap(img, lens[0], lens[1], cv2.INTER_LINEAR)) if lens else (lambda img: img)
+
+    s = calibrate([fix(bgA), fix(bgB)])
+    for p in (pairs if s is None else []):
+        s = calibrate([fix(p[0]), fix(p[1])])
+        if s:
+            break
+    if s is None:
+        sys.exit("Could not find enough overlap between the cameras. Is the same area visible in both?")
+
+    cmaps = canvas_maps(build_maps(s, size, a.width), size, lens)
+    mA, mB = (valid_mask(X, Y, size) for X, Y in cmaps)
+    ov = mA & mB
+    if ov.sum() < 1000:
+        sys.exit("The cameras barely overlap; aim them so the middle of the pitch is in both.")
+    wA_bg, wB_bg = warp(bgA, cmaps[0]), warp(bgB, cmaps[1])
+    gain = (wA_bg[ov].reshape(-1, 3).mean(0) / np.maximum(wB_bg[ov].reshape(-1, 3).mean(0), 1)).astype(np.float32)
+    err = cv2.absdiff(cv2.cvtColor(wA_bg, cv2.COLOR_BGR2GRAY), cv2.cvtColor(wB_bg, cv2.COLOR_BGR2GRAY))[ov].mean()
+    print(f"Overlap check: average difference {err:.1f}/255 on the empty pitch (lower is better), colour gain {np.round(gain, 2)}")
+
+    oh, ow = mA.shape
+    cols = np.nonzero(ov.any(0))[0]
+    c0, c1 = int(cols.min()), int(cols.max()) + 1  # seam search window
+    outside = np.where(ov[:, c0:c1], 0, 1e4).astype(np.float32)
+    colgrid = np.arange(ow)[None, :]
+    print(f"Panorama {ow}x{oh}, {length:.1f}s at {fps:g} fps", flush=True)
 
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{ow}x{oh}", "-r", f"{fps}", "-i", "-",
@@ -186,16 +312,22 @@ def main():
          "-movflags", "+faststart", "-shortest", a.out],
         stdin=subprocess.PIPE)
 
-    canvas = [np.zeros((H, W, 3), np.uint8) for _ in range(2)]
+    prev = None
     n_total = int(length * fps)
     for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
         if n >= n_total:
             break
-        for c, f, (roi, xm, ym) in zip(canvas, (fa, fb), maps):
-            w = cv2.remap(f, xm, ym, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-            c[roi[1] - y0:roi[1] - y0 + w.shape[0], roi[0] - x0:roi[0] - x0 + w.shape[1]] = w
-        out = (canvas[0][t:b, l:r] * alpha[t:b, l:r] + canvas[1][t:b, l:r] * (1 - alpha[t:b, l:r])).astype(np.uint8)
-        out = np.ascontiguousarray(out[:oh, :ow])
+        A = warp(fa, cmaps[0])
+        B = np.clip(warp(fb, cmaps[1]) * gain, 0, 255).astype(np.uint8)
+        # The join goes where the two cameras agree, i.e. around players instead of through them.
+        diff = cv2.absdiff(cv2.cvtColor(A[:, c0:c1], cv2.COLOR_BGR2GRAY), cv2.cvtColor(B[:, c0:c1], cv2.COLOR_BGR2GRAY))
+        cost = cv2.GaussianBlur(diff.astype(np.float32), (0, 0), 3) + outside
+        seam = dp_seam(cost, prev, lam=0.3)
+        prev = seam
+        useA = colgrid < (seam + c0)[:, None]
+        useA = (useA & mA) | ~mB  # never take a camera where it has no picture
+        wgt = cv2.blur(useA.astype(np.float32), (7, 7))[..., None]
+        out = (A * wgt + B * (1 - wgt)).astype(np.uint8)
         if n == 0 and a.still:
             cv2.imwrite(a.still, out)
         enc.stdin.write(out.tobytes())
