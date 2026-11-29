@@ -26,7 +26,23 @@ BOX_DEPTH, BOX_HALF, SPOT = 16.5, 20.16, 11.0  # fixed penalty-area sizes (metre
 
 # ---------- detect ----------
 
-def detect(video, every=2, model_name="yolo11s.pt"):
+def detect_tiled(model, frame, tile=1000, overlap=200, imgsz=1600, conf=0.15):
+    """Run the detector on overlapping tiles, enlarged, so small far-away players are big enough to find."""
+    W = frame.shape[1]
+    boxes, scores = [], []
+    for x0 in range(0, max(1, W - overlap), tile - overlap):
+        r = model.predict(frame[:, x0:min(W, x0 + tile)], imgsz=imgsz, classes=[0], conf=conf, verbose=False)[0]
+        for (x1, y1, x2, y2), c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist()):
+            boxes.append([x1 + x0, y1, x2 + x0, y2]); scores.append(c)
+    if not boxes:
+        return []
+    keep = cv2.dnn.NMSBoxes([[b[0], b[1], b[2] - b[0], b[3] - b[1]] for b in boxes], scores, conf, 0.5)
+    return [(boxes[i], scores[i]) for i in np.array(keep).ravel()]
+
+
+def detect(video, every=2, model_name="yolo11s.pt", tiles=False):
+    """Find people in every Nth frame. Default: whole frame + BoT-SORT IDs. tiles=True: tiled detection for small
+    far-away players (no tracker IDs; players are then linked on the pitch instead)."""
     from ultralytics import YOLO
 
     model = YOLO(model_name)
@@ -40,13 +56,17 @@ def detect(video, every=2, model_name="yolo11s.pt"):
             if not ok:
                 break
             if n % every == 0:
-                r = model.track(frame, imgsz=frame.shape[1] // 32 * 32, classes=[0], conf=0.1, persist=True,
-                                tracker=str(Path(__file__).with_name("botsort_pitch.yaml")), verbose=False)[0]
                 people = []
-                if r.boxes is not None and len(r.boxes):
-                    ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
-                    for box, conf, tid in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), ids):
-                        people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3)})
+                if tiles:
+                    for box, conf in detect_tiled(model, frame):
+                        people.append({"id": None, "box": [round(v, 1) for v in box], "conf": round(conf, 3)})
+                else:
+                    r = model.track(frame, imgsz=frame.shape[1] // 32 * 32, classes=[0], conf=0.1, persist=True,
+                                    tracker=str(Path(__file__).with_name("botsort_pitch.yaml")), verbose=False)[0]
+                    if r.boxes is not None and len(r.boxes):
+                        ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
+                        for box, conf, tid in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), ids):
+                            people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3)})
                 out.write(json.dumps({"frame": n, "t": round(n / fps, 3), "people": people}) + "\n")
                 if n % (every * 50) == 0:
                     print(f"  frame {n}: {len(people)} people", flush=True)
@@ -498,11 +518,11 @@ def kalman_smooth(t_s, xy, sigma, accel=3.0):
     return np.array(xs)
 
 
-def finish(tracks, fps, n_frames, W, min_len=1.0):
-    """Drop blips, enforce head counts (longest tracks win), smooth physically, fill every frame between sightings."""
-    tracks = [t for t in tracks if (t["end"] - t["start"]) / fps >= min_len or t["pieces"] > 1]
-    tracks.sort(key=lambda t: -(len(t["pts"])))
-    pos, taken, kept_tracks = {}, {}, 0
+def finish(tracks, fps, n_frames, W, min_len=0.4):
+    """Drop blips, smooth physically, fill every frame between sightings, then per frame: real sightings first,
+    estimated positions only where they don't land on a real one, and football's head counts per role."""
+    tracks = [t for t in tracks if (t["end"] - t["start"]) / fps >= min_len or t.get("pieces", 1) > 1]
+    cands = {}  # frame -> list of candidate dots
     for tid, t in enumerate(tracks):
         fr = np.array([p["frame"] for p in t["pts"]])
         xy = np.array([[p["x"], p["y"]] for p in t["pts"]])
@@ -511,24 +531,27 @@ def finish(tracks, fps, n_frames, W, min_len=1.0):
         state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist)
         frames = np.arange(fr[0], fr[-1] + 1)
         X = np.interp(frames, fr, state[:, 0]); Y = np.interp(frames, fr, state[:, 1])
-        # Last safety net: never faster than a sprint between frames.
-        for i in range(1, len(frames)):
+        for i in range(1, len(frames)):  # last safety net: never faster than a sprint between frames
             step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
             if step > lim:
                 X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
         nearest = np.abs(frames[:, None] - fr[None, :]).min(axis=1)  # frames to the nearest real sighting
-        cap, kept = MAX_PER_FRAME[t["role"]], 0
         for f, x, y, gap in zip(frames, X, Y, nearest):
-            here = taken.setdefault((f, t["role"]), [])
-            if any(np.hypot(x - hx, y - hy) < 1.5 for hx, hy in here):
-                continue  # a longer track already has a player on this spot: duplicate
-            if len(here) >= cap:
+            cands.setdefault(int(f), []).append({"id": tid, "role": t["role"], "x": float(x), "y": float(y),
+                                                 "est": bool(gap > 3), "len": len(t["pts"])})
+    pos, used = {}, set()
+    for f, cs in cands.items():
+        cs.sort(key=lambda c: (c["est"], -c["len"]))  # real sightings first, then longer tracks
+        kept = []
+        for c in cs:
+            same = [k for k in kept if k["role"] == c["role"]]
+            if c["est"] and any(np.hypot(c["x"] - k["x"], c["y"] - k["y"]) < 1.5 for k in kept):
+                continue  # an estimate landing on someone already seen: the same person
+            if len(same) >= MAX_PER_FRAME[c["role"]]:
                 continue  # head count full for this role
-            here.append((x, y))
-            pos.setdefault(int(f), []).append({"id": tid, "role": t["role"], "x": float(x), "y": float(y), "est": bool(gap > 3)})
-            kept += 1
-        kept_tracks += kept > 0
-    return pos, kept_tracks
+            kept.append(c); used.add(c["id"])
+        pos[f] = kept
+    return pos, len(used)
 
 
 def render(video, points_file, kits_file, scale=8, pad=24):
@@ -654,12 +677,13 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("detect"); d.add_argument("video"); d.add_argument("--every", type=int, default=2, help="detect on every Nth frame")
+    d.add_argument("--tiles", action="store_true", help="tiled detection: finds small far-away players, slower")
     k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
     r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits")
     sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
     a = ap.parse_args()
     if a.cmd == "detect":
-        detect(a.video, a.every)
+        detect(a.video, a.every, tiles=a.tiles)
     elif a.cmd == "kits":
         kits(a.video, a.points, a.groups)
     elif a.cmd == "score":
