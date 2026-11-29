@@ -608,17 +608,62 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     print(f"Saved {base}.map.mp4 and {base}.positions.csv | average per frame: {counts}")
 
 
+def score(video, points_file, key_file, max_dist=2.0):
+    """Compare pano.positions.csv with a hand-checked answer key: who was found, who was missed, extra dots,
+    right role, and how far off the positions are."""
+    from scipy.optimize import linear_sum_assignment
+
+    base = Path(video).with_suffix("")
+    geo = Geometry(f"{base}.geometry.npz")
+    points = {k: v for k, v in json.loads(Path(points_file).read_text())["points"].items() if v}
+    import contextlib, io
+    with contextlib.redirect_stdout(io.StringIO()):
+        Hs, L, W = calibrate(points, geo, cv2.imread(f"{base}.background.jpg"))
+    ours = {}
+    with open(f"{base}.positions.csv") as fh:
+        for r in csv.DictReader(fh):
+            ours.setdefault(int(r["frame"]), []).append((float(r["x_m"]), float(r["y_m"]), r["role"]))
+    name_to_key = {v: k for k, v in ROLE_NAMES.items()}
+    tot = Counter()
+    errs = []
+    for f in json.loads(Path(key_file).read_text())["frames"]:
+        truth = []
+        for x, y, role in f["dots"]:
+            seen = geo.to_camera([(x, y)])[0]
+            if seen:
+                q = [Hs[c] @ np.r_[px, 1] for c, px in seen]
+                truth.append((*np.mean([v[:2] / v[2] for v in q], axis=0), role))
+        mine = ours.get(f["frame"], [])
+        tot["truth"] += len(truth); tot["ours"] += len(mine)
+        if not truth or not mine:
+            continue
+        D = np.array([[np.hypot(t[0] - m[0], t[1] - m[1]) for m in mine] for t in truth])
+        for i, j in zip(*linear_sum_assignment(D)):
+            if D[i, j] <= max_dist:
+                tot["found"] += 1; errs.append(D[i, j])
+                tot["role_ok"] += name_to_key.get(mine[j][2]) == truth[i][2]
+    found = tot["found"]
+    print(f"Answer key: {tot['truth']} people in {len(json.loads(Path(key_file).read_text())['frames'])} frames")
+    print(f"  found   {found / max(1, tot['truth']):.0%}  ({found} of {tot['truth']}, within {max_dist} m)")
+    print(f"  extra   {tot['ours'] - found} dots that match nobody")
+    print(f"  role    {tot['role_ok'] / max(1, found):.0%} of found people have the right team/role")
+    print(f"  error   {np.median(errs) if errs else float('nan'):.2f} m median position error")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("detect"); d.add_argument("video"); d.add_argument("--every", type=int, default=2, help="detect on every Nth frame")
     k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
     r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits")
+    sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
     a = ap.parse_args()
     if a.cmd == "detect":
         detect(a.video, a.every)
     elif a.cmd == "kits":
         kits(a.video, a.points, a.groups)
+    elif a.cmd == "score":
+        score(a.video, a.points, a.key)
     else:
         render(a.video, a.points, a.kits)
 
