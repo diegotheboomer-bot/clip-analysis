@@ -340,40 +340,169 @@ def kits(video, points_file, groups=7):
     print(f"Saved {len(info)} colour groups to {out}/ - label them with the Kit Setup page")
 
 
-def assign_roles(rows, centres, labels):
-    """Role per track = most common label of its detections' colour groups; then football's head counts."""
+# ---------- tracking on the pitch ----------
+
+MAX_SPEED = 9.0  # m/s, faster than any amateur sprint: a dot can never jump further than this allows
+
+
+def label_detections(rows, centres, labels):
+    """Role of each detection from its shirt-colour group (noisy per detection; tracks vote later)."""
     X = np.float32([r["desc"] for r in rows])
     grp = np.argmin(((X[:, None, :] - centres[None]) ** 2).sum(-1), axis=1)
-    votes = {}
     for r, g in zip(rows, grp):
-        votes.setdefault(r["id"], []).append(labels.get(str(int(g)), "none"))
-    role = {tid: Counter(v).most_common(1)[0][0] for tid, v in votes.items()}
-    kept, by_frame = [], {}
-    for r in rows:
-        if role[r["id"]] != "none":
-            by_frame.setdefault(r["frame"], []).append(r)
-    for rs in by_frame.values():
-        for rl, cap in MAX_PER_FRAME.items():
-            same = sorted((r for r in rs if role[r["id"]] == rl), key=lambda r: -r["conf"])
-            kept += same[:cap]  # detections beyond the head count are duplicates or false finds
-    for r in kept:
-        r["role"] = role[r["id"]]
-    return sorted(kept, key=lambda r: (r["frame"], r["id"] or 0))
+        r["role"] = labels.get(str(int(g)), "none")
+    return [r for r in rows if r["role"] != "none"]
 
 
-def smooth_tracks(rows, k=5):
-    """Box edges wobble frame to frame, real players don't: average each track over a few detections."""
-    tracks = {}
+def follow(rows, fps, max_miss=1.0):
+    """Frame-to-frame tracking in pitch metres: predict each player's next spot from their velocity, then
+    match detections to predictions (Hungarian algorithm). Matches farther than a player could run are refused."""
+    from scipy.optimize import linear_sum_assignment
+
+    by_frame = {}
     for r in rows:
-        tracks.setdefault(r["id"], []).append(r)
-    for tr in tracks.values():
-        kk = min(k, len(tr))
-        kern = np.ones(kk) / kk
-        for key in ("x", "y"):
-            v = np.array([r[key] for r in tr])
-            v = np.convolve(np.pad(v, (kk // 2, kk - 1 - kk // 2), mode="edge"), kern, "valid")
-            for r, val in zip(tr, v):
-                r[key] = float(val)
+        by_frame.setdefault(r["frame"], []).append(r)
+    active, finished = [], []
+    for f in sorted(by_frame):
+        dets = by_frame[f]
+        for t in active:
+            dt = (f - t["last"]) / fps
+            t["pred"] = t["pos"] + t["vel"] * dt
+            t["gate"] = 1.2 + MAX_SPEED * dt
+        cost = np.full((len(active), len(dets)), 1e6)
+        for i, t in enumerate(active):
+            for j, d in enumerate(dets):
+                dist = np.hypot(d["x"] - t["pred"][0], d["y"] - t["pred"][1])
+                if dist <= t["gate"]:
+                    cost[i, j] = dist + (0 if d["role"] == t["role_now"] else 2.5)  # kit change is unlikely
+        matched_t, matched_d = set(), set()
+        if active and dets:
+            for i, j in zip(*linear_sum_assignment(cost)):
+                if cost[i, j] < 1e6:
+                    t, d = active[i], dets[j]
+                    dt = (f - t["last"]) / fps
+                    new = np.array([d["x"], d["y"]])
+                    v = (new - t["pos"]) / dt
+                    t["vel"] = 0.6 * t["vel"] + 0.4 * v
+                    sp = np.hypot(*t["vel"])
+                    if sp > MAX_SPEED:
+                        t["vel"] *= MAX_SPEED / sp
+                    t["pos"], t["last"], t["role_now"] = new, f, d["role"]
+                    t["pts"].append(d)
+                    matched_t.add(i); matched_d.add(j)
+        still = []
+        for i, t in enumerate(active):
+            if i in matched_t or (f - t["last"]) / fps <= max_miss:
+                still.append(t)
+            else:
+                finished.append(t)
+        active = still
+        for j, d in enumerate(dets):
+            if j not in matched_d:
+                active.append({"pos": np.array([d["x"], d["y"]]), "vel": np.zeros(2), "last": f, "role_now": d["role"], "pts": [d]})
+    tracks = finished + active
+    for t in tracks:
+        t["role"] = Counter(p["role"] for p in t["pts"]).most_common(1)[0][0]
+        t["start"], t["end"] = t["pts"][0]["frame"], t["pts"][-1]["frame"]
+    return tracks
+
+
+def connect(tracks, fps, max_gap=5.0):
+    """Join pieces of the same player across missed stretches: same role, the next piece starts after the
+    previous ends, and the distance is runnable in the gap. Cheapest joins first."""
+    def endpoint(t, at_end):
+        pts = t["pts"][-4:] if at_end else t["pts"][:4]
+        return np.mean([[p["x"], p["y"]] for p in pts], axis=0)
+    cands = []
+    for i, a in enumerate(tracks):
+        for j, b in enumerate(tracks):
+            if i == j or a["role"] != b["role"]:
+                continue
+            gap = (b["start"] - a["end"]) / fps
+            if 0 < gap <= max_gap:
+                dist = np.linalg.norm(endpoint(b, False) - endpoint(a, True))
+                reach = 2.0 + 0.8 * MAX_SPEED * gap  # nobody sprints flat out through a whole gap
+                if dist <= reach:
+                    cands.append((dist / reach + 0.1 * gap, i, j))
+    nxt, prv = {}, {}
+    for _, i, j in sorted(cands):
+        if i not in nxt and j not in prv:
+            k = i  # refuse joins that would make a loop
+            while k in prv:
+                k = prv[k]
+            if k == j:
+                continue
+            nxt[i], prv[j] = j, i
+    joined = []
+    for i in range(len(tracks)):
+        if i in prv:
+            continue
+        chain, k = [i], i
+        while k in nxt:
+            k = nxt[k]; chain.append(k)
+        pts = [p for c in chain for p in tracks[c]["pts"]]
+        joined.append({"pts": pts, "role": tracks[i]["role"], "start": pts[0]["frame"], "end": pts[-1]["frame"], "pieces": len(chain)})
+    return joined
+
+
+def kalman_smooth(t_s, xy, sigma, accel=3.0):
+    """Constant-velocity Kalman filter run forwards, then backwards (Rauch-Tung-Striebel smoother).
+    sigma = how far each sighting may be off (metres): far-away sightings are trusted less.
+    accel = how sharply a player can change speed (m/s^2)."""
+    n = len(t_s)
+    F = lambda dt: np.array([[1, 0, dt, 0], [0, 1, 0, dt], [0, 0, 1, 0], [0, 0, 0, 1]])
+    def Q(dt):
+        q = accel ** 2
+        return q * np.array([[dt**4 / 4, 0, dt**3 / 2, 0], [0, dt**4 / 4, 0, dt**3 / 2],
+                             [dt**3 / 2, 0, dt**2, 0], [0, dt**3 / 2, 0, dt**2]])
+    Hm = np.array([[1., 0, 0, 0], [0, 1., 0, 0]])
+    x = np.array([xy[0, 0], xy[0, 1], 0, 0.]); P = np.diag([sigma[0] ** 2] * 2 + [4.0] * 2)
+    xs, Ps, xp_s, Pp_s = [], [], [], []
+    for i in range(n):
+        if i:
+            dt = t_s[i] - t_s[i - 1]
+            x = F(dt) @ x; P = F(dt) @ P @ F(dt).T + Q(dt)
+        xp_s.append(x.copy()); Pp_s.append(P.copy())
+        R = np.eye(2) * sigma[i] ** 2
+        K = P @ Hm.T @ np.linalg.inv(Hm @ P @ Hm.T + R)
+        x = x + K @ (xy[i] - Hm @ x); P = (np.eye(4) - K @ Hm) @ P
+        xs.append(x.copy()); Ps.append(P.copy())
+    for i in range(n - 2, -1, -1):  # backwards pass uses the future too
+        dt = t_s[i + 1] - t_s[i]
+        C = Ps[i] @ F(dt).T @ np.linalg.inv(Pp_s[i + 1])
+        xs[i] = xs[i] + C @ (xs[i + 1] - xp_s[i + 1])
+        Ps[i] = Ps[i] + C @ (Ps[i + 1] - Pp_s[i + 1]) @ C.T
+    return np.array(xs)
+
+
+def finish(tracks, fps, n_frames, W, min_len=1.0):
+    """Drop blips, enforce head counts (longest tracks win), smooth physically, fill every frame between sightings."""
+    tracks = [t for t in tracks if (t["end"] - t["start"]) / fps >= min_len or t["pieces"] > 1]
+    tracks.sort(key=lambda t: -(len(t["pts"])))
+    pos, taken, kept_tracks = {}, {}, 0
+    for tid, t in enumerate(tracks):
+        fr = np.array([p["frame"] for p in t["pts"]])
+        xy = np.array([[p["x"], p["y"]] for p in t["pts"]])
+        # The camera stands at the near touchline: error grows with distance from it.
+        dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)
+        state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist)
+        frames = np.arange(fr[0], fr[-1] + 1)
+        X = np.interp(frames, fr, state[:, 0]); Y = np.interp(frames, fr, state[:, 1])
+        # Last safety net: never faster than a sprint between frames.
+        for i in range(1, len(frames)):
+            step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
+            if step > lim:
+                X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
+        nearest = np.abs(frames[:, None] - fr[None, :]).min(axis=1)  # frames to the nearest real sighting
+        cap, kept = MAX_PER_FRAME[t["role"]], 0
+        for f, x, y, gap in zip(frames, X, Y, nearest):
+            if taken.get((f, t["role"]), 0) >= cap:
+                continue  # head count full for this role: longer tracks already cover it
+            taken[(f, t["role"])] = taken.get((f, t["role"]), 0) + 1
+            pos.setdefault(int(f), []).append({"id": tid, "role": t["role"], "x": float(x), "y": float(y), "est": bool(gap > 3)})
+            kept += 1
+        kept_tracks += kept > 0
+    return pos, kept_tracks
 
 
 def render(video, points_file, kits_file, scale=8, pad=24):
@@ -381,13 +510,20 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     labels = json.loads(Path(kits_file).read_text())["groups"]
     centres = np.load(f"{base}.kits/groups.npz")["centres"]
     rows = add_descriptors(video, rows, background)
-    rows = assign_roles(rows, centres, labels)
-    smooth_tracks(rows)
+    rows = label_detections(rows, centres, labels)
+    cap = cv2.VideoCapture(video)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30
+    n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    pieces = follow(rows, fps)
+    players = connect(pieces, fps)
+    pos, n_tracks = finish(players, fps, n_frames, W)
+    print(f"Tracking: {len(pieces)} pieces joined into {len(players)} tracks, {n_tracks} kept after head counts")
     with open(f"{base}.positions.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["frame", "time_s", "track_id", "role", "x_m", "y_m"])
-        for r in rows:
-            w.writerow([r["frame"], r["t"], r["id"], ROLE_NAMES[r["role"]], round(r["x"], 2), round(r["y"], 2)])
+        w.writerow(["frame", "time_s", "track_id", "role", "x_m", "y_m", "estimated"])
+        for f in sorted(pos):
+            for p in pos[f]:
+                w.writerow([f, round(f / fps, 3), p["id"], ROLE_NAMES[p["role"]], round(p["x"], 2), round(p["y"], 2), int(p["est"])])
 
     # Dot colour = the real kit colour of that role in this match.
     colours = {}
@@ -396,11 +532,6 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         if cs:
             colours[rl] = tuple(int(c) for c in np.median(cs, axis=0))
     pitch, P = draw_pitch(L, W, scale, pad)
-    by_frame = {}
-    for r in rows:
-        by_frame.setdefault(r["frame"], []).append(r)
-    cap = cv2.VideoCapture(video)
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30
     pw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)); ph = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     out_w = 1920
     top_h = int(ph * out_w / pw) // 2 * 2
@@ -410,24 +541,26 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{H_out}",
                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{base}.map.mp4"], stdin=subprocess.PIPE)
-    trail, last, n = {}, [], 0
+    trail, n = {}, 0
     while True:
         ok, frame = cap.read()
         if not ok:
             break
-        if n in by_frame:
-            last = by_frame[n]
-            for r in last:
-                trail.setdefault(r["id"], []).append((r["x"], r["y"]))
-                trail[r["id"]] = trail[r["id"]][-20:]
+        last = pos.get(n, [])
+        for r in last:
+            trail.setdefault(r["id"], []).append((r["x"], r["y"]))
+            trail[r["id"]] = trail[r["id"]][-40:]
         m = pitch.copy()
         for r in last:
             col = colours[r["role"]]
             pts = np.array([P(x, y) for x, y in trail.get(r["id"], [])], np.int32)
             if len(pts) > 1:
                 cv2.polylines(m, [pts], False, col, 2, cv2.LINE_AA)
-            cv2.circle(m, P(r["x"], r["y"]), 9, col, -1, cv2.LINE_AA)
-            cv2.circle(m, P(r["x"], r["y"]), 9, (0, 0, 0), 1, cv2.LINE_AA)
+            if r["est"]:  # not seen right now: position estimated between sightings
+                cv2.circle(m, P(r["x"], r["y"]), 8, col, 3, cv2.LINE_AA)
+            else:
+                cv2.circle(m, P(r["x"], r["y"]), 9, col, -1, cv2.LINE_AA)
+                cv2.circle(m, P(r["x"], r["y"]), 9, (0, 0, 0), 1, cv2.LINE_AA)
             if r["role"] == "referee":
                 cv2.circle(m, P(r["x"], r["y"]), 13, (255, 255, 255), 1, cv2.LINE_AA)
         canvas = np.full((H_out, out_w, 3), 18, np.uint8)
@@ -443,8 +576,8 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         n += 1
     enc.stdin.close()
     enc.wait()
-    per_frame = Counter(r["frame"] for r in rows)
-    counts = {ROLE_NAMES[k]: round(v / max(1, len(per_frame)), 1) for k, v in sorted(Counter(r["role"] for r in rows).items())}
+    allp = [p for f in pos.values() for p in f]
+    counts = {ROLE_NAMES[k]: round(v / max(1, n), 1) for k, v in sorted(Counter(p["role"] for p in allp).items())}
     print(f"Saved {base}.map.mp4 and {base}.positions.csv | average per frame: {counts}")
 
 
