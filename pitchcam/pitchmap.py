@@ -283,6 +283,18 @@ def render(video, points_file, scale=8, pad=24):
             if abs(xy[0]) > L / 2 + 3 or abs(xy[1]) > W / 2 + 3:
                 continue  # off the pitch: spectators, subs, coaches
             rows.append({"frame": f["frame"], "t": f["t"], "id": p["id"], "x": float(xy[0]), "y": float(xy[1]), "lab": p["lab"]})
+    # Smooth each track over a few detections: box edges wobble frame to frame, real players don't.
+    tracks = {}
+    for r in rows:
+        tracks.setdefault(r["id"], []).append(r)
+    for tr in tracks.values():
+        xs = np.array([r["x"] for r in tr]); ys = np.array([r["y"] for r in tr])
+        k = min(5, len(tr))
+        kern = np.ones(k) / k
+        xs_s = np.convolve(np.pad(xs, (k // 2, k - 1 - k // 2), mode="edge"), kern, "valid")
+        ys_s = np.convolve(np.pad(ys, (k // 2, k - 1 - k // 2), mode="edge"), kern, "valid")
+        for r, x, y in zip(tr, xs_s, ys_s):
+            r["x"], r["y"] = float(x), float(y)
     classify = teams_from_colours(rows)
     # One team per track ID: majority vote over its detections.
     votes = {}
