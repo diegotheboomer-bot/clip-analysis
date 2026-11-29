@@ -41,7 +41,7 @@ def detect(video, every=2, model_name="yolo11s.pt"):
                 break
             if n % every == 0:
                 r = model.track(frame, imgsz=frame.shape[1] // 32 * 32, classes=[0], conf=0.1, persist=True,
-                                tracker="bytetrack.yaml", verbose=False)[0]
+                                tracker=str(Path(__file__).with_name("botsort_pitch.yaml")), verbose=False)[0]
                 people = []
                 if r.boxes is not None and len(r.boxes):
                     ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
@@ -407,6 +407,29 @@ def follow(rows, fps, max_miss=1.0):
     return tracks
 
 
+def pieces_from_ids(rows, fps):
+    """Use the tracker's own IDs (BoT-SORT re-identifies players by appearance), split wherever an ID makes a
+    physically impossible jump: that is an identity swap, not a run."""
+    by_id = {}
+    for r in rows:
+        by_id.setdefault(r["id"], []).append(r)
+    pieces = []
+    for pts in by_id.values():
+        pts.sort(key=lambda r: r["frame"])
+        cur = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            dt = (b["frame"] - a["frame"]) / fps
+            if np.hypot(b["x"] - a["x"], b["y"] - a["y"]) > 1.5 + 1.3 * MAX_SPEED * dt:
+                pieces.append(cur); cur = []
+            cur.append(b)
+        pieces.append(cur)
+    out = []
+    for pts in pieces:
+        out.append({"pts": pts, "role": Counter(p["role"] for p in pts).most_common(1)[0][0],
+                    "start": pts[0]["frame"], "end": pts[-1]["frame"]})
+    return out
+
+
 def connect(tracks, fps, max_gap=5.0):
     """Join pieces of the same player across missed stretches: same role, the next piece starts after the
     previous ends, and the distance is runnable in the gap. Cheapest joins first."""
@@ -496,9 +519,12 @@ def finish(tracks, fps, n_frames, W, min_len=1.0):
         nearest = np.abs(frames[:, None] - fr[None, :]).min(axis=1)  # frames to the nearest real sighting
         cap, kept = MAX_PER_FRAME[t["role"]], 0
         for f, x, y, gap in zip(frames, X, Y, nearest):
-            if taken.get((f, t["role"]), 0) >= cap:
-                continue  # head count full for this role: longer tracks already cover it
-            taken[(f, t["role"])] = taken.get((f, t["role"]), 0) + 1
+            here = taken.setdefault((f, t["role"]), [])
+            if any(np.hypot(x - hx, y - hy) < 1.5 for hx, hy in here):
+                continue  # a longer track already has a player on this spot: duplicate
+            if len(here) >= cap:
+                continue  # head count full for this role
+            here.append((x, y))
             pos.setdefault(int(f), []).append({"id": tid, "role": t["role"], "x": float(x), "y": float(y), "est": bool(gap > 3)})
             kept += 1
         kept_tracks += kept > 0
@@ -514,7 +540,8 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    pieces = follow(rows, fps)
+    with_ids = np.mean([r["id"] is not None for r in rows]) > 0.9
+    pieces = pieces_from_ids(rows, fps) if with_ids else follow(rows, fps)
     players = connect(pieces, fps)
     pos, n_tracks = finish(players, fps, n_frames, W)
     print(f"Tracking: {len(pieces)} pieces joined into {len(players)} tracks, {n_tracks} kept after head counts")
