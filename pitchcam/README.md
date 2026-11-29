@@ -58,3 +58,13 @@ Then open http://localhost:8080. To test the overheat stop, set `PITCHCAM_FAKE_T
 - **Encoding load:** the Pi 5 has no hardware video encoder, so both 1080p25 streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two at once is untested. If dropped frames go above 0%, try `--fps 20` or 720p.
 - **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
 - **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the PitchCam hotspot when it isn't.
+
+## Stitching the two videos
+
+On a laptop (needs Python, `pip install opencv-python-headless numpy scipy`, and ffmpeg):
+
+```
+python3 stitch.py ~/recordings/<match>/cam0.mp4 ~/recordings/<match>/cam1.mp4 -o pano.mp4
+```
+
+It lines the two videos up by their audio, works out the overlap once, and writes one wide video (`--width` sets the size, `--offset` sets the sync by hand if the audio can't be matched).
