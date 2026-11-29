@@ -1,9 +1,12 @@
 """Players on a 2D pitch, from a stitched panorama video.
 
-    python3 pitchmap.py detect pano.mp4                 -> pano.tracks.jsonl  (players + track IDs per frame)
-    python3 pitchmap.py render pano.mp4 points.json     -> pano.map.mp4 + pano.positions.csv
+    python3 pitchmap.py detect pano.mp4                        -> pano.tracks.jsonl (people + track IDs per frame)
+    python3 pitchmap.py kits pano.mp4 points.json              -> pano.kits/ (shirt-colour groups to label)
+    python3 pitchmap.py render pano.mp4 points.json kits.json  -> pano.map.mp4 + pano.positions.csv
 
-`points.json` comes from the Pitch Marker page (tap known pitch points on pano.background.jpg).
+`points.json` comes from the Pitch Marker page (tap known pitch points on pano.background.jpg), once per
+camera setup. `kits.json` comes from the Kit Setup page (say which colour group is which team, keeper,
+referee), once per match, so any kit colours work.
 Needs: pip install ultralytics opencv-python-headless numpy scipy, and ffmpeg.
 """
 
@@ -23,41 +26,6 @@ BOX_DEPTH, BOX_HALF, SPOT = 16.5, 20.16, 11.0  # fixed penalty-area sizes (metre
 
 # ---------- detect ----------
 
-KIT_CLASSES = ("white", "black", "orange", "yellow", "red")
-
-
-def shirt_colour(frame, box, background=None):
-    """Share of each kit colour on the upper body.
-
-    With the empty-pitch background (fixed camera) only pixels that differ from the empty pitch count,
-    so grass is ignored without guessing its colour (a neon-green keeper shirt survives)."""
-    x1, y1, x2, y2 = [int(v) for v in box]
-    h, w = y2 - y1, x2 - x1
-    ys = slice(max(0, y1 + int(h * 0.12)), max(0, y1 + int(h * 0.5)))
-    xs = slice(max(0, x1 + int(w * 0.15)), max(0, x2 - int(w * 0.15)))
-    crop = frame[ys, xs]
-    if crop.size == 0:
-        return None
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV).reshape(-1, 3).astype(np.int16)
-    if background is not None:
-        diff = cv2.absdiff(cv2.cvtColor(crop, cv2.COLOR_BGR2LAB), cv2.cvtColor(background[ys, xs], cv2.COLOR_BGR2LAB))
-        shirt = (diff.astype(np.int16).sum(axis=2) > 40).ravel()
-    else:
-        shirt = ~((hsv[:, 0] >= 28) & (hsv[:, 0] <= 95) & (hsv[:, 1] > 35))
-    if shirt.sum() < 6:
-        return None
-    H, S, V = hsv[shirt, 0], hsv[shirt, 1], hsv[shirt, 2]
-    warm = (H <= 18) | (H >= 165)
-    share = {
-        "white": ((S < 70) & (V > 140)).mean(),
-        "black": (V < 85).mean(),
-        "red": (warm & (S >= 140) & (V > 60)).mean(),               # referee: strong red-orange
-        "orange": (warm & (S >= 80) & (S < 140) & (V > 80)).mean(),  # keeper: lighter orange
-        "yellow": ((H >= 22) & (H <= 48) & (S > 95) & (V > 115)).mean(),  # keeper: neon yellow-green
-    }
-    return {k: round(float(v), 3) for k, v in share.items()}
-
-
 def detect(video, every=2, model_name="yolo11s.pt"):
     from ultralytics import YOLO
 
@@ -65,8 +33,6 @@ def detect(video, every=2, model_name="yolo11s.pt"):
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     out_path = Path(video).with_suffix(".tracks.jsonl")
-    bg_path = Path(video).with_suffix(".background.jpg")
-    background = cv2.imread(str(bg_path)) if bg_path.exists() else None
     n = 0
     with open(out_path, "w") as out:
         while True:
@@ -80,8 +46,7 @@ def detect(video, every=2, model_name="yolo11s.pt"):
                 if r.boxes is not None and len(r.boxes):
                     ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
                     for box, conf, tid in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), ids):
-                        people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3),
-                                       "kit": shirt_colour(frame, box, background)})
+                        people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3)})
                 out.write(json.dumps({"frame": n, "t": round(n / fps, 3), "people": people}) + "\n")
                 if n % (every * 50) == 0:
                     print(f"  frame {n}: {len(people)} people", flush=True)
@@ -267,58 +232,40 @@ def draw_pitch(L, W, scale, pad):
     return img, P
 
 
-ROLES = {"white": "white team", "black": "black team", "orange": "goalkeeper (orange)",
-         "yellow": "goalkeeper (yellow)", "red": "referee"}
-MAX_PER_FRAME = {"white": 10, "black": 10, "orange": 1, "yellow": 1, "red": 1}  # 11 a side incl. keeper, 1 referee
+# ---------- per-match kits ----------
+
+ROLE_NAMES = {"team_a": "Team A", "team_b": "Team B", "keeper_a": "Keeper A", "keeper_b": "Keeper B",
+              "referee": "Referee", "none": "Not a player"}
+MAX_PER_FRAME = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
 
 
-def assign_roles(rows, L):
-    """Role per track from its kit colours over all its detections, then football's head counts per frame."""
-    tracks = {}
-    for r in rows:
-        tracks.setdefault(r["id"], []).append(r)
-    role = {}
-    for tid, tr in tracks.items():
-        kits = [r["kit"] for r in tr if r["kit"]]
-        if not kits:
-            continue
-        mean = {k: np.mean([kt[k] for kt in kits]) for k in KIT_CLASSES}
-        # Bright kits win even when they cover less of the body (the referee also wears black shorts).
-        if mean["yellow"] >= 0.2:
-            best = "yellow"
-        elif mean["red"] + mean["orange"] >= 0.25:
-            best = "red" if mean["red"] >= mean["orange"] else "orange"
-        else:
-            best = "white" if mean["white"] >= mean["black"] else "black"
-        if mean[best] < 0.15 and best in ("white", "black"):
-            continue  # no kit colour: not a player (walker, coach, spectator)
-        # Referee and orange keeper are close in colour; a keeper stays near a goal, the referee rarely does.
-        if best in ("red", "orange") and np.mean([abs(r["x"]) > L / 2 - 20 for r in tr]) > 0.6:
-            best = "orange"
-        role[tid] = best
-    kept = []
-    by_frame = {}
-    for r in rows:
-        if r["id"] in role:
-            by_frame.setdefault(r["frame"], []).append(r)
-    for f, rs in by_frame.items():
-        for rl, cap in MAX_PER_FRAME.items():
-            same = sorted((r for r in rs if role[r["id"]] == rl), key=lambda r: -r["conf"])
-            kept += same[:cap]  # extra detections beyond the head count are duplicates or false finds
-    for r in kept:
-        r["role"] = role[r["id"]]
-    return sorted(kept, key=lambda r: (r["frame"], r["id"] or 0))
+def shirt_descriptor(frame, box, background):
+    """Colour make-up of the upper body (no colours built in): hue histogram for coloured pixels plus
+    dark/mid/bright shares for black, grey and white. Only pixels that differ from the empty pitch count."""
+    x1, y1, x2, y2 = [int(v) for v in box]
+    h, w = y2 - y1, x2 - x1
+    ys = slice(max(0, y1 + int(h * 0.12)), max(0, y1 + int(h * 0.5)))
+    xs = slice(max(0, x1 + int(w * 0.15)), max(0, x2 - int(w * 0.15)))
+    crop = frame[ys, xs]
+    if crop.size == 0:
+        return None, None
+    diff = cv2.absdiff(cv2.cvtColor(crop, cv2.COLOR_BGR2LAB), cv2.cvtColor(background[ys, xs], cv2.COLOR_BGR2LAB))
+    fg = (diff.astype(np.int16).sum(axis=2) > 40).ravel()
+    if fg.sum() < 6:
+        return None, None
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV).reshape(-1, 3)[fg].astype(np.int16)
+    H, S, V = hsv[:, 0], hsv[:, 1], hsv[:, 2]
+    chrom = (S >= 60) & (V >= 50)
+    strong = (S[chrom] >= 140).astype(np.int16)  # light vs strong colour (e.g. salmon keeper vs red referee)
+    hue = np.bincount((H[chrom] // 10).clip(0, 17) * 2 + strong, minlength=36)
+    grey = np.bincount(np.digitize(V[~chrom], [70, 150]), minlength=3)
+    vec = np.r_[hue, grey].astype(np.float32)
+    vec = np.sqrt(vec / vec.sum())  # square root: compares colour make-ups fairly (Hellinger distance)
+    return vec, np.median(crop.reshape(-1, 3)[fg], axis=0)
 
 
-def render(video, points_file, scale=8, pad=24):
-    base = Path(video).with_suffix("")
-    geo = Geometry(f"{base}.geometry.npz")
-    points = {k: v for k, v in json.loads(Path(points_file).read_text())["points"].items() if v}
-    bg_path = Path(f"{base}.background.jpg")
-    Hs, L, W = calibrate(points, geo, cv2.imread(str(bg_path)) if bg_path.exists() else None)
-    frames = [json.loads(l) for l in open(f"{base}.tracks.jsonl")]
-
-    # Pitch position of each detection: the point between the feet.
+def pitch_positions(frames, geo, Hs, L, W):
+    """Pitch position (metres) of each detection: the point between the feet. Off-pitch people are dropped."""
     rows = []
     for f in frames:
         for p in f["people"]:
@@ -330,30 +277,125 @@ def render(video, points_file, scale=8, pad=24):
             xy = np.mean([v[:2] / v[2] for v in q], axis=0)
             if abs(xy[0]) > L / 2 + 1.5 or abs(xy[1]) > W / 2 + 1.5:
                 continue  # off the pitch: spectators, subs, coaches, people walking past
-            rows.append({"frame": f["frame"], "t": f["t"], "id": p["id"], "conf": p["conf"],
-                         "x": float(xy[0]), "y": float(xy[1]), "kit": p.get("kit")})
-    # Smooth each track over a few detections: box edges wobble frame to frame, real players don't.
+            rows.append({"frame": f["frame"], "t": f["t"], "id": p["id"], "conf": p["conf"], "box": p["box"],
+                         "x": float(xy[0]), "y": float(xy[1])})
+    return rows
+
+
+def add_descriptors(video, rows, background, keep_crops=False):
+    by_frame = {}
+    for r in rows:
+        by_frame.setdefault(r["frame"], []).append(r)
+    cap = cv2.VideoCapture(video)
+    n = 0
+    while by_frame:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        for r in by_frame.pop(n, []):
+            r["desc"], r["colour"] = shirt_descriptor(frame, r["box"], background)
+            if keep_crops and r["desc"] is not None:
+                x1, y1, x2, y2 = [int(v) for v in r["box"]]
+                r["crop"] = cv2.resize(frame[max(0, y1 - 3):y2 + 3, max(0, x1 - 3):x2 + 3], (48, 96))
+        n += 1
+    return [r for r in rows if r.get("desc") is not None]
+
+
+def load_setup(video, points_file):
+    base = Path(video).with_suffix("")
+    geo = Geometry(f"{base}.geometry.npz")
+    points = {k: v for k, v in json.loads(Path(points_file).read_text())["points"].items() if v}
+    background = cv2.imread(f"{base}.background.jpg")
+    Hs, L, W = calibrate(points, geo, background)
+    frames = [json.loads(l) for l in open(f"{base}.tracks.jsonl")]
+    return base, background, L, W, pitch_positions(frames, geo, Hs, L, W)
+
+
+def kits(video, points_file, groups=7):
+    """Group everyone on the pitch by shirt colour and make a page of example crops to label."""
+    base, background, L, W, rows = load_setup(video, points_file)
+    rows = add_descriptors(video, rows, background, keep_crops=True)
+    X = np.float32([r["desc"] for r in rows])
+    _, lbl, centres = cv2.kmeans(X, groups, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 1e-4),
+                                 8, cv2.KMEANS_PP_CENTERS)
+    lbl = lbl.ravel()
+    out = Path(f"{base}.kits")
+    out.mkdir(exist_ok=True)
+    info = []
+    for g in np.argsort(-np.bincount(lbl, minlength=groups)):
+        idx = np.nonzero(lbl == g)[0]
+        d = np.linalg.norm(X[idx] - centres[g], axis=1)
+        picks, seen = [], set()
+        for i in idx[np.argsort(d)]:  # most typical first, one crop per track
+            if rows[i]["id"] not in seen:
+                picks.append(i); seen.add(rows[i]["id"])
+            if len(picks) == 12:
+                break
+        cv2.imwrite(str(out / f"group{g}.jpg"), np.hstack([rows[i]["crop"] for i in picks]))
+        colour = np.median([rows[i]["colour"] for i in idx], axis=0)
+        info.append({"group": int(g), "detections": int(len(idx)), "tracks": len({rows[i]["id"] for i in idx}),
+                     "colour": [int(c) for c in colour[::-1]]})  # RGB for the page
+    np.savez(out / "groups.npz", centres=centres)
+    (out / "groups.json").write_text(json.dumps(info))
+    print(f"Saved {len(info)} colour groups to {out}/ - label them with the Kit Setup page")
+
+
+def assign_roles(rows, centres, labels):
+    """Role per track = most common label of its detections' colour groups; then football's head counts."""
+    X = np.float32([r["desc"] for r in rows])
+    grp = np.argmin(((X[:, None, :] - centres[None]) ** 2).sum(-1), axis=1)
+    votes = {}
+    for r, g in zip(rows, grp):
+        votes.setdefault(r["id"], []).append(labels.get(str(int(g)), "none"))
+    role = {tid: Counter(v).most_common(1)[0][0] for tid, v in votes.items()}
+    kept, by_frame = [], {}
+    for r in rows:
+        if role[r["id"]] != "none":
+            by_frame.setdefault(r["frame"], []).append(r)
+    for rs in by_frame.values():
+        for rl, cap in MAX_PER_FRAME.items():
+            same = sorted((r for r in rs if role[r["id"]] == rl), key=lambda r: -r["conf"])
+            kept += same[:cap]  # detections beyond the head count are duplicates or false finds
+    for r in kept:
+        r["role"] = role[r["id"]]
+    return sorted(kept, key=lambda r: (r["frame"], r["id"] or 0))
+
+
+def smooth_tracks(rows, k=5):
+    """Box edges wobble frame to frame, real players don't: average each track over a few detections."""
     tracks = {}
     for r in rows:
         tracks.setdefault(r["id"], []).append(r)
     for tr in tracks.values():
-        xs = np.array([r["x"] for r in tr]); ys = np.array([r["y"] for r in tr])
-        k = min(5, len(tr))
-        kern = np.ones(k) / k
-        xs_s = np.convolve(np.pad(xs, (k // 2, k - 1 - k // 2), mode="edge"), kern, "valid")
-        ys_s = np.convolve(np.pad(ys, (k // 2, k - 1 - k // 2), mode="edge"), kern, "valid")
-        for r, x, y in zip(tr, xs_s, ys_s):
-            r["x"], r["y"] = float(x), float(y)
-    rows = assign_roles(rows, L)
+        kk = min(k, len(tr))
+        kern = np.ones(kk) / kk
+        for key in ("x", "y"):
+            v = np.array([r[key] for r in tr])
+            v = np.convolve(np.pad(v, (kk // 2, kk - 1 - kk // 2), mode="edge"), kern, "valid")
+            for r, val in zip(tr, v):
+                r[key] = float(val)
+
+
+def render(video, points_file, kits_file, scale=8, pad=24):
+    base, background, L, W, rows = load_setup(video, points_file)
+    labels = json.loads(Path(kits_file).read_text())["groups"]
+    centres = np.load(f"{base}.kits/groups.npz")["centres"]
+    rows = add_descriptors(video, rows, background)
+    rows = assign_roles(rows, centres, labels)
+    smooth_tracks(rows)
     with open(f"{base}.positions.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["frame", "time_s", "track_id", "role", "x_m", "y_m"])
         for r in rows:
-            w.writerow([r["frame"], r["t"], r["id"], ROLES[r["role"]], round(r["x"], 2), round(r["y"], 2)])
+            w.writerow([r["frame"], r["t"], r["id"], ROLE_NAMES[r["role"]], round(r["x"], 2), round(r["y"], 2)])
 
+    # Dot colour = the real kit colour of that role in this match.
+    colours = {}
+    for rl in MAX_PER_FRAME:
+        cs = [r["colour"] for r in rows if r["role"] == rl]
+        if cs:
+            colours[rl] = tuple(int(c) for c in np.median(cs, axis=0))
     pitch, P = draw_pitch(L, W, scale, pad)
-    colours = {"white": (245, 245, 245), "black": (35, 35, 35), "orange": (0, 140, 255),
-               "yellow": (0, 230, 255), "red": (40, 40, 215)}  # BGR
     by_frame = {}
     for r in rows:
         by_frame.setdefault(r["frame"], []).append(r)
@@ -362,15 +404,13 @@ def render(video, points_file, scale=8, pad=24):
     pw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)); ph = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     out_w = 1920
     top_h = int(ph * out_w / pw) // 2 * 2
-    map_h = int(pitch.shape[0] * (out_w * 0.6) / pitch.shape[1]) // 2 * 2
     map_w = int(out_w * 0.6) // 2 * 2
+    map_h = int(pitch.shape[0] * map_w / pitch.shape[1]) // 2 * 2
     H_out = top_h + map_h + 20
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{H_out}",
                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{base}.map.mp4"], stdin=subprocess.PIPE)
-    trail = {}
-    last = []
-    n = 0
+    trail, last, n = {}, [], 0
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -385,36 +425,42 @@ def render(video, points_file, scale=8, pad=24):
             col = colours[r["role"]]
             pts = np.array([P(x, y) for x, y in trail.get(r["id"], [])], np.int32)
             if len(pts) > 1:
-                cv2.polylines(m, [pts], False, tuple(int(c * 0.7 + 60) for c in col), 2, cv2.LINE_AA)
+                cv2.polylines(m, [pts], False, col, 2, cv2.LINE_AA)
             cv2.circle(m, P(r["x"], r["y"]), 9, col, -1, cv2.LINE_AA)
             cv2.circle(m, P(r["x"], r["y"]), 9, (0, 0, 0), 1, cv2.LINE_AA)
+            if r["role"] == "referee":
+                cv2.circle(m, P(r["x"], r["y"]), 13, (255, 255, 255), 1, cv2.LINE_AA)
         canvas = np.full((H_out, out_w, 3), 18, np.uint8)
         canvas[:top_h] = cv2.resize(frame, (out_w, top_h), interpolation=cv2.INTER_AREA)
         x0 = (out_w - map_w) // 2
         canvas[top_h + 10:top_h + 10 + map_h, x0:x0 + map_w] = cv2.resize(m, (map_w, map_h), interpolation=cv2.INTER_AREA)
-        for i, (k, name) in enumerate(ROLES.items()):  # legend
+        for i, (k, col) in enumerate(colours.items()):  # legend
             ly = top_h + 40 + i * 34
-            cv2.circle(canvas, (x0 + map_w + 40, ly), 10, colours[k], -1, cv2.LINE_AA)
+            cv2.circle(canvas, (x0 + map_w + 40, ly), 10, col, -1, cv2.LINE_AA)
             cv2.circle(canvas, (x0 + map_w + 40, ly), 10, (120, 120, 120), 1, cv2.LINE_AA)
-            cv2.putText(canvas, name, (x0 + map_w + 60, ly + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (220, 220, 220), 1, cv2.LINE_AA)
+            cv2.putText(canvas, ROLE_NAMES[k], (x0 + map_w + 60, ly + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (220, 220, 220), 1, cv2.LINE_AA)
         enc.stdin.write(canvas.tobytes())
         n += 1
     enc.stdin.close()
     enc.wait()
-    counts = {ROLES[k]: v for k, v in sorted(Counter(r["role"] for r in rows).items())}
-    print(f"Saved {base}.map.mp4 and {base}.positions.csv ({len(rows)} positions: {counts})")
+    per_frame = Counter(r["frame"] for r in rows)
+    counts = {ROLE_NAMES[k]: round(v / max(1, len(per_frame)), 1) for k, v in sorted(Counter(r["role"] for r in rows).items())}
+    print(f"Saved {base}.map.mp4 and {base}.positions.csv | average per frame: {counts}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("detect"); d.add_argument("video"); d.add_argument("--every", type=int, default=2, help="detect on every Nth frame")
-    r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points")
+    k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
+    r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits")
     a = ap.parse_args()
     if a.cmd == "detect":
         detect(a.video, a.every)
+    elif a.cmd == "kits":
+        kits(a.video, a.points, a.groups)
     else:
-        render(a.video, a.points)
+        render(a.video, a.points, a.kits)
 
 
 if __name__ == "__main__":

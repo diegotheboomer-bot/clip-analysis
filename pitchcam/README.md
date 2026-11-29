@@ -75,8 +75,14 @@ After stitching (which also saves `pano.geometry.npz` and an empty-pitch `pano.b
 
 ```
 pip install ultralytics
-python3 pitchmap.py detect pano.mp4             # finds and tracks players -> pano.tracks.jsonl
-python3 pitchmap.py render pano.mp4 points.json # -> pano.map.mp4 (video + 2D pitch) and pano.positions.csv
+python3 pitchmap.py detect pano.mp4                        # finds and tracks people -> pano.tracks.jsonl
+python3 pitchmap.py kits pano.mp4 points.json              # groups everyone on the pitch by shirt colour -> pano.kits/
+python3 pitchmap.py render pano.mp4 points.json kits.json  # -> pano.map.mp4 (video + 2D pitch) and pano.positions.csv
 ```
 
-`points.json` is made once per camera setup by tapping known points (corners, penalty-box corners, penalty spots) on `pano.background.jpg` with the Pitch Marker page. The pitch's length and width are worked out from the fixed penalty-box size, and the straight white lines are traced automatically to tighten the fit.
+- `points.json`: once per camera setup, tap known points (corners, penalty-box corners, penalty spots) on
+  `pano.background.jpg` with the Pitch Marker page. Pitch length and width are worked out from the fixed
+  penalty-box size, and the straight white lines are traced automatically to tighten the fit.
+- `kits.json`: once per match, label the shirt-colour groups (Team A, Team B, keepers, referee, not a player)
+  with the Kit Setup page. No kit colours are built in, so any match works.
+- Football's head counts are applied per frame: at most 10 outfield players per team, 1 keeper each, 1 referee.
