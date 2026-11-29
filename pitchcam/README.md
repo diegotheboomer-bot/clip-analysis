@@ -68,3 +68,15 @@ python3 stitch.py ~/recordings/<match>/cam0.mp4 ~/recordings/<match>/cam1.mp4 -o
 ```
 
 It lines the two videos up (camera timestamps in `session.json`, or the audio for clips from other cameras), measures and corrects lens curvature automatically, works out the overlap once from an empty-pitch background, and moves the join every frame so it goes around players. Options: `--offset` (sync by hand), `--lens none` or `--lens 984` (force the lens correction), `--width`, `--seconds`.
+
+## Players on a 2D pitch
+
+After stitching (which also saves `pano.geometry.npz` and an empty-pitch `pano.background.jpg`):
+
+```
+pip install ultralytics
+python3 pitchmap.py detect pano.mp4             # finds and tracks players -> pano.tracks.jsonl
+python3 pitchmap.py render pano.mp4 points.json # -> pano.map.mp4 (video + 2D pitch) and pano.positions.csv
+```
+
+`points.json` is made once per camera setup by tapping known points (corners, penalty-box corners, penalty spots) on `pano.background.jpg` with the Pitch Marker page. The pitch's length and width are worked out from the fixed penalty-box size, and the straight white lines are traced automatically to tighten the fit.

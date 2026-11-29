@@ -299,6 +299,14 @@ def main():
     print(f"Overlap check: average difference {err:.1f}/255 on the empty pitch (lower is better), colour gain {np.round(gain, 2)}")
 
     oh, ow = mA.shape
+    # Saved for pitchmap.py: how panorama pixels map back to each camera, and an empty-pitch picture.
+    step = 4
+    np.savez_compressed(Path(a.out).with_suffix(".geometry.npz"), step=step, size=np.array(size), lens_f=f_lens or 0.0,
+                        pano_shape=np.array([oh, ow]),
+                        maps=np.stack([np.stack([X[::step, ::step], Y[::step, ::step]]) for X, Y in cmaps]))
+    bg_out = np.where((np.arange(ow)[None, :] < ow // 2)[..., None] & mA[..., None] | ~mB[..., None], wA_bg,
+                      np.clip(wB_bg * gain, 0, 255).astype(np.uint8))
+    cv2.imwrite(str(Path(a.out).with_suffix(".background.jpg")), bg_out, [cv2.IMWRITE_JPEG_QUALITY, 95])
     cols = np.nonzero(ov.any(0))[0]
     c0, c1 = int(cols.min()), int(cols.max()) + 1  # seam search window
     outside = np.where(ov[:, c0:c1], 0, 1e4).astype(np.float32)
