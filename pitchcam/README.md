@@ -1,0 +1,60 @@
+# PitchCam recorder
+
+Records both cameras at the same time and lets you control them from your phone over the Pi's own Wi-Fi.
+
+## Install (once, on the Pi)
+
+1. Flash **Raspberry Pi OS (64-bit)** with Raspberry Pi Imager. In the settings, set a username/password and your home Wi-Fi, and turn on SSH.
+2. Plug in both cameras (Pi powered off), boot, and SSH in.
+3. Run:
+   ```
+   git clone https://github.com/diegotheboomer-bot/clip-analysis.git
+   cd clip-analysis/pitchcam
+   chmod +x setup.sh
+   sudo ./setup.sh "choose-a-wifi-password"
+   ```
+4. Quick camera check: `rpicam-hello --list-cameras` should list 2 cameras.
+
+## At the pitch
+
+1. Power on and wait about 1 minute.
+2. On your phone, join Wi-Fi **PitchCam**.
+3. Open **http://10.42.0.1:8080**.
+4. Press **START**. Check that both previews look right and that dropped frames stay at 0%.
+5. Press **STOP** at the end. Then use **Shut down safely** before unplugging.
+
+Recordings go to `~/recordings/<date_time>/`, one folder per match:
+
+| File | What it is |
+|---|---|
+| `cam0.mp4`, `cam1.mp4` | The two videos |
+| `cam0_pts.txt`, `cam1_pts.txt` | Exact time of every frame. The stitcher uses these. |
+| `session.json` | Settings, why the recording stopped, and the time offset between the cameras |
+
+You can download the files from the phone page, or copy them over home Wi-Fi with `scp`.
+
+## Safety
+
+- **Overheating:** recording stops automatically at 82°C. The tile turns amber at 75°C.
+- **Storage:** recording stops when less than 1 GB is free. The storage tile shows recording time left.
+- **Power:**
+  - The page shows LOW if the Pi detects undervoltage.
+  - The power bank's battery % cannot be read, so charge it fully before each match.
+- **Power cut:** files are written as raw H.264 while recording, so a power cut loses only the last moment. The next time the Pi boots, the recording is saved as normal mp4s.
+
+## Test without a Pi
+
+```
+python3 server.py --simulate --out /tmp/rec
+```
+Then open http://localhost:8080. To test the overheat stop, set `PITCHCAM_FAKE_TEMP=85` before running.
+
+## Options
+
+`python3 server.py --help` lists the options, e.g. `--fps 30`, `--bitrate 10000000`, `--width 1280 --height 720`.
+
+## Still to verify on the real hardware
+
+- **Encoding load:** the Pi 5 has no hardware video encoder, so both 1080p25 streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two at once is untested. If dropped frames go above 0%, try `--fps 20` or 720p.
+- **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
+- **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the PitchCam hotspot when it isn't.

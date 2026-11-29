@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>PitchCam</title>
+<style>
+  :root { --bg:#0b0f0d; --card:#151b18; --line:#24302a; --text:#e8efe9; --dim:#8a9a90; --green:#2fd16b; --red:#ff4d4d; --amber:#ffb020; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui,-apple-system,sans-serif; padding:16px; padding-bottom:40px; max-width:560px; margin-inline:auto; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0; letter-spacing:.5px; }
+  .conn { font-size:13px; color:var(--dim); }
+  .conn.bad { color:var(--red); }
+  .big { width:100%; border:0; border-radius:18px; padding:26px 0; font-size:26px; font-weight:700; color:#fff; background:var(--green); }
+  .big.rec { background:var(--red); }
+  .big:disabled { opacity:.5; }
+  .timer { text-align:center; font-size:44px; font-variant-numeric:tabular-nums; font-weight:700; margin:14px 0 4px; }
+  .timer .dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:var(--red); margin-right:10px; vertical-align:middle; animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .msg { text-align:center; min-height:22px; color:var(--amber); font-size:14px; margin-bottom:10px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .tile b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .tile span { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; }
+  .ok { color:var(--green); } .warn { color:var(--amber); } .bad { color:var(--red); }
+  .previews { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .previews img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#000; border-radius:10px; border:1px solid var(--line); }
+  .row { display:flex; justify-content:space-between; align-items:center; margin:18px 0 8px; }
+  .row h2 { font-size:15px; margin:0; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; }
+  button.small { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:14px; }
+  .rec-item { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+  .rec-item a { color:var(--green); margin-right:12px; }
+  .rec-item small { color:var(--dim); display:block; }
+  .shutdown { margin-top:24px; width:100%; background:transparent; color:var(--dim); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:15px; }
+</style>
+</head>
+<body>
+<header><h1>PITCHCAM</h1><div id="conn" class="conn">connecting…</div></header>
+
+<button id="btn" class="big" disabled>START</button>
+<div id="timer" class="timer">00:00:00</div>
+<div id="msg" class="msg"></div>
+
+<div class="tiles">
+  <div class="tile"><span>Temperature</span><b id="temp">–</b></div>
+  <div class="tile"><span>Power</span><b id="power">–</b></div>
+  <div class="tile"><span>Storage</span><b id="disk">–</b></div>
+  <div class="tile"><span>Dropped frames</span><b id="drops">–</b></div>
+</div>
+
+<div class="row"><h2>Preview</h2><button class="small" id="prevBtn">Refresh</button></div>
+<div class="previews" id="previews"></div>
+
+<div class="row"><h2>Recordings</h2><button class="small" id="listBtn">Refresh</button></div>
+<div id="list"></div>
+
+<button class="shutdown" id="off">Shut down safely</button>
+
+<script>
+const $ = id => document.getElementById(id);
+let st = null, busy = false, autoPreview = null;
+
+const hms = s => [s/3600, s/60%60, s%60].map(n => String(Math.floor(n)).padStart(2,'0')).join(':');
+
+async function api(path, method='GET') {
+  const r = await fetch(path, { method });
+  return r.json();
+}
+
+async function poll() {
+  try {
+    st = await api('/api/status');
+    $('conn').textContent = st.cameras + ' camera' + (st.cameras === 1 ? '' : 's') + ' · connected';
+    $('conn').className = 'conn' + (st.cameras < 2 ? ' bad' : '');
+    render();
+  } catch {
+    $('conn').textContent = 'not connected'; $('conn').className = 'conn bad';
+  }
+}
+
+function render() {
+  const b = $('btn');
+  b.disabled = busy;
+  b.textContent = st.recording ? 'STOP' : 'START';
+  b.className = 'big' + (st.recording ? ' rec' : '');
+  $('timer').innerHTML = (st.recording ? '<span class="dot"></span>' : '') + hms(st.elapsed || 0);
+
+  const t = st.temp;
+  $('temp').textContent = t == null ? 'n/a' : t.toFixed(0) + '°C';
+  $('temp').className = t == null ? '' : t >= st.max_temp - 3 ? 'bad' : t >= st.warn_temp ? 'warn' : 'ok';
+
+  const p = st.power;
+  if (!p) { $('power').textContent = 'n/a'; $('power').className = ''; }
+  else if (p.undervoltage_now) { $('power').textContent = 'LOW'; $('power').className = 'bad'; }
+  else if (p.undervoltage_since_boot) { $('power').textContent = 'Dipped'; $('power').className = 'warn'; }
+  else { $('power').textContent = 'OK'; $('power').className = 'ok'; }
+
+  const mins = st.minutes_left;
+  $('disk').textContent = mins >= 60 ? Math.floor(mins/60) + 'h ' + (mins%60) + 'm' : mins + ' min';
+  $('disk').className = mins < 20 ? 'bad' : mins < 100 ? 'warn' : 'ok';
+
+  if (st.recording && st.dropped_pct) {
+    const worst = Math.max(...st.dropped_pct);
+    $('drops').textContent = st.dropped_pct.map(d => d + '%').join(' / ');
+    $('drops').className = worst > 5 ? 'bad' : worst > 1 ? 'warn' : 'ok';
+  } else { $('drops').textContent = '–'; $('drops').className = ''; }
+
+  let m = '';
+  if (st.last_stop_reason && st.last_stop_reason.startsWith('Safety')) m = '⚠ ' + st.last_stop_reason;
+  else if (st.finalising) m = 'Saving last recording…';
+  else if (st.cameras < 2) m = 'Only ' + st.cameras + ' camera found — check ribbon cables';
+  $('msg').textContent = m;
+}
+
+$('btn').onclick = async () => {
+  if (!st || busy) return;
+  if (st.recording && !confirm('Stop recording?')) return;
+  busy = true; render();
+  const r = await api(st.recording ? '/api/stop' : '/api/start', 'POST').catch(() => ({ message: 'No connection' }));
+  if (r.ok === false) $('msg').textContent = r.message;
+  busy = false;
+  await poll(); loadList();
+};
+
+function loadPreviews() {
+  if (!st) return;
+  const box = $('previews');
+  if (box.children.length !== st.cameras) {
+    box.innerHTML = '';
+    for (let i = 0; i < st.cameras; i++) box.appendChild(Object.assign(document.createElement('img'), { alt: 'Camera ' + i }));
+  }
+  [...box.children].forEach((img, i) => img.src = '/api/preview/' + i + '.jpg?t=' + Date.now());
+}
+
+async function loadList() {
+  const items = await api('/api/recordings').catch(() => []);
+  $('list').innerHTML = items.length ? '' : '<div class="rec-item"><small>No recordings yet</small></div>';
+  for (const r of items) {
+    const el = document.createElement('div');
+    el.className = 'rec-item';
+    const files = r.files.map(f => `<a href="/files/${r.name}/${f.name}">${f.name} (${f.mb} MB)</a>`).join('');
+    el.innerHTML = `<b>${r.name.replace('_', ' ')}</b> · ${hms(r.seconds)}<br>${files}
+      <small>${r.state === 'recording' ? 'recording…' : r.state === 'stopped' ? 'saving…' : r.stop_reason || ''}</small>`;
+    $('list').appendChild(el);
+  }
+}
+
+$('prevBtn').onclick = loadPreviews;
+$('listBtn').onclick = loadList;
+$('off').onclick = async () => {
+  if (!confirm('Shut down PitchCam? Recording will be stopped and saved first.')) return;
+  await api('/api/shutdown', 'POST').catch(() => {});
+  $('msg').textContent = 'Shutting down… wait until only the red light is on before unplugging.';
+};
+
+poll().then(() => { loadPreviews(); loadList(); });
+setInterval(poll, 2000);
+setInterval(loadPreviews, 5000);
+</script>
+</body>
+</html>

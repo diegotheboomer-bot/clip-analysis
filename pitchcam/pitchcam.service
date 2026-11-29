@@ -1,0 +1,15 @@
+[Unit]
+Description=PitchCam recorder
+After=network.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=/usr/bin/python3 __DIR__/server.py
+Restart=on-failure
+RestartSec=3
+# Give a running recording time to stop and save on shutdown.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
