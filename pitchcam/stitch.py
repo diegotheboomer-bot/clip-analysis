@@ -2,7 +2,7 @@
 
     python3 stitch.py left.mp4 right.mp4 -o pano.mp4
 
-1. Lines the videos up in time from their audio (or --offset).
+1. Lines the videos up in time: PitchCam's session.json if present, else the audio, or --offset.
 2. Works out how the two cameras overlap once, from one frame pair.
 3. Re-uses that same geometry for every frame (fast, no wobble), with a
    narrow blend in the middle of the overlap and a clean rectangular crop.
@@ -11,8 +11,10 @@ Needs: pip install opencv-python-headless numpy scipy, and ffmpeg.
 """
 
 import argparse
+import json
 import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -154,6 +156,12 @@ def main():
         sys.exit("Both videos must have the same resolution.")
 
     off = a.offset
+    sj = Path(a.left).parent / "session.json"  # PitchCam recordings: exact sync from sensor timestamps
+    if off is None and sj.exists():
+        ts = json.loads(sj.read_text()).get("first_frame_us")
+        if ts and len(ts) == 2:
+            off = (ts[0] - ts[1]) / 1e6
+            print(f"Sync from session.json: right video is {off:+.3f}s ahead", flush=True)
     if off is None:
         off, conf = audio_offset(a.left, a.right)
         if off is None or conf < 2:

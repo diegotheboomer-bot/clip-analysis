@@ -67,4 +67,4 @@ On a laptop (needs Python, `pip install opencv-python-headless numpy scipy`, and
 python3 stitch.py ~/recordings/<match>/cam0.mp4 ~/recordings/<match>/cam1.mp4 -o pano.mp4
 ```
 
-It lines the two videos up by their audio, works out the overlap once, and writes one wide video (`--width` sets the size, `--offset` sets the sync by hand if the audio can't be matched).
+It lines the two videos up using the camera timestamps in `session.json` (or the audio, for clips from other cameras), works out the overlap once, and writes one wide video (`--width` sets the size, `--offset` sets the sync by hand if the audio can't be matched).
