@@ -50,6 +50,9 @@ disc_t         = 2;
 brow     = 9;     // lid overhang over the camera faces: the hawk's brow (rain + glare hood over both lenses)
 beak     = 9;     // the brow comes to a point at the nose
 brow_lip = 6;     // the brow's front edge hangs down this far (a heavy brow ridge; also keeps rain off the lenses)
+louvre_z0 = 31;   // bottom of the exhaust openings on the outside
+louvre_h  = 10;   // opening height (vertical)
+louvre_d  = 9;    // louvre block depth inside the rear wall
 nape     = 9;     // lid overhang at the rear: rain hood over the exhaust slots
 
 // ── Power bank (UGREEN PB561) ───────────────────────────────────────────
@@ -145,6 +148,8 @@ module body() {
                 translate([-6, -13, 0]) cube([12, 26, 4.5]);
                 translate([-4.5, -15, -0.01]) cube([9, 30, 3]);
             }
+            // louvre block behind the exhaust channels (above the power bank, clear of the USB-C socket)
+            translate([-29, -back_d + wall - 0.5, louvre_z0 - 2]) cube([28, louvre_d + 0.5, louvre_h + wall + louvre_d + 3.5]);
             // tether loop at the rear
             translate([0, -back_d + 1, 8]) rotate([90, 0, 0])
                 difference() { cylinder(d = 14, h = 6); translate([0, 0, -1]) cylinder(d = 7, h = 8); }
@@ -174,8 +179,13 @@ module body() {
         }
         // intake: slots in the floor beside the bank, under the baffles
         for (x = [-1, 1], i = [-1, 0, 1]) translate([x * 44 + i * 3.2 - 1.25, pi_y - 11, -1]) cube([2.5, 22, floor_t + 2]);
-        // exhaust: slots high in the rear wall (warm air rises out), under the lid's nape hood
-        for (i = [0:5]) translate([-27 + i * 4.4, -back_d - 1, 36]) cube([2.6, wall + 3, 14]);
+        // exhaust louvres: channels through the rear wall + louvre block that climb 45° going inwards.
+        // Warm air rises out through them; wind-blown rain that gets in lands on a floor sloping back
+        // outwards and drains out. The lid's nape hood keeps falling rain off the openings.
+        for (i = [0:5]) hull() {
+            translate([-27 + i * 4.4, -back_d - 1, louvre_z0]) cube([2.6, 0.01, louvre_h]);
+            translate([-27 + i * 4.4, -back_d + wall + louvre_d + 0.5, louvre_z0 + wall + louvre_d + 1.5]) cube([2.6, 0.01, louvre_h]);
+        }
         // finger grooves along both sides
         for (x = [-1, 1], z = [18, 27, 36]) hull() {
             translate([x * (back_w/2 + 2.6), -70, z]) sphere(r = 3.6, $fn = 24);
