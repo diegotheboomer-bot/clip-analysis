@@ -75,7 +75,7 @@ After stitching (which also saves `pano.geometry.npz` and an empty-pitch `pano.b
 
 ```
 pip install ultralytics
-python3 pitchmap.py detect pano.mp4                        # finds and tracks people -> pano.tracks.jsonl
+python3 pitchmap.py detect pano.mp4 --model player_v2.onnx --extra-model yolo11s.pt   # finds and tracks people -> pano.tracks.jsonl
 python3 pitchmap.py kits pano.mp4 points.json              # groups everyone on the pitch by shirt colour -> pano.kits/
 python3 pitchmap.py render pano.mp4 points.json kits.json  # -> pano.map.mp4 (video + 2D pitch) and pano.positions.csv
 ```
@@ -86,3 +86,10 @@ python3 pitchmap.py render pano.mp4 points.json kits.json  # -> pano.map.mp4 (vi
 - `kits.json`: once per match, label the shirt-colour groups (Team A, Team B, keepers, referee, not a player)
   with the Kit Setup page. No kit colours are built in, so any match works.
 - Football's head counts are applied per frame: at most 10 outfield players per team, 1 keeper each, 1 referee.
+
+### Our football player model
+
+`training/train_kaggle.ipynb` trains it (SoccerTrack v2 + our own tiles + colour augmentation; a free Kaggle GPU, about 3 h).
+It finds players and keepers but ignores the referee (SoccerTrack doesn't label referees), so `--extra-model yolo11s.pt`
+adds the general model's boxes wherever ours found nothing. Scored on our answer key's last 15 s (never trained on):
+found 96% (general model alone: 92%), right team/role 99% (95%). `training/train_ball_kaggle.ipynb` trains the ball model on TeamTrack.
