@@ -466,9 +466,9 @@ def slot_tracking(rows, fps, n_frames, W):
     for r in rows:
         by_frame.setdefault(r["frame"], []).append(r)
     frames = sorted(by_frame)
-    pos = {}
+    pos, hidden_boxes = {}, {}
     for role, n_slots in SLOTS.items():
-        slots = [{"k": k, "pos": None, "vel": np.zeros(2), "last": None, "hist": []} for k in range(n_slots)]
+        slots = [{"k": k, "pos": None, "vel": np.zeros(2), "last": None, "hist": [], "boxes": []} for k in range(n_slots)]
         for f in frames:
             dets = sorted([r for r in by_frame[f] if r["role"] == role], key=lambda r: -r["conf"])
             uniq = []   # one person boxed twice -> keep the more confident box
@@ -496,7 +496,7 @@ def slot_tracking(rows, fps, n_frames, W):
                         sp = np.hypot(*v)
                         sl["vel"] = v * (MAX_SPEED / sp) if sp > MAX_SPEED else v
                         sl["pos"], sl["last"] = new, f
-                        sl["hist"].append((f, d["x"], d["y"])); d["slot"] = f"{role}_{sl["k"] + 1}"
+                        sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
                         used.add(j)
             left = [d for j, d in enumerate(uniq) if j not in used]
             # Leftover people go to a slot nobody has filled yet, else to a slot that lost its player more than a
@@ -511,7 +511,7 @@ def slot_tracking(rows, fps, n_frames, W):
                 if sl["pos"] is not None:
                     sl["vel"] = np.zeros(2)
                 sl["pos"], sl["last"] = np.array([d["x"], d["y"]]), f
-                sl["hist"].append((f, d["x"], d["y"])); d["slot"] = f"{role}_{sl["k"] + 1}"
+                sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
         for k, sl in enumerate(slots):
             if not sl["hist"]:
                 continue
@@ -526,9 +526,16 @@ def slot_tracking(rows, fps, n_frames, W):
                     X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
             gap = np.abs(span[:, None] - fr[None, :]).min(axis=1)
             sid = f"{role}_{k + 1}"
+            # Hidden player (e.g. behind a teammate): their box glides from the last sighting to the next one.
+            bf = np.array([b[0] for b in sl["boxes"]]); bb = np.array([b[1] for b in sl["boxes"]])
+            for a in range(len(bf) - 1):
+                for f in range(int(bf[a]) + 1, int(bf[a + 1])):
+                    if f - bf[a] > 2 and bf[a + 1] - f > 2 and bf[a + 1] - bf[a] <= 4 * fps:   # a real gap, up to 4 s
+                        t = (f - bf[a]) / (bf[a + 1] - bf[a])
+                        hidden_boxes.setdefault(f, []).append({"slot": sid, "role": role, "box": list(bb[a] + (bb[a + 1] - bb[a]) * t)})
             for f, x, y, g in zip(span, X, Y, gap):
                 pos.setdefault(int(f), []).append({"id": sid, "role": role, "x": float(x), "y": float(y), "est": bool(g > 3)})
-    return pos
+    return pos, hidden_boxes
 
 
 def kalman_smooth(t_s, xy, sigma, accel=3.0):
@@ -561,22 +568,37 @@ def kalman_smooth(t_s, xy, sigma, accel=3.0):
     return np.array(xs)
 
 
-BOX_COLOURS = {"team_a": (255, 255, 255), "team_b": (255, 200, 0), "keeper_a": (0, 255, 200), "keeper_b": (0, 160, 255),
-               "referee": (60, 60, 255)}  # BGR, picked to stand out on grass (kit colours can be too dark)
+BOX_COLOURS = {"team_a": (255, 255, 255), "team_b": (255, 200, 0), "keeper_a": (255, 255, 255), "keeper_b": (255, 200, 0),
+               "referee": (60, 60, 255)}  # BGR, picked to stand out on grass; keepers share their team's colour
 
 
-def draw_boxes(frame, dets, colours):
-    """Boxes on the footage: role colour + slot label for counted people, thin grey for people ignored (not players)."""
+def dashed_rect(frame, p1, p2, col, dash=5):
+    (x1, y1), (x2, y2) = p1, p2
+    for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
+        n = max(1, int(np.hypot(b[0] - a[0], b[1] - a[1]) // dash))
+        for i in range(0, n, 2):
+            s0, s1 = i / n, min(1, (i + 1) / n)
+            cv2.line(frame, (int(a[0] + (b[0] - a[0]) * s0), int(a[1] + (b[1] - a[1]) * s0)),
+                     (int(a[0] + (b[0] - a[0]) * s1), int(a[1] + (b[1] - a[1]) * s1)), col, 1, cv2.LINE_AA)
+
+
+def draw_boxes(frame, dets, colours, hidden=False):
+    """Boxes on the footage: team colour + label for counted people, thin grey for people ignored (not players),
+    dashed for hidden players whose position is estimated from their movement."""
     for r in dets:
         x1, y1, x2, y2 = [int(v) for v in r["box"]]
         if r["role"] == "none" or "slot" not in r:
             cv2.rectangle(frame, (x1, y1), (x2, y2), (140, 140, 140), 1)
             continue
         col = colours.get(r["role"], (0, 255, 255))
+        team, num = r["slot"].rsplit("_", 1)
+        tag = {"team_a": "A", "team_b": "B", "keeper_a": "GK", "keeper_b": "GK", "referee": "REF"}[team] + ("" if team.startswith(("keeper", "ref")) else num)
+        if hidden:
+            dashed_rect(frame, (x1, y1), (x2, y2), col)
+            cv2.putText(frame, tag + "?", (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
+            continue
         cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 0), 3)
         cv2.rectangle(frame, (x1, y1), (x2, y2), col, 1)
-        team, num = r["slot"].rsplit("_", 1)
-        tag = {"team_a": "A", "team_b": "B", "keeper_a": "GK A", "keeper_b": "GK B", "referee": "REF"}[team] + ("" if team.startswith(("keeper", "ref")) else num)
         cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 0), 3, cv2.LINE_AA)
         cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
 
@@ -602,7 +624,7 @@ def render(video, points_file, kits_file, scale=8, pad=24):
                 r["role"] = "none"   # the football model is unsure all along: a coach, steward or passer-by
             if r["id"] is None and piece["role"] != "referee":
                 r["role"] = "none"   # the general model only supplies the referee (our model ignores him)
-    pos = slot_tracking([r for r in rows if r["role"] != "none"], fps, n_frames, W)
+    pos, hidden_boxes = slot_tracking([r for r in rows if r["role"] != "none"], fps, n_frames, W)
     ignored = [r for r in rows if r["role"] == "none"]
     print(f"Ignored as not players: {len(ignored)} detections")
     print(f"Tracking: {sum(SLOTS.values())} fixed slots, {len({p['id'] for f in pos.values() for p in f})} in use")
@@ -619,6 +641,9 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         cs = [r["colour"] for r in rows if r["role"] == rl]
         if cs:
             colours[rl] = tuple(int(c) for c in np.median(cs, axis=0))
+    for gk, team in (("keeper_a", "team_a"), ("keeper_b", "team_b")):   # keepers shown in their team's colour
+        if team in colours:
+            colours[gk] = colours[team]
     pitch, P = draw_pitch(L, W, scale, pad)
     pw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)); ph = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     out_w = 1920
@@ -660,6 +685,7 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         if n in det_by_frame:
             shown = det_by_frame[n]
         draw_boxes(frame, shown, BOX_COLOURS)
+        draw_boxes(frame, hidden_boxes.get(n, []), BOX_COLOURS, hidden=True)
         boxes_enc.stdin.write(frame.tobytes())
         canvas = np.full((H_out, out_w, 3), 18, np.uint8)
         canvas[:top_h] = cv2.resize(frame, (out_w, top_h), interpolation=cv2.INTER_AREA)
