@@ -466,7 +466,7 @@ def slot_tracking(rows, fps, n_frames, W):
     for r in rows:
         by_frame.setdefault(r["frame"], []).append(r)
     frames = sorted(by_frame)
-    pos, hidden_boxes = {}, {}
+    all_slots = []
     for role, n_slots in SLOTS.items():
         slots = [{"k": k, "pos": None, "vel": np.zeros(2), "last": None, "hist": [], "boxes": []} for k in range(n_slots)]
         for f in frames:
@@ -475,12 +475,18 @@ def slot_tracking(rows, fps, n_frames, W):
             for d in dets:
                 if all(np.hypot(d["x"] - u["x"], d["y"] - u["y"]) > 1.0 for u in uniq):
                     uniq.append(d)
+            everyone = by_frame[f]
             active = [s for s in slots if s["pos"] is not None]
             cost = np.full((len(active), len(uniq)), 1e6)
             for i, sl in enumerate(active):
                 dt = (f - sl["last"]) / fps
-                pred = sl["pos"] + sl["vel"] * min(dt, 1.0)
+                pred = sl["pos"] + sl["vel"] * min(dt, 0.4)   # don't let old momentum carry a lost slot away
                 gate = min(1.5 + MAX_SPEED * dt, 30.0)
+                if sl.get("behind") is not None:   # hidden behind someone: they move together, and reappear next to them
+                    occ = next((e for e in everyone if e["id"] is not None and e["id"] == sl["behind"]), None)
+                    if occ is not None:
+                        pred = np.array([occ["x"], occ["y"]]) + sl["behind_off"]
+                        gate = 3.0
                 for j, d in enumerate(uniq):
                     dist = np.hypot(d["x"] - pred[0], d["y"] - pred[1])
                     if dist <= gate:
@@ -497,14 +503,28 @@ def slot_tracking(rows, fps, n_frames, W):
                         sl["vel"] = v * (MAX_SPEED / sp) if sp > MAX_SPEED else v
                         sl["pos"], sl["last"] = new, f
                         sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
+                        sl["behind"] = None
                         used.add(j)
+            # Slots that just lost their player: is someone standing in front of them in the picture?
+            for sl in active:
+                if sl["last"] != f and sl.get("behind") is None and sl["boxes"] and f - sl["boxes"][-1][0] <= 4:
+                    mb = sl["boxes"][-1][1]
+                    for e in everyone:
+                        if e["id"] is None or e["box"][3] < mb[3] - 0.15 * (mb[3] - mb[1]):
+                            continue
+                        ov = max(0, min(mb[2], e["box"][2]) - max(mb[0], e["box"][0])) / max(1e-6, mb[2] - mb[0])
+                        if ov > 0.3:
+                            sl["behind"], sl["behind_off"] = e["id"], sl["pos"] - np.array([e["x"], e["y"]])
+                            break
             left = [d for j, d in enumerate(uniq) if j not in used]
             # Leftover people go to a slot nobody has filled yet, else to a slot that lost its player more than a
             # second ago (re-found: its estimated path is redrawn smoothly between the two sightings, no jump).
             for d in left:
                 free = [s for s in slots if s["pos"] is None]
-                lost = sorted([s for s in slots if s["pos"] is not None and s["last"] != f and (f - s["last"]) / fps > 1.0],
-                              key=lambda s: np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]))
+                lost = sorted([s for s in slots if s["pos"] is not None and s["last"] != f and (f - s["last"]) / fps > 1.0
+                               and s.get("behind") is None   # someone hidden behind a player waits to reappear next to them
+                               and np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]) <= 2 + 7 * (f - s["last"]) / fps],
+                              key=lambda s: np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]))   # only someone it could have run to
                 sl = free[0] if free else (lost[0] if lost else None)
                 if sl is None:
                     continue
@@ -512,29 +532,88 @@ def slot_tracking(rows, fps, n_frames, W):
                     sl["vel"] = np.zeros(2)
                 sl["pos"], sl["last"] = np.array([d["x"], d["y"]]), f
                 sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
-        for k, sl in enumerate(slots):
-            if not sl["hist"]:
+        all_slots += [(f"{role}_{sl['k'] + 1}", role, sl) for sl in slots if sl["hist"]]
+
+    # Smooth path per slot from its sightings (holds the last spot after the end).
+    paths, boxpath = {}, {}
+    for sid, role, sl in all_slots:
+        fr = np.array([h[0] for h in sl["hist"]]); xy = np.array([h[1:] for h in sl["hist"]])
+        dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)   # camera at the near touchline: far sightings are less exact
+        state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist) if len(fr) > 1 else xy
+        span = np.arange(fr[0], n_frames)
+        paths[sid] = {"role": role, "fr": fr, "span": span,
+                      "X": np.interp(span, fr, state[:, 0]), "Y": np.interp(span, fr, state[:, 1])}
+        bf = [b[0] for b in sl["boxes"]]; bb = [np.array(b[1], float) for b in sl["boxes"]]
+        bp = {f: b for f, b in zip(bf, bb)}
+        for i in range(len(bf) - 1):   # box path between sightings (gaps up to 4 s)
+            if bf[i + 1] - bf[i] <= 4 * fps:
+                for f in range(bf[i] + 1, bf[i + 1]):
+                    t = (f - bf[i]) / (bf[i + 1] - bf[i]); bp[f] = bb[i] + (bb[i + 1] - bb[i]) * t
+        boxpath[sid] = bp
+    seen = {sid: set(int(f) for f in p["fr"]) for sid, p in paths.items()}
+
+    def at(sid, f):
+        q = paths[sid]
+        return None if f < q["span"][0] else np.array([q["X"][f - q["span"][0]], q["Y"][f - q["span"][0]]])
+
+    # A player who vanishes right next to someone is behind them: while hidden they move WITH that person
+    # (blending back to their own next sighting at the end), instead of drifting on their old momentum.
+    hidden_boxes = {}
+    for sid, q in paths.items():
+        fr = [int(f) for f in q["fr"]]
+        for i, a in enumerate(fr):
+            b = fr[i + 1] if i + 1 < len(fr) else None
+            stop = b if b is not None else n_frames
+            if stop - a <= 3:
                 continue
-            fr = np.array([h[0] for h in sl["hist"]]); xy = np.array([h[1:] for h in sl["hist"]])
-            dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)   # camera at the near touchline: far sightings are less exact
-            state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist) if len(fr) > 1 else xy
-            span = np.arange(fr[0], n_frames)
-            X = np.interp(span, fr, state[:, 0]); Y = np.interp(span, fr, state[:, 1])   # holds the last spot after the end
-            for i in range(1, len(span)):   # safety net: never faster than a sprint between frames
-                step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
-                if step > lim:
-                    X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
-            gap = np.abs(span[:, None] - fr[None, :]).min(axis=1)
-            sid = f"{role}_{k + 1}"
-            # Hidden player (e.g. behind a teammate): their box glides from the last sighting to the next one.
-            bf = np.array([b[0] for b in sl["boxes"]]); bb = np.array([b[1] for b in sl["boxes"]])
-            for a in range(len(bf) - 1):
-                for f in range(int(bf[a]) + 1, int(bf[a + 1])):
-                    if f - bf[a] > 2 and bf[a + 1] - f > 2 and bf[a + 1] - bf[a] <= 4 * fps:   # a real gap, up to 4 s
-                        t = (f - bf[a]) / (bf[a + 1] - bf[a])
-                        hidden_boxes.setdefault(f, []).append({"slot": sid, "role": role, "box": list(bb[a] + (bb[a + 1] - bb[a]) * t)})
-            for f, x, y, g in zip(span, X, Y, gap):
-                pos.setdefault(int(f), []).append({"id": sid, "role": role, "x": float(x), "y": float(y), "est": bool(g > 3)})
+            # Who is hiding them: someone standing IN FRONT (closer to the camera = lower in the picture) whose box
+            # overlaps theirs in the picture when they disappear. On the pitch that person can be metres away.
+            me, occ, best = at(sid, a), None, 0.3
+            mb = boxpath[sid].get(a)
+            for o in paths:
+                if o == sid or mb is None:
+                    continue
+                g = next((g for g in range(a, a + 5) if g in seen[o]), None)
+                ob = boxpath[o].get(g) if g is not None else None
+                if ob is None or at(o, a) is None or ob[3] < mb[3] - 0.15 * (mb[3] - mb[1]):
+                    continue
+                overlap = max(0, min(mb[2], ob[2]) - max(mb[0], ob[0])) / max(1e-6, mb[2] - mb[0])
+                if overlap > best:
+                    best, occ = overlap, o
+            gap_boxes = b is not None and b - a <= 4 * fps
+            if occ is None:
+                if gap_boxes:
+                    for f in range(a + 3, b - 2):
+                        hidden_boxes.setdefault(f, []).append({"slot": sid, "role": q["role"], "box": list(boxpath[sid][f])})
+                continue
+            gap_boxes = b is not None and b - a <= 10 * fps   # we know who hides them: estimate boxes for longer
+            off0 = me - at(occ, a)
+            boff0 = boxpath[sid][a] - boxpath[occ][a] if a in boxpath[occ] else None
+            R = max(1, min(15, (stop - a) // 2))
+            for f in range(a + 1, stop):
+                oq = at(occ, f)
+                if oq is None:
+                    break
+                decay = 1.0   # keep the same spacing: they're moving together (a duel, a challenge)
+                w = float(np.clip((f - (b - R)) / R, 0, 1)) if b is not None else 0.0
+                k = f - q["span"][0]
+                new = (1 - w) * (oq + off0 * decay) + w * np.array([q["X"][k], q["Y"][k]])
+                q["X"][k], q["Y"][k] = new
+                if gap_boxes and boff0 is not None and f in boxpath[occ] and a + 3 <= f <= b - 3:
+                    own = boxpath[sid].get(f, boxpath[sid][b])
+                    fb = (1 - w) * (boxpath[occ][f] + boff0 * decay) + w * own
+                    hidden_boxes.setdefault(f, []).append({"slot": sid, "role": q["role"], "box": list(fb)})
+
+    pos = {}
+    for sid, q in paths.items():
+        X, Y, span = q["X"], q["Y"], q["span"]
+        for i in range(1, len(span)):   # safety net: never faster than a sprint between frames
+            step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
+            if step > lim:
+                X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
+        gap = np.abs(span[:, None] - q["fr"][None, :]).min(axis=1)
+        for f, x, y, g in zip(span, X, Y, gap):
+            pos.setdefault(int(f), []).append({"id": sid, "role": q["role"], "x": float(x), "y": float(y), "est": bool(g > 3)})
     return pos, hidden_boxes
 
 
