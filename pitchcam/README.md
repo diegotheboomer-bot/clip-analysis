@@ -86,6 +86,8 @@ python3 pitchmap.py render pano.mp4 points.json kits.json  # -> pano.map.mp4 (vi
 - `kits.json`: once per match, label the shirt-colour groups (Team A, Team B, keepers, referee, not a player)
   with the Kit Setup page. No kit colours are built in, so any match works.
 - Football's head counts are applied per frame: at most 10 outfield players per team, 1 keeper each, 1 referee.
+- Name swaps: wherever two teammates meet, what each looked like before and after (hair/skin, shirt, shorts, socks) is
+  compared. Clear swaps are fixed automatically; unclear meetings are listed in `pano.review.json` for a person to check.
 
 ### Our football player model
 
