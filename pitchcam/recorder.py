@@ -1,4 +1,4 @@
-"""PitchCam recorder: two cameras, recorded together, crash-safe.
+"""Hauk Cam recorder: two cameras, recorded together, crash-safe.
 
 Each camera writes raw H.264 (cam0.h264, cam1.h264) plus a timestamp file
 (cam0_pts.txt). Raw H.264 stays playable up to the last frame written even if

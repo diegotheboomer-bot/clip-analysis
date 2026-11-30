@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hauk">
+  <rect width="64" height="64" rx="15" fill="#0d1211"/>
+  <path d="M9 52 C8 32 18 16 35 14 L45 16 L54 23 C57 27 57 32 53 37 L51 32 L45 32 L38 40 C33 47 22 52 9 52z" fill="#eef3f1"/>
+  <path d="M45 16 L54 23 C57 27 57 32 53 37 L51 32 L45 32z" fill="#ffb020"/>
+  <path d="M26 21 L45 17 L44 21 L27 25z" fill="#0d1211"/>
+  <circle cx="38" cy="26" r="4.2" fill="#0d1211"/>
+  <circle cx="38.6" cy="26" r="1.6" fill="#ffb020"/>
+  <path d="M34 28 L22 34 L23 31 Z" fill="#0d1211"/>
+</svg>

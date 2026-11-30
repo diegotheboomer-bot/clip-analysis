@@ -1,4 +1,4 @@
-# PitchCam recorder
+# Hauk Cam recorder
 
 Records both cameras at the same time and lets you control them from your phone over the Pi's own Wi-Fi.
 
@@ -18,7 +18,7 @@ Records both cameras at the same time and lets you control them from your phone 
 ## At the pitch
 
 1. Power on and wait about 1 minute.
-2. On your phone, join Wi-Fi **PitchCam**.
+2. On your phone, join Wi-Fi **HaukCam**.
 3. Open **http://10.42.0.1:8080**.
 4. Press **START**. Check that both previews look right and that dropped frames stay at 0%.
 5. Press **STOP** at the end. Then use **Shut down safely** before unplugging.
@@ -67,7 +67,7 @@ High gives the detector about 20% more detail on players and the ball. If the pa
 
 - **Encoding load:** the Pi 5 has no hardware video encoder, so both streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two High-quality streams are about 2.4× that and untested. First test: record 10 minutes at High and watch dropped frames; if they go above 0%, use Standard.
 - **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
-- **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the PitchCam hotspot when it isn't.
+- **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the HaukCam hotspot when it isn't.
 
 ## Stitching the two videos
 

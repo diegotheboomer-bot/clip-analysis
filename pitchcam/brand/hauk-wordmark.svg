@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 112" role="img" aria-label="Hauk">
+  <g transform="translate(16 6) skewX(-9)">
+    <g fill="#eef3f1">
+      <path d="M0 0h20v39h36V0h20v100H56V59H20v41H0z"/>
+      <path d="M140 0h24l44 100h-22L152 20 118 100H96z"/>
+      <path d="M220 0h20v60c0 14 8 22 22 22s22-8 22-22V0h20v61c0 25-16 41-42 41s-42-16-42-41z"/>
+      <path d="M320 0h20v44L378 0h26l-40 44 44 56h-26l-30-40-12 13v27h-20z"/>
+    </g>
+    <!-- the A's crossbar is a hawk's brow, tilted up towards the back of the head; the eye sits under it -->
+    <path d="M128 54 L175 40 L177 49 L131 63z" fill="#eef3f1"/>
+  </g>
+  <circle cx="159.5" cy="73" r="8.5" fill="#ffb020"/>
+  <circle cx="161.3" cy="73" r="3.9" fill="#07090a"/>
+</svg>

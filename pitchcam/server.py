@@ -1,4 +1,4 @@
-"""PitchCam control server. Open http://10.42.0.1:8080 on your phone (PitchCam Wi-Fi).
+"""Hauk Cam control server. Open http://10.42.0.1:8080 on your phone (HaukCam Wi-Fi).
 
 Run:  python3 server.py              (on the Pi)
       python3 server.py --simulate   (anywhere, fake cameras)
@@ -114,7 +114,7 @@ def main():
     s.from_page = not (a.quality or a.width or a.bitrate)   # explicit options win over the page's saved choice
     rec = Recorder(s, simulate=a.simulate)
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(rec))
-    print(f"PitchCam ready on port {a.port} ({rec.cam.count} camera(s){', SIMULATED' if a.simulate else ''})")
+    print(f"Hauk Cam ready on port {a.port} ({rec.cam.count} camera(s){', SIMULATED' if a.simulate else ''})")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # systemd stop -> clean stop
     try:
         srv.serve_forever()

@@ -1,7 +1,7 @@
 #!/bin/bash
-# PitchCam setup for Raspberry Pi OS (Bookworm or newer, 64-bit).
+# HaukCam setup for Raspberry Pi OS (Bookworm or newer, 64-bit).
 # Usage:  sudo ./setup.sh "YourWifiPassword"
-# Installs packages, creates the "PitchCam" Wi-Fi hotspot and starts the recorder on boot.
+# Installs packages, creates the "HaukCam" Wi-Fi hotspot and starts the recorder on boot.
 set -e
 
 PASS="$1"
@@ -15,9 +15,9 @@ echo "== Installing packages"
 apt-get update
 apt-get install -y python3-picamera2 python3-pil ffmpeg
 
-echo "== Creating Wi-Fi hotspot 'PitchCam' (phone page: http://10.42.0.1:8080)"
-nmcli connection delete PitchCam >/dev/null 2>&1 || true
-nmcli connection add type wifi ifname wlan0 con-name PitchCam ssid PitchCam autoconnect yes \
+echo "== Creating Wi-Fi hotspot 'HaukCam' (phone page: http://10.42.0.1:8080)"
+nmcli connection delete HaukCam >/dev/null 2>&1 || true
+nmcli connection add type wifi ifname wlan0 con-name HaukCam ssid HaukCam autoconnect yes \
   802-11-wireless.mode ap 802-11-wireless.band bg ipv4.method shared \
   wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn wifi-sec.pairwise ccmp wifi-sec.group ccmp \
   wifi-sec.psk "$PASS" connection.autoconnect-priority -10
