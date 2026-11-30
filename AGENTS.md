@@ -6,7 +6,7 @@ Instructions for coding agents (Codex and others) working in this repository.
 
 Two related projects:
 
-1. **Clip Analysis** (repo root: `src/`, `supabase/`, `public/`): Next.js 14 web app. A coach uploads a short football
+1. **Clip Analysis** (repo root: `src/`, `supabase/`): Next.js 14 web app. A coach uploads a short football
    clip (e.g. a goal conceded, exported from Veo) and gets an AI coaching breakdown with clickable timestamps and
    telestration drawn over the video. Full details in "Clip Analysis app" below.
 2. **Hauk Cam** (`pitchcam/` + `hardware/`): a low-cost alternative to Veo for amateur football. A Raspberry Pi 5 with
