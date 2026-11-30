@@ -451,6 +451,7 @@ def pieces_from_ids(rows, fps):
     return out
 
 
+MIN_PLAYER_CONF = 0.55  # average detector confidence below which a track is not a player (players average ~0.85)
 SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
 
 
@@ -467,7 +468,7 @@ def slot_tracking(rows, fps, n_frames, W):
     frames = sorted(by_frame)
     pos = {}
     for role, n_slots in SLOTS.items():
-        slots = [{"pos": None, "vel": np.zeros(2), "last": None, "hist": []} for _ in range(n_slots)]
+        slots = [{"k": k, "pos": None, "vel": np.zeros(2), "last": None, "hist": []} for k in range(n_slots)]
         for f in frames:
             dets = sorted([r for r in by_frame[f] if r["role"] == role], key=lambda r: -r["conf"])
             uniq = []   # one person boxed twice -> keep the more confident box
@@ -495,7 +496,7 @@ def slot_tracking(rows, fps, n_frames, W):
                         sp = np.hypot(*v)
                         sl["vel"] = v * (MAX_SPEED / sp) if sp > MAX_SPEED else v
                         sl["pos"], sl["last"] = new, f
-                        sl["hist"].append((f, d["x"], d["y"]))
+                        sl["hist"].append((f, d["x"], d["y"])); d["slot"] = f"{role}_{sl["k"] + 1}"
                         used.add(j)
             left = [d for j, d in enumerate(uniq) if j not in used]
             # Leftover people go to a slot nobody has filled yet, else to a slot that lost its player more than a
@@ -510,7 +511,7 @@ def slot_tracking(rows, fps, n_frames, W):
                 if sl["pos"] is not None:
                     sl["vel"] = np.zeros(2)
                 sl["pos"], sl["last"] = np.array([d["x"], d["y"]]), f
-                sl["hist"].append((f, d["x"], d["y"]))
+                sl["hist"].append((f, d["x"], d["y"])); d["slot"] = f"{role}_{sl["k"] + 1}"
         for k, sl in enumerate(slots):
             if not sl["hist"]:
                 continue
@@ -560,6 +561,26 @@ def kalman_smooth(t_s, xy, sigma, accel=3.0):
     return np.array(xs)
 
 
+BOX_COLOURS = {"team_a": (255, 255, 255), "team_b": (255, 200, 0), "keeper_a": (0, 255, 200), "keeper_b": (0, 160, 255),
+               "referee": (60, 60, 255)}  # BGR, picked to stand out on grass (kit colours can be too dark)
+
+
+def draw_boxes(frame, dets, colours):
+    """Boxes on the footage: role colour + slot label for counted people, thin grey for people ignored (not players)."""
+    for r in dets:
+        x1, y1, x2, y2 = [int(v) for v in r["box"]]
+        if r["role"] == "none" or "slot" not in r:
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (140, 140, 140), 1)
+            continue
+        col = colours.get(r["role"], (0, 255, 255))
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 0), 3)
+        cv2.rectangle(frame, (x1, y1), (x2, y2), col, 1)
+        team, num = r["slot"].rsplit("_", 1)
+        tag = {"team_a": "A", "team_b": "B", "keeper_a": "GK A", "keeper_b": "GK B", "referee": "REF"}[team] + ("" if team.startswith(("keeper", "ref")) else num)
+        cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
+
+
 def render(video, points_file, kits_file, scale=8, pad=24):
     base, background, L, W, rows = load_setup(video, points_file)
     labels = json.loads(Path(kits_file).read_text())["groups"]
@@ -574,9 +595,16 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     with_id = [r for r in rows if r["id"] is not None]
     no_id = [r for r in rows if r["id"] is None]
     for piece in (pieces_from_ids(with_id, fps) if with_id else []) + (follow(no_id, fps) if no_id else []):
+        mean_conf = float(np.mean([r["conf"] for r in piece["pts"]]))
         for r in piece["pts"]:
             r["role"] = piece["role"]
-    pos = slot_tracking(rows, fps, n_frames, W)
+            if r["id"] is not None and mean_conf < MIN_PLAYER_CONF:
+                r["role"] = "none"   # the football model is unsure all along: a coach, steward or passer-by
+            if r["id"] is None and piece["role"] != "referee":
+                r["role"] = "none"   # the general model only supplies the referee (our model ignores him)
+    pos = slot_tracking([r for r in rows if r["role"] != "none"], fps, n_frames, W)
+    ignored = [r for r in rows if r["role"] == "none"]
+    print(f"Ignored as not players: {len(ignored)} detections")
     print(f"Tracking: {sum(SLOTS.values())} fixed slots, {len({p['id'] for f in pos.values() for p in f})} in use")
     with open(f"{base}.positions.csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -601,6 +629,12 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{H_out}",
                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{base}.map.mp4"], stdin=subprocess.PIPE)
+    det_by_frame, shown = {}, []
+    for r in rows:
+        det_by_frame.setdefault(r["frame"], []).append(r)
+    boxes_enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{pw}x{ph}", "-r", str(fps), "-i", "-",
+                                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                                  f"{base}.boxes.mp4"], stdin=subprocess.PIPE)
     trail, n = {}, 0
     while True:
         ok, frame = cap.read()
@@ -623,6 +657,10 @@ def render(video, points_file, kits_file, scale=8, pad=24):
                 cv2.circle(m, P(r["x"], r["y"]), 9, (0, 0, 0), 1, cv2.LINE_AA)
             if r["role"] == "referee":
                 cv2.circle(m, P(r["x"], r["y"]), 13, (255, 255, 255), 1, cv2.LINE_AA)
+        if n in det_by_frame:
+            shown = det_by_frame[n]
+        draw_boxes(frame, shown, BOX_COLOURS)
+        boxes_enc.stdin.write(frame.tobytes())
         canvas = np.full((H_out, out_w, 3), 18, np.uint8)
         canvas[:top_h] = cv2.resize(frame, (out_w, top_h), interpolation=cv2.INTER_AREA)
         x0 = (out_w - map_w) // 2
@@ -636,6 +674,8 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         n += 1
     enc.stdin.close()
     enc.wait()
+    boxes_enc.stdin.close()
+    boxes_enc.wait()
     allp = [p for f in pos.values() for p in f]
     counts = {ROLE_NAMES[k]: round(v / max(1, n), 1) for k, v in sorted(Counter(p["role"] for p in allp).items())}
     print(f"Saved {base}.map.mp4 and {base}.positions.csv | average per frame: {counts}")
