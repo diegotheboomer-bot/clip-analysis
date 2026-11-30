@@ -679,6 +679,8 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("detect"); d.add_argument("video"); d.add_argument("--every", type=int, default=2, help="detect on every Nth frame")
+    d.add_argument("--model", default="yolo11s.pt", help="player detector (.onnx football model or YOLO .pt)")
+    d.add_argument("--extra-model", help="second detector filling gaps, e.g. yolo11s.pt for the referee")
     k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
     r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits")
     sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
