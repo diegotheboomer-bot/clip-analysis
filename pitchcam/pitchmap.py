@@ -534,91 +534,114 @@ def slot_tracking(rows, fps, n_frames, W):
                 sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
         all_slots += [(f"{role}_{sl['k'] + 1}", role, sl) for sl in slots if sl["hist"]]
 
-    # Smooth path per slot from its sightings (holds the last spot after the end).
-    paths, boxpath = {}, {}
+    # Straight-line paths from the sightings: only used to work out who is hiding whom.
+    lin = {}
     for sid, role, sl in all_slots:
-        fr = np.array([h[0] for h in sl["hist"]]); xy = np.array([h[1:] for h in sl["hist"]])
-        dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)   # camera at the near touchline: far sightings are less exact
-        state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist) if len(fr) > 1 else xy
-        span = np.arange(fr[0], n_frames)
-        paths[sid] = {"role": role, "fr": fr, "span": span,
-                      "X": np.interp(span, fr, state[:, 0]), "Y": np.interp(span, fr, state[:, 1])}
-        bf = [b[0] for b in sl["boxes"]]; bb = [np.array(b[1], float) for b in sl["boxes"]]
-        bp = {f: b for f, b in zip(bf, bb)}
-        for i in range(len(bf) - 1):   # box path between sightings (gaps up to 4 s)
-            if bf[i + 1] - bf[i] <= 4 * fps:
-                for f in range(bf[i] + 1, bf[i + 1]):
-                    t = (f - bf[i]) / (bf[i + 1] - bf[i]); bp[f] = bb[i] + (bb[i + 1] - bb[i]) * t
-        boxpath[sid] = bp
-    seen = {sid: set(int(f) for f in p["fr"]) for sid, p in paths.items()}
+        bf = np.array([b[0] for b in sl["boxes"]]); bb = np.array([b[1] for b in sl["boxes"]], float)
+        lin[sid] = {"role": role, "fr": np.array([h[0] for h in sl["hist"]]), "xy": np.array([h[1:] for h in sl["hist"]], float),
+                    "bf": bf, "bb": bb}
+    seen = {sid: set(int(f) for f in q["fr"]) for sid, q in lin.items()}
 
     def at(sid, f):
-        q = paths[sid]
-        return None if f < q["span"][0] else np.array([q["X"][f - q["span"][0]], q["Y"][f - q["span"][0]]])
+        q = lin[sid]
+        if f < q["fr"][0]:
+            return None
+        return np.array([np.interp(f, q["fr"], q["xy"][:, 0]), np.interp(f, q["fr"], q["xy"][:, 1])])
 
-    # A player who vanishes right next to someone is behind them: while hidden they move WITH that person
-    # (blending back to their own next sighting at the end), instead of drifting on their old momentum.
-    hidden_boxes = {}
-    for sid, q in paths.items():
+    def box_at(sid, f):
+        q = lin[sid]
+        if f < q["bf"][0] or f > q["bf"][-1]:
+            return None
+        return np.array([np.interp(f, q["bf"], q["bb"][:, c]) for c in range(4)])
+
+    # Gaps where someone stands in front of the player (overlapping in the picture, lower = closer to the camera):
+    # while hidden, "moving with that person" is a soft hint for where they are.
+    hints = {sid: {} for sid in lin}
+    for sid, q in lin.items():
         fr = [int(f) for f in q["fr"]]
         for i, a in enumerate(fr):
             b = fr[i + 1] if i + 1 < len(fr) else None
             stop = b if b is not None else n_frames
             if stop - a <= 3:
                 continue
-            # Who is hiding them: someone standing IN FRONT (closer to the camera = lower in the picture) whose box
-            # overlaps theirs in the picture when they disappear. On the pitch that person can be metres away.
-            me, occ, best = at(sid, a), None, 0.3
-            mb = boxpath[sid].get(a)
-            for o in paths:
+            mb, occ, best = box_at(sid, a), None, 0.3
+            for o in lin:
                 if o == sid or mb is None:
                     continue
                 g = next((g for g in range(a, a + 5) if g in seen[o]), None)
-                ob = boxpath[o].get(g) if g is not None else None
+                ob = box_at(o, g) if g is not None else None
                 if ob is None or at(o, a) is None or ob[3] < mb[3] - 0.15 * (mb[3] - mb[1]):
                     continue
                 overlap = max(0, min(mb[2], ob[2]) - max(mb[0], ob[0])) / max(1e-6, mb[2] - mb[0])
                 if overlap > best:
                     best, occ = overlap, o
-            gap_boxes = b is not None and b - a <= 4 * fps
             if occ is None:
-                if gap_boxes:
-                    for f in range(a + 3, b - 2):
-                        hidden_boxes.setdefault(f, []).append({"slot": sid, "role": q["role"], "box": list(boxpath[sid][f])})
                 continue
-            gap_boxes = b is not None and b - a <= 10 * fps   # we know who hides them: estimate boxes for longer
-            off0 = me - at(occ, a)
-            boff0 = boxpath[sid][a] - boxpath[occ][a] if a in boxpath[occ] else None
-            R = max(1, min(15, (stop - a) // 2))
+            off0, boff0 = at(sid, a) - at(occ, a), (mb - box_at(occ, a)) if box_at(occ, a) is not None else None
             for f in range(a + 1, stop):
-                oq = at(occ, f)
-                if oq is None:
+                op, ob = at(occ, f), box_at(occ, f)
+                if op is None:
                     break
-                decay = 1.0   # keep the same spacing: they're moving together (a duel, a challenge)
-                w = float(np.clip((f - (b - R)) / R, 0, 1)) if b is not None else 0.0
-                k = f - q["span"][0]
-                new = (1 - w) * (oq + off0 * decay) + w * np.array([q["X"][k], q["Y"][k]])
-                q["X"][k], q["Y"][k] = new
-                if gap_boxes and boff0 is not None and f in boxpath[occ] and a + 3 <= f <= b - 3:
-                    own = boxpath[sid].get(f, boxpath[sid][b])
-                    fb = (1 - w) * (boxpath[occ][f] + boff0 * decay) + w * own
-                    hidden_boxes.setdefault(f, []).append({"slot": sid, "role": q["role"], "box": list(fb)})
+                hints[sid][f] = (op + off0, ob + boff0 if (ob is not None and boff0 is not None) else None)
 
-    pos = {}
-    for sid, q in paths.items():
-        X, Y, span = q["X"], q["Y"], q["span"]
+    # Smooth every frame: real sightings are trusted, the "moving with" hint only loosely (1.5 m), and stretches with
+    # neither are bridged by momentum. The smoother runs forwards and backwards, so when a player comes out somewhere
+    # other than expected, the whole hidden stretch is re-planned from their speed going in and coming out.
+    pos, hidden_boxes = {}, {}
+    for sid, q in lin.items():
+        role, fr = q["role"], q["fr"]
+        last = int(fr[-1])
+        end = max([last] + [f for f in hints[sid] if f > last])   # hidden at the end: keep following the hint
+        frames = np.arange(int(fr[0]), end + 1)
+        obs = np.full((len(frames), 2), np.nan); sig = np.full(len(frames), 1.5)
+        for f, h in hints[sid].items():
+            if fr[0] <= f <= end:
+                obs[f - fr[0]] = h[0]
+        for f, (x, y) in zip(fr, q["xy"]):
+            obs[int(f) - fr[0]] = (x, y); sig[int(f) - fr[0]] = 0.25 + 0.02 * np.hypot(x, y + W / 2 + 5)
+        state = kalman_smooth(frames / fps, obs, sig) if len(frames) > 1 else obs
+        span = np.arange(int(fr[0]), n_frames)
+        X = np.full(len(span), state[-1, 0]); Y = np.full(len(span), state[-1, 1])   # holds the last spot after the end
+        X[:len(frames)], Y[:len(frames)] = state[:, 0], state[:, 1]
         for i in range(1, len(span)):   # safety net: never faster than a sprint between frames
             step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
             if step > lim:
                 X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
-        gap = np.abs(span[:, None] - q["fr"][None, :]).min(axis=1)
+        gap = np.abs(span[:, None] - fr[None, :]).min(axis=1)
         for f, x, y, g in zip(span, X, Y, gap):
-            pos.setdefault(int(f), []).append({"id": sid, "role": q["role"], "x": float(x), "y": float(y), "est": bool(g > 3)})
+            pos.setdefault(int(f), []).append({"id": sid, "role": role, "x": float(x), "y": float(y), "est": bool(g > 3)})
+
+        # Dashed boxes for hidden moments, smoothed the same way in the picture (centre), size interpolated.
+        bf, bb = q["bf"], q["bb"]
+        bend = max([int(bf[-1])] + [f for f, h in hints[sid].items() if h[1] is not None and f > bf[-1]])
+        bframes = np.arange(int(bf[0]), bend + 1)
+        h_px = float(np.median(bb[:, 3] - bb[:, 1]))
+        cobs = np.full((len(bframes), 2), np.nan); csig = np.full(len(bframes), 0.5 * h_px)
+        for f, h in hints[sid].items():
+            if h[1] is not None and bf[0] <= f <= bend:
+                cobs[f - bf[0]] = ((h[1][0] + h[1][2]) / 2, (h[1][1] + h[1][3]) / 2)
+        for f, bx in zip(bf, bb):
+            cobs[int(f) - bf[0]] = ((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2); csig[int(f) - bf[0]] = 0.05 * h_px
+        cen = kalman_smooth(bframes / fps, cobs, csig, accel=3.0 * h_px / 1.8) if len(bframes) > 1 else cobs
+        bw = np.interp(bframes, bf, bb[:, 2] - bb[:, 0]); bh = np.interp(bframes, bf, bb[:, 3] - bb[:, 1])
+        bgap = np.abs(bframes[:, None] - bf[None, :]).min(axis=1)
+        nxt = np.searchsorted(bf, bframes); prv = np.clip(nxt - 1, 0, len(bf) - 1)
+        for i, f in enumerate(bframes):
+            if bgap[i] <= 2:
+                continue
+            gap_len = (bf[nxt[i]] - bf[prv[i]]) if nxt[i] < len(bf) else (bend - bf[prv[i]])
+            if gap_len > (10 if f in hints[sid] else 4) * fps:   # don't guess boxes for too long
+                continue
+            cx, cy = cen[i][:2]
+            hidden_boxes.setdefault(int(f), []).append({"slot": sid, "role": role,
+                                                        "box": [cx - bw[i] / 2, cy - bh[i] / 2, cx + bw[i] / 2, cy + bh[i] / 2]})
     return pos, hidden_boxes
 
 
 def kalman_smooth(t_s, xy, sigma, accel=3.0):
     """Constant-velocity Kalman filter run forwards, then backwards (Rauch-Tung-Striebel smoother).
+    Rows of xy that are NaN have no sighting: the forward pass carries momentum through them and the backward pass
+    re-plans that stretch once it knows where the player came out, so the whole gap bends to fit both ends.
     sigma = how far each sighting may be off (metres): far-away sightings are trusted less.
     accel = how sharply a player can change speed (m/s^2)."""
     n = len(t_s)
@@ -635,9 +658,10 @@ def kalman_smooth(t_s, xy, sigma, accel=3.0):
             dt = t_s[i] - t_s[i - 1]
             x = F(dt) @ x; P = F(dt) @ P @ F(dt).T + Q(dt)
         xp_s.append(x.copy()); Pp_s.append(P.copy())
-        R = np.eye(2) * sigma[i] ** 2
-        K = P @ Hm.T @ np.linalg.inv(Hm @ P @ Hm.T + R)
-        x = x + K @ (xy[i] - Hm @ x); P = (np.eye(4) - K @ Hm) @ P
+        if not np.isnan(xy[i]).any():   # no sighting this frame: keep the prediction (momentum)
+            R = np.eye(2) * sigma[i] ** 2
+            K = P @ Hm.T @ np.linalg.inv(Hm @ P @ Hm.T + R)
+            x = x + K @ (xy[i] - Hm @ x); P = (np.eye(4) - K @ Hm) @ P
         xs.append(x.copy()); Ps.append(P.copy())
     for i in range(n - 2, -1, -1):  # backwards pass uses the future too
         dt = t_s[i + 1] - t_s[i]
