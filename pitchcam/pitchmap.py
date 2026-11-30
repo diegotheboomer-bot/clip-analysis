@@ -26,12 +26,19 @@ BOX_DEPTH, BOX_HALF, SPOT = 16.5, 20.16, 11.0  # fixed penalty-area sizes (metre
 
 # ---------- detect ----------
 
-def detect(video, every=2, model_name="yolo11s.pt"):
+def detect(video, every=2, model_name="yolo11s.pt", extra_model=None):
     """Find people in every Nth frame, with BoT-SORT track IDs.
-    (Tiled detection was tried: +0.6% people found but twice the false detections, so it was dropped.)"""
+
+    model_name: the player detector (a trained football model in ONNX format, or the general YOLO model).
+    extra_model: optional second detector (e.g. the general model) whose boxes are added where the main one found
+    nothing - the football model ignores referees, so this keeps the referee. Extra boxes get no track ID and are
+    linked on the pitch instead. (Tiled detection was tried and dropped: +0.6% found, twice the false detections.)"""
     from ultralytics import YOLO
 
-    model = YOLO(model_name)
+    onnx = model_name.endswith(".onnx")
+    model = YOLO(model_name, task="detect")
+    extra = YOLO(extra_model) if extra_model else None
+    tracker = str(Path(__file__).with_name("botsort_pitch.yaml" if not onnx else "botsort_pitch_noreid.yaml"))
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     out_path = Path(video).with_suffix(".tracks.jsonl")
@@ -43,17 +50,29 @@ def detect(video, every=2, model_name="yolo11s.pt"):
                 break
             if n % every == 0:
                 people = []
-                r = model.track(frame, imgsz=frame.shape[1] // 32 * 32, classes=[0], conf=0.1, persist=True,
-                                tracker=str(Path(__file__).with_name("botsort_pitch.yaml")), verbose=False)[0]
+                kw = {} if onnx else {"classes": [0]}
+                r = model.track(frame, imgsz=frame.shape[1] // 32 * 32, conf=0.1, persist=True, tracker=tracker, verbose=False, **kw)[0]
+                boxes = []
                 if r.boxes is not None and len(r.boxes):
                     ids = r.boxes.id.int().tolist() if r.boxes.id is not None else [None] * len(r.boxes)
                     for box, conf, tid in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), ids):
-                        people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3)})
+                        people.append({"id": tid, "box": [round(v, 1) for v in box], "conf": round(conf, 3)}); boxes.append(box)
+                if extra is not None:
+                    e = extra.predict(frame, imgsz=frame.shape[1] // 32 * 32, classes=[0], conf=0.2, verbose=False)[0]
+                    for box, conf in zip(e.boxes.xyxy.tolist(), e.boxes.conf.tolist()):
+                        if all(iou(box, b) < 0.3 for b in boxes):
+                            people.append({"id": None, "box": [round(v, 1) for v in box], "conf": round(conf, 3), "extra": True})
                 out.write(json.dumps({"frame": n, "t": round(n / fps, 3), "people": people}) + "\n")
                 if n % (every * 50) == 0:
                     print(f"  frame {n}: {len(people)} people", flush=True)
             n += 1
     print("Saved", out_path)
+
+
+def iou(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter + 1e-9)
 
 
 # ---------- calibration: panorama pixel -> pitch metres ----------
@@ -545,8 +564,9 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    with_ids = np.mean([r["id"] is not None for r in rows]) > 0.9
-    pieces = pieces_from_ids(rows, fps) if with_ids else follow(rows, fps)
+    with_id = [r for r in rows if r["id"] is not None]
+    no_id = [r for r in rows if r["id"] is None]   # extra-model boxes (e.g. the referee) are linked on the pitch
+    pieces = (pieces_from_ids(with_id, fps) if with_id else []) + (follow(no_id, fps) if no_id else [])
     players = connect(pieces, fps)
     pos, n_tracks = finish(players, fps, n_frames, W)
     print(f"Tracking: {len(pieces)} pieces joined into {len(players)} tracks, {n_tracks} kept after head counts")
@@ -664,7 +684,7 @@ def main():
     sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
     a = ap.parse_args()
     if a.cmd == "detect":
-        detect(a.video, a.every)
+        detect(a.video, a.every, a.model, a.extra_model)
     elif a.cmd == "kits":
         kits(a.video, a.points, a.groups)
     elif a.cmd == "score":
