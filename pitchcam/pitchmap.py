@@ -451,42 +451,83 @@ def pieces_from_ids(rows, fps):
     return out
 
 
-def connect(tracks, fps, max_gap=5.0):
-    """Join pieces of the same player across missed stretches: same role, the next piece starts after the
-    previous ends, and the distance is runnable in the gap. Cheapest joins first."""
-    def endpoint(t, at_end):
-        pts = t["pts"][-4:] if at_end else t["pts"][:4]
-        return np.mean([[p["x"], p["y"]] for p in pts], axis=0)
-    cands = []
-    for i, a in enumerate(tracks):
-        for j, b in enumerate(tracks):
-            if i == j or a["role"] != b["role"]:
+SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
+
+
+def slot_tracking(rows, fps, n_frames, W):
+    """Fixed head count tracking: each role gets exactly its number of slots (10 outfield per team, a keeper each,
+    one referee). Every detection frame, detections are matched to slots by predicted position (Hungarian
+    algorithm); a slot can only take a detection it could physically have run to. A slot nobody matches keeps
+    going (estimated) instead of disappearing, so dots never vanish, multiply or teleport."""
+    from scipy.optimize import linear_sum_assignment
+
+    by_frame = {}
+    for r in rows:
+        by_frame.setdefault(r["frame"], []).append(r)
+    frames = sorted(by_frame)
+    pos = {}
+    for role, n_slots in SLOTS.items():
+        slots = [{"pos": None, "vel": np.zeros(2), "last": None, "hist": []} for _ in range(n_slots)]
+        for f in frames:
+            dets = sorted([r for r in by_frame[f] if r["role"] == role], key=lambda r: -r["conf"])
+            uniq = []   # one person boxed twice -> keep the more confident box
+            for d in dets:
+                if all(np.hypot(d["x"] - u["x"], d["y"] - u["y"]) > 1.0 for u in uniq):
+                    uniq.append(d)
+            active = [s for s in slots if s["pos"] is not None]
+            cost = np.full((len(active), len(uniq)), 1e6)
+            for i, sl in enumerate(active):
+                dt = (f - sl["last"]) / fps
+                pred = sl["pos"] + sl["vel"] * min(dt, 1.0)
+                gate = min(1.5 + MAX_SPEED * dt, 30.0)
+                for j, d in enumerate(uniq):
+                    dist = np.hypot(d["x"] - pred[0], d["y"] - pred[1])
+                    if dist <= gate:
+                        cost[i, j] = dist
+            used = set()
+            if active and uniq:
+                for i, j in zip(*linear_sum_assignment(cost)):
+                    if cost[i, j] < 1e6:
+                        sl, d = active[i], uniq[j]
+                        dt = (f - sl["last"]) / fps
+                        new = np.array([d["x"], d["y"]])
+                        v = 0.5 * sl["vel"] + 0.5 * (new - sl["pos"]) / dt
+                        sp = np.hypot(*v)
+                        sl["vel"] = v * (MAX_SPEED / sp) if sp > MAX_SPEED else v
+                        sl["pos"], sl["last"] = new, f
+                        sl["hist"].append((f, d["x"], d["y"]))
+                        used.add(j)
+            left = [d for j, d in enumerate(uniq) if j not in used]
+            # Leftover people go to a slot nobody has filled yet, else to a slot that lost its player more than a
+            # second ago (re-found: its estimated path is redrawn smoothly between the two sightings, no jump).
+            for d in left:
+                free = [s for s in slots if s["pos"] is None]
+                lost = sorted([s for s in slots if s["pos"] is not None and s["last"] != f and (f - s["last"]) / fps > 1.0],
+                              key=lambda s: np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]))
+                sl = free[0] if free else (lost[0] if lost else None)
+                if sl is None:
+                    continue
+                if sl["pos"] is not None:
+                    sl["vel"] = np.zeros(2)
+                sl["pos"], sl["last"] = np.array([d["x"], d["y"]]), f
+                sl["hist"].append((f, d["x"], d["y"]))
+        for k, sl in enumerate(slots):
+            if not sl["hist"]:
                 continue
-            gap = (b["start"] - a["end"]) / fps
-            if 0 < gap <= max_gap:
-                dist = np.linalg.norm(endpoint(b, False) - endpoint(a, True))
-                reach = 2.0 + 0.8 * MAX_SPEED * gap  # nobody sprints flat out through a whole gap
-                if dist <= reach:
-                    cands.append((dist / reach + 0.1 * gap, i, j))
-    nxt, prv = {}, {}
-    for _, i, j in sorted(cands):
-        if i not in nxt and j not in prv:
-            k = i  # refuse joins that would make a loop
-            while k in prv:
-                k = prv[k]
-            if k == j:
-                continue
-            nxt[i], prv[j] = j, i
-    joined = []
-    for i in range(len(tracks)):
-        if i in prv:
-            continue
-        chain, k = [i], i
-        while k in nxt:
-            k = nxt[k]; chain.append(k)
-        pts = [p for c in chain for p in tracks[c]["pts"]]
-        joined.append({"pts": pts, "role": tracks[i]["role"], "start": pts[0]["frame"], "end": pts[-1]["frame"], "pieces": len(chain)})
-    return joined
+            fr = np.array([h[0] for h in sl["hist"]]); xy = np.array([h[1:] for h in sl["hist"]])
+            dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)   # camera at the near touchline: far sightings are less exact
+            state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist) if len(fr) > 1 else xy
+            span = np.arange(fr[0], n_frames)
+            X = np.interp(span, fr, state[:, 0]); Y = np.interp(span, fr, state[:, 1])   # holds the last spot after the end
+            for i in range(1, len(span)):   # safety net: never faster than a sprint between frames
+                step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
+                if step > lim:
+                    X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
+            gap = np.abs(span[:, None] - fr[None, :]).min(axis=1)
+            sid = f"{role}_{k + 1}"
+            for f, x, y, g in zip(span, X, Y, gap):
+                pos.setdefault(int(f), []).append({"id": sid, "role": role, "x": float(x), "y": float(y), "est": bool(g > 3)})
+    return pos
 
 
 def kalman_smooth(t_s, xy, sigma, accel=3.0):
@@ -519,42 +560,6 @@ def kalman_smooth(t_s, xy, sigma, accel=3.0):
     return np.array(xs)
 
 
-def finish(tracks, fps, n_frames, W, min_len=0.4):
-    """Drop blips, smooth physically, fill every frame between sightings, then per frame: real sightings first,
-    estimated positions only where they don't land on a real one, and football's head counts per role."""
-    tracks = [t for t in tracks if (t["end"] - t["start"]) / fps >= min_len or t.get("pieces", 1) > 1]
-    cands = {}  # frame -> list of candidate dots
-    for tid, t in enumerate(tracks):
-        fr = np.array([p["frame"] for p in t["pts"]])
-        xy = np.array([[p["x"], p["y"]] for p in t["pts"]])
-        # The camera stands at the near touchline: error grows with distance from it.
-        dist = np.hypot(xy[:, 0], xy[:, 1] + W / 2 + 5)
-        state = kalman_smooth(fr / fps, xy, 0.25 + 0.02 * dist)
-        frames = np.arange(fr[0], fr[-1] + 1)
-        X = np.interp(frames, fr, state[:, 0]); Y = np.interp(frames, fr, state[:, 1])
-        for i in range(1, len(frames)):  # last safety net: never faster than a sprint between frames
-            step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
-            if step > lim:
-                X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
-        nearest = np.abs(frames[:, None] - fr[None, :]).min(axis=1)  # frames to the nearest real sighting
-        for f, x, y, gap in zip(frames, X, Y, nearest):
-            cands.setdefault(int(f), []).append({"id": tid, "role": t["role"], "x": float(x), "y": float(y),
-                                                 "est": bool(gap > 3), "len": len(t["pts"])})
-    pos, used = {}, set()
-    for f, cs in cands.items():
-        cs.sort(key=lambda c: (c["est"], -c["len"]))  # real sightings first, then longer tracks
-        kept = []
-        for c in cs:
-            same = [k for k in kept if k["role"] == c["role"]]
-            if c["est"] and any(np.hypot(c["x"] - k["x"], c["y"] - k["y"]) < 1.5 for k in kept):
-                continue  # an estimate landing on someone already seen: the same person
-            if len(same) >= MAX_PER_FRAME[c["role"]]:
-                continue  # head count full for this role
-            kept.append(c); used.add(c["id"])
-        pos[f] = kept
-    return pos, len(used)
-
-
 def render(video, points_file, kits_file, scale=8, pad=24):
     base, background, L, W, rows = load_setup(video, points_file)
     labels = json.loads(Path(kits_file).read_text())["groups"]
@@ -564,12 +569,15 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    # Short-term identity (tracker IDs, or pitch-space linking for ID-less boxes) only to steady each detection's
+    # role: a piece votes on its role, so one odd shirt reading can't flip a player to the other team.
     with_id = [r for r in rows if r["id"] is not None]
-    no_id = [r for r in rows if r["id"] is None]   # extra-model boxes (e.g. the referee) are linked on the pitch
-    pieces = (pieces_from_ids(with_id, fps) if with_id else []) + (follow(no_id, fps) if no_id else [])
-    players = connect(pieces, fps)
-    pos, n_tracks = finish(players, fps, n_frames, W)
-    print(f"Tracking: {len(pieces)} pieces joined into {len(players)} tracks, {n_tracks} kept after head counts")
+    no_id = [r for r in rows if r["id"] is None]
+    for piece in (pieces_from_ids(with_id, fps) if with_id else []) + (follow(no_id, fps) if no_id else []):
+        for r in piece["pts"]:
+            r["role"] = piece["role"]
+    pos = slot_tracking(rows, fps, n_frames, W)
+    print(f"Tracking: {sum(SLOTS.values())} fixed slots, {len({p['id'] for f in pos.values() for p in f})} in use")
     with open(f"{base}.positions.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["frame", "time_s", "track_id", "role", "x_m", "y_m", "estimated"])

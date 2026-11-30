@@ -120,7 +120,7 @@ td.short { color: var(--faint); }
 
     <section class="glass right" id="right"></section>
   </div>
-  <p class="glass note">Team A defends the bottom goal. Rows are player <b>tracks</b>, not named players yet: someone hidden for a while can come back as a new track, so short tracks (greyed, under 10 s) may be the same person. Positions are a rough guess from where each player spends time. Possession, passing, shooting and defending need ball tracking, which is in training. Data from a 29-second test clip.</p>
+  <p class="glass note">Team A defends the bottom goal. Rows are player <b>slots</b>, not named players yet: each team has 10 outfield slots and a keeper, and when two players cross a slot can swap to the other player. Positions are a rough guess from where each player spends time. Possession, passing, shooting and defending need ball tracking, which is in training. Data from a 29-second test clip.</p>
 </div>
 
 <script>
@@ -239,7 +239,7 @@ function pickDefault(t) { return teamPlayers(t).filter(p => !isGK(p)).sort((a, b
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-team]"), r = e.target.closest("tr[data-id]");
   if (t) { S.team = t.dataset.team; S.player = pickDefault(S.team); render(); }
-  if (r) { S.player = +r.dataset.id; render(); }
+  if (r) { S.player = r.dataset.id; render(); }
 });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && render(), 120); });
 fetch("data.json").then(r => r.json()).then(d => { D = d; S.player = pickDefault(S.team); render(); });

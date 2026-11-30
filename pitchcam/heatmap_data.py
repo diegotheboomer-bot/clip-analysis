@@ -24,7 +24,7 @@ def main():
     rows = list(csv.DictReader(open(a.positions)))
     tracks = collections.defaultdict(list)
     for r in rows:
-        tracks[int(r["track_id"])].append((int(r["frame"]), float(r["x_m"]), float(r["y_m"]), int(r["estimated"]), ROLE[r["role"]]))
+        tracks[r["track_id"]].append((int(r["frame"]), float(r["x_m"]), float(r["y_m"]), int(r["estimated"]), ROLE[r["role"]]))
     players = []
     for tid, v in tracks.items():
         v.sort()
