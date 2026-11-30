@@ -233,7 +233,7 @@ function render() {
   renderSquad(); renderCard(p); renderRight(p);
   $("capKit").style.background = D.teams[teamOf(p.role)].kit;
   $("capText").textContent = `Track ${p.label} heatmap`;
-  drawPitch(); drawHeat(p); drawMarks(p);
+  drawPitch(); drawHeat(p);
 }
 function pickDefault(t) { return teamPlayers(t).filter(p => !isGK(p)).sort((a, b) => b.distance - a.distance)[0].id; }
 document.addEventListener("click", e => {
