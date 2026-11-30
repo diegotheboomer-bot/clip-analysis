@@ -39,7 +39,8 @@ A low-cost alternative to Veo for amateur football: two wide-angle cameras on a 
 | General COCO model + piece tracking | 92% | 16 | 95% |
 | Our model round 1 (SoccerTrack only) | ~58% (missed black kits: 7%) | — | — |
 | Our model round 2 + referee filler | 96% | 13 | 99% |
-| + fixed slots, non-player filter, occlusion reasoning (current) | 96% | 15 | 100% |
+| + fixed slots, non-player filter, occlusion reasoning | 96% | 15 | 100% |
+| + momentum smoothing, occlusion needs real overlap within 4 m (current) | 97% | 12 | 98% |
 
 Detector alone on those frames: general model finds 94.8% with 43 false boxes; ours 91.6% with 4 (the difference is the referee, which ours ignores by design). Ball model: training; not yet scored.
 

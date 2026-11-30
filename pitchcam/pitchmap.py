@@ -455,6 +455,19 @@ MIN_PLAYER_CONF = 0.55  # average detector confidence below which a track is not
 SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
 
 
+HIDE_DIST = 4.0    # m: someone can only hide a player who is this close to them on the pitch
+HIDE_MAX_S = 3.0   # s: after this, a hidden player is treated as lost (can be picked up anywhere they could have run to)
+
+
+def hides(front, back):
+    """Share of the back box covered by the front box, if the front one is closer to the camera (lower), else 0."""
+    if front[3] < back[3] - 0.15 * (back[3] - back[1]):
+        return 0.0
+    ix = max(0, min(front[2], back[2]) - max(front[0], back[0])); iy = max(0, min(front[3], back[3]) - max(front[1], back[1]))
+    share = ix * iy / max(1e-6, (back[2] - back[0]) * (back[3] - back[1]))
+    return share if share > 0.3 else 0.0
+
+
 def slot_tracking(rows, fps, n_frames, W):
     """Fixed head count tracking: each role gets exactly its number of slots (10 outfield per team, a keeper each,
     one referee). Every detection frame, detections are matched to slots by predicted position (Hungarian
@@ -473,7 +486,7 @@ def slot_tracking(rows, fps, n_frames, W):
             dets = sorted([r for r in by_frame[f] if r["role"] == role], key=lambda r: -r["conf"])
             uniq = []   # one person boxed twice -> keep the more confident box
             for d in dets:
-                if all(np.hypot(d["x"] - u["x"], d["y"] - u["y"]) > 1.0 for u in uniq):
+                if all(iou(d["box"], u["box"]) < 0.6 for u in uniq):   # two players standing close stay two players
                     uniq.append(d)
             everyone = by_frame[f]
             active = [s for s in slots if s["pos"] is not None]
@@ -484,7 +497,9 @@ def slot_tracking(rows, fps, n_frames, W):
                 gate = min(1.5 + MAX_SPEED * dt, 30.0)
                 if sl.get("behind") is not None:   # hidden behind someone: they move together, and reappear next to them
                     occ = next((e for e in everyone if e["id"] is not None and e["id"] == sl["behind"]), None)
-                    if occ is not None:
+                    if occ is None or (f - sl["behind_since"]) / fps > HIDE_MAX_S:
+                        sl["behind"] = None   # the one in front is gone, or it's been too long: an ordinary lost player again
+                    else:
                         pred = np.array([occ["x"], occ["y"]]) + sl["behind_off"]
                         gate = 3.0
                 for j, d in enumerate(uniq):
@@ -502,7 +517,7 @@ def slot_tracking(rows, fps, n_frames, W):
                         sp = np.hypot(*v)
                         sl["vel"] = v * (MAX_SPEED / sp) if sp > MAX_SPEED else v
                         sl["pos"], sl["last"] = new, f
-                        sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
+                        sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl['k'] + 1}"
                         sl["behind"] = None
                         used.add(j)
             # Slots that just lost their player: is someone standing in front of them in the picture?
@@ -510,11 +525,8 @@ def slot_tracking(rows, fps, n_frames, W):
                 if sl["last"] != f and sl.get("behind") is None and sl["boxes"] and f - sl["boxes"][-1][0] <= 4:
                     mb = sl["boxes"][-1][1]
                     for e in everyone:
-                        if e["id"] is None or e["box"][3] < mb[3] - 0.15 * (mb[3] - mb[1]):
-                            continue
-                        ov = max(0, min(mb[2], e["box"][2]) - max(mb[0], e["box"][0])) / max(1e-6, mb[2] - mb[0])
-                        if ov > 0.3:
-                            sl["behind"], sl["behind_off"] = e["id"], sl["pos"] - np.array([e["x"], e["y"]])
+                        if e["id"] is not None and hides(e["box"], mb) and np.hypot(e["x"] - sl["pos"][0], e["y"] - sl["pos"][1]) <= HIDE_DIST:
+                            sl["behind"], sl["behind_off"], sl["behind_since"] = e["id"], sl["pos"] - np.array([e["x"], e["y"]]), f
                             break
             left = [d for j, d in enumerate(uniq) if j not in used]
             # Leftover people go to a slot nobody has filled yet, else to a slot that lost its player more than a
@@ -531,7 +543,7 @@ def slot_tracking(rows, fps, n_frames, W):
                 if sl["pos"] is not None:
                     sl["vel"] = np.zeros(2)
                 sl["pos"], sl["last"] = np.array([d["x"], d["y"]]), f
-                sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl["k"] + 1}"
+                sl["hist"].append((f, d["x"], d["y"])); sl["boxes"].append((f, d["box"])); d["slot"] = f"{role}_{sl['k'] + 1}"
         all_slots += [(f"{role}_{sl['k'] + 1}", role, sl) for sl in slots if sl["hist"]]
 
     # Straight-line paths from the sightings: only used to work out who is hiding whom.
@@ -570,9 +582,9 @@ def slot_tracking(rows, fps, n_frames, W):
                     continue
                 g = next((g for g in range(a, a + 5) if g in seen[o]), None)
                 ob = box_at(o, g) if g is not None else None
-                if ob is None or at(o, a) is None or ob[3] < mb[3] - 0.15 * (mb[3] - mb[1]):
+                if ob is None or at(o, a) is None or not hides(ob, mb) or np.hypot(*(at(o, a) - at(sid, a))) > HIDE_DIST:
                     continue
-                overlap = max(0, min(mb[2], ob[2]) - max(mb[0], ob[0])) / max(1e-6, mb[2] - mb[0])
+                overlap = hides(ob, mb)
                 if overlap > best:
                     best, occ = overlap, o
             if occ is None:

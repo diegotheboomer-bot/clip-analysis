@@ -45,14 +45,18 @@ def main():
         ps = sorted([p for p in players if p["role"] == team], key=lambda p: -p["seconds"])
         for i, p in enumerate(ps, 1):
             gk = "keeper" in team
-            p["label"] = f"{'A' if team.endswith('a') else 'B'}{'GK' if gk else ''}{'' if gk and i == 1 else i}"
+            num = p["id"].rsplit("_", 1)[-1] if "_" in p["id"] else str(i)   # slot number: same label as the boxes video
+            p["label"] = "GK" if gk else f"{'A' if team.endswith('a') else 'B'}{num}"
     by_frame = collections.defaultdict(list)
     for r in rows:
         k = ROLE[r["role"]]
         if k in ("team_a", "team_b"):
             by_frame[(int(r["frame"]), k)].append((float(r["x_m"]), float(r["y_m"])))
     shape = {}
-    for team, defend in (("team_a", -1), ("team_b", 1)):
+    # Which end each team defends: the side its keeper stands on (falls back to A defending the left goal).
+    kx = {t: [float(r["x_m"]) for r in rows if ROLE[r["role"]] == f"keeper_{t[-1]}"] for t in ("team_a", "team_b")}
+    a_end = -1 if not kx["team_a"] else (1 if np.median(kx["team_a"]) > 0 else -1)
+    for team, defend in (("team_a", a_end), ("team_b", -a_end)):
         ws, ds, lines = [], [], []
         for (f, k), ps in by_frame.items():
             if k != team or len(ps) < 8:
