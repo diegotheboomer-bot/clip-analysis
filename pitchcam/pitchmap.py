@@ -445,10 +445,31 @@ def pieces_from_ids(rows, fps):
             cur.append(b)
         pieces.append(cur)
     out = []
-    for pts in pieces:
+    for pts in [q for p in pieces for q in split_on_kit(p)]:
         out.append({"pts": pts, "role": Counter(p["role"] for p in pts).most_common(1)[0][0],
                     "start": pts[0]["frame"], "end": pts[-1]["frame"]})
     return out
+
+
+def split_on_kit(pts, min_run=5):
+    """The tracker sometimes hands an ID from one player to another when they cross (seen: a white player's ID
+    carried on by a black one). If the shirt colour changes and stays changed for min_run detections, it's a
+    different person from there on: split. Shorter blips are one-off misreadings and stay part of the piece."""
+    runs = []
+    for p in pts:
+        if runs and runs[-1][0] == p["role"]:
+            runs[-1][1].append(p)
+        else:
+            runs.append([p["role"], [p]])
+    merged = []
+    for role, ps in runs:   # short blips join the stretch before them
+        if merged and (len(ps) < min_run or merged[-1][0] == role):
+            merged[-1][1].extend(ps)
+        else:
+            merged.append([role, ps])
+    if len(merged) > 1 and len(merged[0][1]) < min_run:   # a short blip at the very start joins the next stretch
+        merged[1][1][:0] = merged[0][1]; merged.pop(0)
+    return [ps for _, ps in merged]
 
 
 MIN_PLAYER_CONF = 0.55  # average detector confidence below which a track is not a player (players average ~0.85)
@@ -457,6 +478,7 @@ SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}
 
 HIDE_DIST = 4.0    # m: someone can only hide a player who is this close to them on the pitch
 HIDE_MAX_S = 3.0   # s: after this, a hidden player is treated as lost (can be picked up anywhere they could have run to)
+HIDE_SHARE = 0.15 # share of the hidden player's box that the one in front must cover
 
 
 def hides(front, back):
@@ -465,7 +487,7 @@ def hides(front, back):
         return 0.0
     ix = max(0, min(front[2], back[2]) - max(front[0], back[0])); iy = max(0, min(front[3], back[3]) - max(front[1], back[1]))
     share = ix * iy / max(1e-6, (back[2] - back[0]) * (back[3] - back[1]))
-    return share if share > 0.3 else 0.0
+    return share if share > HIDE_SHARE else 0.0
 
 
 def slot_tracking(rows, fps, n_frames, W):
