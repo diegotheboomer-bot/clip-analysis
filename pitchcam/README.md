@@ -51,11 +51,21 @@ Then open http://localhost:8080. To test the overheat stop, set `PITCHCAM_FAKE_T
 
 ## Options
 
-`python3 server.py --help` lists the options, e.g. `--fps 30`, `--bitrate 10000000`, `--width 1280 --height 720`.
+**Quality** (switch on the phone page when not recording; the choice is remembered):
+
+| | Size per camera | About per 90-min match (both cameras) |
+|---|---|---|
+| High (default) | 2304×1296, 12 Mbps | 16 GB |
+| Standard | 1920×1080, 8 Mbps | 11 GB |
+
+High gives the detector about 20% more detail on players and the ball. If the page says the Pi can't keep up
+(dropped frames), stop, switch to Standard and start again.
+
+`python3 server.py --help` lists the options, e.g. `--quality standard`, `--fps 30`, `--bitrate 10000000`.
 
 ## Still to verify on the real hardware
 
-- **Encoding load:** the Pi 5 has no hardware video encoder, so both 1080p25 streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two at once is untested. If dropped frames go above 0%, try `--fps 20` or 720p.
+- **Encoding load:** the Pi 5 has no hardware video encoder, so both streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two High-quality streams are about 2.4× that and untested. First test: record 10 minutes at High and watch dropped frames; if they go above 0%, use Standard.
 - **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
 - **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the PitchCam hotspot when it isn't.
 

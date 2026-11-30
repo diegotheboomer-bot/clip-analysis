@@ -78,6 +78,10 @@ def make_handler(rec: Recorder):
             if p == "/api/stop":
                 ok, msg = rec.stop()
                 return self.send(200 if ok else 409, {"ok": ok, "message": msg})
+            m = re.fullmatch(r"/api/quality/(high|standard)", p)
+            if m:
+                ok, msg = rec.set_quality(m.group(1))
+                return self.send(200 if ok else 409, {"ok": ok, "message": msg})
             if p == "/api/shutdown":
                 if rec.session:
                     rec.stop("Stopped for shutdown")
@@ -95,16 +99,19 @@ def main():
     ap.add_argument("--simulate", action="store_true", help="fake cameras, for testing without a Pi")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--out", default=str(Path.home() / "recordings"))
-    ap.add_argument("--width", type=int, default=1920)
-    ap.add_argument("--height", type=int, default=1080)
+    ap.add_argument("--quality", choices=["high", "standard"], help="high = 2304x1296 at 12 Mbps (default), standard = 1080p at 8 Mbps; "
+                    "without this, the last choice made on the phone page is used")
+    ap.add_argument("--width", type=int, help="override the quality preset")
+    ap.add_argument("--height", type=int)
     ap.add_argument("--fps", type=int, default=25)
-    ap.add_argument("--bitrate", type=int, default=8_000_000, help="bits per second, per camera")
+    ap.add_argument("--bitrate", type=int, help="bits per second, per camera (overrides the preset)")
     ap.add_argument("--max-temp", type=float, default=82.0)
     ap.add_argument("--min-free-gb", type=float, default=1.0)
     a = ap.parse_args()
 
-    s = Settings(width=a.width, height=a.height, fps=a.fps, bitrate=a.bitrate, out=Path(a.out),
+    s = Settings(quality=a.quality, width=a.width, height=a.height, fps=a.fps, bitrate=a.bitrate, out=Path(a.out),
                  max_temp=a.max_temp, min_free_gb=a.min_free_gb)
+    s.from_page = not (a.quality or a.width or a.bitrate)   # explicit options win over the page's saved choice
     rec = Recorder(s, simulate=a.simulate)
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(rec))
     print(f"PitchCam ready on port {a.port} ({rec.cam.count} camera(s){', SIMULATED' if a.simulate else ''})")

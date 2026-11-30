@@ -29,6 +29,10 @@
   .previews img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#000; border-radius:10px; border:1px solid var(--line); }
   .row { display:flex; justify-content:space-between; align-items:center; margin:18px 0 8px; }
   .row h2 { font-size:15px; margin:0; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; }
+  .seg { display:flex; gap:6px; }
+  .seg button.on { background:var(--text); color:var(--bg, #000); }
+  .qnote { font-size:13px; color:var(--dim); margin:-4px 0 4px; }
+  .qnote.bad { color:#ff8a65; }
   button.small { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:14px; }
   .rec-item { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
   .rec-item a { color:var(--green); margin-right:12px; }
@@ -43,6 +47,9 @@
 <div id="timer" class="timer">00:00:00</div>
 <div id="msg" class="msg"></div>
 
+<div class="row"><h2>Quality</h2><div class="seg" role="group" aria-label="Recording quality">
+  <button class="small" id="qHigh">High</button><button class="small" id="qStd">Standard</button></div></div>
+<div id="qnote" class="qnote"></div>
 <div class="tiles">
   <div class="tile"><span>Temperature</span><b id="temp">–</b></div>
   <div class="tile"><span>Power</span><b id="power">–</b></div>
@@ -107,6 +114,16 @@ function render() {
     $('drops').className = worst > 5 ? 'bad' : worst > 1 ? 'warn' : 'ok';
   } else { $('drops').textContent = '–'; $('drops').className = ''; }
 
+  $('qHigh').classList.toggle('on', st.quality === 'high'); $('qStd').classList.toggle('on', st.quality === 'standard');
+  $('qHigh').disabled = $('qStd').disabled = st.recording || busy;
+  const worstDrop = st.recording && st.dropped_pct ? Math.max(...st.dropped_pct) : 0;
+  if (st.quality === 'high' && worstDrop > 1) {
+    $('qnote').textContent = 'The Pi can\'t keep up at High: stop, switch to Standard, start again.'; $('qnote').className = 'qnote bad';
+  } else {
+    $('qnote').textContent = st.quality === 'high' ? st.size + ' · sharper players and ball · about 16 GB per match'
+                                                   : st.size + ' · about 11 GB per match'; $('qnote').className = 'qnote';
+  }
+
   let m = '';
   if (st.last_stop_reason && st.last_stop_reason.startsWith('Safety')) m = '⚠ ' + st.last_stop_reason;
   else if (st.finalising) m = 'Saving last recording…';
@@ -147,6 +164,15 @@ async function loadList() {
   }
 }
 
+async function setQuality(q) {
+  if (!st || st.recording || busy || st.quality === q) return;
+  busy = true; render(); $('msg').textContent = 'Switching cameras…';
+  const r = await api('/api/quality/' + q, 'POST').catch(() => ({ ok: false, message: 'No connection' }));
+  $('msg').textContent = r.ok === false ? r.message : '';
+  busy = false; await poll(); loadPreviews();
+}
+$('qHigh').onclick = () => setQuality('high');
+$('qStd').onclick = () => setQuality('standard');
 $('prevBtn').onclick = loadPreviews;
 $('listBtn').onclick = loadList;
 $('off').onclick = async () => {

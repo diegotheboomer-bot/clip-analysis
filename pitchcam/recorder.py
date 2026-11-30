@@ -20,12 +20,20 @@ from datetime import datetime
 from pathlib import Path
 
 
+# Recording quality presets (per camera). High uses the sensor's full-width binned mode as is (about 20% more
+# detail than 1080p, ~16 GB per 90-min match for both cameras) but the Pi 5 encodes in software and may not keep up
+# with two streams: if dropped frames show on the phone page, switch to Standard (1080p, ~11 GB per match).
+QUALITY = {"high": (2304, 1296, 12_000_000), "standard": (1920, 1080, 8_000_000)}
+
+
 class Settings:
     def __init__(self, **kw):
-        self.width = kw.get("width", 1920)
-        self.height = kw.get("height", 1080)
+        self.quality = kw.get("quality") or "high"
+        w, h, b = QUALITY.get(self.quality, QUALITY["high"])
+        self.width = kw.get("width") or w
+        self.height = kw.get("height") or h
         self.fps = kw.get("fps", 25)
-        self.bitrate = kw.get("bitrate", 8_000_000)  # per camera
+        self.bitrate = kw.get("bitrate") or b  # per camera
         self.out = Path(kw.get("out", Path.home() / "recordings"))
         self.warn_temp = kw.get("warn_temp", 75.0)
         self.max_temp = kw.get("max_temp", 82.0)  # Pi slows its CPU from ~80°C, hard limit 85°C
@@ -73,10 +81,17 @@ class PiBackend:
         n = len(Picamera2.global_camera_info())
         if n == 0:
             raise RuntimeError("No cameras found. Check the ribbon cables.")
-        self.cams = []
+        self.cams = [Picamera2(i) for i in range(min(n, 2))]
+        self.reconfigure()
+        self.encoders = []
+
+    def reconfigure(self):
+        """(Re)apply size and frame rate from the settings. Only while not recording."""
+        s = self.s
         frame_us = int(1_000_000 / s.fps)
-        for i in range(min(n, 2)):
-            cam = Picamera2(i)
+        for cam in self.cams:
+            if cam.started:
+                cam.stop()
             kwargs = dict(
                 main={"size": (s.width, s.height), "format": "YUV420"},
                 lores={"size": (640, 360), "format": "YUV420"},
@@ -93,8 +108,6 @@ class PiBackend:
                 cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
             except Exception:
                 pass
-            self.cams.append(cam)
-        self.encoders = []
 
     @property
     def count(self):
@@ -142,6 +155,9 @@ class PiBackend:
 
 class SimBackend:
     """Fake cameras (ffmpeg test pattern) so everything can be tested without a Pi."""
+
+    def reconfigure(self):
+        pass  # the test pattern doesn't care about size
 
     def __init__(self, s: Settings):
         self.s = s
@@ -211,6 +227,14 @@ class Recorder:
     def __init__(self, s: Settings, simulate=False):
         self.s = s
         self.s.out.mkdir(parents=True, exist_ok=True)
+        saved = self.s.out / "quality.json"   # the phone page's choice survives a reboot
+        if getattr(s, "from_page", True) and saved.exists():
+            try:
+                q = json.loads(saved.read_text()).get("quality")
+                if q in QUALITY:
+                    s.quality = q; s.width, s.height, s.bitrate = QUALITY[q]
+            except Exception:
+                pass
         self.cam = SimBackend(s) if simulate else PiBackend(s)
         self.lock = threading.Lock()
         self.session = None  # dict while recording
@@ -248,6 +272,20 @@ class Recorder:
             threading.Thread(target=self._grab_first_timestamps, daemon=True).start()
             self.last_stop_reason = None
             return True, name
+
+    def set_quality(self, q):
+        if q not in QUALITY:
+            return False, "Unknown quality"
+        with self.lock:
+            if self.session:
+                return False, "Stop recording first"
+            self.s.quality = q
+            self.s.width, self.s.height, self.s.bitrate = QUALITY[q]
+            self.cam.reconfigure()
+            tmp = self.s.out / "quality.json.tmp"
+            tmp.write_text(json.dumps({"quality": q}))
+            os.replace(tmp, self.s.out / "quality.json")
+        return True, q
 
     def stop(self, reason="Stopped by user"):
         with self.lock:
@@ -368,6 +406,7 @@ class Recorder:
         rate = self.cam.count * self.s.bitrate / 8  # bytes per second while recording
         st = {
             "recording": bool(self.session),
+            "quality": self.s.quality, "size": f"{self.s.width}x{self.s.height}",
             "cameras": self.cam.count,
             "temp": self.health.get("temp"),
             "warn_temp": self.s.warn_temp,
