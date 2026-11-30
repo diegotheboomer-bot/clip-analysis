@@ -2,258 +2,245 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
 <style>
-/* Layout: three columns on wide screens (filters + squad | vertical pitch | stats), stacked on phones.
-   Look: one dark world, glass panels floating over soft coloured glows, so the blur has something to refract. */
+/* Layout (match-report style): left = player card + squad table, middle = tabs + player heatmap with teammates' average
+   positions, right = player vs team-average stats. Look: dark world, glass panels over soft glows. */
 :root {
   --bg: #06080b;
   --ink: #eef3f1;
   --muted: #8b9893;
+  --faint: #56625d;
   --glass: rgba(255, 255, 255, 0.055);
   --glass-strong: rgba(255, 255, 255, 0.1);
   --edge: rgba(255, 255, 255, 0.12);
   --accent: #5ef0c1;
   --pitch: #0b120f;
-  --line: rgba(220, 240, 232, 0.32);
   --display: "Sora", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { min-height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(40vw 40vw at 12% 8%, rgba(94, 240, 193, 0.14), transparent 70%),
-    radial-gradient(45vw 45vw at 88% 30%, rgba(99, 102, 241, 0.16), transparent 70%),
+    radial-gradient(40vw 40vw at 10% 10%, rgba(94, 240, 193, 0.14), transparent 70%),
+    radial-gradient(45vw 45vw at 90% 25%, rgba(99, 102, 241, 0.16), transparent 70%),
     radial-gradient(50vw 40vw at 50% 110%, rgba(239, 68, 68, 0.10), transparent 70%); }
-.glass { background: linear-gradient(160deg, var(--glass-strong), var(--glass) 40%);
-  border: 1px solid var(--edge); border-radius: 18px;
+.glass { background: linear-gradient(160deg, var(--glass-strong), var(--glass) 40%); border: 1px solid var(--edge); border-radius: 18px;
   -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 50px rgba(0, 0, 0, 0.45); }
-.app { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); flex: none; }
-h1 { font: 600 18px/1.2 var(--display); margin: 0; letter-spacing: 0.2px; }
-.sub { color: var(--muted); font-size: 12.5px; }
-.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--edge); }
-.seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--body); padding: 7px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-.seg button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.35); }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.kit { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); flex: none; }
-.grid { display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
-@media (max-width: 1020px) { .grid { grid-template-columns: 1fr; } }
-.panel { padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.app { max-width: 1280px; margin: 0 auto; display: grid; gap: 16px; }
+.grid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+@media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
-.squad { display: grid; gap: 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--edge); background: rgba(255,255,255,.04); color: var(--ink); border-radius: 999px; padding: 5px 10px;
-  font: 500 12.5px var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-.chip:hover { background: rgba(255,255,255,.09); }
-.chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(94,240,193,.14); box-shadow: 0 0 0 1px var(--accent) inset; }
-.chip .min { color: var(--muted); font-size: 11px; }
-.stage { padding: 16px; display: grid; justify-items: center; gap: 12px; }
-.pitchwrap { position: relative; width: min(100%, 440px); aspect-ratio: 59.2 / 99; border-radius: 14px; overflow: hidden;
-  box-shadow: 0 0 0 1px var(--edge), 0 30px 60px rgba(0,0,0,.55); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* left: player card + squad */
+.left { padding: 0; overflow: hidden; display: grid; }
+.card { display: grid; grid-template-columns: auto 72px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; border-bottom: 1px solid var(--edge); }
+.ovr { text-align: center; min-width: 36px; }
+.ovr b { display: block; font: 700 24px/1 var(--display); }
+.ovr span { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.avatar { width: 72px; height: 72px; border-radius: 16px; background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03)); border: 1px solid var(--edge); display: grid; place-items: end center; overflow: hidden; }
+.avatar svg { width: 60px; height: 60px; display: block; }
+.name { min-width: 0; }
+.name small { display: block; color: var(--muted); font-size: 12px; }
+.name b { font: 600 18px/1.15 var(--display); }
+.ring { --p: 50; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(255,255,255,.1) 0); position: relative; }
+.ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #0d1312; }
+.ring div { position: relative; }
+.ring b { display: block; font: 700 17px/1 var(--display); font-variant-numeric: tabular-nums; }
+.ring small { display: block; font-size: 9px; color: var(--muted); }
+.teamtabs { display: flex; gap: 6px; padding: 10px 16px 6px; }
+.teamtabs button { border: 1px solid var(--edge); background: rgba(255,255,255,.04); color: var(--muted); font: 500 12.5px var(--body); padding: 6px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+.teamtabs button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.kit { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); flex: none; display: inline-block; }
+.tablewrap { max-height: 520px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: rgba(12, 16, 15, 0.92); text-align: left; font: 600 11px var(--body); letter-spacing: .8px; color: var(--muted); padding: 8px 10px; text-transform: uppercase; }
+th.n, td.n { text-align: right; }
+td { padding: 8px 10px; border-top: 1px solid rgba(255,255,255,.05); font-size: 13px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: rgba(255,255,255,.04); }
+tbody tr[aria-selected="true"] td { background: rgba(94,240,193,.12); }
+tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+td.short { color: var(--faint); }
+.pos { font-weight: 600; }
+
+/* middle */
+.mid { padding: 14px 16px 16px; display: grid; gap: 12px; justify-items: center; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid var(--edge); }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--body); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.35); }
+.tabs button:disabled { color: var(--faint); cursor: default; }
+.caption { justify-self: start; display: flex; gap: 8px; align-items: center; font: 600 13px var(--display); }
+.pitchwrap { position: relative; width: min(100%, 400px); aspect-ratio: 59.2 / 99; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--edge), 0 30px 60px rgba(0,0,0,.55); }
 .pitchwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.legend { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
-.ramp { width: 160px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #1e3a8a, #06b6d4, #22c55e, #facc15, #ef4444); }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat { padding: 12px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid var(--edge); min-width: 0; }
-.stat b { display: block; font: 600 22px/1.1 var(--display); font-variant-numeric: tabular-nums; margin-top: 4px; }
-.stat b small { font: 500 12px var(--body); color: var(--muted); margin-left: 3px; }
-.stat.wide { grid-column: 1 / -1; }
-.who { font: 600 16px var(--display); display: flex; align-items: center; gap: 8px; }
-.rank { display: grid; gap: 6px; }
-.rank div { display: grid; grid-template-columns: 38px 1fr 54px; align-items: center; gap: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, var(--accent)); }
-.note { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 12px 16px; }
+.foot { font: 600 11px var(--body); letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+
+/* right */
+.right { padding: 14px 16px; display: grid; gap: 0; }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-variant-numeric: tabular-nums; }
+.cmp.head { border-bottom: 1px solid var(--edge); padding-top: 0; }
+.cmp.head span:not(:first-child) { font-size: 11px; color: var(--muted); }
+.cmp span:not(:first-child) { text-align: right; }
+.cmp .me { font-weight: 600; }
+.cmp .up { color: var(--accent); }
+.cmp.na span:not(:first-child) { color: var(--faint); }
+.sect { margin-top: 14px; padding-bottom: 4px; }
+.note { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 12px 16px; margin: 0; }
 </style>
 
 <div class="app">
-  <header class="glass">
-    <div class="brand"><span class="dot"></span><div><h1>Match heatmaps</h1><div class="sub" id="meta"></div></div></div>
-    <div class="seg" role="group" aria-label="View">
-      <button data-view="heat" aria-pressed="true">Heatmap</button>
-      <button data-view="avg" aria-pressed="false">Average positions</button>
-    </div>
-  </header>
-
   <div class="grid">
-    <aside class="glass panel">
-      <span class="label">Team</span>
-      <div class="seg" role="group" aria-label="Team" id="teamSeg">
-        <button data-team="both" aria-pressed="true">Both</button>
-        <button data-team="team_a" aria-pressed="false"><span class="kit" style="background:#f2f2f2"></span>A</button>
-        <button data-team="team_b" aria-pressed="false"><span class="kit" style="background:#1b1b1f"></span>B</button>
+    <section class="glass left">
+      <div class="card" id="card"></div>
+      <div class="teamtabs" role="group" aria-label="Team">
+        <button data-team="team_a" aria-pressed="true"><span class="kit" style="background:#f2f2f2"></span>Team A</button>
+        <button data-team="team_b" aria-pressed="false"><span class="kit" style="background:#1b1b1f"></span>Team B</button>
       </div>
-      <span class="label">Players (tracks)</span>
-      <div class="squad" id="squad"></div>
-    </aside>
+      <div class="tablewrap">
+        <table><thead><tr><th>Pos</th><th>Track</th><th class="n">Dist m</th><th class="n">Top m/s</th><th class="n">Time</th></tr></thead><tbody id="squad"></tbody></table>
+      </div>
+    </section>
 
-    <main class="glass stage">
+    <main class="glass mid">
+      <div class="tabs" role="group" aria-label="Section">
+        <button aria-pressed="true">Summary</button>
+        <button disabled title="Needs ball tracking">Possession</button>
+        <button disabled title="Needs ball tracking">Passing</button>
+        <button disabled title="Needs ball tracking">Shooting</button>
+        <button disabled title="Needs ball tracking">Defending</button>
+      </div>
+      <div class="caption"><span class="kit" id="capKit"></span><span id="capText"></span></div>
       <div class="pitchwrap"><canvas id="pitch"></canvas><canvas id="heat"></canvas><canvas id="marks"></canvas></div>
-      <div class="legend"><span>Less time</span><span class="ramp"></span><span>More time</span></div>
+      <div class="foot">Overall position</div>
     </main>
 
-    <aside class="glass panel" id="side"></aside>
+    <section class="glass right" id="right"></section>
   </div>
-
-  <p class="glass note">Team A defends the bottom goal. Players are shown as <b>tracks</b>, not named players yet: when someone is hidden for a while they can come back as a new track, so short tracks (a few seconds) may be the same person. Distances and speeds come from a 29-second test clip.</p>
+  <p class="glass note">Team A defends the bottom goal. Rows are player <b>tracks</b>, not named players yet: someone hidden for a while can come back as a new track, so short tracks (greyed, under 10 s) may be the same person. Positions are a rough guess from where each player spends time. Possession, passing, shooting and defending need ball tracking, which is in training. Data from a 29-second test clip.</p>
 </div>
 
 <script>
-const S = { view: "heat", team: "both", player: null };
 let D = null;
+const S = { team: "team_a", player: null };
 const $ = id => document.getElementById(id);
-const ROLE_TEAM = r => r.endsWith("_a") ? "team_a" : "team_b";
+const teamOf = r => r.endsWith("_a") ? "team_a" : "team_b";
 const isGK = p => p.role.startsWith("keeper");
+const SIL = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="22" r="11" fill="rgba(238,243,241,.55)"/><path d="M8 60c1-14 10-22 22-22s21 8 22 22z" fill="rgba(238,243,241,.45)"/></svg>';
 
-function fit(c) {
-  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
-  return { w: c.width, h: c.height };
+// Rough position from the average spot: how far from own goal, and which side.
+function own(p) { const L = D.pitch.length; return teamOf(p.role) === "team_a" ? p.avg[0] + L / 2 : L / 2 - p.avg[0]; }
+function position(p) {
+  if (isGK(p)) return "GK";
+  const d = own(p) / D.pitch.length, W = D.pitch.width;
+  const across = teamOf(p.role) === "team_a" ? p.avg[1] : -p.avg[1];
+  const side = across > W * 0.17 ? "R" : across < -W * 0.17 ? "L" : "C";
+  const line = d < 0.33 ? "B" : d < 0.6 ? "M" : "F";
+  return { B: { L: "LB", C: "CB", R: "RB" }, M: { L: "LM", C: "CM", R: "RM" }, F: { L: "LW", C: "ST", R: "RW" } }[line][side];
 }
-// Pitch metres (x along the length, y across) -> canvas: vertical pitch, Team A's goal (x = -L/2) at the bottom.
-function toCanvas(x, y, w, h) {
-  const L = D.pitch.length, W = D.pitch.width;
-  return [(y + W / 2) / W * w, (L / 2 - x) / L * h];
+function teamPlayers(t) { return D.players.filter(p => teamOf(p.role) === t); }
+function teamAvg(t, key) {
+  const ps = teamPlayers(t).filter(p => !isGK(p) && p.seconds >= 10);
+  return ps.reduce((s, p) => s + (typeof key === "function" ? key(p) : p[key]), 0) / Math.max(1, ps.length);
 }
+
+function fit(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); return { w: c.width, h: c.height }; }
+function toCanvas(x, y, w, h) { const L = D.pitch.length, W = D.pitch.width; return [(y + W / 2) / W * w, (L / 2 - x) / L * h]; }
 
 function drawPitch() {
-  const c = $("pitch"), { w, h } = fit(c), g = c.getContext("2d");
-  const L = D.pitch.length, W = D.pitch.width, s = w / W;
-  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--pitch"); g.fillRect(0, 0, w, h);
+  const c = $("pitch"), { w, h } = fit(c), g = c.getContext("2d"), L = D.pitch.length, W = D.pitch.width, s = w / W;
+  g.fillStyle = "#0b120f"; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 10; i++) if (i % 2) { g.fillStyle = "rgba(255,255,255,0.018)"; g.fillRect(0, i * h / 10, w, h / 10); }
   g.strokeStyle = "rgba(220,240,232,0.32)"; g.lineWidth = Math.max(1, s * 0.12);
-  const P = (x, y) => toCanvas(x, y, w, h);
+  const P = (x, y) => toCanvas(x, y, w, h), m = g.lineWidth / 2;
   const rect = (x1, y1, x2, y2) => { const [a, b] = P(x1, y1), [c2, d] = P(x2, y2); g.strokeRect(Math.min(a, c2), Math.min(b, d), Math.abs(c2 - a), Math.abs(d - b)); };
-  const m = g.lineWidth / 2;
   g.strokeRect(m, m, w - 2 * m, h - 2 * m);
   g.beginPath(); g.moveTo(m, h / 2); g.lineTo(w - m, h / 2); g.stroke();
   g.beginPath(); g.arc(w / 2, h / 2, 9.15 * s, 0, 2 * Math.PI); g.stroke();
   for (const k of [-1, 1]) {
-    const gx = k * L / 2;
-    rect(gx, 20.16, gx - k * 16.5, -20.16); rect(gx, 9.16, gx - k * 5.5, -9.16);
-    const [sx, sy] = P(gx - k * 11, 0); g.fillStyle = "rgba(220,240,232,0.45)"; g.beginPath(); g.arc(sx, sy, s * 0.3, 0, 2 * Math.PI); g.fill();
-    const [cx, cy] = P(gx - k * 11, 0); g.beginPath();
-    g.arc(cx, cy, 9.15 * s, k < 0 ? -Math.PI * 0.795 : Math.PI * 0.205, k < 0 ? -Math.PI * 0.205 : Math.PI * 0.795); g.stroke();
+    const gx = k * L / 2; rect(gx, 20.16, gx - k * 16.5, -20.16); rect(gx, 9.16, gx - k * 5.5, -9.16);
+    const [cx, cy] = P(gx - k * 11, 0);
+    g.fillStyle = "rgba(220,240,232,0.45)"; g.beginPath(); g.arc(cx, cy, s * 0.3, 0, 2 * Math.PI); g.fill();
+    g.beginPath(); g.arc(cx, cy, 9.15 * s, k < 0 ? -Math.PI * 0.795 : Math.PI * 0.205, k < 0 ? -Math.PI * 0.205 : Math.PI * 0.795); g.stroke();
   }
-  const [sx, sy] = P(0, 0); g.fillStyle = "rgba(220,240,232,0.45)"; g.beginPath(); g.arc(sx, sy, s * 0.3, 0, 2 * Math.PI); g.fill();
 }
 
-function selected() {
-  return D.players.filter(p => S.player ? p.id === S.player : (S.team === "both" || ROLE_TEAM(p.role) === S.team));
-}
-
-// Heatmap: gaussian splats on a small grid, then a blue -> red ramp with transparency at low values.
 const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
-function ramp(v) {
-  for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) {
-    const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a);
-    return ca.map((c, k) => c + (cb[k] - c) * t);
-  }
-  return RAMP[RAMP.length - 1][1];
-}
-function drawHeat() {
+function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
+function drawHeat(p) {
   const c = $("heat"), { w, h } = fit(c), g = c.getContext("2d"); g.clearRect(0, 0, w, h);
-  if (S.view !== "heat") return;
   const GW = 120, GH = Math.round(GW * D.pitch.length / D.pitch.width), grid = new Float32Array(GW * GH);
-  const sigma = (S.player ? 2.2 : 3.2) / D.pitch.width * GW, R = Math.ceil(sigma * 3);
-  const ker = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) ker.push([dx, dy, Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))]);
-  for (const p of selected()) for (const [x, y] of p.pts) {
+  const sigma = 2.2 / D.pitch.width * GW, R = Math.ceil(sigma * 3), ker = [];
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) ker.push([dx, dy, Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))]);
+  for (const [x, y] of p.pts) {
     const [cx, cy] = toCanvas(x, y, GW, GH), ix = Math.round(cx), iy = Math.round(cy);
     for (const [dx, dy, k] of ker) { const X = ix + dx, Y = iy + dy; if (X >= 0 && Y >= 0 && X < GW && Y < GH) grid[Y * GW + X] += k; }
   }
   let mx = 0; for (const v of grid) mx = Math.max(mx, v);
   const off = document.createElement("canvas"); off.width = GW; off.height = GH;
   const og = off.getContext("2d"), img = og.createImageData(GW, GH);
-  for (let i = 0; i < grid.length; i++) {
-    const [r, gg, b, a] = ramp(mx ? Math.pow(grid[i] / mx, 0.75) : 0);
-    img.data.set([r, gg, b, a * 255], i * 4);
-  }
+  for (let i = 0; i < grid.length; i++) { const [r, gg, b, a] = ramp(mx ? Math.pow(grid[i] / mx, 0.75) : 0); img.data.set([r, gg, b, a * 255], i * 4); }
   og.putImageData(img, 0, 0);
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   g.filter = "blur(" + Math.round(w / 90) + "px)"; g.drawImage(off, 0, 0, w, h); g.filter = "none";
 }
-function drawMarks() {
+function drawMarks(sel) {
   const c = $("marks"), { w, h } = fit(c), g = c.getContext("2d"); g.clearRect(0, 0, w, h);
-  if (S.view !== "avg" && !S.player) return;
-  const dpr = window.devicePixelRatio || 1, r = 11 * dpr;
-  const list = S.view === "avg" ? selected().filter(p => p.seconds >= 10) : selected();
-  for (const p of list) {
-    const [x, y] = toCanvas(p.avg[0], p.avg[1], w, h), team = ROLE_TEAM(p.role);
+  const dpr = window.devicePixelRatio || 1;
+  const mates = teamPlayers(teamOf(sel.role)).filter(p => p.seconds >= 10 || p.id === sel.id);
+  for (const p of mates.sort((a, b) => (a.id === sel.id) - (b.id === sel.id))) {
+    const [x, y] = toCanvas(p.avg[0], p.avg[1], w, h), me = p.id === sel.id, r = (me ? 11 : 8) * dpr;
+    if (me) { g.beginPath(); g.arc(x, y, r + 6 * dpr, 0, 2 * Math.PI); g.fillStyle = "rgba(94,240,193,0.25)"; g.fill(); }
     g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
-    g.fillStyle = team === "team_a" ? "rgba(242,242,242,0.92)" : "rgba(27,27,31,0.92)"; g.fill();
-    g.lineWidth = 1.5 * dpr; g.strokeStyle = isGK(p) ? "#5ef0c1" : (team === "team_a" ? "rgba(0,0,0,.5)" : "rgba(255,255,255,.55)"); g.stroke();
-    g.fillStyle = team === "team_a" ? "#111" : "#f2f2f2"; g.font = `600 ${8.5 * dpr}px Sora, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(p.label.replace("GK", "K"), x, y + 0.5 * dpr);
+    g.fillStyle = me ? "#eef3f1" : "rgba(10,14,13,0.85)"; g.fill();
+    g.lineWidth = (me ? 3 : 2) * dpr; g.strokeStyle = me ? "#5ef0c1" : "rgba(238,243,241,0.85)"; g.stroke();
   }
 }
 
-function fmtSide(p) {
-  const L = D.pitch.length, own = ROLE_TEAM(p.role) === "team_a" ? p.avg[0] + L / 2 : L / 2 - p.avg[0];
-  return Math.round(own);
-}
-function renderSide() {
-  const side = $("side");
-  if (S.player) {
-    const p = D.players.find(q => q.id === S.player), team = ROLE_TEAM(p.role);
-    side.innerHTML = `<span class="label">Player track</span>
-      <div class="who"><span class="kit" style="background:${D.teams[team].kit}"></span>${p.label} · ${D.teams[team].name}${isGK(p) ? " keeper" : ""}</div>
-      <div class="stats">
-        <div class="stat"><span class="label">Distance</span><b>${p.distance}<small>m</small></b></div>
-        <div class="stat"><span class="label">Top speed</span><b>${p.top_speed}<small>m/s</small></b></div>
-        <div class="stat"><span class="label">On camera</span><b>${p.seconds}<small>s</small></b></div>
-        <div class="stat"><span class="label">From own goal</span><b>${fmtSide(p)}<small>m avg</small></b></div>
-        <div class="stat wide"><span class="label">Estimated between sightings</span><b>${p.estimated_pct}<small>% of the time</small></b></div>
-      </div>`;
-    return;
-  }
-  const teams = S.team === "both" ? ["team_a", "team_b"] : [S.team];
-  let html = "";
-  for (const t of teams) {
-    const sh = D.shape[t];
-    html += `<span class="label">${D.teams[t].name} shape</span><div class="stats">
-      <div class="stat"><span class="label">Width</span><b>${sh.width}<small>m</small></b></div>
-      <div class="stat"><span class="label">Depth</span><b>${sh.depth}<small>m</small></b></div>
-      <div class="stat wide"><span class="label">Defensive line from own goal</span><b>${sh.line_height}<small>m</small></b></div></div>`;
-  }
-  const top = selected().filter(p => !isGK(p) && p.seconds >= 10).sort((a, b) => b.distance - a.distance).slice(0, 6);
-  const mx = Math.max(...top.map(p => p.distance), 1);
-  html += `<span class="label">Distance covered</span><div class="rank">` +
-    top.map(p => `<div><span>${p.label}</span><span class="bar"><i style="width:${p.distance / mx * 100}%"></i></span><span>${p.distance} m</span></div>`).join("") + `</div>`;
-  side.innerHTML = html;
+function renderCard(p) {
+  const t = teamOf(p.role), pct = Math.min(100, p.distance / Math.max(...D.players.map(q => q.distance)) * 100);
+  $("card").innerHTML = `<div class="ovr"><b>${position(p)}</b><span>POS</span></div>
+    <div class="avatar">${SIL}</div>
+    <div class="name"><small>${D.teams[t].name}${isGK(p) ? " · Goalkeeper" : ""}</small><b>Track ${p.label}</b></div>
+    <div class="ring" style="--p:${pct.toFixed(0)}" title="Distance covered"><div><b>${p.distance}</b><small>metres</small></div></div>`;
 }
 function renderSquad() {
-  const box = $("squad"); box.innerHTML = "";
-  for (const t of ["team_a", "team_b"]) {
-    if (S.team !== "both" && S.team !== t) continue;
-    const ps = D.players.filter(p => ROLE_TEAM(p.role) === t).sort((a, b) => isGK(b) - isGK(a) || b.seconds - a.seconds);
-    const wrap = document.createElement("div");
-    wrap.innerHTML = `<div class="sub" style="margin-bottom:6px">${D.teams[t].name}</div><div class="chips">` +
-      ps.map(p => `<button class="chip" data-id="${p.id}" aria-pressed="${S.player === p.id}"><span class="kit" style="background:${D.teams[t].kit}"></span>${p.label}<span class="min">${Math.round(p.seconds)}s</span></button>`).join("") + `</div>`;
-    box.appendChild(wrap);
-  }
+  const ps = teamPlayers(S.team).sort((a, b) => isGK(b) - isGK(a) || b.seconds - a.seconds);
+  $("squad").innerHTML = ps.map(p => `<tr data-id="${p.id}" aria-selected="${p.id === S.player}">
+    <td class="pos ${p.seconds < 10 ? "short" : ""}">${position(p)}</td><td class="${p.seconds < 10 ? "short" : ""}">${p.label}</td>
+    <td class="n">${p.distance}</td><td class="n">${p.top_speed}</td><td class="n">${Math.round(p.seconds)}s</td></tr>`).join("");
+}
+function renderRight(p) {
+  const t = teamOf(p.role), f1 = v => (Math.round(v * 10) / 10).toString();
+  const rows = [
+    ["Distance covered (m)", p.distance, Math.round(teamAvg(t, "distance"))],
+    ["Top speed (m/s)", p.top_speed, f1(teamAvg(t, "top_speed"))],
+    ["Time on camera (s)", Math.round(p.seconds), Math.round(teamAvg(t, "seconds"))],
+    ["Avg. distance from own goal (m)", Math.round(own(p)), Math.round(teamAvg(t, own))],
+    ["Estimated between sightings (%)", p.estimated_pct, Math.round(teamAvg(t, "estimated_pct"))],
+  ];
+  const na = ["Goals", "Assists", "Shots", "Passes", "Tackles", "Possession won"];
+  $("right").innerHTML = `<div class="cmp head"><span class="label">Stat</span><span>Player</span><span>Team avg</span></div>` +
+    rows.map(([k, a, b]) => `<div class="cmp"><span>${k}</span><span class="me ${+a > +b ? "up" : ""}">${a}</span><span>${b}</span></div>`).join("") +
+    `<div class="label sect">Needs ball tracking</div>` +
+    na.map(k => `<div class="cmp na"><span>${k}</span><span>–</span><span>–</span></div>`).join("");
 }
 function render() {
-  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === S.view));
-  document.querySelectorAll("[data-team]").forEach(b => b.setAttribute("aria-pressed", b.dataset.team === S.team && !S.player));
-  renderSquad(); renderSide(); drawPitch(); drawHeat(); drawMarks();
+  document.querySelectorAll("[data-team]").forEach(b => b.setAttribute("aria-pressed", b.dataset.team === S.team));
+  const p = D.players.find(q => q.id === S.player);
+  renderSquad(); renderCard(p); renderRight(p);
+  $("capKit").style.background = D.teams[teamOf(p.role)].kit;
+  $("capText").textContent = `Track ${p.label} heatmap`;
+  drawPitch(); drawHeat(p); drawMarks(p);
 }
+function pickDefault(t) { return teamPlayers(t).filter(p => !isGK(p)).sort((a, b) => b.distance - a.distance)[0].id; }
 document.addEventListener("click", e => {
-  const v = e.target.closest("[data-view]"), t = e.target.closest("[data-team]"), c = e.target.closest(".chip");
-  if (v) { S.view = v.dataset.view; render(); }
-  if (t) { S.team = t.dataset.team; S.player = null; render(); }
-  if (c) { const id = +c.dataset.id; S.player = S.player === id ? null : id; render(); }
+  const t = e.target.closest("[data-team]"), r = e.target.closest("tr[data-id]");
+  if (t) { S.team = t.dataset.team; S.player = pickDefault(S.team); render(); }
+  if (r) { S.player = +r.dataset.id; render(); }
 });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && render(), 120); });
-fetch("data.json").then(r => r.json()).then(d => {
-  D = d;
-  $("meta").textContent = `Test clip · ${d.duration}s · pitch ${d.pitch.length} × ${d.pitch.width} m · ${d.players.length} player tracks`;
-  render();
-});
+fetch("data.json").then(r => r.json()).then(d => { D = d; S.player = pickDefault(S.team); render(); });
 </script>
