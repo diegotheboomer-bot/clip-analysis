@@ -1,17 +1,9 @@
-"""Hauk Cam recorder: two cameras, recorded together, crash-safe.
-
-Each camera writes raw H.264 (cam0.h264, cam1.h264) plus a timestamp file
-(cam0_pts.txt). Raw H.264 stays playable up to the last frame written even if
-power is cut, so a dead power bank never loses the match. After a clean stop
-the files are wrapped into .mp4 (no re-encode).
-
-Sync: each camera's first frame sensor timestamp (same system clock for both
-cameras) is saved in session.json, so the stitcher can line the two videos up.
-"""
+"""Dual-camera fragmented MP4 recorder with sensor timestamp sidecars."""
 
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -24,6 +16,9 @@ from pathlib import Path
 # detail than 1080p, ~16 GB per 90-min match for both cameras) but the Pi 5 encodes in software and may not keep up
 # with two streams: if dropped frames show on the phone page, switch to Standard (1080p, ~11 GB per match).
 QUALITY = {"high": (2304, 1296, 12_000_000), "standard": (1920, 1080, 8_000_000)}
+
+
+FRAGMENTS = ["-movflags", "+frag_keyframe+empty_moov+default_base_moof", "-flush_packets", "1", "-f", "mp4"]
 
 
 class Settings:
@@ -117,11 +112,21 @@ class PiBackend:
         from picamera2.outputs import FileOutput
 
         self.encoders = []
-        for i, cam in enumerate(self.cams):
-            enc = self._Encoder(bitrate=self.s.bitrate, framerate=self.s.fps, iperiod=self.s.fps)
-            out = FileOutput(str(folder / f"cam{i}.h264"), pts=str(folder / f"cam{i}_pts.txt"))
-            cam.start_encoder(enc, out)
-            self.encoders.append(enc)
+        self.muxers = []
+        try:
+            for i, cam in enumerate(self.cams):
+                enc = self._Encoder(bitrate=self.s.bitrate, framerate=self.s.fps, iperiod=self.s.fps)
+                mux = subprocess.Popen(
+                    ["ffmpeg", "-loglevel", "error", "-f", "h264", "-r", str(self.s.fps),
+                     "-i", "pipe:0", "-c", "copy", *FRAGMENTS, str(folder / f"cam{i}.mp4")],
+                    stdin=subprocess.PIPE)
+                self.muxers.append(mux)
+                out = FileOutput(mux.stdin, pts=str(folder / f"cam{i}_pts.txt"))
+                cam.start_encoder(enc, out)
+                self.encoders.append(enc)
+        except Exception:
+            self.stop()
+            raise
 
     def first_timestamps_us(self):
         """Sensor timestamp (µs, system clock) of each camera's first recorded frame."""
@@ -133,6 +138,12 @@ class PiBackend:
                 cam.stop_encoder(enc)
             except Exception as e:
                 print("stop_encoder failed:", e)
+        for mux in self.muxers:
+            mux.stdin.close()
+        failed = any([mux.wait() != 0 for mux in self.muxers])
+        self.muxers = []
+        if failed:
+            raise OSError("Fragment writer failed; inspect the saved fragments")
         self.encoders = []
 
     def preview(self, i):
@@ -168,44 +179,49 @@ class SimBackend:
     def start(self, folder: Path):
         self.t0 = time.time()
         self.procs = []
+        self.writers = []
         for i in range(self.count):
-            src = f"testsrc2=size=640x360:rate={self.s.fps}"
-            p = subprocess.Popen(
-                ["ffmpeg", "-loglevel", "error", "-re", "-f", "lavfi", "-i", src,
-                 "-c:v", "libx264", "-preset", "ultrafast", "-g", str(self.s.fps), "-f", "h264", str(folder / f"cam{i}.h264")],
-                stdin=subprocess.PIPE,
-            )
-            self.procs.append(p)
-        # Simulated pts files so frame counting works the same way as on the Pi.
-        self._pts_thread = threading.Thread(target=self._write_pts, args=(folder,), daemon=True)
-        self._pts_running = True
-        self._pts_thread.start()
+            filters = []
+            if i == 1 and getattr(self, "drop", None):
+                first, count = self.drop
+                filters.append(f"select='not(between(n,{first},{first + count - 1}))'")
+            filters.append("showinfo")
+            proc = subprocess.Popen(
+                ["ffmpeg", "-hide_banner", "-nostats", "-re", "-f", "lavfi", "-i",
+                 f"testsrc2=size=640x360:rate={self.s.fps}", "-vf", ",".join(filters),
+                 "-fps_mode", "passthrough", "-c:v", "libx264", "-threads", "1", "-preset", "ultrafast",
+                 "-g", str(self.s.fps), *FRAGMENTS, str(folder / f"cam{i}.mp4")],
+                stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+            self.procs.append(proc)
+            writer = threading.Thread(target=self._write_pts, args=(folder, i, proc))
+            writer.start()
+            self.writers.append(writer)
 
-    def _write_pts(self, folder):
-        files = [open(folder / f"cam{i}_pts.txt", "w") for i in range(self.count)]
-        for f in files:
-            f.write("# timecode format v2\n")
-        n = 0
-        while self._pts_running:
-            for f in files:
-                f.write(f"{n * 1000 // self.s.fps}.000\n")
-                f.flush()
-            n += 1
-            time.sleep(1 / self.s.fps)
-        for f in files:
-            f.close()
+    def _write_pts(self, folder, i, proc):
+        with (folder / f"cam{i}_pts.txt").open("w", buffering=1) as out, proc.stderr:
+            out.write("# timecode format v2\n")
+            for line in proc.stderr:
+                stamp = re.search(rb"\bn:\s*\d+\s+pts:\s*(\d+)", line)
+                if stamp:
+                    out.write(f"{int(stamp[1]) * 1000 / self.s.fps:.3f}\n")
 
     def first_timestamps_us(self):
         return [int(self.t0 * 1e6)] * self.count
 
     def stop(self):
-        self._pts_running = False
-        for p in self.procs:
-            try:
-                p.communicate(b"q", timeout=10)  # ffmpeg quits cleanly on 'q'
-            except Exception:
-                p.kill()
+        for proc in self.procs:
+            if proc.poll() is None:
+                proc.stdin.write(b"q")
+                proc.stdin.flush()
+        for proc in self.procs:
+            proc.wait()
+            proc.stdin.close()
+        for thread in getattr(self, "writers", []):
+            thread.join()
+        failed = any(p.returncode for p in self.procs)
         self.procs = []
+        if failed:
+            raise OSError("Simulated recording failed")
 
     def preview(self, i):
         from PIL import Image, ImageDraw
@@ -243,6 +259,9 @@ class Recorder:
         self.health = {}
         self._frames = {}  # camera -> (bytes read in pts file, frame count)
         self._finalising = 0
+        self.finished = threading.Condition(self.lock)
+        self.shutting_down = False
+        self.simulate = simulate
         self._recover_unfinished()
         threading.Thread(target=self._monitor, daemon=True).start()
 
@@ -250,6 +269,8 @@ class Recorder:
 
     def start(self):
         with self.lock:
+            if self.shutting_down:
+                return False, "Shutting down"
             if self.session:
                 return False, "Already recording"
             problem = self._safety_problem()
@@ -291,7 +312,10 @@ class Recorder:
         with self.lock:
             if not self.session:
                 return False, "Not recording"
-            self.cam.stop()
+            try:
+                self.cam.stop()
+            except OSError as exc:
+                reason = str(exc)
             sess, folder = self.session, self.folder
             sess["state"] = "stopped"
             sess["stopped"] = time.time()
@@ -300,15 +324,14 @@ class Recorder:
             self._save()
             self.session = None
             self.last_stop_reason = reason
-        os.sync()
-        threading.Thread(target=self._finalise, args=(folder,), daemon=True).start()
+            self.queue_finalise(folder)
         return True, reason
 
     def _grab_first_timestamps(self):
         for _ in range(50):
             time.sleep(0.1)
             ts = self.cam.first_timestamps_us()
-            if all(ts):
+            if ts and all(t is not None for t in ts):
                 with self.lock:
                     if self.session:
                         self.session["first_frame_us"] = ts
@@ -323,8 +346,19 @@ class Recorder:
 
     # --- finalising (raw h264 -> mp4, no re-encode) ---
 
-    def _finalise(self, folder: Path):
+    def queue_finalise(self, folder):
+        # Caller holds the lock, so shutdown cannot observe a stopped, unregistered session.
         self._finalising += 1
+        threading.Thread(target=self._finalise, args=(folder,), daemon=True).start()
+
+    def prepare_shutdown(self):
+        with self.lock:
+            self.shutting_down = True
+        self.stop("Stopped for shutdown")
+        with self.finished:
+            self.finished.wait_for(lambda: self._finalising == 0)
+
+    def _finalise(self, folder: Path):
         try:
             meta = json.loads((folder / "session.json").read_text())
             for raw in sorted(folder.glob("cam*.h264")):
@@ -342,7 +376,9 @@ class Recorder:
             (folder / "session.json").write_text(json.dumps(meta, indent=2))
             os.sync()
         finally:
-            self._finalising -= 1
+            with self.finished:
+                self._finalising -= 1
+                self.finished.notify_all()
 
     def _recover_unfinished(self):
         """After a power cut: wrap any recording that never got stopped."""
@@ -354,11 +390,12 @@ class Recorder:
             if meta.get("state") in ("recording", "stopped"):
                 if meta["state"] == "recording":
                     meta["stop_reason"] = "Power lost — recovered on next boot"
-                    raws = list(sj.parent.glob("cam*.h264"))
+                    raws = [*sj.parent.glob("cam*.h264"), *sj.parent.glob("cam*.mp4")]
                     meta["stopped"] = max((f.stat().st_mtime for f in raws), default=meta.get("started"))
                     meta["state"] = "stopped"
                     sj.write_text(json.dumps(meta, indent=2))
-                threading.Thread(target=self._finalise, args=(sj.parent,), daemon=True).start()
+                with self.lock:
+                    self.queue_finalise(sj.parent)
 
     # --- frame counting from the pts files (only reads new bytes each time) ---
 
@@ -378,12 +415,16 @@ class Recorder:
 
     # --- safety monitor ---
 
+    def reserve_bytes(self):
+        # Two monitor intervals plus a final GOP per camera; muxing is in place.
+        return self.s.min_free_gb * 1e9 + 5 * self.cam.count * self.s.bitrate / 8
+
     def _safety_problem(self):
         t = read_temp()
         if t is not None and t >= self.s.max_temp:
             return f"Too hot ({t:.0f}°C)"
         free = shutil.disk_usage(self.s.out).free / 1e9
-        if free < self.s.min_free_gb:
+        if free * 1e9 < self.reserve_bytes():
             return f"Storage almost full ({free:.1f} GB left)"
         return None
 
@@ -413,7 +454,7 @@ class Recorder:
             "max_temp": self.s.max_temp,
             "power": self.health.get("power"),
             "free_gb": round(du.free / 1e9, 1),
-            "minutes_left": int(max(0, du.free - self.s.min_free_gb * 1e9) / rate / 60),
+            "minutes_left": int(max(0, du.free - self.reserve_bytes()) / rate / 60),
             "last_stop_reason": self.last_stop_reason,
             "finalising": self._finalising > 0,
         }

@@ -83,11 +83,10 @@ def make_handler(rec: Recorder):
                 ok, msg = rec.set_quality(m.group(1))
                 return self.send(200 if ok else 409, {"ok": ok, "message": msg})
             if p == "/api/shutdown":
-                if rec.session:
-                    rec.stop("Stopped for shutdown")
+                rec.prepare_shutdown()
                 self.send(200, {"ok": True})
-                # Wait for mp4 wrapping to finish, then power off (Pi OS user has passwordless sudo).
-                subprocess.Popen(["sh", "-c", "sleep 2; while pgrep -x ffmpeg >/dev/null; do sleep 1; done; sync; sudo -n systemctl poweroff"])
+                if not rec.simulate:
+                    subprocess.Popen(["sudo", "-n", "systemctl", "poweroff"])
                 return
             self.send(404, {"error": "not found"})
 
@@ -119,8 +118,7 @@ def main():
     try:
         srv.serve_forever()
     finally:
-        if rec.session:
-            rec.stop("Server stopped")
+        rec.prepare_shutdown()
         rec.cam.close()
 
 

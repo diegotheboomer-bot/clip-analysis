@@ -64,7 +64,7 @@ def frame_at(path, t):
 
 
 def reader(path, start, w, h):
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", path, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-i", path, "-vsync", "0", "-threads", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     n = w * h * 3
     try:
@@ -75,9 +75,49 @@ def reader(path, start, w, h):
             yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
     finally:
         p.kill()
+        p.stdout.close()
+        p.wait()
 
 
 # ---------- lens ----------
+
+def read_pts(video):
+    path = Path(video).with_name(Path(video).stem + "_pts.txt")
+    if not path.exists():
+        return None
+    stamps = np.loadtxt(path, ndmin=1) / 1000
+    if stamps.ndim != 1 or not len(stamps) or not np.isfinite(stamps).all() or np.any(np.diff(stamps) <= 0):
+        raise ValueError(f"Invalid presentation times in {path}")
+    return stamps - stamps[0]
+
+
+def frame_pairs(left, right, offset, fps):
+    """Nearest physical exposure to each tick on the common constant-rate output clock."""
+    right = right - offset
+    start, end = max(left[0], right[0]), min(left[-1], right[-1])
+    ticks = start + np.arange(max(0, int(np.floor((end - start) * fps + 1e-6)) + 1)) / fps
+
+    def nearest(stamps):
+        hi = np.searchsorted(stamps, ticks).clip(0, len(stamps) - 1)
+        lo = np.maximum(0, hi - 1)
+        return np.where(ticks - stamps[lo] <= stamps[hi] - ticks, lo, hi)
+    return list(zip(nearest(left), nearest(right)))
+
+
+def selected_frames(stream, indices):
+    cursor = -1
+    frame = None
+    try:
+        for index in indices:
+            while cursor < index:
+                frame = next(stream, None)
+                if frame is None:
+                    return  # the last fragment may have been lost during power failure
+                cursor += 1
+            yield frame
+    finally:
+        stream.close()
+
 
 def fisheye_maps(f, size):
     """Maps that turn a fisheye frame into a straight-line (rectilinear) one of the same size."""
@@ -271,7 +311,28 @@ def main():
 
     # Empty-pitch pictures: the median over many moments removes the moving players.
     span = min(durA - sA, durB - sB)
-    pairs = [(frame_at(a.left, sA + span * (i + 0.5) / 25), frame_at(a.right, sB + span * (i + 0.5) / 25)) for i in range(25)]
+    left_pts, right_pts = read_pts(a.left), read_pts(a.right)
+    indices = None
+    if left_pts is not None and right_pts is not None:
+        indices = frame_pairs(left_pts, right_pts, off, fps)
+        if not indices:
+            sys.exit("Camera timestamps do not overlap.")
+        samples = [indices[i] for i in np.linspace(0, len(indices) - 1, 25, dtype=int)]
+        def sample(path, ids):
+            cap = cv2.VideoCapture(path)
+            images = []
+            for index in ids:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, int(index))
+                images.append(cap.read()[1])
+            cap.release()
+            return images
+        pairs = list(zip(sample(a.left, [i for i, _ in samples]), sample(a.right, [j for _, j in samples])))
+        if a.seconds:
+            indices = indices[:int(a.seconds * fps)]
+        length = len(indices) / fps
+        print(f"Sensor timestamp pairing: {len(indices)} output frames", flush=True)
+    else:
+        pairs = [(frame_at(a.left, sA + span * (i + 0.5) / 25), frame_at(a.right, sB + span * (i + 0.5) / 25)) for i in range(25)]
     pairs = [p for p in pairs if p[0] is not None and p[1] is not None]
     bgA = np.median(np.stack([p[0] for p in pairs]), axis=0).astype(np.uint8)
     bgB = np.median(np.stack([p[1] for p in pairs]), axis=0).astype(np.uint8)
@@ -322,7 +383,14 @@ def main():
 
     prev = None
     n_total = int(length * fps)
-    for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+    if indices is None:
+        streams = reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB)
+    else:
+        n_total = len(indices)
+        streams = (
+            selected_frames(reader(a.left, 0, *size), (pair[0] for pair in indices)),
+            selected_frames(reader(a.right, 0, *size), (pair[1] for pair in indices)))
+    for n, (fa, fb) in enumerate(zip(*streams)):
         if n >= n_total:
             break
         A = warp(fa, cmaps[0])
@@ -342,7 +410,10 @@ def main():
         if n % int(fps * 5) == 0:
             print(f"  {n / fps:.0f}s / {length:.0f}s", flush=True)
     enc.stdin.close()
-    enc.wait()
+    for stream in streams:
+        stream.close()
+    if enc.wait():
+        sys.exit("Panorama encoder failed")
     print("Saved", a.out)
 
 
