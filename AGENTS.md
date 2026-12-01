@@ -16,6 +16,15 @@ Two related projects:
 
 The two share no code. The web app uses Gemini for everything; Hauk Cam uses our own trained detector.
 
+## Where things stand (Dec 2026): read this first
+
+- **Product:** Hauk Cam (renamed from PitchCam). Prototype = Raspberry Pi 5 + 2 Camera Module 3 Wide in a printed case. Plan: prove the AI on the prototype, then one commercial-grade unit on a chip with a hardware encoder and built-in AI engine, then raise money. Model names ideas ("DC1" = Dual Camera gen 1) and the "own your data + stats you can trust" wedge against Veo are decided only as ideas.
+- **Players:** `player_v2.onnx` (ours) + slot tracking works well on the one test clip (see Scoring). Needs footage from other matches before any accuracy claim.
+- **Ball:** model v1 trained (TeamTrack; on the owner's Drive as "best (2).onnx"). Tracker `pitchcam/balltrack.py` exists. **Round 2 training was queued on Kaggle** (`train_ball_v2_kaggle.ipynb` + the tiles zip built from `pitchcam/testdata/pano5_ball_labels_first14s.json` by `make_ball_tiles.py`). When the owner sends the new `best.onnx`, score it on frames >= 451 only (baseline below) and compare.
+- **Phone app** (`pitchcam/static/index.html`): redesigned (black/white glass, orange accent `#f28c28`, tap to record, hold to stop, High/Standard presets). An interactive copy with a simulated camera is published as an artifact; the ball label helper page is also an artifact.
+- **Case:** `hardware/camera_case_v4.*` is in the repo. The newer "Hauk Cam R4" design (battery inside, tray, white lid / grey body / black lens rings / orange logo inlay, screws from underneath, USB-C underneath, ridge vent, status LED) was built in Blender **outside the repo on purpose** (the owner asked for that): ask the owner for it. No print files were exported yet: the owner will measure battery, Pi+cooler, sealed USB-C socket and heat-set inserts first. The owner has **no 3D printer**; a printer vs a print service (ASA, 256 mm build volume matters) is undecided.
+- **Not in git (rebuild if missing):** the test panorama. Source clips are "Video Project.mp4" (left) and "Video Project 1.mp4" (right) on the owner's Drive. `python3 pitchcam/stitch.py left.mp4 right.mp4 -o pano5.mp4` with default options reproduces it (sync +1.035 s, lens f=984, 3590x962, ~862 frames; verified against the ball clicks). Working files in the cloud session scratch space are wiped between sessions.
+
 ## How the owner wants you to work
 
 - Don't cut corners, research properly, never make things up. If something is unverified, say so.
@@ -179,21 +188,15 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
   last 15 s: found 97%, 11 extra, right role 100%, median 0.29 m. Whole clip: found 94%, 46 extra, 99%, 0.31 m.
 - Known issue with the key itself: several far-side clicks are on players' waists, not feet, which counts some
   correct dots as "extra". Don't tune tracking to those.
-- No ball scoring yet; `pano5_ball_key.json` is ready for it.
+- **Ball** (`pano5_ball_key.json`: 36 frames with the ball, 5 not visible; run `python3 pitchcam/balltrack.py dets.json pitchcam/testdata/pano5_ball_key.json`, dets from the ONNX model on 640 px tiles upscaled to 1280):
+  v1 model, whole key: tracker 26/36 found, 1 wrong, 1 false ball on a not-visible frame (best per-frame rule 19/36).
+  **Held-out frames >= 451 (18 with the ball, 2 not visible): tracker 9/18 (1 wrong), best single box 8/18, any box within 15 px 11/18. This is the number round 2 has to beat.**
+  The detector is sensitive to where the tile grid falls (19-27/36 depending on the offset): another sign it needs more training on this camera.
+- Ball labels for retraining: `pitchcam/testdata/pano5_ball_labels_first14s.json` (frames 1-430; read its `note`: some labels are only ~10 px accurate and must not be used as positions).
 
 ## Open work (in priority order)
 
-1. **Ball**: model trained (TeamTrack, Kaggle; `best.onnx` on the owner's Drive). Scored on `pano5_ball_key.json` (36 ball frames, 5 not-visible)
-   run on 640 px tiles upscaled to 1280, as it was trained: frame by frame, the most confident box is the ball in about
-   half the frames; the model's position is accurate (median 1.1 px) when it fires. `pitchcam/balltrack.py` links candidates
-   into one path (Viterbi; velocity changes cost, kicks capped; fixed objects removed; short gaps filled): 26/36 found,
-   1 wrong, 1 false ball on a not-visible frame, vs 19/36 for the best per-frame rule. Settings 26-30/36 depending on
-   `CONF0`. Remaining: the player-proximity rule (direction changes only near a player or bounce), ground vs air handling,
-   a continuous (every-frame) key, and checking what fools the model. Original text of this item follows.
-   score our TeamTrack-trained ball model against `pano5_ball_key.json`. Known risk: trained on 640 px tiles
-   at imgsz 1280 (ball enlarged 2×), so it may need upscaled inference tiles or retraining at native scale. Then ball
-   physics in **image** coordinates (straight/decelerating between touches; direction changes only near a player or
-   at a bounce; reject impossible detections; fill gaps), project to the pitch only at ground contact, draw in the boxes video.
+1. **Ball**: (a) score round-2 model on frames >= 451; (b) player-proximity rule in `balltrack.py` (direction changes only near a player or bounce; needs player positions, which means re-running the player pipeline on the rebuilt panorama); (c) ground vs air handling and projecting to pitch metres only at ground contact; (d) draw the ball in the boxes video; (e) a continuous every-frame ball key for a proper tracker test; (f) look at what the wrong boxes are (fixed spots, socks, heads) and add them as hard negatives. `remove_static` in `balltrack.py` is tuned for a 30 s clip: on a full match apply it per ~1 minute window.
 2. **Identity**: a review page for `pano.review.json` (show each unclear meeting as two short clips, Swap/Keep);
    an ID-swap metric needs a short persistent-ID answer key from the owner.
 3. **Real Pi rig** (when built): test dropped frames at High quality; make `stitch.py` align frames by the per-frame
@@ -202,6 +205,13 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
    with a ChArUco board (it is not an equidistant fisheye); check the lens hole doesn't vignette the corners.
 4. Data: ~1,000–1,500 corrected frames from 10+ matches of our own footage (pre-label with our model, correct in
    CVAT), plus ~10–20 min of ball footage labelled by clicking direction changes and interpolating.
+
+## Decisions and context from the owner conversations
+
+- Brand: HAUK / Hauk Cam; logo in `pitchcam/brand/` (hawk-head A, orange eye). Colours for the printed case: white ASA lid, light grey ASA body (black is too hot in sun, battery is inside), black lens surrounds (no glare), orange inlay logo, no paint or stickers.
+- Budget: the owner has about 500 EUR for prototypes. Funding path: prototype -> one commercial-grade unit -> raise. Do not propose spending that needs more than that without saying so.
+- Commercial version cost, certification and chip options were researched in conversation only; nothing is committed. Chips to compare on dev boards later: Rockchip RK3588S, NXP i.MX 8M Plus (need hardware video encoder, two camera inputs, built-in AI engine). AI add-on boards (Hailo) are not needed now.
+- Licensing reminder: replace Ultralytics (AGPL) before selling; datasets are CC BY / MIT.
 
 ## Style
 
