@@ -183,7 +183,14 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
 
 ## Open work (in priority order)
 
-1. **Ball**: score our TeamTrack-trained ball model against `pano5_ball_key.json`. Known risk: trained on 640 px tiles
+1. **Ball**: model trained (TeamTrack, Kaggle; `best.onnx` on the owner's Drive). Scored on `pano5_ball_key.json` (36 ball frames, 5 not-visible)
+   run on 640 px tiles upscaled to 1280, as it was trained: frame by frame, the most confident box is the ball in about
+   half the frames; the model's position is accurate (median 1.1 px) when it fires. `pitchcam/balltrack.py` links candidates
+   into one path (Viterbi; velocity changes cost, kicks capped; fixed objects removed; short gaps filled): 26/36 found,
+   1 wrong, 1 false ball on a not-visible frame, vs 19/36 for the best per-frame rule. Settings 26-30/36 depending on
+   `CONF0`. Remaining: the player-proximity rule (direction changes only near a player or bounce), ground vs air handling,
+   a continuous (every-frame) key, and checking what fools the model. Original text of this item follows.
+   score our TeamTrack-trained ball model against `pano5_ball_key.json`. Known risk: trained on 640 px tiles
    at imgsz 1280 (ball enlarged 2×), so it may need upscaled inference tiles or retraining at native scale. Then ball
    physics in **image** coordinates (straight/decelerating between touches; direction changes only near a player or
    at a bounce; reject impossible detections; fill gaps), project to the pitch only at ground contact, draw in the boxes video.
