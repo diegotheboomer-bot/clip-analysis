@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!pyproject.toml
+!pitchcam/
+!pitchcam/*.py
+!pitchcam/*.yaml
+!pitchcam/process.json
