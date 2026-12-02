@@ -1,3 +1,4 @@
+import { requestGuard } from "@/lib/requestGuard";
 import { NextResponse } from "next/server";
 import { CLIPS_BUCKET, supabaseAdmin } from "@/lib/supabaseAdmin";
 import {
@@ -17,6 +18,8 @@ export const maxDuration = 300;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(request: Request) {
+  const denied = await requestGuard(request);
+  if (denied) return denied;
   if (!supabaseAdmin) return NextResponse.json({ error: "Server not configured" }, { status: 500 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

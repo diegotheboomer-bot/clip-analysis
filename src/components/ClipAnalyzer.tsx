@@ -91,8 +91,12 @@ export function ClipAnalyzer() {
   };
 
   const post = async <T,>(path: string, body: unknown): Promise<T> => {
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-clip-passcode": sessionStorage.getItem("clip-passcode") || "" }, body: JSON.stringify(body) });
     const j = (await r.json().catch(() => ({}))) as T & { error?: string };
+    if (r.status === 401) {
+      const code = window.prompt("Enter the shared passcode");
+      if (code) { sessionStorage.setItem("clip-passcode", code); return post<T>(path, body); }
+    }
     if (!r.ok) throw new Error(j.error ?? `Request failed (${r.status})`);
     return j;
   };

@@ -1,3 +1,4 @@
+import { requestGuard } from "@/lib/requestGuard";
 import { NextResponse } from "next/server";
 import { detectAll } from "@/lib/detect";
 import { parseFrame, str } from "@/lib/frameRequest";
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const denied = await requestGuard(request);
+  if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const frame = parseFrame(body.image);
   const myTeamColour = str(body.myTeamColour, 40);

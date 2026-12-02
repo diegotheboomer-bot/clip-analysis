@@ -1,3 +1,4 @@
+import { requestGuard } from "@/lib/requestGuard";
 import { NextResponse } from "next/server";
 import { annotateFrame } from "@/lib/gemini";
 import { parseDetection, parseFrame, str } from "@/lib/frameRequest";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
+  const denied = await requestGuard(request);
+  if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const frame = parseFrame(body.image);
   if (!frame) return NextResponse.json({ error: "Invalid frame" }, { status: 400 });

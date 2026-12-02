@@ -1,3 +1,4 @@
+import { requestGuard } from "@/lib/requestGuard";
 import { NextResponse } from "next/server";
 import { CLIPS_BUCKET, MAX_CLIP_BYTES, supabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -8,6 +9,8 @@ export const dynamic = "force-dynamic";
 const EXT: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
 
 export async function POST(request: Request) {
+  const denied = await requestGuard(request);
+  if (denied) return denied;
   if (!supabaseAdmin) return NextResponse.json({ error: "Server not configured" }, { status: 500 });
 
   const body = (await request.json().catch(() => ({}))) as { type?: string; size?: number };
