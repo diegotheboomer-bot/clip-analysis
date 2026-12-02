@@ -17,7 +17,7 @@ class RecorderTest(unittest.TestCase):
     def test_drop_and_shutdown(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(os.environ.get("HAUK_SIM_OUT", tmp))
-            rec = Recorder(Settings(out=root), simulate=True)
+            rec = Recorder(Settings(out=root, min_free_gb=.01), simulate=True)
             rec.cam.drop = (25, 30)
             self.assertTrue(rec.start()[0])
             while rec._count_frames(0) < 90:
@@ -70,3 +70,26 @@ class RecorderTest(unittest.TestCase):
             with patch("recorder.shutil.disk_usage") as disk:
                 disk.return_value.free = rec.reserve_bytes()-1
                 self.assertIn("Storage", rec._safety_problem())
+
+    def test_interrupted_fragment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Settings(out=Path(tmp), min_free_gb=.01)
+            rec = Recorder(cfg, simulate=True)
+            self.assertTrue(rec.start()[0])
+            video = rec.folder / "cam0.mp4"
+            deadline = time.monotonic() + 10
+            while not video.exists() or video.read_bytes().count(b"moof") < 2:
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.1)
+            for proc in rec.cam.procs:
+                proc.kill()
+                proc.wait()
+                proc.stdin.close()
+            for writer in rec.cam.writers:
+                writer.join()
+            before = video.read_bytes()
+            rebooted = Recorder(cfg, simulate=True)
+            rebooted.prepare_shutdown()
+            self.assertEqual(video.read_bytes(), before)
+            subprocess.run(["ffmpeg","-v","error","-i",str(video),"-frames:v","5","-f","null","-"],check=True)
+            self.assertEqual(json.loads((rec.folder/"session.json").read_text())["state"], "incomplete")

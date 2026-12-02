@@ -276,7 +276,7 @@ class Recorder:
             problem = self._safety_problem()
             if problem:
                 return False, problem
-            name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
             self.folder = self.s.out / name
             self.folder.mkdir()
             self._frames = {i: (0, 0) for i in range(self.cam.count)}
@@ -290,7 +290,7 @@ class Recorder:
             }
             self._save()
             # Encoders set their first timestamp when the first frame arrives.
-            threading.Thread(target=self._grab_first_timestamps, daemon=True).start()
+            threading.Thread(target=self._grab_first_timestamps, args=(self.folder,), daemon=True).start()
             self.last_stop_reason = None
             return True, name
 
@@ -312,12 +312,14 @@ class Recorder:
         with self.lock:
             if not self.session:
                 return False, "Not recording"
+            failed = False
             try:
                 self.cam.stop()
             except OSError as exc:
                 reason = str(exc)
+                failed = True
             sess, folder = self.session, self.folder
-            sess["state"] = "stopped"
+            sess["state"] = "incomplete" if failed else "stopped"
             sess["stopped"] = time.time()
             sess["stop_reason"] = reason
             sess["frames"] = [self._count_frames(i) for i in range(self.cam.count)]
@@ -327,17 +329,18 @@ class Recorder:
             self.queue_finalise(folder)
         return True, reason
 
-    def _grab_first_timestamps(self):
+    def _grab_first_timestamps(self, folder):
         for _ in range(50):
             time.sleep(0.1)
-            ts = self.cam.first_timestamps_us()
-            if ts and all(t is not None for t in ts):
-                with self.lock:
-                    if self.session:
-                        self.session["first_frame_us"] = ts
-                        self.session["offset_ms"] = [(t - ts[0]) / 1000 for t in ts]
-                        self._save()
-                return
+            with self.lock:
+                if not self.session or self.folder != folder:
+                    return
+                ts = self.cam.first_timestamps_us()
+                if len(ts) == self.cam.count and all(t is not None for t in ts):
+                    self.session["first_frame_us"] = ts
+                    self.session["offset_ms"] = [(t - ts[0]) / 1000 for t in ts]
+                    self._save()
+                    return
 
     def _save(self):
         tmp = self.folder / "session.json.tmp"
@@ -372,8 +375,11 @@ class Recorder:
                     raw.unlink()  # mp4 holds the same frames; pts file is kept for sync
                 else:
                     print("mux failed, keeping raw file:", r.stderr[-300:])
-            meta["state"] = "done"
-            (folder / "session.json").write_text(json.dumps(meta, indent=2))
+            if meta["state"] != "incomplete":
+                meta["state"] = "incomplete" if list(folder.glob("cam*.h264")) else "done"
+            tmp = folder / "session.json.tmp"
+            tmp.write_text(json.dumps(meta, indent=2))
+            tmp.replace(folder / "session.json")
             os.sync()
         finally:
             with self.finished:
@@ -392,8 +398,10 @@ class Recorder:
                     meta["stop_reason"] = "Power lost — recovered on next boot"
                     raws = [*sj.parent.glob("cam*.h264"), *sj.parent.glob("cam*.mp4")]
                     meta["stopped"] = max((f.stat().st_mtime for f in raws), default=meta.get("started"))
-                    meta["state"] = "stopped"
-                    sj.write_text(json.dumps(meta, indent=2))
+                    meta["state"] = "stopped" if list(sj.parent.glob("cam*.h264")) else "incomplete"
+                    tmp = sj.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(meta, indent=2))
+                    tmp.replace(sj)
                 with self.lock:
                     self.queue_finalise(sj.parent)
 
