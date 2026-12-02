@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111214"><meta name="description" content="Explore the Hauk Cam prototype, its components, and a synchronized football analysis concept."><title>HAUK — The whole game.</title>
+<link rel="icon" href="assets/hauk-icon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;450;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script></head>
+<body>
+<header><a class="brand" href="#" aria-label="Hauk home"><img src="assets/hauk-wordmark-mono.svg" class="mono-mark" alt="HAUK" width="100" height="21"></a><nav aria-label="Main"><a href="#camera">The camera</a><a href="#vision">The vision</a></nav><a class="nav-button" href="#inside">Look inside <span>+</span></a></header>
+<main>
+<section class="hero" id="camera">
+<div class="hero-top"><span>INDEPENDENT BY DESIGN</span><span>FOOTBALL. IN FULL.</span></div>
+<h1><img src="assets/hauk-wordmark-mono.svg" class="mono-mark" alt="HAUK" width="5124" height="1052"></h1>
+<div class="orbital"></div>
+<div class="viewer-wrap" id="hero-view"><canvas id="product" aria-label="Interactive 3D Hauk camera. Drag to rotate."></canvas><img class="fallback" src="assets/fallback.png" alt="White Hauk prototype camera on a carbon stand"><p class="load-status" id="load-status" role="status">Preparing the camera</p></div>
+<div class="hero-caption"><span class="caption-line"></span><span>DUAL CAMERA / WHITE ASA PROTOTYPE</span></div>
+<div class="hero-bottom"><div><p class="eyebrow">YOUR GAME. YOUR PERSPECTIVE.</p><h2>The whole game.<br>In your hands.</h2></div><div class="hero-aside"><p>A new perspective on grassroots football. Explore the camera. Open it up. Follow the play.</p><a class="text-link" href="#inside">Discover Hauk <span>+</span></a></div></div>
+<div class="viewer-controls"><button id="rotate" aria-pressed="true" aria-label="Toggle automatic rotation">Auto rotate <span class="toggle"></span></button><span>Drag to explore</span></div>
+</section>
+<section class="hardware section" id="inside">
+<div class="section-heading"><div><p class="eyebrow">THE CAMERA, UNPACKED</p><h2>Small outside.<br>Considered inside.</h2></div><p>Two wide-angle cameras. A removable compute tray. Power kept close to the centre.</p></div>
+<div class="explore-grid">
+<div class="exploded-frame"><canvas id="internals" aria-label="Exploded 3D camera component layout"></canvas><div class="view-label"><span class="dot"></span> PROTOTYPE COMPONENT LAYOUT</div><div class="explode-control"><label for="explode">Open the camera</label><input id="explode" type="range" min="0" max="1" step=".01" value="1" aria-label="Enclosure separation"></div></div>
+<div class="components"><button class="component active" data-component="camera" aria-pressed="true"><span class="component-kicker">CAPTURE</span><strong>See both sides.</strong><span>Two Camera Module 3 Wide units, arranged at 90° in the current enclosure.</span><i>+</i></button><button class="component" data-component="compute" aria-pressed="false"><span class="component-kicker">COMPUTE</span><strong>Room to build.</strong><span>Raspberry Pi 5 and a removable electronics tray, with space planned for cooling.</span><i>+</i></button><button class="component" data-component="power" aria-pressed="false"><span class="component-kicker">POWER</span><strong>Balance at the core.</strong><span>An internal power bank sits beneath the board. Final fit and loaded balance need physical checks.</span><i>+</i></button><p class="prototype-note">Enclosure geometry from the current CAD. Internal components are simplified placement models. Assembly, cooling and weather performance await physical testing.</p></div>
+</div></section>
+<section class="vision section" id="vision">
+<div class="section-heading"><div><p class="eyebrow">FROM THE TOUCHLINE TO THE TIMELINE</p><h2>Every player.<br>A clearer picture.</h2></div><p>One moment, two perspectives. Tap a player to follow the same position in both views.</p></div>
+<div class="analysis-bar"><div class="tabs"><button class="active" data-layer="boxes" aria-pressed="true">Player tracking</button><button data-layer="paths" aria-pressed="false">Movement trails</button></div><span class="demo-label">SYNTHETIC DEMO</span></div>
+<div class="analysis-grid">
+<div class="video-frame"><canvas id="match" aria-label="Synthetic football frame with tracked player boxes"></canvas><div class="video-top"><span class="video-brand"><img class="mono-mark" src="assets/hauk-wordmark-mono.svg" alt="HAUK" width="52" height="11"> VISION</span><span id="clock">00:00</span></div><div class="video-bottom"><span>Full-pitch view</span><button id="play" aria-label="Pause demo" aria-pressed="true"><span class="pause-icon"></span></button></div></div>
+<div class="pitch-panel"><div class="pitch-heading"><span>Pitch map</span><span>Same moment</span></div><canvas id="pitch" aria-label="2D pitch map. Team A circles, Team B triangles"></canvas><div class="legend"><span><i class="circle"></i> Team A</span><span><i class="triangle"></i> Team B</span><span class="ball-key"><i></i> Ball</span></div></div>
+</div><div class="timeline"><input id="timeline" type="range" min="0" max="30" step=".01" value="0" aria-label="Demo timeline"><div><span>00:00</span><span>00:30</span></div></div>
+<div class="selection"><span id="selection-label">Select a player in either view</span><span>Linked by the same generated pitch coordinates</span></div>
+</section>
+<section class="closing section"><p class="eyebrow">BUILT AROUND THE BEAUTIFUL GAME</p><h2>A different view.<br><span>The same passion.</span></h2><a href="#camera" class="pill">Explore the camera again <span>+</span></a><p class="closing-note">Hauk Cam is a prototype in development. This page presents the current design and an illustrative analysis interface.</p></section>
+</main><footer><img class="footer-logo mono-mark" src="assets/hauk-wordmark-mono.svg" alt="HAUK" width="140" height="29"><span>OWN YOUR PERSPECTIVE.</span><span>PROTOTYPE / 2026</span></footer>
+<script type="module" src="app.js?v=2"></script>
+</body></html>
