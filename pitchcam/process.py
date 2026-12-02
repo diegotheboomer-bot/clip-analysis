@@ -29,11 +29,12 @@ def steps(cfg):
     yield ("kits", [cfg["points"]], [], script("pitchmap.py", "kits", "pano.mp4", cfg["points"],
            "--groups", cfg["groups"]), ["pano.kits/groups.npz", "pano.kits/groups.json"])
     yield ("render", [cfg["kits"]], [], script("pitchmap.py", "render", "pano.mp4", cfg["points"],
-           cfg["kits"]), ["pano.map.mp4", "pano.boxes.mp4", "pano.review.json", "pano.positions.csv"])
+           cfg["kits"]), ["pano.map.mp4", "pano.boxes.mp4", "pano.review.json", "pano.positions.csv", "pano.pitch.json"])
     from .stitch import probe
     fps = probe("pano.mp4")[2]
+    dimensions = json.loads(Path("pano.pitch.json").read_text())
     yield ("heatmap", [], [], script("heatmap_data.py", "pano.positions.csv", "--fps", fps, "--length",
-           cfg["pitch_length"], "--width", cfg["pitch_width"], "-o", "heatmap.json"), ["heatmap.json"])
+           cfg["pitch_length"] or dimensions["length"], "--width", cfg["pitch_width"] or dimensions["width"], "-o", "heatmap.json"), ["heatmap.json"])
 
     plugin_dir = Path(cfg["plugins"])
     for manifest in sorted(plugin_dir.glob("*/plugin.json")):

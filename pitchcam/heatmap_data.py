@@ -65,12 +65,12 @@ def main():
             ws.append(np.ptp(p[:, 1])); ds.append(np.ptp(p[:, 0]))
             back = np.sort(p[:, 0])[:4] if defend < 0 else np.sort(p[:, 0])[-4:]  # the 4 deepest players
             lines.append(back.mean() + L / 2 if defend < 0 else L / 2 - back.mean())
-        shape[team] = {"width": round(float(np.mean(ws)), 1), "depth": round(float(np.mean(ds)), 1),
-                       "line_height": round(float(np.mean(lines)), 1), "frames": len(ws)}
-    out = {"pitch": {"length": L, "width": W}, "duration": round(max(int(r["frame"]) for r in rows) / FPS, 1),
+        shape[team] = {"width": round(float(np.mean(ws)), 1) if ws else None, "depth": round(float(np.mean(ds)), 1) if ds else None,
+                       "line_height": round(float(np.mean(lines)), 1) if lines else None, "frames": len(ws)}
+    out = {"pitch": {"length": L, "width": W}, "duration": round(max((int(r["frame"]) for r in rows), default=0) / FPS, 1),
            "teams": {"team_a": {"name": "Team A", "kit": "#f2f2f2"}, "team_b": {"name": "Team B", "kit": "#1b1b1f"}},
            "shape": shape, "players": players}
-    json.dump(out, open(a.out, "w"), separators=(",", ":"))
+    json.dump(out, open(a.out, "w"), separators=(",", ":"), allow_nan=False)
     print(f"Saved {a.out}: {len(players)} player tracks")
 
 

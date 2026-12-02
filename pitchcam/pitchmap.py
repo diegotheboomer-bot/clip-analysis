@@ -945,9 +945,11 @@ def render(video, points_file, kits_file, scale=8, pad=24):
         enc.stdin.write(canvas.tobytes())
         n += 1
     enc.stdin.close()
-    enc.wait()
     boxes_enc.stdin.close()
-    boxes_enc.wait()
+    codes = [enc.wait(), boxes_enc.wait()]
+    if any(codes) or n == 0:
+        raise RuntimeError(f"Render failed after {n} frames (encoders {codes})")
+    Path(f"{base}.pitch.json").write_text(json.dumps({"length": float(L), "width": float(W)}))
     allp = [p for f in pos.values() for p in f]
     counts = {ROLE_NAMES[k]: round(v / max(1, n), 1) for k, v in sorted(Counter(p["role"] for p in allp).items())}
     print(f"Saved {base}.map.mp4 and {base}.positions.csv | average per frame: {counts}")
