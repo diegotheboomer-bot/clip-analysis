@@ -49,8 +49,8 @@ def main():
         open(f"{a.out}/labels/train/{name}.txt", "w").write(label)
 
     def corner(cx, cy, margin=40):   # tile origin so (cx, cy) sits at a random spot inside, away from the edge
-        x0 = int(np.clip(cx - random.uniform(margin, T - margin), 0, W - T))
-        y0 = int(np.clip(cy - random.uniform(margin, T - margin), 0, H - T))
+        x0 = int(np.clip(cx - random.uniform(margin, T - margin), 0, max(0, W - T)))
+        y0 = int(np.clip(cy - random.uniform(margin, T - margin), 0, max(0, H - T)))
         return x0, y0
 
     for f in sorted(ans):

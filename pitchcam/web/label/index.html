@@ -1,0 +1,21 @@
+<!doctype html><meta name="viewport" content="width=device-width"><title>Hauk ball labels</title>
+<style>body{background:#111;color:white;font:16px system-ui;margin:20px}canvas{width:100%;max-width:1000px;touch-action:none;background:#000}button,input{padding:10px;margin:6px}video{display:none}</style>
+<h1>Review the ball</h1><label>Clip <input id="clip" type="file" accept="video/*"></label>
+<label>Review queue <input id="queue" type="file" accept=".json"></label><video id="v" muted playsinline></video>
+<p id="info">Choose a clip and queue. Click to mark. Drag to pan. Scroll to zoom.</p>
+<canvas id="c" width="1000" height="600"></canvas><br><button id="absent">Ball outside frame</button><button id="next">Next</button><button id="export">Export labels</button>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),c=$('c'),ctx=c.getContext('2d');
+let data={frames:[],fps:30},i=0,labels={},zoom=1,ox=0,oy=0,down=null,moved=false;
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(v,ox,oy,v.videoWidth*zoom,v.videoHeight*zoom);let p=labels[data.frames[i]?.frame]?.ball||data.frames[i]?.guess;if(p){ctx.strokeStyle='white';ctx.lineWidth=1;ctx.strokeRect(p[0]*zoom+ox-8,p[1]*zoom+oy-8,16,16)}}
+function show(){const r=data.frames[i];if(!r)return;v.currentTime=r.frame/data.fps;zoom=2;const p=r.guess||[v.videoWidth/2,v.videoHeight/2];ox=500-p[0]*zoom;oy=300-p[1]*zoom;$('info').textContent=(i+1)+' / '+data.frames.length+' · frame '+r.frame}
+$('clip').onchange=e=>{v.src=URL.createObjectURL(e.target.files[0])};v.onloadedmetadata=show;v.onseeked=draw;
+$('queue').onchange=async e=>{data=JSON.parse(await e.target.files[0].text());i=0;show()};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY];moved=false};
+c.onpointermove=e=>{if(!down)return;let dx=(e.clientX-down[0])*c.width/c.clientWidth,dy=(e.clientY-down[1])*c.height/c.clientHeight;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;ox+=dx;oy+=dy;down=[e.clientX,e.clientY];draw()};
+c.onpointerup=e=>{if(!moved&&data.frames[i]){const r=c.getBoundingClientRect();labels[data.frames[i].frame]={frame:data.frames[i].frame,ball:[((e.clientX-r.left)*c.width/r.width-ox)/zoom,((e.clientY-r.top)*c.height/r.height-oy)/zoom]}}down=null;draw()};
+c.onwheel=e=>{e.preventDefault();const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height,f=e.deltaY<0?1.15:1/1.15;ox=x-(x-ox)*f;oy=y-(y-oy)*f;zoom*=f;draw()};
+$('absent').onclick=()=>{labels[data.frames[i].frame]={frame:data.frames[i].frame,ball:null};draw()};
+$('next').onclick=()=>{i=Math.min(i+1,data.frames.length-1);show()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({clip:$('clip').files[0]?.name,fps:data.fps,frames:Object.values(labels)})],{type:'application/json'}));a.download='ball-labels.json';a.click()};
+</script>
