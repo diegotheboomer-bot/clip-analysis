@@ -18,4 +18,4 @@ packages = ["pitchcam"]
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-pitchcam = ["process.json", "*.yaml"]
+pitchcam = ["process.json", "*.yaml", "byte_tracker.LICENSE"]

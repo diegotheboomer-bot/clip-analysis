@@ -5,3 +5,4 @@
 !pitchcam/*.py
 !pitchcam/*.yaml
 !pitchcam/process.json
+!pitchcam/byte_tracker.LICENSE
