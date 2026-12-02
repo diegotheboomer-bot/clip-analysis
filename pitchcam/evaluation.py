@@ -42,6 +42,8 @@ def convert_key(key, folder, points):
         return {r["frame"]:r["players"] for r in key["frames"]}
     from .pitchmap import Geometry, calibrate, ROLE_NAMES
     import cv2
+    if points is None:
+        raise ValueError("Pixel player keys require --points")
     geo=Geometry(folder/"pano.geometry.npz")
     taps=json.loads(points.read_text())["points"]
     Hs,_,_=calibrate({k:v for k,v in taps.items() if v},geo,cv2.imread(str(folder/"pano.background.jpg")))
@@ -60,8 +62,17 @@ def convert_key(key, folder, points):
 
 def evaluate(folder, player_key=None, ball_key=None, id_key=None, points=None, min_frame=0):
     from .balltrack import track,score
+    if not any((player_key,ball_key,id_key)):
+        raise ValueError("Supply at least one answer key")
+    if min_frame<0:
+        raise ValueError("min-frame must be nonnegative")
     result={"created_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
             "min_frame":min_frame,"keys":{}}
+    source_hash=hashlib.sha256()
+    with (folder/"pano.positions.csv").open("rb") as source:
+        for chunk in iter(lambda:source.read(1024*1024),b""):
+            source_hash.update(chunk)
+    result["positions_sha256"]=source_hash.hexdigest()
     predictions={}
     with (folder/"pano.positions.csv").open() as source:
         for row in csv.DictReader(source):
