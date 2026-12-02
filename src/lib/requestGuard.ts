@@ -14,7 +14,7 @@ export async function requestGuard(request: Request): Promise<Response | null> {
   const cost = Number(process.env.CLIP_REQUEST_RESERVE_USD || 0);
   const endpoint = process.env.CLIP_REDIS_URL;
   const token = process.env.CLIP_REDIS_TOKEN;
-  if (!endpoint || !token || rate < 0 || cap < 0 || (cap && !(cost > 0)))
+  if (!endpoint || !token || ![rate, cap, cost].every(Number.isFinite) || rate < 0 || cap < 0 || (cap && !(cost > 0)))
     return Response.json({ error: "Usage limits need a configured budget store" }, { status: 503 });
   // Configure the trusted proxy to replace this header with the actual client address.
   const ip = request.headers.get("x-real-ip") || "unknown";

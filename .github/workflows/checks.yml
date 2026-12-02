@@ -1,0 +1,31 @@
+name: Checks
+on: [push]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg shellcheck
+      - run: pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 scipy==1.15.3 onnxruntime==1.22.0 filelock==3.18.0 boto3==1.42.0 'moto[server]' onnx==1.18.0 pillow playwright
+      - run: playwright install --with-deps chromium
+      - run: |
+          BROWSER_PATH=$(python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path)")
+          sudo ln -sf "$BROWSER_PATH" /usr/bin/chromium
+      - run: pip install --no-deps -e .
+      - run: PYTHONPATH=pitchcam:. python -m unittest discover -s pitchcam/tests
+      - run: python -m py_compile pitchcam/pitchmap.py
+      - run: shellcheck pitchcam/setup.sh
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --experimental-strip-types --test tests/requestGuard.test.mjs

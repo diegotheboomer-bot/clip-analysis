@@ -219,3 +219,7 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
   value. Comments explain *why*, in plain English.
 - Phone page (`pitchcam/static/index.html`): single self-contained file, black and white "liquid glass", red only
   for recording, no external assets. Test it in a phone-sized browser against `server.py --simulate`.
+
+## Second overnight branch
+
+Read OVERNIGHT_REPORT_2.md for codex/overnight-2. Recorder POSTs require the first-boot X-Hauk-Token. Tests use synthetic inputs and moto. The uploader retains local files and checks allowed NetworkManager connections between parts. Match metadata supplies processing dimensions, with calibration and kit role review still required. App controls use optional CLIP_* variables and shared Redis reservations. The full TypeScript check was blocked locally by dependency installation exhausting disk and must pass CI before deployment. Pi-gen and field services require real Pi validation. Do not edit hardware while the owner chooses the enclosure.

@@ -32,3 +32,7 @@ Every POST requires the X-Hauk-Token header. A random pairing token is created o
 ```sh
 curl -X POST -H "X-Hauk-Token: $HAUK_TOKEN" http://localhost:8080/api/start
 ```
+
+POST /api/start accepts a JSON body with team_a, team_b, kit_a, kit_b, format, length, width and half. Dimensions are metres. The format presets are 11v11 at 100 × 64, 9v9 at 80 × 50, and 7v7 at 60 × 40. They can be adjusted. Invalid details return 400. Saved session.json includes match metadata. Processing reads its dimensions. Landmark calibration and group-to-role kit labels still require review.
+
+GET /api/status now includes uploads with session, status, verified file count and total file count. GET /setup serves the first-boot checklist.

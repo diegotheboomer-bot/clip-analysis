@@ -32,3 +32,7 @@ add protection before hosting it publicly.
    - optional `GEMINI_DETECT_MODEL` (default `gemini-robotics-er-2-preview`, finds the ball + players on each frame)
    - optional `ROBOFLOW_API_KEY` plus `ROBOFLOW_PLAYERS=on` and/or `ROBOFLOW_CALIBRATION=on` — experimental Roboflow player detection and pitch-line calibration (measured distances). Both off by default: on amateur 3G/Veo footage in testing, the stock broadcast-trained models did worse than Gemini's detector and misplaced pitch lines.
 3. `npm install && npm run dev`, or import the repo into Vercel (preset: Next.js).
+
+## Second overnight updates
+
+The recorder now supports pairing, match details and resumable uploads. Field setup includes a health watchdog, GPIO17 status light and a first-boot checklist. Local ball review is available in pitchcam/web/label/. The clip app has optional passcode and shared usage controls. [Report](OVERNIGHT_REPORT_2.md) · [Upload setup](docs/UPLOAD.md) · [App controls](docs/APP_LIMITS.md)
