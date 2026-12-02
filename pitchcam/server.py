@@ -58,6 +58,8 @@ def make_handler(rec: Recorder):
             p = self.path.split("?")[0]
             if p == "/":
                 return self.send(200, (HERE / "static" / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if p == "/setup":
+                return self.send(200,(HERE/"static/checklist.html").read_bytes(),"text/html")
             if p == "/api/status":
                 return self.send(200, rec.status())
             if p == "/api/recordings":

@@ -1,0 +1,7 @@
+python3-picamera2
+python3-pil
+python3-gpiozero
+python3-boto3
+python3-filelock
+ffmpeg
+network-manager

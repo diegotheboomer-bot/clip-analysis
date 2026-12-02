@@ -1,0 +1,5 @@
+[Unit]
+Description=Check recorder responsiveness
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 __DIR__/watchdog.py

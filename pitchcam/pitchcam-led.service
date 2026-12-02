@@ -1,0 +1,10 @@
+[Unit]
+Description=Hauk status LED
+After=pitchcam.service
+[Service]
+User=__USER__
+ExecStart=/usr/bin/python3 __DIR__/status_light.py
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
