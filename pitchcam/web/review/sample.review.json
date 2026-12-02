@@ -1,0 +1,5 @@
+[
+  {"frame": 45, "slots": ["team_a_1", "team_a_7"], "action": "unsure", "margin": 0.02},
+  {"frame": 60, "slots": ["team_b_2", "team_b_8"], "action": "swapped", "margin": 0.48},
+  {"frame": 92, "slots": ["team_b_3", "team_b_9"], "action": "unsure", "margin": -0.01}
+]
