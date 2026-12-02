@@ -36,3 +36,7 @@ add protection before hosting it publicly.
 ## Second overnight updates
 
 The recorder now supports pairing, match details and resumable uploads. Field setup includes a health watchdog, GPIO17 status light and a first-boot checklist. Local ball review is available in pitchcam/web/label/. The clip app has optional passcode and shared usage controls. [Report](OVERNIGHT_REPORT_2.md) · [Upload setup](docs/UPLOAD.md) · [App controls](docs/APP_LIMITS.md)
+
+## Reports, evaluation and training
+
+Run `hauk report MATCH` for offline statistics and `hauk eval MATCH` for saved evaluation runs. [Report methods](docs/REPORT.md), [evaluation keys](docs/EVAL.md), [training loop](docs/TRAINING.md), [experimental calibration](docs/AUTOCALIB.md), [performance](docs/PERFORMANCE.md), [field guide](docs/FIELD_GUIDE.md) and [third report](OVERNIGHT_REPORT_3.md) describe their inputs and validation limits. Print the [one-page checklist](docs/PRE_MATCH_CHECKLIST.pdf) before recording.
