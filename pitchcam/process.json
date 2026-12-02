@@ -2,5 +2,5 @@
   "left": "cam0.mp4", "right": "cam1.mp4", "stitch": [],
   "player": "/models/player_v2.onnx", "ball": null, "every": 2,
   "points": "points.json", "kits": "kits.json", "groups": 7,
-  "pitch_length": 105, "pitch_width": 68
+  "plugins": "plugins", "pitch_length": 105, "pitch_width": 68
 }

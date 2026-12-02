@@ -35,6 +35,15 @@ def steps(cfg):
     yield ("heatmap", [], [], script("heatmap_data.py", "pano.positions.csv", "--fps", fps, "--length",
            cfg["pitch_length"], "--width", cfg["pitch_width"], "-o", "heatmap.json"), ["heatmap.json"])
 
+    plugin_dir = Path(cfg["plugins"])
+    for manifest in sorted(plugin_dir.glob("*/plugin.json")):
+        spec = json.loads(manifest.read_text())
+        model = manifest.parent / spec["model"]
+        name = manifest.parent.name
+        output = f"plugin-{name}.jsonl"
+        yield (f"plugin/{name}", [str(manifest), str(model)], [],
+               script("plugin_runner.py", "pano.mp4", manifest, output), [output])
+
 
 def stamp(path):
     stat = Path(path).stat()
