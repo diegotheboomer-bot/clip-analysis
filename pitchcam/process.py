@@ -102,7 +102,13 @@ def main():
     process = sub.add_parser("process")
     process.add_argument("match_folder", type=Path)
     process.add_argument("--config", type=Path)
+    report = sub.add_parser("report")
+    report.add_argument("match_folder",type=Path)
     a = parser.parse_args()
+    if a.action == "report":
+        from .report import write_report
+        write_report(a.match_folder)
+        return
     explicit = a.config.resolve() if a.config else None
     try:
         os.chdir(a.match_folder)
