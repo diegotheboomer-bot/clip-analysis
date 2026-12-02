@@ -104,7 +104,16 @@ def main():
     process.add_argument("--config", type=Path)
     report = sub.add_parser("report")
     report.add_argument("match_folder",type=Path)
+    evaluation = sub.add_parser("eval")
+    evaluation.add_argument("match_folder",type=Path)
+    for name in ("player-key","ball-key","id-key","points"):
+        evaluation.add_argument("--"+name,type=Path)
+    evaluation.add_argument("--min-frame",type=int,default=0)
     a = parser.parse_args()
+    if a.action == "eval":
+        from .evaluation import evaluate
+        evaluate(a.match_folder,a.player_key,a.ball_key,a.id_key,a.points,a.min_frame)
+        return
     if a.action == "report":
         from .report import write_report
         write_report(a.match_folder)
