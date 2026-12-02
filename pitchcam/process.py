@@ -113,6 +113,11 @@ def main():
             if set(overrides) - defaults.keys():
                 raise ValueError("Unknown options: " + str(set(overrides) - defaults.keys()))
             defaults.update(overrides)
+        session = Path("session.json")
+        if session.exists():
+            details = json.loads(session.read_text()).get("match",{})
+            defaults["pitch_length"] = details.get("length",defaults["pitch_length"])
+            defaults["pitch_width"] = details.get("width",defaults["pitch_width"])
         with FileLock(".hauk-process.lock", timeout=0):
             run(defaults)
     except (OSError, ValueError, Timeout) as exc:

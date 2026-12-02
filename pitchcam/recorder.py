@@ -1,5 +1,7 @@
 """Dual-camera fragmented MP4 recorder with sensor timestamp sidecars."""
 
+from match_details import validate
+
 import io
 import json
 import os
@@ -269,7 +271,7 @@ class Recorder:
 
     # --- start / stop ---
 
-    def start(self):
+    def start(self, details=None):
         with self.lock:
             if self.shutting_down:
                 return False, "Shutting down"
@@ -284,6 +286,7 @@ class Recorder:
             self._frames = {i: (0, 0) for i in range(self.cam.count)}
             self.cam.start(self.folder)
             self.session = {
+                "match": validate(details or {}),
                 "name": name,
                 "state": "recording",
                 "started": time.time(),

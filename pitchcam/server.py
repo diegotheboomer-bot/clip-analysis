@@ -73,7 +73,16 @@ def make_handler(rec: Recorder):
         def do_POST(self):
             p = self.path
             if p == "/api/start":
-                ok, msg = rec.start()
+                try:
+                    size = int(self.headers.get("Content-Length",0))
+                    if not 0 <= size <= 4096:
+                        raise ValueError("Match details too large")
+                    details = json.loads(self.rfile.read(size)) if size else {}
+                    from match_details import validate
+                    details = validate(details)
+                except (ValueError,TypeError,AttributeError) as exc:
+                    return self.send(400, {"ok":False,"message":str(exc)})
+                ok, msg = rec.start(details)
                 return self.send(200 if ok else 409, {"ok": ok, "message": msg})
             if p == "/api/stop":
                 ok, msg = rec.stop()
