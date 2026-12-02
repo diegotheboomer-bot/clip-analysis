@@ -20,7 +20,7 @@ from pathlib import Path
 from recorder import Recorder, Settings
 
 HERE = Path(__file__).parent
-SAFE = re.compile(r"^[\w.-]+$")  # session and file names only, no paths
+SAFE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")  # session and file names only, no paths
 
 
 def make_handler(rec: Recorder):
