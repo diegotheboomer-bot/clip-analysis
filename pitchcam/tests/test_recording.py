@@ -81,6 +81,8 @@ class RecorderTest(unittest.TestCase):
             while not video.exists() or video.read_bytes().count(b"moof") < 2:
                 self.assertLess(time.monotonic(), deadline)
                 time.sleep(.1)
+            rec.monitor_stop.set()
+            rec.monitor.join()
             for proc in rec.cam.procs:
                 proc.kill()
                 proc.wait()

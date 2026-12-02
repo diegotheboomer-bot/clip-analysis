@@ -263,7 +263,9 @@ class Recorder:
         self.shutting_down = False
         self.simulate = simulate
         self._recover_unfinished()
-        threading.Thread(target=self._monitor, daemon=True).start()
+        self.monitor_stop = threading.Event()
+        self.monitor = threading.Thread(target=self._monitor, daemon=True)
+        self.monitor.start()
 
     # --- start / stop ---
 
@@ -357,6 +359,8 @@ class Recorder:
     def prepare_shutdown(self):
         with self.lock:
             self.shutting_down = True
+        self.monitor_stop.set()
+        self.monitor.join()
         self.stop("Stopped for shutdown")
         with self.finished:
             self.finished.wait_for(lambda: self._finalising == 0)
@@ -437,7 +441,7 @@ class Recorder:
         return None
 
     def _monitor(self):
-        while True:
+        while not self.monitor_stop.is_set():
             try:
                 problem = self._safety_problem()
                 if problem and self.session:
@@ -446,7 +450,7 @@ class Recorder:
                 self.health = {"temp": read_temp(), "power": read_throttled(), "updated": time.time()}
             except Exception as e:
                 print("monitor error:", e)
-            time.sleep(2)
+            self.monitor_stop.wait(2)
 
     # --- status for the phone page ---
 

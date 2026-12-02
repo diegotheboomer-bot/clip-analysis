@@ -25,7 +25,7 @@ def steps(cfg):
         args += ["--ball", cfg["ball"]]
         models.append(cfg["ball"])
         outputs.append("pano.ball.json")
-    yield "detect", models, [], script("infer.py", *args), outputs
+    yield "detect", models, [str(HERE / "byte_tracker.py")], script("infer.py", *args), outputs
     yield ("kits", [cfg["points"]], [], script("pitchmap.py", "kits", "pano.mp4", cfg["points"],
            "--groups", cfg["groups"]), ["pano.kits/groups.npz", "pano.kits/groups.json"])
     yield ("render", [cfg["kits"]], [], script("pitchmap.py", "render", "pano.mp4", cfg["points"],
@@ -62,7 +62,9 @@ def run(cfg, workflow=steps):
         for name, required, optional, cmd, outputs in workflow(cfg):
             missing = [p for p in required if not Path(p).is_file()]
             if missing:
-                raise ValueError(f"{name} needs {', '.join(missing)}. Supply it and rerun.")
+                message = f"{name} needs {', '.join(missing)}. Supply it and rerun."
+                print(message, file=log)
+                raise ValueError(message)
             inputs = {p: stamp(p) for p in [*required, *optional, cmd[2]] if Path(p).is_file()}
             signature = [cmd, inputs]
             entry = saved.get(name, {})
