@@ -25,6 +25,10 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - **Case:** `hardware/camera_case_v4.*` is in the repo. The newer "Hauk Cam R4" design (battery inside, tray, white lid / grey body / black lens rings / orange logo inlay, screws from underneath, USB-C underneath, ridge vent, status LED) was built in Blender **outside the repo on purpose** (the owner asked for that): ask the owner for it. No print files were exported yet: the owner will measure battery, Pi+cooler, sealed USB-C socket and heat-set inserts first. The owner has **no 3D printer**; a printer vs a print service (ASA, 256 mm build volume matters) is undecided.
 - **Not in git (rebuild if missing):** the test panorama. Source clips are "Video Project.mp4" (left) and "Video Project 1.mp4" (right) on the owner's Drive. `python3 pitchcam/stitch.py left.mp4 right.mp4 -o pano5.mp4` with default options reproduces it (sync +1.035 s, lens f=984, 3590x962, ~862 frames; verified against the ball clicks). Working files in the cloud session scratch space are wiped between sessions.
 
+## Overnight implementation on codex/overnight
+
+Start with [OVERNIGHT_REPORT.md](OVERNIGHT_REPORT.md) for measured results and remaining hardware checks. [docs/PROCESS.md](docs/PROCESS.md) documents `hauk process`, config, receipts, Docker mounts, local ONNX inference and mobile identity review. The detector and independently MIT-licensed two-stage tracker live in infer.py and byte_tracker.py. Their match accuracy needs a fresh baseline against the legacy path. Use the existing balltrack.py and slot tracking as tuned. The recorder writes fragmented MP4 and the stitcher uses both camera PTS files. Recorder endpoints and ONNX plugin contracts are in docs/API.md and docs/PLUGINS.md. The v5 prototype adds all-white curved grips, an engraved crest lid, paired thumb latches and printable meshes. [Print notes and render](hardware/PRINT_SPEC_v5.md)
+
 ## How the owner wants you to work
 
 - Don't cut corners, research properly, never make things up. If something is unverified, say so.
@@ -197,12 +201,8 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
 ## Open work (in priority order)
 
 1. **Ball**: (a) score round-2 model on frames >= 451; (b) player-proximity rule in `balltrack.py` (direction changes only near a player or bounce; needs player positions, which means re-running the player pipeline on the rebuilt panorama); (c) ground vs air handling and projecting to pitch metres only at ground contact; (d) draw the ball in the boxes video; (e) a continuous every-frame ball key for a proper tracker test; (f) look at what the wrong boxes are (fixed spots, socks, heads) and add them as hard negatives. `remove_static` in `balltrack.py` is tuned for a 30 s clip: on a full match apply it per ~1 minute window.
-2. **Identity**: a review page for `pano.review.json` (show each unclear meeting as two short clips, Swap/Keep);
-   an ID-swap metric needs a short persistent-ID answer key from the owner.
-3. **Real Pi rig** (when built): test dropped frames at High quality; make `stitch.py` align frames by the per-frame
-   pts files (currently only the first-frame timestamp is used, so a dropped frame desyncs the cameras); write
-   fragmented MP4 directly or reserve disk for muxing; lock AWB/exposure on both cameras; calibrate the Pi lens once
-   with a ChArUco board (it is not an equidistant fisheye); check the lens hole doesn't vignette the corners.
+2. **Identity**: test exported review decisions with the coach. An ID-swap metric needs a short persistent-ID answer key.
+3. **Real Pi rig**: validate fragmented capture, shutdown and per-frame pairing on High quality at match duration. Lock AWB/exposure on both cameras, calibrate the Pi lens with a ChArUco board and check vignetting.
 4. Data: ~1,000–1,500 corrected frames from 10+ matches of our own footage (pre-label with our model, correct in
    CVAT), plus ~10–20 min of ball footage labelled by clicking direction changes and interpolating.
 

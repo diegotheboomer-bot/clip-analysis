@@ -6,6 +6,10 @@ happened — each point with a clickable timestamp.
 
 Next.js 14 · Gemini API (video understanding) · Supabase Storage.
 
+## Hauk Cam
+
+Record both pitch cameras on the Pi and run `hauk process MATCH_FOLDER` on a processing machine. The command stitches the recordings, runs local ONNX inference, groups kits, renders the videos and produces heatmap data. The processing guide covers model mounts, manual calibration, resume and GPU setup. [Processing guide](docs/PROCESS.md) · [Recorder API](docs/API.md) · [Custom models](docs/PLUGINS.md) · [Identity review](pitchcam/web/review/) · [White v5 enclosure and print files](hardware/PRINT_SPEC_v5.md) · [Overnight test report](OVERNIGHT_REPORT.md)
+
 ## How it works
 
 1. browser → Supabase Storage (signed upload, since Vercel caps request bodies at ~4.5 MB)

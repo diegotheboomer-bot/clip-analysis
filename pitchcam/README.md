@@ -36,11 +36,11 @@ You can download the files from the phone page, or copy them over home Wi-Fi wit
 ## Safety
 
 - **Overheating:** recording stops automatically at 82°C. The tile turns amber at 75°C.
-- **Storage:** recording stops when less than 1 GB is free. The storage tile shows recording time left.
+- **Storage:** recording reserves 1 GB by default plus five seconds of combined camera bitrate for polling and flushing. The storage tile shows recording time left.
 - **Power:**
   - The page shows LOW if the Pi detects undervoltage.
   - The power bank's battery % cannot be read, so charge it fully before each match.
-- **Power cut:** files are written as raw H.264 while recording, so a power cut loses only the last moment. The next time the Pi boots, the recording is saved as normal mp4s.
+- **Power cut:** both cameras write fragmented MP4 during capture. Completed fragments can survive an interrupted writer. Reboot recovery flags interrupted sessions as incomplete. Legacy raw H.264 sessions still use the older recovery mux.
 
 ## Test without a Pi
 
@@ -77,13 +77,14 @@ On a laptop (needs Python, `pip install opencv-python-headless numpy scipy`, and
 python3 stitch.py ~/recordings/<match>/cam0.mp4 ~/recordings/<match>/cam1.mp4 -o pano.mp4
 ```
 
-It lines the two videos up (camera timestamps in `session.json`, or the audio for clips from other cameras), measures and corrects lens curvature automatically, works out the overlap once from an empty-pitch background, and moves the join every frame so it goes around players. Options: `--offset` (sync by hand), `--lens none` or `--lens 984` (force the lens correction), `--width`, `--seconds`.
+It lines the two videos up (nearest per-frame sensor times from the two PTS files anchored by session.json, or audio for other cameras), measures and corrects lens curvature automatically, works out the overlap once from an empty-pitch background, and moves the join every frame so it goes around players. Options: `--offset` (sync by hand), `--lens none` or `--lens 984` (force the lens correction), `--width`, `--seconds`.
 
 ## Players on a 2D pitch
 
 After stitching (which also saves `pano.geometry.npz` and an empty-pitch `pano.background.jpg`):
 
 ```
+# Legacy detection path. For local ONNX inference use hauk process.
 pip install ultralytics
 python3 pitchmap.py detect pano.mp4 --model player_v2.onnx --extra-model yolo11s.pt   # finds and tracks people -> pano.tracks.jsonl
 python3 pitchmap.py kits pano.mp4 points.json              # groups everyone on the pitch by shirt colour -> pano.kits/
