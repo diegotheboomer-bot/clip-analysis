@@ -179,7 +179,12 @@ const $ = id => document.getElementById(id);
 let st = null, busy = false;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 const pad = n => String(Math.floor(n)).padStart(2, '0');
-async function api(path, method = 'GET') { const r = await fetch(path, { method, headers: {'Content-Type':'application/json'}, body: method === 'POST' && path === '/api/start' ? JSON.stringify(Object.fromEntries(['team_a','team_b','kit_a','kit_b','format','length','width','half'].map(k => [k,$(k).value]))) : undefined }); return r.json(); }
+async function api(path, method = 'GET') {
+ if (method === 'POST' && !localStorage.getItem('hauk-token')) {
+   const token = prompt('Enter the pairing token from camera setup');
+   if (token) localStorage.setItem('hauk-token',token.trim());
+ }
+ const r = await fetch(path, { method, headers: {'Content-Type':'application/json', 'X-Hauk-Token': method === 'POST' ? (localStorage.getItem('hauk-token') || '') : ''}, body: method === 'POST' && path === '/api/start' ? JSON.stringify(Object.fromEntries(['team_a','team_b','kit_a','kit_b','format','length','width','half'].map(k => [k,$(k).value]))) : undefined }); if (r.status === 401) localStorage.removeItem('hauk-token'); return r.json(); }
 
 // ---------- rolling timer ----------
 function buildTimer() {

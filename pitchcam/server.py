@@ -5,6 +5,9 @@ Run:  python3 server.py              (on the Pi)
 """
 
 import argparse
+import secrets
+import os
+import hmac
 import json
 import re
 import shutil
@@ -21,6 +24,20 @@ SAFE = re.compile(r"^[\w.-]+$")  # session and file names only, no paths
 
 
 def make_handler(rec: Recorder):
+    token_file = rec.s.out / ".pairing-token"
+    try:
+        fd = os.open(token_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        with os.fdopen(fd,"w") as out:
+            out.write(secrets.token_urlsafe(24))
+        print("First boot pairing token is stored in", token_file, flush=True)
+    token = token_file.read_text().strip()
+    if not token:
+        raise RuntimeError("Pairing token is empty")
+    rec.pairing_token = token
+
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -71,6 +88,9 @@ def make_handler(rec: Recorder):
                 shutil.copyfileobj(fh, self.wfile, 1 << 20)
 
         def do_POST(self):
+            if not hmac.compare_digest(self.headers.get("X-Hauk-Token",""),token):
+                self.close_connection = True
+                return self.send(401,{"ok":False,"message":"Pair with the camera using its setup token"})
             p = self.path
             if p == "/api/start":
                 try:

@@ -26,3 +26,9 @@ curl -fsS "$base/api/recordings"
 ```
 
 Successful start, stop and quality calls return a JSON object such as `{"ok":true,"message":"standard"}`. Poll status until finalising is false before copying files. Preserve both cam MP4s, both PTS files and session.json together for processing.
+
+Every POST requires the X-Hauk-Token header. A random pairing token is created once in RECORDINGS/.pairing-token with mode 0600. Read it locally during setup with `cat ~/recordings/.pairing-token`. The phone asks on its first action and remembers it in browser storage. A rejected token is cleared. Keep the token file private. GET status remains available to the status LED service.
+
+```sh
+curl -X POST -H "X-Hauk-Token: $HAUK_TOKEN" http://localhost:8080/api/start
+```
