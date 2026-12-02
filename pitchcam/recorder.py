@@ -470,6 +470,16 @@ class Recorder:
             "last_stop_reason": self.last_stop_reason,
             "finalising": self._finalising > 0,
         }
+        uploads = []
+        for path in self.s.out.glob("*/.upload.json"):
+            try:
+                progress = json.loads(path.read_text())
+                uploads.append({"session":path.parent.name,"status":progress.get("status"),
+                                "verified":sum(bool(v.get("verified")) for v in progress.get("files",{}).values()),
+                                "files":len(progress.get("files",{}))})
+            except (OSError,ValueError):
+                continue
+        st["uploads"] = uploads
         with self.lock:
             if self.session:
                 elapsed = time.time() - self.session["started"]

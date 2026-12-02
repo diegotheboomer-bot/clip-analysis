@@ -152,7 +152,7 @@ header { display: flex; align-items: center; justify-content: space-between; hei
       <div class="core"></div>
     </button>
     <div class="hint" id="hint">Hold to stop</div>
-    <div class="msg" id="msg" role="status"></div>
+    <div class="msg" id="uploadProgress" aria-live="polite"></div><div class="msg" id="msg" role="status"></div>
   </section>
 
   <section class="stats glass" aria-label="Status">
@@ -196,6 +196,8 @@ async function poll() {
   } catch { $('connText').textContent = 'offline'; $('conn').className = 'status glass bad'; }
 }
 function render() {
+  $('uploadProgress').textContent = (st.uploads || []).map(u => 'Upload ' + u.status + ' · ' + u.verified + '/' + u.files + ' files').join(' · ');
+
   const rec = st.recording;
   $('app').classList.toggle('recording', rec); document.body.classList.toggle('recording', rec);
   $('shutter').disabled = busy;
