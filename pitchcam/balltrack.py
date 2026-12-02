@@ -138,6 +138,45 @@ def track(dets, step=3):
     return result
 
 
+def boxes_per_frame(dets, path, max_gap=12):
+    """One tight ball box for every video frame, for drawing. The detector only runs on every 3rd frame, so the
+    positions in between are interpolated along the tracked path (the clip is processed offline, so the box can use
+    the next detection too and never trails behind the ball). Box size = the detector's own box for that frame, else the
+    typical ball size. Gaps longer than max_gap frames get no box (the ball is lost, not guessed).
+    Returns {frame: (x1, y1, x2, y2, estimated)}; estimated = the tracker filled this stretch in, no detection."""
+    sizes = {}
+    for f, (x, y, c, est) in path.items():
+        near = [d for d in dets.get(str(f), []) if math.hypot(d[0] - x, d[1] - y) <= 6 and not est]
+        if near:
+            d = max(near, key=lambda d: d[4]); sizes[f] = (d[2], d[3])
+    typical = (sorted(w for w, h in sizes.values())[len(sizes) // 2], sorted(h for w, h in sizes.values())[len(sizes) // 2]) if sizes else (11.0, 11.0)
+    frames = sorted(path)
+    out = {}
+    for a, b in zip(frames, frames[1:]):
+        if b - a > max_gap:
+            continue
+        (xa, ya, _, ea), (xb, yb, _, eb) = path[a], path[b]
+        (wa, ha), (wb, hb) = sizes.get(a, typical), sizes.get(b, typical)
+        for f in range(a, b + 1):
+            u = (f - a) / (b - a)
+            x, y, w, h = xa + (xb - xa) * u, ya + (yb - ya) * u, wa + (wb - wa) * u, ha + (hb - ha) * u
+            out[f] = (x - w / 2, y - h / 2, x + w / 2, y + h / 2, ea or eb)
+    return out
+
+
+def refine(box, cands, radius=40, min_conf=0.2):
+    """Snap an interpolated box to a real detection near it (from balldetect's probe on this very frame): the strongest
+    candidate within radius px that is at least min_conf sure. Size = average of the interpolated and detected size.
+    No such candidate: keep the interpolated box. Returns a box in the same format."""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    near = [d for d in cands if d[4] >= min_conf and math.hypot(d[0] - cx, d[1] - cy) <= radius]
+    if not near:
+        return box
+    x, y, w, h, _ = max(near, key=lambda d: d[4])
+    w, h = (w + box[2] - box[0]) / 2, (h + box[3] - box[1]) / 2
+    return (x - w / 2, y - h / 2, x + w / 2, y + h / 2, False)
+
+
 def score(path, dets, key, radius=15):
     """Compare a tracked path with a hand-made key {frame: [x, y] or None}. Also scores the plain per-frame baseline."""
     vis = [f for f in key if key[f]]

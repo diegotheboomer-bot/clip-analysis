@@ -846,10 +846,12 @@ def draw_boxes(frame, dets, colours, hidden=False):
         cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
 
 
-def render(video, points_file, kits_file, scale=8, pad=24):
+def render(video, points_file, kits_file, scale=8, pad=24, ball_dets=None, ball_model=None):
     base, background, L, W, rows = load_setup(video, points_file)
-    labels = json.loads(Path(kits_file).read_text())["groups"]
-    centres = np.load(f"{base}.kits/groups.npz")["centres"]
+    kit = json.loads(Path(kits_file).read_text())
+    labels = kit["groups"]
+    # a labelling file may carry its own group centres (a new kits run orders the groups differently)
+    centres = np.float32(kit["centres"]) if "centres" in kit else np.load(f"{base}.kits/groups.npz")["centres"]
     rows = add_descriptors(video, rows, background)
     rows = label_detections(rows, centres, labels)
     cap = cv2.VideoCapture(video)
@@ -906,11 +908,22 @@ def render(video, points_file, kits_file, scale=8, pad=24):
     boxes_enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{pw}x{ph}", "-r", str(fps), "-i", "-",
                                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                                   f"{base}.boxes.mp4"], stdin=subprocess.PIPE)
+    ball_box, probe = {}, None
+    if ball_dets:   # the ball detector's candidates (run_dets.py output): tracked, then one box per frame
+        import balltrack
+        bd = json.loads(Path(ball_dets).read_text())
+        ball_box = balltrack.boxes_per_frame(bd, balltrack.track(bd))
+        if ball_model:   # frames between the scanned ones: one tile around the interpolated spot, snap to a real detection
+            import balldetect
+            probe = balldetect.BallModel(ball_model).probe
     trail, n = {}, 0
     while True:
         ok, frame = cap.read()
         if not ok:
             break
+        if probe and n in ball_box and str(n) not in bd:   # before any boxes are drawn on this frame
+            b = ball_box[n]
+            ball_box[n] = balltrack.refine(b, probe(frame, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
         last = pos.get(n, [])
         for r in last:
             trail.setdefault(r["id"], []).append((r["x"], r["y"]))
@@ -932,6 +945,9 @@ def render(video, points_file, kits_file, scale=8, pad=24):
             shown = det_by_frame[n]
         draw_boxes(frame, shown, BOX_COLOURS)
         draw_boxes(frame, hidden_boxes.get(n, []), BOX_COLOURS, hidden=True)
+        if n in ball_box:   # tight 1 px box, right outside the detector's box; green = seen, orange = filled in by the tracker
+            bx = ball_box[n]
+            cv2.rectangle(frame, (int(round(bx[0])) - 1, int(round(bx[1])) - 1), (int(round(bx[2])) + 1, int(round(bx[3])) + 1), (0, 140, 255) if bx[4] else (0, 255, 0), 1)
         boxes_enc.stdin.write(frame.tobytes())
         canvas = np.full((H_out, out_w, 3), 18, np.uint8)
         canvas[:top_h] = cv2.resize(frame, (out_w, top_h), interpolation=cv2.INTER_AREA)
@@ -993,6 +1009,8 @@ def score(video, points_file, key_file, max_dist=2.0):
     print(f"  extra   {tot['ours'] - found} dots that match nobody")
     print(f"  role    {tot['role_ok'] / max(1, found):.0%} of found people have the right team/role")
     print(f"  error   {np.median(errs) if errs else float('nan'):.2f} m median position error")
+    return {"truth": tot["truth"], "found": found, "extra": tot["ours"] - found, "role_ok": int(tot["role_ok"]),
+            "median_err_m": round(float(np.median(errs)), 3) if errs else None}
 
 
 def main():
@@ -1002,7 +1020,7 @@ def main():
     d.add_argument("--model", default="yolo11s.pt", help="player detector (.onnx football model or YOLO .pt)")
     d.add_argument("--extra-model", help="second detector filling gaps, e.g. yolo11s.pt for the referee")
     k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
-    r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits")
+    r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits"); r.add_argument("--ball-model", help="ball .onnx: refines the ball box on frames between the scanned ones"); r.add_argument("--ball-dets", help="ball detections json (run_dets output): draws the tracked ball in the boxes video")
     sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
     a = ap.parse_args()
     if a.cmd == "detect":
@@ -1012,7 +1030,7 @@ def main():
     elif a.cmd == "score":
         score(a.video, a.points, a.key)
     else:
-        render(a.video, a.points, a.kits)
+        render(a.video, a.points, a.kits, ball_dets=a.ball_dets, ball_model=a.ball_model)
 
 
 if __name__ == "__main__":
