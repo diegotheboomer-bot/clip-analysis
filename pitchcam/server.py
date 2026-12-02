@@ -32,7 +32,7 @@ def make_handler(rec: Recorder):
     else:
         with os.fdopen(fd,"w") as out:
             out.write(secrets.token_urlsafe(24))
-        print("First boot pairing token is stored in", token_file, flush=True)
+        print("First boot pairing token:", token_file.read_text().strip(), flush=True)
     token = token_file.read_text().strip()
     if not token:
         raise RuntimeError("Pairing token is empty")
