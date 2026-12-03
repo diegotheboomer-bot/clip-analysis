@@ -52,9 +52,9 @@ body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background
   .nav { display: flex; } .nav a { padding: 8px 11px; white-space: nowrap; } .nav .n, .sidecard { display: none; }
 }
 
-.wrap { max-width: none; width: 100%; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
+.wrap { max-width: 1560px; width: 100%; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
 @media (min-width: 901px) { .wrap { padding-inline: clamp(24px, 2.4vw, 48px); } }
-@media (min-width: 1700px) { .stage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+
 .panel { position: relative; isolation: isolate; min-width: 0; border-radius: var(--r); border: 1px solid rgba(255,255,255,.1);
   background: linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03) 45%, rgba(255,255,255,.045));
   backdrop-filter: blur(40px) saturate(130%); -webkit-backdrop-filter: blur(40px) saturate(130%);
@@ -421,6 +421,7 @@ async function load() {
   D.pos = frames.map(f => Object.fromEntries(D.positions[f].map(p => [p[0], p])));
   D.bk = Object.keys(D.ball).map(Number).sort((a, b) => a - b);
   D.pk = Object.keys(D.possession).map(Number).sort((a, b) => a - b);
+  smoothBall();
   $("t").max = D.frames - 1;
   $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
   $("foot").textContent = `Prototype output on a 29-second test clip, produced automatically by the Hauk pipeline (player detection and tracking, ball tracking, event detection). Player labels are tracking IDs, not shirt numbers. Events have not yet been checked against a hand-labelled answer key. Pitch measured as ${D.length} × ${D.width} m.`;
@@ -622,7 +623,23 @@ function passes(p) {
 // value at fractional frame f, linearly between the two neighbouring samples
 function lerpIdx(keys, f) { let lo = 0, hi = keys.length - 1; if (f <= keys[0]) return [0, 0, 0]; if (f >= keys[hi]) return [hi, hi, 0];
   while (hi - lo > 1) { const m = (lo + hi) >> 1; keys[m] <= f ? lo = m : hi = m; } return [lo, hi, (f - keys[lo]) / (keys[hi] - keys[lo])]; }
-function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), a = D.ball[D.bk[i]], b = D.ball[D.bk[j]]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+// Display ball: the raw ball position jitters (projection noise), so it is smoothed for drawing only (gaussian,
+// 0.15 s). The options to break the smoothing at touches or pin the ball to the holder made it jumpier when measured.
+function holderAt(f) { for (const p in D.touches) for (const [s, e] of D.touches[p]) if (f >= s - 1 && f <= e + 1) return p; return null; }
+function smoothBall(sig = 1.5, clampM = 99, breaks = false) {   // measured on the test clip: direction reversals 21 -> 1, jerk 103 -> 30
+  const fi = new Map(frames.map((f, i) => [f, i])), raw = D.bk.map(k => D.ball[k]), hold = D.bk.map(holderAt), out = [];
+  for (let n = 0; n < D.bk.length; n++) {
+    let sx = 0, sy = 0, sw = 0;   // gaussian over neighbours with the same holder (or the same free flight): never smooth across a touch
+    for (let m = n - 4; m <= n + 4; m++) { if (m < 0 || m >= D.bk.length) continue;
+      let ok = true; if (breaks) for (let q = Math.min(m, n); q <= Math.max(m, n); q++) if (hold[q] !== hold[n]) { ok = false; break; }
+      if (!ok) continue; const w = Math.exp(-((m - n) ** 2) / (2 * sig * sig)); sx += raw[m][0] * w; sy += raw[m][1] * w; sw += w; }
+    let x = sx / sw, y = sy / sw; const p = hold[n], row = p && D.pos[fi.get(D.bk[n])] ? D.pos[fi.get(D.bk[n])][p] : null;
+    if (row) { const dx = x - row[1], dy = y - row[2], d = Math.hypot(dx, dy); if (d > clampM) { x = row[1] + dx * clampM / d; y = row[2] + dy * clampM / d; } }   // at the holder's feet
+    out.push([x, y]);
+  }
+  D.bs = out; D.hold = hold;
+}
+function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 
 function draw() {
   if (!D) return;
@@ -659,6 +676,7 @@ function draw() {
     if (teamOf(id) === "R") continue;   // referee is not shown on the map
     const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
     g.globalAlpha = a[3] ? .45 : 1;
+    if (id === holderAt(f)) { g.beginPath(); g.arc(X(x), Y(y), r + 5 / z, 0, 7); g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2.5 / z; g.setLineDash([5 / z, 4 / z]); g.stroke(); g.setLineDash([]); }
     if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
     g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
     if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
