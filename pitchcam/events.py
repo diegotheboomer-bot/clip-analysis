@@ -44,7 +44,9 @@ GOAL_W = 7.32           # m: goal width (Laws of the Game)
 SHOT_POST_MARGIN = 3.0  # m: a shot that misses the post by up to this much still counts as a shot (off target)
 SHOT_MIN_SPEED = 9.0    # m/s: slower balls towards goal are passes or dribbles
 SHOT_MAX_DIST = 35.0    # m: from further away it is a clearance or long ball, not a shot
-AIR_SPEED = 40.0        # m/s: faster "movement" on the pitch means the ball is in the air (projection is wrong)
+AIR_SPEED = 40.0
+FOOT_TOUCH = 0.15       # ball within this share of the player's box height of a seen foot point = touching it (~0.25 m)
+FOOT_MATCH_M = 1.5      # m: a posed box belongs to the tracked player whose dot is this close        # m/s: faster "movement" on the pitch means the ball is in the air (projection is wrong)
 
 
 def load_players(csv_file):
@@ -75,18 +77,62 @@ def ball_on_pitch(video, points_file, dets_file):
         q = [Hs[c] @ np.r_[px, 1] for c, px in seen]
         xy = np.mean([v[:2] / v[2] for v in q], axis=0)
         out[f] = (float(xy[0]), float(xy[1]), bool(est))
+    def to_m(x, y):
+        seen = geo.to_camera([(x, y)])[0]
+        if not seen:
+            return None
+        q = [Hs[c] @ np.r_[px, 1] for c, px in seen]
+        return tuple(np.mean([v[:2] / v[2] for v in q], axis=0))
+    ball_on_pitch.to_m = to_m
     return out, L, W
 
 
-def possession(ball, players):
+def foot_touches(pose_file, players, to_m):
+    """{frame: player id} where the ball is at one of the player's SEEN feet (pose.py; estimated feet don't count).
+    Direct evidence of a touch, so it beats "nearest player" in possession()."""
+    import pose as PO
+    out = {}
+    for line in open(pose_file):
+        d = json.loads(line)
+        f, (bx, by) = d["frame"], d["ball"]
+        best = None
+        for p in d["people"]:
+            h = p["box"][3] - p["box"][1]
+            k = p["kps"]
+            dist = min((math.hypot(k[i][0] - bx, k[i][1] - by) for i in PO.FEET if k[i][2] >= PO.POINT_OK and not k[i][3]), default=1e9)
+            if dist <= FOOT_TOUCH * h + 4 and (best is None or dist < best[0]):
+                best = (dist, p["box"])
+        if not best:
+            continue
+        b = best[1]
+        m = to_m((b[0] + b[2]) / 2, b[3])
+        ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
+        if m and ps:
+            d2, pid = min((math.hypot(x - m[0], y - m[1]), pid) for pid, role, t, x, y in ps)
+            if d2 <= FOOT_MATCH_M:
+                out[f] = pid
+    # a ball rolling past a foot is near it for one sample; a real touch keeps it there a little longer
+    return {f: p for f, p in out.items() if any(out.get(g) == p for g in range(f - 6, f + 7) if g != f)}
+
+
+def possession(ball, players, feet=None):
     """Per ball frame: ('A' | 'B' | 'contested' | 'loose', player id or None, distance).
     Nearest player within POSS_R has the ball. An opponent close by is normal marking, not a duel: contested only
     when the nearest of each team are about equally close (within CONTEST_GAP) and both within CONTEST_R. The current
     holder keeps the ball until someone is clearly closer (HOLD_MARGIN), so tracking noise doesn't flip it."""
     state, holder = {}, None
+    feet = feet or {}
+    team_of = {pid: t for ps in players.values() for pid, role, t, x, y in ps}
     for f, (bx, by, _) in sorted(ball.items()):
         ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
         near = sorted((math.hypot(x - bx, y - by), pid, team) for pid, role, team, x, y in ps)
+        if f in feet:   # seen foot on the ball: that player has it, whoever is nearest by dots
+            t = next((team for pid, role, team, x, y in ps if pid == feet[f]), None)
+            if t:
+                # both teams' feet on the ball within CONTEST_S: a duel, not a change of possession
+                other = any(g in feet and feet[g] != feet[f] and team_of.get(feet[g]) not in (None, t) for g in range(f - int(CONTEST_S * FPS), f))
+                state[f] = ("contested" if other else t, feet[f], 0.0); holder = None if other else (feet[f], t)
+                continue
         if not near or near[0][0] > POSS_R:
             state[f] = ("loose", None, near[0][0] if near else None); holder = None
             continue
@@ -126,7 +172,7 @@ def touches(state):
     return out
 
 
-def drop_fly_by(runs, ball):
+def drop_fly_by(runs, ball, feet=None):
     """A defender (or anyone) the ball runs past without changing direction did not touch it: the ball only turns
     when kicked. Drop short spells whose ball positions stay on the straight line from the previous spell to the next."""
     out = []
@@ -139,7 +185,8 @@ def drop_fly_by(runs, ball):
     while i < len(out) - 1:
         a, b, s, pid = out[i]
         pa, pb = out[i - 1], out[i + 1]
-        if (b - a) / FPS <= NO_TOUCH_S and pa[3] != pid and pb[3] != pid:
+        seen_foot = any((feet or {}).get(g) == pid for g in range(a, b + 1))
+        if (b - a) / FPS <= NO_TOUCH_S and pa[3] != pid and pb[3] != pid and not seen_foot:
             p0, p1 = np.array(ball[pa[1]][:2]), np.array(ball[pb[0]][:2])
             d = p1 - p0; n = np.linalg.norm(d)
             if n > 1.0:
@@ -152,9 +199,9 @@ def drop_fly_by(runs, ball):
     return out
 
 
-def clean_runs(state, ball):
+def clean_runs(state, ball, feet=None):
     """Spells of real control: touches() without players the ball only ran past."""
-    return drop_fly_by(touches(state), ball)
+    return drop_fly_by(touches(state), ball, feet)
 
 
 def team_possession(ball, runs):
@@ -202,9 +249,9 @@ def shot_check(ball, f_kick, L, W):
                 on_target=abs(y_at) <= GOAL_W / 2, aim_y=round(y_at, 1))
 
 
-def events(ball, players, L, W):
-    state = possession(ball, players)
-    runs = clean_runs(state, ball)
+def events(ball, players, L, W, feet=None):
+    state = possession(ball, players, feet)
+    runs = clean_runs(state, ball, feet)
     ev = []
     # contested spells: consecutive runs flipping team within CONTEST_S, or a run of contested frames
     for a, b, s, pid in runs:
@@ -265,14 +312,17 @@ def main():
     base = Path(video).with_suffix("")
     ball, L, W = ball_on_pitch(video, points_file, dets_file)
     players = load_players(f"{base}.positions.csv")
-    ev, share = events(ball, players, L, W)
+    feet = foot_touches(f"{base}.pose.jsonl", players, ball_on_pitch.to_m) if Path(f"{base}.pose.jsonl").exists() else None
+    if feet is not None:
+        print(f"Seen-foot touches: {len(feet)} ball frames")
+    ev, share = events(ball, players, L, W, feet)
     tot = sum(share.values())
     print("Ball frames: " + ", ".join(f"{k} {100 * v / tot:.0f}%" for k, v in sorted(share.items())))
     for e in ev:
         t = e.get("frame", e.get("start")) / FPS
         print(f"{int(t // 60):02d}:{t % 60:04.1f}  " + "  ".join(f"{k}={v}" for k, v in e.items() if k not in ("frame",)))
     Path(f"{base}.events.json").write_text(json.dumps(dict(possession=share, events=ev,
-        state=team_possession(ball, clean_runs(possession(ball, players), ball))), indent=1))
+        state=team_possession(ball, clean_runs(possession(ball, players, feet), ball, feet))), indent=1))
 
 
 if __name__ == "__main__":
