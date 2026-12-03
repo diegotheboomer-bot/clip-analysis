@@ -48,7 +48,7 @@ GOAL_W = 7.32           # m: goal width (Laws of the Game)
 SHOT_POST_MARGIN = 3.0  # m: a shot that misses the post by up to this much still counts as a shot (off target)
 SHOT_MIN_SPEED = 9.0    # m/s: slower balls towards goal are passes or dribbles
 SHOT_MAX_DIST = 35.0    # m: from further away it is a clearance or long ball, not a shot
-CONTROL = False         # possession only from control (seen foot on the ball, or dribbling), not from being near it
+CONTROL = False         # True = possession only from control (seen foot, dribbling, touch); off for now: scored worse on passes (AGENTS.md)
 DRIBBLE_R = 1.5         # m: while dribbling the ball stays this close to the player's dot (ball + feet + tracking error)
 DRIBBLE_DV = 2.0        # m/s: ...and moves with them: ball and player velocities differ by less than this
 TOUCH_DV = 4.0          # m/s: the ball's velocity changes this much next to a player = they touched it (it only changes direction when touched)
