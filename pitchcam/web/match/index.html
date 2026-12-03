@@ -424,14 +424,17 @@ function highlights(p) {
 function playClip(list, i, all) {
   const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
   document.querySelectorAll(".clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
-  setCam(true); seek(Math.max(0, m.a - 2 * D.fps)); setPlay(true);
+  const go = () => { seek(Math.max(0, m.a - 2 * D.fps)); setPlay(true); };
+  if (V.src.endsWith("follow.mp4")) go();
+  else { setCam(true); V.addEventListener("loadedmetadata", () => setTimeout(go, 0), { once: true }); }   // after setCam restores its time
   $("stage") ? $("stage").scrollIntoView({ behavior: "smooth", block: "start" }) : V.scrollIntoView({ behavior: "smooth", block: "center" });
 }
-V.addEventListener("timeupdate", () => {
+V.addEventListener("timeupdate", () => reelCheck());
+function reelCheck() {
   if (!reel || V.currentTime * D.fps < reel.end) return;
   if (reel.all && reel.i + 1 < reel.list.length) playClip(reel.list, reel.i + 1, true);
   else { setPlay(false); reel = null; document.querySelectorAll(".clip").forEach(b => b.classList.remove("on")); }
-});
+}
 $("t").addEventListener("input", () => { reel = null; });
 
 function pitchLinesOnly(g, P) {   // redraw chalk over the heat so the pitch stays readable
@@ -530,13 +533,13 @@ function hud(f) {
 
 // the video is the clock
 function seek(f) { fNow = f; V.currentTime = f / D.fps; draw(); }
-function loop() { fNow = V.currentTime * D.fps; draw(); if (!V.paused) requestAnimationFrame(loop); }
+function loop() { fNow = V.currentTime * D.fps; reelCheck(); draw(); if (!V.paused) requestAnimationFrame(loop); }
 function setPlay(p) { if (p) { if (V.ended) V.currentTime = 0; V.play().catch(() => {}); } else V.pause(); }
 V.addEventListener("play", () => { $("playIcon").innerHTML = PAUSE; $("play").setAttribute("aria-label", "Pause"); requestAnimationFrame(loop); });
 V.addEventListener("pause", () => { $("playIcon").innerHTML = PLAY; $("play").setAttribute("aria-label", "Play"); loop(); });
 V.addEventListener("seeked", () => { if (V.paused && D) loop(); });
 V.addEventListener("click", () => setPlay(V.paused));
-$("play").onclick = () => setPlay(V.paused);
+$("play").onclick = () => { reel = null; setPlay(V.paused); };
 $("t").oninput = e => seek(+e.target.value);
 $("lyPasses").onclick = e => { showPasses = !showPasses; e.currentTarget.setAttribute("aria-pressed", showPasses); draw(); };
 $("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribute("aria-pressed", showTrail); draw(); };

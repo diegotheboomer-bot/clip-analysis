@@ -159,8 +159,13 @@ def events(ball, players, L, W):
     for a, b, s, pid in runs:
         if s == "contested":
             ev.append(dict(type="contested", start=a, end=b))
+    team = {pid: t for ps in players.values() for pid, role, t, x, y in ps}
     for (a0, b0, s0, p0), (a1, b1, s1, p1) in zip(runs, runs[1:]):
-        if "contested" in (s0, s1) or p0 == p1:
+        # a ball played out of a duel (or into one) is still a pass when it travels far enough: use the nearest
+        # player's team. Short changes inside a scramble stay contested (PASS_MIN_M below).
+        c0, c1 = s0 == "contested", s1 == "contested"
+        s0, s1 = team.get(p0, s0) if c0 else s0, team.get(p1, s1) if c1 else s1
+        if p0 == p1 or (c0 and c1):
             continue
         gap = (a1 - b0) / FPS
         if gap > PASS_MAX_S:
@@ -173,7 +178,7 @@ def events(ball, players, L, W):
             ev.append(dict(type="shot", frame=b0, team=s0, player=p0, **shot))
             continue
         if d < PASS_MIN_M:
-            if s0 != s1 and gap < CONTEST_S:
+            if s0 != s1 and gap < CONTEST_S and not (c0 or c1):
                 ev.append(dict(type="contested", start=b0, end=a1))
             continue
         ev.append(dict(type="pass" if s0 == s1 else "intercepted", frame=b0, team=s0, from_player=p0, to_player=p1,
