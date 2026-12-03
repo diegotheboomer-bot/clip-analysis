@@ -55,7 +55,7 @@ louvre_h  = 10;   // opening height (vertical)
 louvre_d  = 9;    // louvre block depth inside the rear wall
 nape     = 9;     // lid overhang at the rear: rain hood over the exhaust slots
 
-// ── Power bank (UGREEN PB561) ───────────────────────────────────────────
+// ── Power bank (105.8 x 67.8 x 13.1 listed; ports centred on a short end, facing the nose) ───────────────────────────────────────────
 bank_l   = 106.5;  // along y
 bank_w   = 69;     // along x
 bank_t   = 13.5;
@@ -139,7 +139,9 @@ module body() {
             translate([-13, mount_y - 13, 0]) cube([26, 26, floor_t + bank_lift]);
             // low fences so the bank can't slide (sides + front stop)
             for (x = [-1, 1]) translate([x * (bank_w/2 + 1) - 1, bank_y0 + 10, 0]) cube([2, bank_l - 20, floor_t + bank_lift + 6]);
-            translate([-bank_w/2 + 6, bank_y0 + bank_l + 0.5, 0]) cube([bank_w - 12, 2, floor_t + bank_lift + 6]);
+            // front stop as two corner tabs: the bank's ports (centred on this short end) face the nose,
+            // whose empty bottom gives the plugs (~30 mm) and cable bends room below the cameras
+            for (x = [-1, 1]) translate([x * (bank_w/2 - 9) - 6, bank_y0 + bank_l + 0.5, 0]) cube([12, 2, floor_t + bank_lift + 6]);
             // lid screw bosses
             lid_screw_xy() cylinder(d = 9, h = body_h);
             // rain baffles over the vents (either side of the bank): hoods
