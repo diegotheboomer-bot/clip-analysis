@@ -1,108 +1,141 @@
+<meta charset="utf-8">
 <title>Hauk Match Replay</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
 <style>
-/* Layout: dark glass match board. Replay pitch is the hero; events beside it, player stats below. Single dark look by design. */
+/* Layout: liquid-glass match board. Real footage on top, the 2D replay below it in sync, events beside, stats last. Single dark look by design. */
 :root {
   color-scheme: dark;
-  --bg: #0b0c0e; --glass: rgba(255,255,255,.055); --glass-hi: rgba(255,255,255,.09); --edge: rgba(255,255,255,.10);
-  --ink: #eceef0; --mute: #8b9097; --line: rgba(255,255,255,.08);
-  --turf: #151a17; --turf2: #181e1a; --chalk: rgba(255,255,255,.34);
-  --a: #f28c28; --b: #c9ced6; --hot: #ff5a4e; --ok: #9fd4b0;
-  --display: "Space Grotesk", system-ui, sans-serif; --body: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --bg: #08090b; --ink: #f2f3f5; --mute: #8a8f98; --faint: rgba(255,255,255,.06);
+  --glass: rgba(255,255,255,.045); --glass-2: rgba(255,255,255,.08); --edge: rgba(255,255,255,.14);
+  --turf: #121614; --turf2: #141916; --chalk: rgba(255,255,255,.30);
+  --a: #f28c28; --b: #cdd2da; --hot: #ff5d52; --ok: #9fd4b0;
+  --font: "Geist", "Inter", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --r: 22px;
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); min-height: 100vh;
-  background-image: radial-gradient(900px 500px at 85% -10%, rgba(242,140,40,.13), transparent 60%),
-                    radial-gradient(800px 600px at -10% 110%, rgba(255,255,255,.05), transparent 60%); background-attachment: fixed; }
-.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 40px; display: grid; gap: 16px; }
-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
-h1 { font-family: var(--display); font-weight: 600; font-size: 1.7rem; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
-h1 b { color: var(--a); font-weight: 600; }
-.sub { color: var(--mute); font-size: .85rem; margin-top: 4px; }
-.card { background: var(--glass); border: 1px solid var(--edge); border-radius: 18px; padding: 14px; min-width: 0;
-  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 40px -20px rgba(0,0,0,.6); }
-.poss { min-width: 260px; flex: 1; max-width: 440px; padding: 12px 14px; }
-.poss .names { display: flex; justify-content: space-between; font: 600 .95rem var(--display); }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; min-height: 100vh; position: relative; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(1000px 600px at 92% -8%, rgba(242,140,40,.20), transparent 60%),
+              radial-gradient(700px 500px at 0% 40%, rgba(120,140,170,.10), transparent 65%),
+              radial-gradient(900px 700px at 50% 120%, rgba(242,140,40,.08), transparent 60%); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px 48px; display: grid; gap: 16px; }
+
+/* liquid glass: frosted fill, light-catching rim (gradient border), top specular sheen */
+.glass { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+  border-radius: var(--r); padding: 14px; min-width: 0; isolation: isolate;
+  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.03), 0 30px 60px -30px rgba(0,0,0,.8); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,255,255,.32), rgba(255,255,255,.04) 35%, rgba(255,255,255,.02) 65%, rgba(242,140,40,.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { height: 26px; width: auto; display: block; }
+.brand .div { width: 1px; height: 26px; background: var(--edge); }
+.brand h1 { font-weight: 500; font-size: 1.15rem; letter-spacing: -.01em; margin: 0; }
+.brand .sub { color: var(--mute); font-size: .78rem; margin-top: 2px; }
+.poss { flex: 1; min-width: 260px; max-width: 420px; padding: 12px 16px; border-radius: 18px; }
+.poss .names { display: flex; justify-content: space-between; font-weight: 500; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .poss .names span:first-child { color: var(--a); }
-.bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: 8px; gap: 2px; }
-.bar span { display: block; height: 100%; }
-.legend { display: flex; gap: 12px; color: var(--mute); font-size: .72rem; margin-top: 8px; flex-wrap: wrap; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
-@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
-.board { display: grid; gap: 10px; }
-canvas { width: 100%; height: auto; display: block; border-radius: 12px; }
+.bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; margin-top: 8px; gap: 2px; }
+.bar span { display: block; height: 100%; border-radius: 99px; }
+.legend { display: flex; gap: 12px; color: var(--mute); font-size: .7rem; margin-top: 8px; flex-wrap: wrap; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+
+.footage { padding: 8px; }
+.footage video { width: 100%; display: block; border-radius: calc(var(--r) - 8px); background: #000; aspect-ratio: 2048 / 552; }
+.label { position: absolute; top: 18px; left: 20px; font: 500 .68rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.85);
+  padding: 5px 10px; border-radius: 99px; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); z-index: 1; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
+@media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.board { display: grid; gap: 12px; }
+canvas { width: 100%; height: auto; display: block; border-radius: calc(var(--r) - 8px); }
+
 .ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-button { font: 500 .82rem var(--body); color: var(--ink); background: var(--glass); border: 1px solid var(--edge); border-radius: 99px; padding: 7px 14px; cursor: pointer; transition: background .15s, border-color .15s; }
-button:hover { background: var(--glass-hi); }
-button[aria-pressed="true"] { background: rgba(242,140,40,.16); border-color: rgba(242,140,40,.55); color: #ffd3a8; }
-#play { background: var(--a); color: #111; border-color: var(--a); font-weight: 600; min-width: 72px; }
+button { font: 500 .8rem var(--font); color: var(--ink); background: var(--glass); border: 1px solid var(--edge); border-radius: 99px; padding: 7px 14px; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12); transition: background .15s, border-color .15s, transform .1s; }
+button:hover { background: var(--glass-2); }
+button:active { transform: scale(.97); }
+button[aria-pressed="true"] { background: rgba(242,140,40,.16); border-color: rgba(242,140,40,.6); color: #ffd6ad; }
+#play { background: linear-gradient(180deg, #ffa24a, #e87d18); color: #1a0d00; border-color: rgba(255,200,150,.6); font-weight: 600; min-width: 78px; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px -6px rgba(242,140,40,.7); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
-.time { font: 500 .88rem var(--mono); font-variant-numeric: tabular-nums; min-width: 4.5em; color: var(--mute); }
-.state { font: 500 .78rem var(--body); padding: 4px 10px; border-radius: 99px; border: 1px solid var(--edge); background: var(--glass) !important; color: var(--ink) !important; }
-.state::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--sc, var(--mute)); vertical-align: 1px; }
-.scrub { position: relative; height: 28px; }
-.scrub input { width: 100%; position: absolute; top: 10px; margin: 0; accent-color: var(--a); }
-.marks { position: absolute; inset: 0 0 auto 0; height: 8px; }
-.marks i { position: absolute; top: 0; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-1px); opacity: .9; }
-h2 { font: 600 .78rem var(--body); text-transform: uppercase; letter-spacing: .12em; color: var(--mute); margin: 2px 4px 10px; }
-.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 500px; overflow-y: auto; }
-.events li button { width: 100%; text-align: left; display: grid; grid-template-columns: 3.6em 1fr; gap: 8px; align-items: baseline; background: transparent; border-color: transparent; border-radius: 10px; padding: 8px 10px; font-weight: 400; }
-.events li button:hover { background: var(--glass); }
-.events li button.now { background: rgba(242,140,40,.10); border-color: rgba(242,140,40,.4); }
-.events .t { font: 500 .76rem var(--mono); color: var(--mute); }
+.time { font: 500 .84rem var(--mono); font-variant-numeric: tabular-nums; color: var(--mute); min-width: 4.6em; }
+.state { font-size: .76rem; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--edge); background: var(--glass); white-space: nowrap; }
+.state::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--sc, var(--mute)); vertical-align: 1px; box-shadow: 0 0 8px var(--sc, transparent); }
+.spacer { flex: 1; }
+.scrub { position: relative; height: 26px; }
+.scrub input { width: 100%; position: absolute; top: 9px; margin: 0; accent-color: var(--a); }
+.marks { position: absolute; inset: 0 0 auto 0; height: 7px; }
+.marks i { position: absolute; top: 0; width: 2px; height: 7px; border-radius: 1px; transform: translateX(-1px); }
+
+h2 { font: 500 .7rem var(--font); text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin: 4px 6px 10px; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; }
+.events li button { width: 100%; text-align: left; display: grid; grid-template-columns: 3.5em 1fr; gap: 10px; align-items: baseline; background: transparent; border-color: transparent; box-shadow: none; border-radius: 12px; padding: 9px 10px; font-weight: 400; line-height: 1.35; }
+.events li button:hover { background: var(--faint); }
+.events li button.now { background: rgba(242,140,40,.10); border-color: rgba(242,140,40,.45); }
+.events .t { font: 500 .74rem var(--mono); color: var(--mute); }
 .events b { font-weight: 600; }
-.tag { font: 600 .68rem var(--body); letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+.tag { font-size: .64rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-right: 8px; }
+
 .tbl { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: .83rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--faint); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-th { font: 500 .7rem var(--body); text-transform: uppercase; letter-spacing: .1em; color: var(--mute); cursor: pointer; user-select: none; }
+th { font-size: .66rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--mute); cursor: pointer; user-select: none; }
 th[aria-sort] { color: var(--a); }
-tbody tr { cursor: pointer; transition: background .12s; }
-tbody tr:hover td { background: var(--glass); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--faint); }
 tr.sel td { background: rgba(242,140,40,.12); }
-.note { color: var(--mute); font-size: .76rem; line-height: 1.5; max-width: 75ch; margin: 0 4px; }
+td.zero { color: rgba(255,255,255,.28); }
+.note { color: var(--mute); font-size: .74rem; line-height: 1.55; max-width: 80ch; margin: 0 6px; }
 .loading { color: var(--mute); padding: 40px 0; text-align: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="wrap">
   <header>
-    <div>
-      <h1>Hauk <b>Match Replay</b></h1>
-      <div class="sub">Test clip · 29 s · 2D positions, ball, possession and passes</div>
+    <div class="brand">
+      <img src="hauk-wordmark.svg" alt="Hauk">
+      <span class="div" aria-hidden="true"></span>
+      <div><h1>Match Replay</h1><div class="sub">Test clip &middot; 29 s &middot; footage, 2D positions, possession and passes</div></div>
     </div>
-    <div class="poss card" aria-label="Possession share">
+    <div class="poss glass" aria-label="Possession share">
       <div class="names"><span id="pa">Team A</span><span id="pb">Team B</span></div>
       <div class="bar" id="pbar"></div>
       <div class="legend"><span><i class="dot" style="background:var(--a)"></i>Team A</span><span><i class="dot" style="background:var(--b)"></i>Team B</span><span><i class="dot" style="background:var(--hot)"></i>Contested</span><span><i class="dot" style="background:var(--mute)"></i>Loose / in flight</span></div>
     </div>
   </header>
 
+  <section class="glass footage">
+    <span class="label">Camera &middot; player boxes</span>
+    <video id="vid" src="footage.mp4" muted playsinline preload="auto"></video>
+  </section>
+
   <div class="main">
-    <section class="card board">
+    <section class="glass board">
       <canvas id="pitch" width="1200" height="760" aria-label="2D pitch replay"></canvas>
       <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="t" min="0" value="0" step="1" aria-label="Time"></div>
       <div class="ctrl">
         <button id="play" aria-pressed="false">Play</button>
         <span class="time" id="clock">0:00.0</span>
-        <span class="state" id="state">–</span>
-        <span style="flex:1"></span>
+        <span class="state" id="state">Loose / in flight</span>
+        <span class="spacer"></span>
         <button id="showPasses" aria-pressed="false">All passes</button>
         <button id="showTrails" aria-pressed="true">Ball trail</button>
-        <button id="speed">1×</button>
+        <button id="speed">1&times;</button>
       </div>
     </section>
-    <aside class="card">
+    <aside class="glass">
       <h2>Events</h2>
-      <ul class="events" id="events"><li class="loading">Loading match…</li></ul>
+      <ul class="events" id="events"><li class="loading">Loading match&hellip;</li></ul>
     </aside>
   </div>
 
-  <section class="card">
+  <section class="glass">
     <h2>Players</h2>
     <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
   </section>
@@ -163,7 +196,7 @@ function statsTable() {
   const rows = Object.entries(D.stats).filter(([k]) => k !== "REF").sort((a, b) => (b[1][sortKey] - a[1][sortKey]) || a[0].localeCompare(b[0], undefined, { numeric: true }));
   document.querySelector("#stats thead").innerHTML = "<tr>" + COLS.map(([n, k]) => `<th data-k="${k || ""}" ${k === sortKey ? 'aria-sort="descending"' : ""}>${n}</th>`).join("") + "</tr>";
   document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) =>
-    `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><i class="dot" style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${p}</td><td>${s.touches}</td><td>${s.poss_s.toFixed(1)}</td><td>${s.passes}</td><td>${s.completed}</td><td>${s.received}</td><td>${s.lost}</td><td>${s.won}</td><td>${Math.round(s.km * 1000)}</td></tr>`).join("");
+    `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><i class="dot" style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${p}</td>${[s.touches, s.poss_s.toFixed(1), s.passes, s.completed, s.received, s.lost, s.won].map(v => `<td class="${+v ? "" : "zero"}">${v}</td>`).join("")}<td>${Math.round(s.km * 1000)}</td></tr>`).join("");
   document.querySelector("#stats thead").onclick = e => { const k = e.target.dataset.k; if (k) { sortKey = k; statsTable(); } };
   document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; selected = selected === tr.dataset.p ? null : tr.dataset.p; statsTable(); draw(); };
 }
@@ -222,19 +255,26 @@ function arrow(g, x0, y0, x1, y1, col) {
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 14 * Math.cos(a - .4), y1 - 14 * Math.sin(a - .4)); g.lineTo(x1 - 14 * Math.cos(a + .4), y1 - 14 * Math.sin(a + .4)); g.closePath(); g.fill();
 }
 
-function seek(f) { let i = frames.findIndex(k => k >= f); cur = i < 0 ? frames.length - 1 : i; draw(); }
-let lastT = 0;
-function tick(t) {
-  if (!playing) return;
-  if (t - lastT >= 1000 * D.step / D.fps / speed) { lastT = t; cur++; if (cur >= frames.length) { cur = frames.length - 1; setPlay(false); } draw(); }
-  requestAnimationFrame(tick);
-}
-function setPlay(p) { playing = p; $("play").textContent = p ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", p); if (p) { if (cur >= frames.length - 1) cur = 0; requestAnimationFrame(tick); } }
-$("play").onclick = () => setPlay(!playing);
-$("t").oninput = e => { cur = +e.target.value; draw(); };
+const V = $("vid");
+function frameIndexAt(f) { let i = frames.findIndex(k => k >= f); return i < 0 ? frames.length - 1 : i; }
+function syncFromVideo() { const f = Math.round(V.currentTime * D.fps); const i = frameIndexAt(f); if (i !== cur) { cur = i; draw(); } }
+function seek(f) { cur = frameIndexAt(f); V.currentTime = frames[cur] / D.fps; draw(); }
+function loop() { if (!V.paused) { syncFromVideo(); requestAnimationFrame(loop); } }
+function setPlay(p) { if (p) { if (V.ended) V.currentTime = 0; V.play().catch(() => {}); } else V.pause(); }
+V.addEventListener("play", () => { $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true"); requestAnimationFrame(loop); });
+V.addEventListener("pause", () => { $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false"); syncFromVideo(); });
+V.addEventListener("seeked", () => D && syncFromVideo());
+V.addEventListener("click", () => setPlay(V.paused));
+$("play").onclick = () => setPlay(V.paused);
+$("t").oninput = e => { cur = +e.target.value; V.currentTime = frames[cur] / D.fps; draw(); };
 $("showPasses").onclick = e => { showPasses = !showPasses; e.target.setAttribute("aria-pressed", showPasses); draw(); };
 $("showTrails").onclick = e => { showTrail = !showTrail; e.target.setAttribute("aria-pressed", showTrail); draw(); };
-$("speed").onclick = e => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed + "×"; };
-document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" && e.target.type !== "range") return; if (e.code === "Space") { e.preventDefault(); setPlay(!playing); } if (e.key === "ArrowRight") { cur = Math.min(frames.length - 1, cur + 10); draw(); } if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 10); draw(); } });
+$("speed").onclick = e => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; V.playbackRate = speed; e.target.textContent = speed + "\u00d7"; };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.code === "Space") { e.preventDefault(); setPlay(V.paused); }
+  if (e.key === "ArrowRight") seek(frames[Math.min(frames.length - 1, cur + 10)]);
+  if (e.key === "ArrowLeft") seek(frames[Math.max(0, cur - 10)]);
+});
 load();
 </script>
