@@ -38,6 +38,8 @@ CONTEST_S = 1.5         # s: control flipping between teams faster than this = c
 NO_TOUCH_S = 0.7        # s: a spell this short by one player between two others is checked for a real touch
 NO_TOUCH_DEV = 1.0      # m: ...and dropped if the ball kept going straight past them (within this of the straight line)
 PASS_MIN_M = 3.0        # m: the ball must travel this far between two different players (a dribble never changes player)
+SHIELD_R = 2.0          # m: an opponent this close to the ball while the holder keeps it is challenging (owner's marks: ~1.6 m)
+HOLD_MIN_S = 0.5        # s: someone "had" the ball only after controlling it this long (a quick touch on a loose ball isn't possession)
 SHIELD_S = 0.5          # s: an opponent this long at the ball while the holder keeps it = shielding
 HOLD_GAP_S = 0.7       # s: someone had the ball if their control ended this recently before a challenge
 MERGE_S = 0.5           # s: contested spells closer than this are one scramble
@@ -229,7 +231,8 @@ def challenge_kind(start, end, runs, feet, team_of):
     - shielding: a team had the ball just before, kept it after, and no opponent foot was seen on the ball;
     - tackle: someone had the ball and an opponent got a foot to it, or the ball changed team (won=True);
     - loose: nobody had the ball just before (in flight / bouncing) and both teams went for it."""
-    before = [r for r in runs if r[2] in ("A", "B") and r[1] <= start and (start - r[1]) / FPS <= HOLD_GAP_S]
+    before = [r for r in runs if r[2] in ("A", "B") and r[1] <= start and (start - r[1]) / FPS <= HOLD_GAP_S
+              and (r[1] - r[0]) / FPS >= HOLD_MIN_S]
     after = [r for r in runs if r[2] in ("A", "B") and r[0] >= end]
     if not before:
         return dict(kind="loose", team=None)
@@ -252,7 +255,7 @@ def shielding(state, runs, ball, players, ev):
             ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
             bx, by = ball[f][:2]
             opp = min((math.hypot(x - bx, y - by) for q, r, t, x, y in ps if t != s), default=99)
-        if opp is not None and opp <= CONTEST_R:
+        if opp is not None and opp <= SHIELD_R:
             if cur and cur["player"] == pid and f - cur["end"] <= 6:
                 cur["end"] = f
             else:
@@ -261,7 +264,7 @@ def shielding(state, runs, ball, players, ev):
         else:
             cur = None
     return [e for e in out if (e["end"] - e["start"]) / FPS >= SHIELD_S
-            and not any(a <= e["end"] and e["start"] <= b for a, b in taken)]
+            and not any(min(e["end"], b) - max(e["start"], a) > (e["end"] - e["start"]) / 2 for a, b in taken)]   # mostly inside a duel/tackle
 
 
 def velocity(ball, f0, f1):

@@ -1,4 +1,6 @@
 {
+ "note": "Owner's marks, 3 Dec 2026 (second pass with shielding / tackle / loose-ball duel). duel = loose-ball duel.",
+ "fps": 30,
  "marks": [
   {
    "frame": 109,
@@ -28,8 +30,7 @@
    "frame": 372,
    "kind": "duel",
    "t": 12.4,
-   "team": "A",
-   "old": true
+   "team": "A"
   },
   {
    "frame": 412,
@@ -50,9 +51,21 @@
    "team": "A"
   },
   {
+   "frame": 544,
+   "kind": "shield",
+   "t": 18.133,
+   "team": "A"
+  },
+  {
    "frame": 569,
    "kind": "pass",
    "t": 18.967,
+   "team": "A"
+  },
+  {
+   "frame": 677,
+   "kind": "shield",
+   "t": 22.567,
    "team": "A"
   },
   {
@@ -71,9 +84,13 @@
    "frame": 811,
    "kind": "duel",
    "t": 27.033,
-   "team": "A",
-   "old": true
+   "team": "A"
+  },
+  {
+   "frame": 830,
+   "kind": "duel",
+   "t": 27.667,
+   "team": "A"
   }
- ],
- "note": "Owner's marks 3 Dec. The two 'duel' marks (old=True) were made before shielding/tackle/loose-ball duel were separate, so they match any challenge kind."
+ ]
 }
