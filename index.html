@@ -791,7 +791,8 @@ function smoothBall(sig = 1.5, clampM = 99, breaks = false) {   // measured on t
   }
   D.bs = out; D.hold = hold;
 }
-function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+let MARKBALL = null;   // set by the marking script: ball position from the owner's marks, or null
+function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 
 function draw() {
   if (!D) return;
@@ -842,7 +843,7 @@ function draw() {
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { let [bx, by] = ballAt(f); const pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
     if (hxy) {   // someone has it: draw the ball at their feet, just outside their circle on the side the ball is, so their number stays readable
-      const dx = X(bx) - X(hxy[0]), dy = Y(by) - Y(hxy[1]), d = Math.hypot(dx, dy) || 1, R = hxy[2] + 14 / z;
+      const dx = X(bx) - X(hxy[0]), dy = Y(by) - Y(hxy[1]), d = Math.hypot(dx, dy), R = hxy[2] + 14 / z;
       const px = X(hxy[0]) + (d ? dx / d : 1) * R, py = Y(hxy[1]) + (d ? dy / d : 0) * R;
       g.beginPath(); g.arc(px, py, 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke();
     } else {
@@ -1334,8 +1335,16 @@ load();
     if (!D) return;
     if (!AUTO) AUTO = { possession: { ...D.possession }, events: D.events, touches: D.touches, share: D.share, stats: JSON.parse(JSON.stringify(D.stats)) };
     Object.assign(D, { possession: { ...AUTO.possession }, events: AUTO.events, touches: AUTO.touches, share: AUTO.share, stats: JSON.parse(JSON.stringify(AUTO.stats)) });
+    MARKBALL = null;
     if (useMarks && marks.length) {
       const M = marks, f0 = M[0].frame;
+      // Ball from the marks (physics: it only changes direction at a touch): at the holder's feet from Received to
+      // Passed, then a straight line from the passer to the next marked player. Outside the marks: the detector.
+      MARKBALL = f => { if (f < f0 || f > M[M.length - 1].frame) return null;
+        let i = 0; while (i + 1 < M.length && M[i + 1].frame <= f) i++; const m = M[i], n = M[i + 1];
+        if (!n || (m.kind === "received" && n.player === m.player)) return posOf(m.player, f);
+        const a = posOf(m.player, m.frame), b = posOf(n.player, n.frame); if (!a || !b) return null;
+        const u = Math.max(0, Math.min(1, (f - m.frame) / Math.max(1, n.frame - m.frame))); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
       // possession: team of the last marked player
       for (const k of D.pk) if (k >= f0) { let last = null; for (const m of M) { if (m.frame <= k) last = m; else break; } if (last) D.possession[k] = teamOf(last.player); }
       // touches: received -> next own passed
