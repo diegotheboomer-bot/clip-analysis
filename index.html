@@ -826,11 +826,12 @@ function draw() {
   // players, blended between samples
   const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
   g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  for (const id in A) {
+  const hid = holderAt(f); let hxy = null;
+  for (const id of Object.keys(A).sort((p, q) => (p === hid) - (q === hid))) {   // holder drawn last, on top
     if (teamOf(id) === "R") continue;   // referee is not shown on the map
     const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
     g.globalAlpha = a[3] ? .45 : 1;
-    if (id === holderAt(f)) { g.beginPath(); g.arc(X(x), Y(y), r + 5 / z, 0, 7); g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2.5 / z; g.setLineDash([5 / z, 4 / z]); g.stroke(); g.setLineDash([]); }
+    if (id === hid) { hxy = [x, y, r]; g.beginPath(); g.arc(X(x), Y(y), r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
     if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
     g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
     if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
@@ -839,9 +840,14 @@ function draw() {
     g.globalAlpha = 1;
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
-  if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f), pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
+  if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { let [bx, by] = ballAt(f); const pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
+    if (hxy) {   // someone has it: draw the ball at their feet, just outside their circle on the side the ball is, so their number stays readable
+      const dx = X(bx) - X(hxy[0]), dy = Y(by) - Y(hxy[1]), d = Math.hypot(dx, dy) || 1, R = hxy[2] + 14 / z;
+      const px = X(hxy[0]) + (d ? dx / d : 1) * R, py = Y(hxy[1]) + (d ? dy / d : 0) * R;
+      g.beginPath(); g.arc(px, py, 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke();
+    } else {
     g.beginPath(); g.arc(X(bx), Y(by), pulse, 0, 7); g.fillStyle = "rgba(255,255,255,.12)"; g.fill();
-    g.beginPath(); g.arc(X(bx), Y(by), 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke(); }
+    g.beginPath(); g.arc(X(bx), Y(by), 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke(); } }
   g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }
