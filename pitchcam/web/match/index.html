@@ -74,7 +74,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline
 .ticks i { position: absolute; top: 0; width: 2px; height: 6px; border-radius: 1px; transform: translateX(-1px); }
 
 /* lower panels */
-.lower { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: start; }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 960px) { .lower { grid-template-columns: minmax(0, 1fr); } }
 .phead { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 6px; }
 .phead h2 { font-size: 13px; font-weight: 500; margin: 0; }
@@ -223,10 +223,6 @@ td.z { color: #4a4f57; }
 
   <div class="lower">
     <section class="panel">
-      <div class="phead"><h2>Players</h2><span>Click a player for their profile</span></div>
-      <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
-    </section>
-    <section class="panel">
       <div class="phead"><h2>Events</h2><span id="evCount"></span></div>
       <ul class="events" id="events"><li class="loading">Loading match…</li></ul>
     </section>
@@ -260,7 +256,7 @@ function squad() {
     return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}</div>` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}">
       <button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button>
       <span class="id">${p}</span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div>`).join("") + "</div>" : ""; };
-  $("squad").innerHTML = row("A", "Team A", "--a") + row("B", "Team B", "--b") + row("R", "Official", "--mute");
+  $("squad").innerHTML = row("A", "Team A", "--a") + row("B", "Team B", "--b");
 }
 $("squad").addEventListener("click", e => { const b = e.target.closest(".av"); if (b) { const p = b.parentElement.dataset.p; select(selected === p ? null : p, true); } });
 $("squad").addEventListener("change", e => { const el = e.target.closest(".pl"); if (el && e.target.tagName === "INPUT") { setP(el.dataset.p, "name", e.target.value.trim()); table(); if (selected === el.dataset.p) profile(selected); } });
@@ -316,6 +312,7 @@ function ticks() { $("ticks").innerHTML = D.events.map(e => `<i style="left:${10
 const COLS = [["Player", null], ["Touches", "touches"], ["Time on ball", "poss_s"], ["Passes", "passes"], ["Completed", "completed"], ["Received", "received"], ["Lost", "lost"], ["Won", "won"], ["Distance", "km"]];
 let sortKey = "passes";
 function table() {
+  if (!document.querySelector("#stats")) return;
   const rows = Object.entries(D.stats).filter(([k]) => k !== "REF").sort((a, b) => (b[1][sortKey] - a[1][sortKey]) || a[0].localeCompare(b[0], undefined, { numeric: true }));
   document.querySelector("#stats thead").innerHTML = "<tr>" + COLS.map(([n, k]) => `<th data-k="${k || ""}"${k === sortKey ? ' aria-sort="descending"' : ""}>${n}</th>`).join("") + "</tr>";
   const cell = (v, txt) => `<td class="${+v ? "" : "z"}">${txt ?? v}</td>`;
@@ -498,7 +495,7 @@ $("pitch").addEventListener("click", ev => {
   const W = c.width, H = c.height, pad = 36, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
   const [i] = lerpIdx(frames, fNow); let best = null, bd = 22;
   for (const id in D.pos[i]) { const q = D.pos[i][id], d = Math.hypot(W / 2 + q[1] * s - mx, H / 2 - q[2] * s - my); if (d < bd) { bd = d; best = id; } }
-  if (best) select(best, true);
+  if (best && best !== "REF") select(best, true);
 });
 $("pitch").style.cursor = "pointer";
 $("camFollow").onclick = () => setCam(true); $("camWide").onclick = () => setCam(false);
