@@ -21,8 +21,8 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; font-size: 14px; min-height: 100vh; overflow-x: hidden; }
 /* ambient glow: two blurred blobs drifting slowly behind the glass */
 body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-body::before { width: 52vw; height: 52vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,0) 65%); animation: drift1 26s ease-in-out infinite alternate; }
-body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(224,109,27,.06), rgba(224,109,27,0) 65%); animation: drift2 32s ease-in-out infinite alternate; }
+body::before { width: 52vw; height: 52vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(150,155,165,.16), rgba(150,155,165,0) 62%); animation: drift1 26s ease-in-out infinite alternate; }
+body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(224,109,27,.13), rgba(224,109,27,0) 62%); animation: drift2 32s ease-in-out infinite alternate; }
 @keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.15); } }
 @keyframes drift2 { to { transform: translate(-12vw, -14vh) scale(1.1); } }
 
@@ -52,9 +52,17 @@ body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background
   .nav { display: flex; } .nav a { padding: 8px 11px; white-space: nowrap; } .nav .n, .sidecard { display: none; }
 }
 
-.wrap { max-width: 1400px; width: 100%; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
-@media (min-width: 901px) { .wrap { padding-inline: 32px; } }
-.panel { position: relative; background: var(--s1); border: 1px solid var(--rule); border-radius: var(--r); min-width: 0; backdrop-filter: blur(34px) saturate(120%); -webkit-backdrop-filter: blur(34px) saturate(120%); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); border-color: rgba(255,255,255,.08); }
+.wrap { max-width: none; width: 100%; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
+@media (min-width: 901px) { .wrap { padding-inline: clamp(24px, 2.4vw, 48px); } }
+@media (min-width: 1700px) { .stage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.panel { position: relative; isolation: isolate; min-width: 0; border-radius: var(--r); border: 1px solid rgba(255,255,255,.1);
+  background: linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03) 45%, rgba(255,255,255,.045));
+  backdrop-filter: blur(40px) saturate(130%); -webkit-backdrop-filter: blur(40px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.02), 0 18px 40px -24px rgba(0,0,0,.7); }
+/* frosted grain: very fine noise so the glass reads as frosted, not just grey */
+.panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.side { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)) !important; backdrop-filter: blur(40px) saturate(130%) !important; }
 .rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.99); filter: blur(4px); } }
 
@@ -229,8 +237,10 @@ table { display: none; }
 .pl.sel { border-color: var(--a); background: var(--asoft); }
 .pl .av { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 0; background: var(--s3) center / cover no-repeat; cursor: pointer; padding: 0; box-shadow: 0 0 0 2px var(--tc, var(--rule2)); }
 .pl .meta { min-width: 0; display: grid; gap: 1px; }
-.pl .id { font: 600 12px var(--mono); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
-.pl .id i { width: 6px; height: 6px; border-radius: 2px; background: var(--tc); }
+.pl .avw { position: relative; flex: none; }
+.pl .badge { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 7px; display: grid; place-items: center;
+  font: 700 11.5px var(--mono); background: var(--kf, #eee); color: var(--ki, #111); border: 1.5px solid var(--ke, #050506); pointer-events: none; }
+.pl .id { font: 500 11px var(--mono); color: var(--mute); }
 .pl input { width: 100%; min-width: 0; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--ink2); font: 12.5px var(--font); padding: 1px 4px; margin-left: -5px; transition: border-color .2s; }
 .pl input::placeholder { color: var(--mute); } .pl input:hover { border-color: var(--rule2); } .pl input:focus { outline: none; border-color: var(--a); color: var(--ink); }
 .empty { color: var(--mute); font-size: 12.5px; padding: 8px 10px; border: 1px dashed var(--rule2); border-radius: 10px; }
@@ -361,8 +371,8 @@ function squad() {
   const order = p => [p.startsWith("GK") ? 0 : 1, +p.replace(/\D/g, "") || 0];
   const row = (t, lab, col) => { const ps = all.filter(p => teamOf(p) === t).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
     return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}<span style="color:var(--mute);font-weight:400">${ps.length}</span></div><div class="cards">` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}" style="--tc:var(${col})">
-      <button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button>
-      <div class="meta"><span class="id"><i></i>${p}</span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div></div>`).join("") + "</div></div>" : ""; };
+      <div class="avw"><button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button><span class="badge" style="--kf:${(KIT[t] || {}).fill};--ki:${(KIT[t] || {}).ink};--ke:${(KIT[t] || {}).edge}">${p.startsWith("GK") ? "GK" : p.replace(/\D/g, "")}</span></div>
+      <div class="meta"><span class="id">ID ${p}</span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div></div>`).join("") + "</div></div>" : ""; };
   $("squad").innerHTML = row("A", "Team A", "--a") + row("B", "Team B", "--b");
 }
 $("squad").addEventListener("click", e => { if (e.target.tagName === "INPUT") return; const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; select(selected === p ? null : p, true); } });
@@ -401,7 +411,7 @@ async function measureKits() {
     out[t] = { fill, edge: dark ? "rgba(255,255,255,.85)" : "#050506", ink: dark ? "#f1f2f4" : "#111" };
   }
   if (out.A && out.B && out.A.fill === out.B.fill) return;   // could not tell the kits apart: keep the UI colours
-  Object.assign(KIT, out); draw();
+  Object.assign(KIT, out); draw(); squad();
 }
 const med = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 async function load() {
@@ -652,7 +662,8 @@ function draw() {
     if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
     g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
     if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
-    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(id.replace("GK ", "G"), 0, 1 / z); g.restore();
+    const lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""); g.font = `800 ${(lab.length > 1 ? 19 : 23) / z}px Geist, Inter, system-ui, sans-serif`;
+    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
     g.globalAlpha = 1;
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
