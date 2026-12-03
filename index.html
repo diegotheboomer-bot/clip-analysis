@@ -321,6 +321,36 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .antable { margin: 8px 20px 0; font-size: 12px; color: var(--ink2); } .antable summary { cursor: pointer; color: var(--mute); }
 .antable table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .antable td, .antable th { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: right; } .antable th:first-child, .antable td:first-child { text-align: left; }
+/* ── marking mode: click a player's box on the video, say Received / Passed ── */
+.markbtn[aria-pressed="true"] { color: #fff; background: var(--afill) !important; box-shadow: var(--asheen); }
+.ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
+.marking .ov { display: block; pointer-events: auto; }
+.ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
+.ov .bx.est { stroke-dasharray: 4 3; }
+.ov .bx:hover, .ov .bx.on { stroke: #f39a55; stroke-width: 2.5; fill: rgba(243,154,85,.14); }
+.ov text { font: 600 13px var(--font); fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 3px; pointer-events: none; }
+.mhud { position: absolute; left: 10px; top: 10px; z-index: 3; display: none; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; font-size: 12px;
+  background: rgba(20,21,24,.78); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(14px); color: var(--ink2); }
+.marking .mhud { display: flex; }
+.mhud button, .mpop button { font: 600 12px var(--font); border: 1px solid var(--rule2); background: var(--s2); color: var(--ink); border-radius: 9px; padding: 5px 9px; cursor: pointer; }
+.mhud button:hover, .mpop button:hover { background: var(--s3); }
+.mpop { position: absolute; z-index: 4; display: none; gap: 6px; padding: 8px; border-radius: 14px; background: rgba(22,23,26,.92); border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(16px); box-shadow: 0 16px 34px -14px rgba(0,0,0,.8); animation: dlg .25s var(--ease) both; }
+.mpop.show { display: flex; }
+.mpop b { align-self: center; padding: 0 4px; font-size: 13px; }
+.mpop .got { background: #1d3550; border-color: #5fb4ff; } .mpop .gave { background: var(--afill); border-color: transparent; color: #fff; }
+.marks { padding: 4px 20px 18px; display: grid; gap: 10px; }
+.marks .bar2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.marks .bar2 button { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--rule2); background: var(--s2); color: var(--ink); font: 500 12px var(--font); cursor: pointer; }
+.marks .bar2 button.pri { background: var(--afill); border-color: transparent; color: #fff; box-shadow: var(--asheen); }
+.mlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk2 { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 10px; border-radius: 15px; background: var(--s2); border: 1px solid var(--rule); font-size: 12px; cursor: pointer; animation: rise .35s var(--ease) both; }
+.mk2:hover { background: var(--s3); } .mk2 .t { font: 11px var(--mono); color: var(--mute); } .mk2 i { width: 7px; height: 7px; border-radius: 50%; }
+.mk2 .x { border: 0; background: none; color: var(--mute); cursor: pointer; font-size: 14px; width: 20px; height: 20px; border-radius: 50%; } .mk2 .x:hover { color: var(--ink); background: var(--s3); }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); cursor: pointer; }
+.switch input { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: var(--s3); position: relative; cursor: pointer; transition: background .25s; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
+.switch input:checked { background: var(--a); } .switch input:checked::after { transform: translateX(14px); }
 </style>
 
 <div class="app">
@@ -385,7 +415,8 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <div class="angrid">
       <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line Team A has it, below Team B. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
         <div class="legend" id="lgFlow"></div><div class="chart" id="cFlow"></div></section>
-      <section class="panel lift rise" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p>Each player at their average position, size by touches. Arrows show who passed to whom, thicker = more. Hover a player to isolate their links; click a link to watch it.</p></div><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true">Team A</button><button data-t="B" aria-pressed="false">Team B</button></div></div>
+      <section class="panel lift rise" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p>Players at their average position, size by touches. A line joins two players who passed to each other, thicker = more passes. Top shows the strongest links only. Hover a player to isolate them; click a line to watch.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true">Team A</button><button data-t="B" aria-pressed="false">Team B</button></div><div class="seg" role="group" aria-label="Links"><button data-n="top" aria-pressed="true">Top</button><button data-n="all" aria-pressed="false">All</button></div></div></div>
+        <div class="legend"><span id="netNote"></span></div>
         <div class="chart" id="cNet"></div></section>
       <section class="panel lift rise" style="--i:11"><div class="chd"><div><h3>Where the ball was</h3><p>Glow = where the ball spent time. Numbers = share per zone; bars below = share per third. Same orientation as the 2D map.</p></div><div class="seg" role="group" aria-label="Who had it"><button data-z="all" aria-pressed="true">All</button><button data-z="A" aria-pressed="false">A had it</button><button data-z="B" aria-pressed="false">B had it</button></div></div>
         <div class="chart" id="cZone"></div></section>
@@ -1078,37 +1109,34 @@ load();
         <g fill="rgba(255,255,255,.3)"><circle r=".35"/><circle cx="${-Lh + 11}" r=".35"/><circle cx="${Lh - 11}" r=".35"/></g>` }; }
 
   // ── 2. pass network ────────────────────────────────────────────────
-  // y is flipped (-y) so the SVG matches the 2D map (map draws +y upwards). Directed, curved links: each
-  // direction bends to its own side, so A→B and B→A never sit on top of each other. Click a link to watch it.
-  function net(team = "A") {
+  // Built to stay readable with a full match of passes: both directions are merged into one straight link
+  // (width and opacity by total passes), and by default only the strongest links are drawn (Top). Hover a player
+  // to isolate their links; click a link to watch those passes. y is flipped (-y) to match the 2D map.
+  const NET_TOP = 12;   // links drawn in "Top" mode
+  function net(team = "A", mode = "top") {
     const P = pitchSvg(), avg = {}, n = {};
     D.pos.forEach(m => { for (const id in m) { if (teamOf(id) !== team) continue; const r = m[id]; (avg[id] = avg[id] || [0, 0]); avg[id][0] += r[1]; avg[id][1] -= r[2]; n[id] = (n[id] || 0) + 1; } });
     const ids = Object.keys(avg).filter(id => n[id] > 10); ids.forEach(id => { avg[id][0] /= n[id]; avg[id][1] /= n[id]; });
-    const link = {}; D.events.filter(e => e.type === "pass" && e.team === team && e.from_player && e.to_player).forEach(e => {
-      const k = e.from_player + ">" + e.to_player; (link[k] = link[k] || []).push(e); });
-    const maxT = Math.max(1, ...ids.map(id => (D.stats[id] || {}).touches || 0)), col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff";
-    let g = `<svg viewBox="${P.vb}" role="img" aria-label="Pass network for team ${team}"><defs>
-      <marker id="ah${team}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${col}"/></marker>
-      <filter id="glow${team}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter></defs>${P.turf}${P.lines}`;
-    const rOf = id => 1.9 + 2.2 * Math.sqrt(((D.stats[id] || {}).touches || 0) / maxT);
-    Object.entries(link).forEach(([k, list], i) => { const [a, b] = k.split(">"); if (!avg[a] || !avg[b]) return;
-      const [x0, y0] = avg[a], [x1, y1] = avg[b], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L,
-        ra = rOf(a) + .8, rb = rOf(b) + 1.6, sx = x0 + ux * ra, sy = y0 + uy * ra, ex = x1 - ux * rb, ey = y1 - uy * rb,
-        bend = Math.min(5, L * .18), cx = (sx + ex) / 2 - uy * bend, cy = (sy + ey) / 2 + ux * bend, w = .55 + list.length * .55, d = `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`;
-      g += `<g class="lk" data-k="${k}" style="cursor:pointer"><path d="${d}" stroke="${col}" stroke-opacity=".35" stroke-width="${w + 1.6}" fill="none" filter="url(#glow${team})" class="fade"/>
-        <path class="draw" d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" marker-end="url(#ah${team})" style="animation-delay:${250 + i * 110}ms"/>
-        <path d="${d}" stroke="transparent" stroke-width="4.5" fill="none"/></g>`; });
+    const link = {}; D.events.filter(e => e.type === "pass" && e.team === team && e.from_player && e.to_player && e.from_player !== e.to_player).forEach(e => {
+      const k = [e.from_player, e.to_player].sort().join("|"); (link[k] = link[k] || []).push(e); });
+    let links = Object.entries(link).filter(([k]) => k.split("|").every(id => avg[id])).sort((a, b) => b[1].length - a[1].length);
+    const hidden = mode === "top" ? Math.max(0, links.length - NET_TOP) : 0; if (hidden) links = links.slice(0, NET_TOP);
+    const mxL = Math.max(1, ...links.map(l => l[1].length)), maxT = Math.max(1, ...ids.map(id => (D.stats[id] || {}).touches || 0));
+    const col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", rOf = id => 1.8 + 1.8 * Math.sqrt(((D.stats[id] || {}).touches || 0) / maxT);
+    let g = `<svg viewBox="${P.vb}" role="img" aria-label="Pass network for team ${team}">${P.turf}${P.lines}`;
+    links.forEach(([k, list], i) => { const [a, b] = k.split("|"), q = list.length / mxL;
+      g += `<g class="lk" data-k="${k}" style="cursor:pointer"><line class="draw" x1="${avg[a][0]}" y1="${avg[a][1]}" x2="${avg[b][0]}" y2="${avg[b][1]}" stroke="${col}" stroke-opacity="${.35 + .55 * q}" stroke-width="${.5 + 1.9 * q}" stroke-linecap="round" style="animation-delay:${200 + i * 70}ms"/>
+        <line x1="${avg[a][0]}" y1="${avg[a][1]}" x2="${avg[b][0]}" y2="${avg[b][1]}" stroke="transparent" stroke-width="4"/></g>`; });
     ids.forEach((id, i) => { const r = rOf(id), [x, y] = avg[id], num = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
-      g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 45}ms;cursor:pointer">
-        <circle cx="${x}" cy="${y}" r="${r + 1.1}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width=".5"/>
-        <circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>
-        <text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(2.1, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
+      g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${x}" cy="${y}" r="${r + .5}" fill="#0c0c0e"/>
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(2, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
     const el = $("cNet"); el.innerHTML = g + "</svg>";
+    $("netNote").textContent = links.length ? `${links.length} link${links.length > 1 ? "s" : ""}${hidden ? ` · ${hidden} weaker hidden` : ""}` : "no passes";
     const lks = [...el.querySelectorAll(".lk")], nds = [...el.querySelectorAll(".nd")];
-    const focus = id => { lks.forEach(l => { const [a, b] = l.dataset.k.split(">"); l.style.opacity = !id || a === id || b === id ? 1 : .12; });
-      nds.forEach(nd => nd.style.opacity = !id || nd.dataset.id === id || lks.some(l => { const [a, b] = l.dataset.k.split(">"); return (a === id && b === nd.dataset.id) || (b === id && a === nd.dataset.id); }) ? 1 : .3); };
-    lks.forEach(l => { const list = link[l.dataset.k], [a, b] = l.dataset.k.split(">");
-      l.onmousemove = ev => showTip(ev, `<b>${shown(a)} → ${shown(b)}</b><div>${list.length} pass${list.length > 1 ? "es" : ""}</div>` + list.map(e => `<div class="m">${mmss(sec(e.frame))} · ${e.metres} m</div>`).join("") + `<div class="m">click to watch</div>`);
+    const focus = id => { lks.forEach(l => l.style.opacity = !id || l.dataset.k.split("|").includes(id) ? 1 : .08);
+      nds.forEach(nd => nd.style.opacity = !id || nd.dataset.id === id || lks.some(l => { const ps = l.dataset.k.split("|"); return ps.includes(id) && ps.includes(nd.dataset.id); }) ? 1 : .25); };
+    lks.forEach(l => { const list = link[l.dataset.k], [a, b] = l.dataset.k.split("|"), ab = list.filter(e => e.from_player === a).length;
+      l.onmousemove = ev => showTip(ev, `<b>${shown(a)} ↔ ${shown(b)}</b><div>${list.length} pass${list.length > 1 ? "es" : ""}: ${ab} ${shown(a)} → ${shown(b)}, ${list.length - ab} back</div><div class="m">click to watch</div>`);
       l.onmouseleave = hideTip; l.onclick = () => { hideTip(); playClip(list.map(e => ({ a: e.frame, b: e.arrive })), 0, true); }; });
     nds.forEach(nd => { const id = nd.dataset.id, s2 = D.stats[id] || {};
       nd.onmouseenter = () => focus(id); nd.onmouseleave = () => { focus(null); hideTip(); };
@@ -1204,15 +1232,130 @@ load();
   // move the playhead on the possession flow with the replay (called on every redraw of the map)
   let fx = null; function playhead() { const el = $("cFlow"), ph = el && el.querySelector("#flowPH"); if (!ph || !fx) return; ph.setAttribute("transform", `translate(${fx(fNow)},0)`); }
   const _dr = draw; draw = function () { _dr(); playhead(); };
-  let st = { w: 3, t: "A", z: "all", m: "km" };
+  let st = { w: 3, t: "A", n: "top", z: "all", m: "km" };
   let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => { if (D) { flow(st.w); bars(st.m); run(); } }, 250); });
-  function all() { flow(st.w); net(st.t); zones(st.z); bars(st.m); run(); }
+  function all() { flow(st.w); net(st.t, st.n); zones(st.z); bars(st.m); run(); }
   const root = $("anSec");
-  segs(root, "w", v => { st.w = +v; flow(st.w); }); segs(root, "t", v => { st.t = v; net(v); });
+  segs(root, "w", v => { st.w = +v; flow(st.w); }); segs(root, "t", v => { st.t = v; net(v, st.n); }); segs(root, "n", v => { st.n = v; net(st.t, v); });
   segs(root, "z", v => { st.z = v; zones(v); }); segs(root, "m", v => { st.m = v; bars(v); });
   const _k = kpis; kpis = function () { _k(); all(); };
   // kit colours arrive later (measured from the photos): repaint with them
   const _mk = measureKits; measureKits = async function () { await _mk(); all(); };
 })();
 </script>
+<script>
+/* Marking mode. The owner clicks a player's box on the video and says Received or Passed. Marks are kept in this
+   browser (and can be exported). With "Use my marks" on, possession, passes, touches and the player stats are
+   rebuilt from the marks instead of the automatic detection:
+   - a player has the ball from their Received mark until their next Passed mark;
+   - possession = team of the last marked player;
+   - a Passed mark followed by someone else's Received mark = a pass (same team) or an interception (other team). */
+(() => {
+  const KEY = "hauk.marks.v1";
+  let marks = []; try { marks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+  let useMarks = true; try { useMarks = localStorage.getItem(KEY + ".use") !== "0"; } catch {}
+  const saveM = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ".use", useMarks ? "1" : "0"); } catch {} };
+  let BX = null, BK = [], PATH = null, AUTO = null, marking = false, pick = null;
+  const vb = $("vidbox");
+  vb.insertAdjacentHTML("beforeend", `<svg class="ov" id="ov"></svg>
+    <div class="mhud"><span>Marking · pause, click a player's box</span><button id="mBack" title="Back 0.1 s (,)">−0.1 s</button><button id="mFwd" title="Forward 0.1 s (.)">+0.1 s</button></div>
+    <div class="mpop" id="mpop"><b id="mpopP"></b><button class="got" id="mGot">Received</button><button class="gave" id="mGave">Passed</button><button id="mNo" aria-label="Cancel">✕</button></div>`);
+  document.querySelector('[aria-label="Player boxes"]').insertAdjacentHTML("afterend", '<div class="seg" role="group" aria-label="Marking"><span class="ind" aria-hidden="true"></span><button id="markBtn" class="markbtn" aria-pressed="false">Mark</button></div>');
+  document.querySelector(".transport").insertAdjacentHTML("afterend", `<section class="panel" id="marksSec" hidden><div class="phead"><h2>Your marks</h2><span id="mCount"></span></div>
+    <div class="marks"><div class="bar2"><label class="switch"><input type="checkbox" id="mUse">Use my marks for possession, passes and stats</label>
+      <span style="flex:1"></span><button id="mExport">Export</button><button id="mClear">Clear all</button></div><div class="mlist" id="mList"></div></div></section>`);
+  const ov = $("ov"), pop = $("mpop");
+
+  Promise.all([fetch("boxes.json").then(r => r.json()), fetch("follow.path.json").then(r => r.json())]).then(([b, p]) => {
+    BX = b; BK = Object.keys(b.frames).map(Number).sort((x, y) => x - y); PATH = p; render(); }).catch(() => { $("markBtn").disabled = true; $("markBtn").title = "Player boxes not available"; });
+
+  // ---- boxes on the video ----
+  function boxesAt(f) { if (!BX || !BK.length) return []; const i = lerpIdx(BK, f)[0]; return BX.frames[BK[i]] || []; }
+  function toVid(b, f) {   // panorama px -> displayed video px
+    const vw = V.videoWidth || 1280, vh = V.videoHeight || 720;
+    if (camFollow && PATH) { const c = PATH[Math.max(0, Math.min(PATH.length - 1, Math.round(f)))], sx = vw / c[2], sy = vh / c[3];
+      return [(b[0] - c[0]) * sx, (b[1] - c[1]) * sy, (b[2] - c[0]) * sx, (b[3] - c[1]) * sy]; }
+    const sx = vw / BX.pano[0], sy = vh / BX.pano[1]; return [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy]; }
+  function render() {
+    if (!marking || !BX || !D) return;
+    const vw = V.videoWidth || 1280, vh = V.videoHeight || 720, f = Math.round(fNow);
+    ov.setAttribute("viewBox", `0 0 ${vw} ${vh}`); ov.setAttribute("width", V.clientWidth); ov.setAttribute("height", V.clientHeight);
+    ov.style.transform = V.style.transform || "";
+    ov.innerHTML = boxesAt(f).filter(r => r[0] !== "REF").map(r => { const [x0, y0, x1, y1] = toVid(r.slice(1, 5), f), pad = 4;
+      if (x1 < 0 || x0 > vw) return "";
+      return `<g><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
+        <text x="${(x0 + x1) / 2}" y="${y0 - 8}" text-anchor="middle">${shown(r[0])}</text></g>`; }).join("");
+  }
+  [ov, pop, document.querySelector(".mhud")].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));   // keep the video's drag/zoom handlers from capturing these clicks
+  ov.addEventListener("click", e => { const r = e.target.closest(".bx"); if (!r) return; e.stopPropagation(); setPlay(false);
+    const vr = vb.getBoundingClientRect(), br = r.getBoundingClientRect(); pick = r.dataset.p; render();   // measure before render() replaces the box
+    $("mpopP").textContent = shown(pick); pop.classList.add("show");
+    const pw = pop.offsetWidth; pop.style.left = Math.max(6, Math.min(vr.width - pw - 6, br.left - vr.left + br.width / 2 - pw / 2)) + "px";
+    pop.style.top = Math.min(vr.height - 50, br.bottom - vr.top + 8) + "px"; });
+  const closePop = () => { pop.classList.remove("show"); pick = null; render(); };
+  function addMark(kind) { if (!pick) return; const f = Math.round(fNow);
+    marks = marks.filter(m => !(m.player === pick && Math.abs(m.frame - f) < 2)); marks.push({ frame: f, player: pick, kind }); marks.sort((a, b) => a.frame - b.frame);
+    saveM(); closePop(); list(); apply(); }
+  $("mGot").onclick = () => addMark("received"); $("mGave").onclick = () => addMark("passed"); $("mNo").onclick = closePop;
+  $("mBack").onclick = () => { setPlay(false); seek(Math.max(0, fNow - 3)); }; $("mFwd").onclick = () => { setPlay(false); seek(Math.min(D.frames - 1, fNow + 3)); };
+  function setMarking(on) { marking = on; vb.classList.toggle("marking", on); $("markBtn").setAttribute("aria-pressed", on); $("marksSec").hidden = !on && !marks.length;
+    if (on) { setPlay(false); render(); } else { closePop(); ov.innerHTML = ""; } }
+  $("markBtn").onclick = () => setMarking(!marking);
+  document.addEventListener("keydown", e => { if (!marking || e.target.tagName === "INPUT") return;
+    if (e.key === ",") { $("mBack").click(); } if (e.key === ".") { $("mFwd").click(); }
+    if (pick && (e.key === "r" || e.key === "R")) addMark("received"); if (pick && (e.key === "p" || e.key === "P")) addMark("passed"); if (e.key === "Escape") closePop(); });
+  const _draw = draw; draw = function () { _draw(); render(); };
+
+  // ---- list ----
+  function list() {
+    $("marksSec").hidden = !marking && !marks.length; $("mUse").checked = useMarks;
+    $("mCount").textContent = marks.length ? `${marks.length} marks · ${marks.filter(m => m.kind === "passed").length} passed · ${marks.filter(m => m.kind === "received").length} received` : "none yet: press Mark, pause on a moment, click a player's box";
+    $("mList").innerHTML = marks.map((m, i) => `<span class="mk2" data-i="${i}" title="Jump to this moment"><span class="t">${fmt(m.frame)}</span><i style="background:${m.kind === "passed" ? "var(--a)" : "#5fb4ff"}"></i>${shown(m.player)} ${m.kind}<button class="x" data-del="${i}" aria-label="Delete mark">×</button></span>`).join(""); }
+  $("mList").onclick = e => { const d = e.target.closest("[data-del]"); if (d) { marks.splice(+d.dataset.del, 1); saveM(); list(); apply(); return; }
+    const m = e.target.closest(".mk2"); if (m) { setPlay(false); seek(marks[+m.dataset.i].frame); } };
+  $("mUse").onchange = e => { useMarks = e.target.checked; saveM(); apply(); };
+  $("mClear").onclick = () => { if (marks.length && confirm("Delete all your marks?")) { marks = []; saveM(); list(); apply(); } };
+  $("mExport").onclick = () => { const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ clip: "pano5", fps: D.fps, marks: marks.map(m => ({ ...m, time_s: +(m.frame / D.fps).toFixed(2) })) }, null, 1)], { type: "application/json" }));
+    a.download = "hauk_marks.json"; a.click(); };
+
+  // ---- rebuild the match data from the marks ----
+  const posOf = (p, f) => { const [i, j, u] = lerpIdx(frames, f), a = D.pos[i][p], b = D.pos[j][p] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
+  function apply() {
+    if (!D) return;
+    if (!AUTO) AUTO = { possession: { ...D.possession }, events: D.events, touches: D.touches, share: D.share, stats: JSON.parse(JSON.stringify(D.stats)) };
+    Object.assign(D, { possession: { ...AUTO.possession }, events: AUTO.events, touches: AUTO.touches, share: AUTO.share, stats: JSON.parse(JSON.stringify(AUTO.stats)) });
+    if (useMarks && marks.length) {
+      const M = marks, f0 = M[0].frame;
+      // possession: team of the last marked player
+      for (const k of D.pk) if (k >= f0) { let last = null; for (const m of M) { if (m.frame <= k) last = m; else break; } if (last) D.possession[k] = teamOf(last.player); }
+      // touches: received -> next own passed
+      const touches = {};
+      M.forEach((m, i) => { if (m.kind === "received") { const end = M.slice(i + 1).find(x => x.player === m.player && x.kind === "passed") || M.slice(i + 1).find(x => x.player !== m.player);
+        (touches[m.player] = touches[m.player] || []).push([m.frame, end ? (end.player === m.player ? end.frame : end.frame - 1) : m.frame + 6]); }
+        else if (!M.slice(0, i).some(x => x.player === m.player && x.kind === "received" && m.frame - x.frame < 90)) (touches[m.player] = touches[m.player] || []).push([Math.max(0, m.frame - 3), m.frame]); });
+      // passes / interceptions
+      const ev = [];
+      M.forEach((m, i) => { if (m.kind !== "passed") return; const r = M.slice(i + 1).find(x => x.kind === "received" && x.player !== m.player); if (!r) return;
+        const a = posOf(m.player, m.frame), b = posOf(r.player, r.frame), same = teamOf(m.player) === teamOf(r.player);
+        ev.push({ type: same ? "pass" : "intercepted", frame: m.frame, arrive: r.frame, team: teamOf(m.player), from_player: m.player, to_player: r.player,
+          from_xy: a, to_xy: b, metres: a && b ? +Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) : null, marked: true }); });
+      D.events = AUTO.events.filter(e => e.type === "contested" || (e.frame ?? e.start) < f0).concat(ev).sort((x, y) => (x.frame ?? x.start) - (y.frame ?? y.start));
+      // touches before the first mark stay automatic
+      for (const p in AUTO.touches) for (const t of AUTO.touches[p]) if (t[1] < f0) (touches[p] = touches[p] || []).push(t);
+      D.touches = touches;
+      // stats
+      for (const p in D.stats) Object.assign(D.stats[p], { passes: 0, completed: 0, received: 0, lost: 0, won: 0, touches: 0, poss_s: 0 });
+      for (const p in touches) { const s = D.stats[p]; if (!s) continue; s.touches = touches[p].length; s.poss_s = +(touches[p].reduce((a, t) => a + (t[1] - t[0]), 0) / D.fps).toFixed(1); }
+      for (const e of D.events) { if (!e.from_player || e.type === "contested") continue; const a = D.stats[e.from_player], b = D.stats[e.to_player];
+        if (a) { a.passes++; if (e.type === "pass") a.completed++; else a.lost++; } if (b) { if (e.type === "pass") b.received++; else b.won++; } }
+      const sh = { A: 0, B: 0, contested: 0 }; for (const k of D.pk) { const v = D.possession[k]; sh[v] = (sh[v] || 0) + 1; } D.share = sh;
+    }
+    kpis(); events(); table(); ticks(); squad(); draw(); if (selected) profile(selected);
+  }
+  const _load = kpis; let first = true;
+  kpis = function () { _load(); if (first && D) { first = false; list(); if (useMarks && marks.length) setTimeout(apply, 0); } };
+})();
+</script>
+
 
