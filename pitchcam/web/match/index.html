@@ -415,7 +415,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <div class="angrid">
       <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line Team A has it, below Team B. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
         <div class="legend" id="lgFlow"></div><div class="chart" id="cFlow"></div></section>
-      <section class="panel lift rise" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p id="netDesc">Each player at their average position. Bigger circle = more passes made and received.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true">Team A</button><button data-t="B" aria-pressed="false">Team B</button></div><div class="seg" role="group" aria-label="View"><button data-n="top" aria-pressed="true">Shape</button><button data-n="all" aria-pressed="false">All passes</button></div></div></div>
+      <section class="panel lift rise" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p id="netDesc">Each player at their average position, bigger circle = more passes made and received. Lines join players who passed to each other, thicker = more passes. Click a line to watch.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true">Team A</button><button data-t="B" aria-pressed="false">Team B</button></div><div class="seg" role="group" aria-label="View"><button data-n="top" aria-pressed="true">Shape</button><button data-n="all" aria-pressed="false">All passes</button></div></div></div>
         <div class="legend"><span id="netNote"></span></div>
         <div class="chart" id="cNet"></div></section>
       <section class="panel lift rise" style="--i:11"><div class="chd"><div><h3>Where the ball was</h3><p>Glow = where the ball spent time. Numbers = share per zone; bars below = share per third. Same orientation as the 2D map.</p></div><div class="seg" role="group" aria-label="Who had it"><button data-z="all" aria-pressed="true">All</button><button data-z="A" aria-pressed="false">A had it</button><button data-z="B" aria-pressed="false">B had it</button></div></div>
@@ -1127,14 +1127,23 @@ load();
     const col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", bad = "#ff4d5e";
     let g = `<svg viewBox="${P.vb}" role="img" aria-label="Pass network for team ${team}">${P.turf}${P.lines}`;
     if (mode === "top") {
-      $("netDesc").textContent = "Each player at their average position. Bigger circle = more passes made and received.";
+      $("netDesc").textContent = "Each player at their average position, bigger circle = more passes made and received. Lines join players who passed to each other, thicker = more passes. Click a line to watch.";
       D.pos.forEach(m => { for (const id in m) { if (teamOf(id) !== team) continue; const r = m[id]; (avg[id] = avg[id] || [0, 0]); avg[id][0] += r[1]; avg[id][1] -= r[2]; n[id] = (n[id] || 0) + 1; } });
       const ids = Object.keys(avg).filter(id => n[id] > 10); ids.forEach(id => { avg[id][0] /= n[id]; avg[id][1] /= n[id]; });
       const inv = id => { const s2 = D.stats[id] || {}; return (s2.passes || 0) + (s2.received || 0); }, mx = Math.max(1, ...ids.map(inv));
+      const link = {}; D.events.filter(e => e.type === "pass" && e.team === team && avg[e.from_player] && avg[e.to_player] && e.from_player !== e.to_player)
+        .forEach(e => { const k = [e.from_player, e.to_player].sort().join("|"); (link[k] = link[k] || []).push(e); });
+      const lk = Object.entries(link).sort((p, q) => p[1].length - q[1].length), mxL = Math.max(1, ...lk.map(l => l[1].length));
+      lk.forEach(([k, list], i) => { const [p, q] = k.split("|"), w = list.length / mxL;   // one line per pair, thicker = more passes both ways
+        g += `<g class="lk" data-k="${k}" style="cursor:pointer"><line class="draw" x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="${col}" stroke-opacity="${.45 + .45 * w}" stroke-width="${.35 + 1.6 * w}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/>
+          <line x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="transparent" stroke-width="3"/></g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = 1.6 + 2.8 * Math.sqrt(v / mx), [x, y] = avg[id], num = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
         g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${x}" cy="${y}" r="${r + .45}" fill="#0c0c0e"/>
           <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .35}"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(1.8, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
-      el.innerHTML = g + "</svg>"; $("netNote").textContent = `${ids.length} players`;
+      el.innerHTML = g + "</svg>"; $("netNote").textContent = `${ids.length} players · ${lk.length} pass links`;
+      el.querySelectorAll(".lk").forEach(l => { const list = link[l.dataset.k], [p, q] = l.dataset.k.split("|"), pq = list.filter(e => e.from_player === p).length;
+        l.onmousemove = ev => showTip(ev, `<b>${shown(p)} ↔ ${shown(q)}</b><div>${pq} ${shown(p)} → ${shown(q)} · ${list.length - pq} back</div><div class="m">click to watch</div>`);
+        l.onmouseleave = hideTip; l.onclick = () => { hideTip(); playClip(list.map(e => ({ a: e.frame, b: e.arrive })), 0, true); }; });
       el.querySelectorAll(".nd").forEach(nd => { const id = nd.dataset.id, s2 = D.stats[id] || {};
         nd.onmousemove = ev => showTip(ev, `<b>${shown(id)}</b><div>${s2.passes || 0} passes made · ${s2.received || 0} received</div><div class="m">click to open profile</div>`);
         nd.onmouseleave = hideTip; nd.onclick = () => { hideTip(); select(id, true); }; });
