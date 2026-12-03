@@ -209,6 +209,7 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
   Most remaining misses are two players overlapping in one detector box, plus 3 true detector misses on the far side.
 - Known issue with the key itself: several far-side clicks are on players' waists, not feet, which counts some
   correct dots as "extra". Don't tune tracking to those.
+- **Events** (`pano5_event_marks.json`, owner's marks 3 Dec: 10 passes, 2 duels, no shots; owner: Team A had the ball almost the whole clip, duels are just disputed balls): `python3 pitchcam/score_events.py pano5.events.json pitchcam/testdata/pano5_event_marks.json`, match within 0.7 s and same team. Before 3 Dec fixes: 5/10 passes, 2 wrong. After (fly-by rule: a player the ball runs straight past did not touch it; pass length from passer to receiver): **7/10, 0 wrong**, 2 "lost" not marked by the owner (15.2 s B->A is plausible since B had passes before). Misses: 9.2 s (ball goes back to the same player), 10.5 s / 13.7 s (around a B spell the owner marks as A).
 - **Ball** (`pano5_ball_key.json`: 36 frames with the ball, 5 not visible; run `python3 pitchcam/balltrack.py dets.json pitchcam/testdata/pano5_ball_key.json`, dets from the ONNX model on 640 px tiles upscaled to 1280):
   v1 model, whole key: tracker 26/36 found, 1 wrong, 1 false ball on a not-visible frame (best per-frame rule 19/36).
   Held-out frames >= 451 (18 with the ball, 2 not visible): v1 tracker 9/18 (1 wrong); v2b tracker 14/18 (1 wrong);

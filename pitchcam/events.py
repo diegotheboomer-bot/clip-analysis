@@ -35,6 +35,8 @@ CONTEST_GAP = 0.5       # m: "about equally close"
 HOLD_MARGIN = 0.6       # m: someone else must be this much closer to take the ball off the current holder
 MIN_CONTROL = 2         # ball frames (sampled every 3 video frames, so ~0.2 s) to count as a touch
 CONTEST_S = 1.5         # s: control flipping between teams faster than this = contested, not two possessions
+NO_TOUCH_S = 0.7        # s: a spell this short by one player between two others is checked for a real touch
+NO_TOUCH_DEV = 1.0      # m: ...and dropped if the ball kept going straight past them (within this of the straight line)
 PASS_MIN_M = 3.0        # m: the ball must travel this far between two different players (a dribble never changes player)
 MERGE_S = 0.5           # s: contested spells closer than this are one scramble
 PASS_MAX_S = 5.0        # s: longer gaps with nobody on the ball are not one pass
@@ -124,6 +126,32 @@ def touches(state):
     return out
 
 
+def drop_fly_by(runs, ball):
+    """A defender (or anyone) the ball runs past without changing direction did not touch it: the ball only turns
+    when kicked. Drop short spells whose ball positions stay on the straight line from the previous spell to the next."""
+    out = []
+    for r in runs:   # one player's contested frames next to their own control are one spell
+        if out and out[-1][3] == r[3] and r[0] - out[-1][1] <= 6:
+            p = out[-1]; out[-1] = (p[0], r[1], p[2] if p[2] != "contested" else r[2], p[3])
+        else:
+            out.append(tuple(r))
+    i = 1
+    while i < len(out) - 1:
+        a, b, s, pid = out[i]
+        pa, pb = out[i - 1], out[i + 1]
+        if (b - a) / FPS <= NO_TOUCH_S and pa[3] != pid and pb[3] != pid:
+            p0, p1 = np.array(ball[pa[1]][:2]), np.array(ball[pb[0]][:2])
+            d = p1 - p0; n = np.linalg.norm(d)
+            if n > 1.0:
+                mid = [np.array(ball[f][:2]) for f in ball if a <= f <= b]
+                dev = max(abs(d[0] * (q[1] - p0[1]) - d[1] * (q[0] - p0[0])) / n for q in mid)
+                if dev < NO_TOUCH_DEV:
+                    del out[i]
+                    continue
+        i += 1
+    return out
+
+
 def velocity(ball, f0, f1):
     a, b = ball[f0], ball[f1]
     dt = (f1 - f0) / FPS
@@ -153,7 +181,7 @@ def shot_check(ball, f_kick, L, W):
 
 def events(ball, players, L, W):
     state = possession(ball, players)
-    runs = touches(state)
+    runs = drop_fly_by(touches(state), ball)
     ev = []
     # contested spells: consecutive runs flipping team within CONTEST_S, or a run of contested frames
     for a, b, s, pid in runs:
@@ -171,6 +199,12 @@ def events(ball, players, L, W):
         if gap > PASS_MAX_S:
             continue
         d = math.hypot(ball[a1][0] - ball[b0][0], ball[a1][1] - ball[b0][1])
+        # the ball is "with" a player from POSS_R away, so ball travel undercounts short passes: also use how far
+        # apart the passer (when it left) and the receiver (when it arrived) were
+        where = lambda f, p: next(((x, y) for q, r, t, x, y in players.get(f, []) if q == p), None)
+        w0, w1 = where(b0, p0), where(a1, p1)
+        if w0 and w1:
+            d = max(d, math.dist(w0, w1))
         shot = shot_check(ball, b0, L, W)
         if shot:
             keeper = s1 != s0 and any(r[0] == p1 and r[1].startswith("Keeper") for r in players.get(a1, []))
