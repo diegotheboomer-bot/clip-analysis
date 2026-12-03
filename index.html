@@ -1,267 +1,844 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#101715" />
-    <title>PitchCam · Ball labelling</title>
-    <link rel="stylesheet" href="styles.css?v=4" />
-  </head>
-  <body>
-    <header class="header">
-      <a class="wordmark" href="./" aria-label="PitchCam home"
-        ><span class="brand-dot"></span>PitchCam<span class="wordmark-detail">
-          / labelling</span
-        ></a
-      >
-      <div class="header-actions">
-        <a class="quiet" href="https://pitchcam-team-review.skillfulkumquat.chatgpt.site/">Upload clips</a>
-        <button id="help-button" class="quiet">Help</button
-        ><button id="results-button" class="quiet">
-          Results <span id="total-badge">0</span>
-        </button>
+<meta charset="utf-8">
+<title>Hauk Match Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Look: dark glass. Panels are translucent over a slow-moving warm glow, one accent (Hauk orange) for state, the
+   primary action and highlights. Motion is short and eases out; all of it is switched off for reduced motion. */
+:root { --recv: #5fb4ff; --won: #7ee0a5;
+  color-scheme: dark;
+  --bg: #050506; --s1: rgba(255,255,255,.045); --s2: rgba(255,255,255,.05); --s3: rgba(255,255,255,.1);
+  --ink: #f1f2f4; --ink2: #b3b8c0; --mute: #767c86; --rule: rgba(255,255,255,.07); --rule2: rgba(255,255,255,.12);
+  --turf: #09090a; --turf2: #0e0e10; --chalk: rgba(255,255,255,.22);
+  --a: #e06d1b; --a2: #f39a55; --asoft: rgba(224,109,27,.14);
+  --afill: linear-gradient(180deg, #ef8a3e 0%, #e06d1b 55%, #c95d12 100%); --asheen: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18); --b: #c8cdd5; --hot: #f0564b;
+  --font: "Geist", "Inter", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2,.8,.2,1); --r: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; font-size: 14px; min-height: 100vh; overflow-x: hidden; }
+/* ambient glow: two blurred blobs drifting slowly behind the glass */
+body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+body::before { width: 52vw; height: 52vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,0) 65%); animation: drift1 26s ease-in-out infinite alternate; }
+body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(224,109,27,.06), rgba(224,109,27,0) 65%); animation: drift2 32s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-12vw, -14vh) scale(1.1); } }
+
+/* app shell: sidebar + main */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--rule); background: rgba(10,11,13,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.logo { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.logo img { height: 20px; display: block; }
+.nav { display: grid; gap: 4px; }
+.nav a { position: relative; display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px; color: var(--ink2); text-decoration: none; font-weight: 500; font-size: 13.5px; transition: color .2s, background .25s var(--ease); }
+.nav a svg { width: 17px; height: 17px; flex: none; opacity: .8; }
+.nav a:hover { color: var(--ink); background: var(--s2); }
+.nav a.on { color: var(--ink); background: rgba(255,255,255,.08); box-shadow: inset 2px 0 0 var(--a); } .nav a.on svg { color: var(--a); }
+.nav a.on svg { opacity: 1; }
+.nav .n { margin-left: auto; font: 500 11px var(--mono); color: var(--mute); background: var(--s3); border-radius: 20px; padding: 2px 7px; }
+.nav a.on .n { color: var(--ink); }
+.sidecard { margin-top: auto; padding: 14px; border-radius: 14px; background: var(--s1); border: 1px solid var(--rule); }
+.sidecard .k { color: var(--mute); font-size: 12px; }
+.sidecard .v { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.sidecard .s { color: var(--mute); font-size: 12px; margin-top: 3px; }
+.sidecard .live { display: inline-flex; align-items: center; gap: 6px; color: var(--a2); font-size: 11.5px; margin-top: 10px; }
+.sidecard .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 rgba(224,109,27,.6); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(224,109,27,0); } 100% { box-shadow: 0 0 0 0 rgba(224,109,27,0); } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: sticky; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 10px 16px; gap: 14px; border-right: 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+  .nav { display: flex; } .nav a { padding: 8px 11px; white-space: nowrap; } .nav .n, .sidecard { display: none; }
+}
+
+.wrap { max-width: 1400px; width: 100%; margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
+@media (min-width: 901px) { .wrap { padding-inline: 32px; } }
+.panel { position: relative; background: var(--s1); border: 1px solid var(--rule); border-radius: var(--r); min-width: 0; backdrop-filter: blur(34px) saturate(120%); -webkit-backdrop-filter: blur(34px) saturate(120%); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); border-color: rgba(255,255,255,.08); }
+.rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.99); filter: blur(4px); } }
+
+/* page title */
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 4px; }
+header h1 { font-size: 34px; font-weight: 600; letter-spacing: -.025em; margin: 0; }
+header .meta { color: var(--mute); font-size: 13.5px; margin-top: 6px; }
+.chip { font-size: 12px; color: var(--ink2); border: 1px solid var(--rule2); background: var(--s2); border-radius: 20px; padding: 6px 12px; white-space: nowrap; }
+.hbtns { display: flex; align-items: center; gap: 10px; }
+.recbtn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 20px; background: var(--afill); box-shadow: var(--asheen); color: #fff; text-decoration: none; font: 600 13px var(--font); transition: transform .2s var(--ease); }
+.recbtn:hover { transform: translateY(-1px); } .recbtn:active { transform: scale(.96); }
+.recbtn i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.recbtn small { font-weight: 400; font-size: 11px; opacity: .8; }
+@media (max-width: 600px) { .recbtn small { display: none; } }
+.chip i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--a); margin-right: 7px; vertical-align: 1px; }
+
+/* headline cards */
+.kpis { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 14px; }
+.kpi { padding: 16px 18px 18px; overflow: hidden; transition: transform .35s var(--ease), border-color .3s; }
+.kpi:hover { transform: translateY(-3px); border-color: var(--rule2); }
+.kpi.warm { background: linear-gradient(140deg, rgba(224,109,27,.07), transparent 55%), var(--s1); }
+.kpi .k { color: var(--ink2); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+.kpi .k svg { width: 14px; height: 14px; color: var(--mute); }
+.kpi .v { font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: 12.5px; color: var(--mute); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.split { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; margin-top: 10px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.split span:first-child { color: var(--a); }
+.split em { display: block; font-style: normal; font-size: 11.5px; color: var(--mute); font-weight: 400; letter-spacing: 0; margin-top: 2px; min-height: 14px; }
+.kpi .sub { font-size: 11.5px; color: var(--mute); margin-top: 4px; }
+.split small { display: block; font-size: 11.5px; color: var(--mute); font-weight: 400; letter-spacing: 0; }
+.split span:last-child { text-align: right; }
+.pbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 12px; gap: 3px; transform-origin: left; animation: grow 1.1s .25s var(--ease) both; }
+.pbar span { height: 100%; border-radius: 3px; }
+.pbar span:first-child { background: var(--a) !important; }
+@keyframes grow { from { transform: scaleX(0); } }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:first-child { grid-column: 1 / -1; } }
+
+/* stage */
+.stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.stage > .view { display: flex; flex-direction: column; }
+.mapbox { flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: var(--turf); }
+.mapbox canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; border-radius: 0; }
+.stage.vert { grid-template-columns: minmax(0, 1fr) 310px; }
+#pitch { aspect-ratio: 128 / 76; touch-action: none; cursor: grab; }
+#pitch.drag { cursor: grabbing; }
+
+@media (max-width: 1060px) { .stage, .stage.vert { grid-template-columns: minmax(0, 1fr); } .mapbox { flex: none; aspect-ratio: 128 / 76; } .stage.vert .mapbox { aspect-ratio: 68 / 108; max-width: 420px; align-self: center; width: 100%; } }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.mapbox { position: relative; }
+.vidbox { position: relative; overflow: hidden; border-radius: 12px; background: #000; touch-action: none; }
+.vidbox video { transform-origin: 0 0; border-radius: 0; will-change: transform; }
+.vidbox.zoomed video { cursor: grab; } .vidbox.drag video { cursor: grabbing; }
+.zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 4px; }
+.zoom button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--rule2); background: rgba(10,10,12,.7); backdrop-filter: blur(10px); color: var(--ink); font: 500 15px var(--font); cursor: pointer; transition: background .2s, transform .15s; }
+.zoom button:hover { background: rgba(40,40,44,.85); } .zoom button:active { transform: scale(.92); }
+@media (max-width: 1060px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.view { padding: 12px; display: grid; gap: 10px; align-content: start; }
+.vhead { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; min-height: 32px; gap: 10px; flex-wrap: wrap; }
+.vhead .t { font-size: 14px; font-weight: 600; }
+.vhead .t span { display: block; color: var(--mute); font-weight: 400; font-size: 12px; margin-top: 2px; }
+video { width: 100%; display: block; border-radius: 12px; background: #000; aspect-ratio: 16 / 9; object-fit: contain; cursor: pointer; }
+canvas { width: 100%; height: auto; display: block; border-radius: 12px; aspect-ratio: 16 / 9; }
+
+/* transport */
+.transport { padding: 14px 16px; display: grid; gap: 12px; }
+@media (min-width: 1061px) { .transport { position: sticky; bottom: 12px; z-index: 4; } }
+.trow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--afill); box-shadow: var(--asheen); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .2s var(--ease), box-shadow .3s; }
+.iconbtn:hover { transform: scale(1.06); }
+.iconbtn:active { transform: scale(.92); }
+.iconbtn svg { width: 16px; height: 16px; }
+body.playing .iconbtn { animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: var(--asheen), 0 0 0 5px rgba(224,109,27,.14); } }
+.time { font: 500 13px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.time span { color: var(--mute); }
+.status { font-size: 12.5px; color: var(--ink2); display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 20px; background: var(--s2); border: 1px solid var(--rule); }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc, var(--mute)); transition: background .3s; }
+.grow { flex: 1; }
+/* segmented control with a sliding pill (the pill is positioned by a few lines of script) */
+.seg { position: relative; display: inline-flex; background: rgba(0,0,0,.28); border: 1px solid var(--rule); border-radius: 12px; padding: 3px; isolation: isolate; }
+.seg .ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 9px; background: var(--afill); box-shadow: var(--asheen); transition: transform .38s var(--ease), width .38s var(--ease); }
+.seg button { font: 500 12.5px var(--font); color: var(--ink2); background: transparent; border: 0; border-radius: 9px; padding: 7px 12px; cursor: pointer; transition: color .25s; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { color: #fff; }
+.seg:not(.js) button[aria-pressed="true"] { background: var(--a); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+/* timeline */
+.track { position: relative; height: 26px; }
+.ticks { position: absolute; inset: 0 0 auto 0; height: 7px; }
+.ticks i { position: absolute; top: 0; width: 3px; height: 7px; border-radius: 2px; transform: translateX(-1px); opacity: .9; }
+.track input { -webkit-appearance: none; appearance: none; position: absolute; inset: 12px 0 auto 0; width: 100%; margin: 0; height: 6px; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(90deg, var(--a) var(--p, 0%), rgba(255,255,255,.1) var(--p, 0%)); }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); transition: transform .2s var(--ease); }
+.track input::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.track input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
+
+/* lower panels */
+.lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.phead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 18px 20px 8px; }
+.phead h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.phead span { color: var(--mute); font-size: 12px; }
+.events { list-style: none; margin: 0; padding: 0 8px 10px; max-height: 640px; overflow-y: auto; scrollbar-width: thin; }
+.events li { animation: rise .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 200ms); }
+.events button { width: 100%; display: grid; grid-template-columns: 56px 120px 1fr; gap: 10px; align-items: center; text-align: left; background: transparent; border: 0; border-radius: 11px; color: var(--ink); font: 13px var(--font); padding: 11px 12px; cursor: pointer; transition: background .2s, transform .25s var(--ease); }
+.events button:hover { background: var(--s2); transform: translateX(3px); }
+.events button.now { background: var(--asoft); box-shadow: inset 3px 0 0 var(--a); }
+.events .tm { font: 12px var(--mono); color: var(--mute); }
+.events .ty { font-size: 12px; color: var(--ink2); display: inline-flex; align-items: center; gap: 7px; }
+.events .ty i { width: 7px; height: 7px; border-radius: 50%; }
+.events .tx { color: var(--ink2); }
+.events .tx b { color: var(--ink); font-weight: 500; }
+@media (max-width: 600px) { .events button { grid-template-columns: 48px 1fr; } .events .tx { grid-column: 1 / -1; } }
+.foot { color: var(--mute); font-size: 12px; line-height: 1.55; max-width: 90ch; }
+.loading { color: var(--mute); padding: 32px 0; text-align: center; }
+table { display: none; }
+
+/* player profile */
+.profile { display: grid; grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@media (max-width: 1150px) { .profile { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .profile .pcol:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+.hl { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding: 16px 18px 18px; display: grid; gap: 12px; }
+.hlhead { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+.hlhead span { color: var(--mute); font-weight: 400; font-size: 12px; }
+.hlbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px; border-radius: 20px; border: 0; background: var(--afill); box-shadow: var(--asheen); color: #fff; font: 600 12.5px var(--font); cursor: pointer; transition: transform .2s var(--ease); }
+.hlbtn:hover { transform: translateY(-1px); } .hlbtn:active { transform: scale(.95); }
+.clips { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.clip { flex: none; min-width: 140px; scroll-snap-align: start; text-align: left; padding: 11px 14px; border-radius: 13px; border: 1px solid var(--rule2); background: var(--s2); color: var(--ink); cursor: pointer; display: grid; gap: 4px; transition: transform .3s var(--ease), border-color .25s, background .25s; }
+.clip:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); background: var(--s3); }
+.clip:active { transform: scale(.97); }
+.clip.on { border-color: var(--a); background: var(--asoft); box-shadow: 0 0 0 1px var(--a) inset; }
+.clip .t { font: 12px var(--mono); color: var(--mute); }
+.clip .k { font-size: 13px; display: flex; align-items: center; gap: 7px; }
+.clip .k i { width: 7px; height: 7px; border-radius: 50%; }
+.pcol { padding: 18px; min-width: 0; border-left: 1px solid var(--rule); display: grid; gap: 12px; align-content: start; }
+.pcol:first-child { border-left: 0; }
+@media (max-width: 1150px) { .pcol { border-left: 0; border-top: 1px solid var(--rule); } .pcol:first-child { border-top: 0; } }
+.pid { display: flex; gap: 16px; align-items: center; }
+.photo { width: 92px; height: 92px; border-radius: 50%; background: var(--s2) center / cover no-repeat; flex: none; border: 2px solid var(--a); }
+.pname { font: 600 21px var(--font); letter-spacing: -.01em; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; margin-left: -7px; width: 100%; transition: border-color .2s; }
+.pname:hover { border-color: var(--rule2); } .pname:focus { outline: none; border-color: var(--a); }
+.plink { background: none; border: 0; color: var(--mute); font: 12px var(--font); padding: 0; margin-top: 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.plink:hover { color: var(--a2); }
+.pteam { color: var(--ink2); font-size: 13px; margin-top: 2px; display: inline-flex; align-items: center; gap: 7px; }
+.pteam i { width: 8px; height: 8px; border-radius: 2px; }
+.close { margin-left: auto; align-self: flex-start; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--rule2); background: var(--s2); color: var(--ink2); cursor: pointer; display: grid; place-items: center; transition: transform .3s var(--ease), color .2s; }
+.close:hover { color: var(--ink); transform: rotate(90deg); }
+.pstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pstats > div { display: grid; gap: 4px; padding: 11px 12px; border-radius: 12px; background: var(--s2); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; animation: rise .5s var(--ease) both; }
+.pstats > div:nth-child(2) { animation-delay: 40ms; } .pstats > div:nth-child(3) { animation-delay: 80ms; } .pstats > div:nth-child(4) { animation-delay: 120ms; }
+.pstats > div:nth-child(5) { animation-delay: 160ms; } .pstats > div:nth-child(6) { animation-delay: 200ms; } .pstats > div:nth-child(n+7) { animation-delay: 240ms; }
+.pstats .k { color: var(--mute); font-size: 11.5px; } .pstats .v { font-size: 17px; font-weight: 600; }
+.pstats .v small { color: var(--mute); font-size: 11.5px; font-weight: 400; margin-left: 3px; }
+.ctitle { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+.ctitle span { color: var(--mute); font-size: 12px; font-weight: 400; }
+.mini { width: 100%; max-width: 340px; height: auto; aspect-ratio: 64 / 94; border-radius: 12px; display: block; justify-self: center; }
+.ctitle { min-height: 36px; } .ctitle .att { margin-right: auto; margin-left: 4px; color: var(--mute); font: 500 11.5px var(--font); }
+.pcol .keyrow { justify-content: center; }
+.keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
+.keyrow span { display: inline-flex; align-items: center; gap: 6px; }
+.keyrow i { width: 14px; height: 3px; border-radius: 2px; }
+.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #1e3a8a, #06b6d4, #22c55e, #facc15, #ef4444); }
+/* squad: one small card per player */
+.squad { padding: 10px 20px 20px; display: grid; gap: 18px; }
+.srow { display: grid; gap: 10px; }
+.slab { color: var(--ink2); font-size: 12px; font-weight: 500; display: flex; gap: 8px; align-items: center; }
+.slab i { width: 8px; height: 8px; border-radius: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pl { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 12px; background: var(--s2); border: 1px solid var(--rule); min-width: 0; animation: rise .5s var(--ease) both; transition: transform .25s var(--ease), border-color .2s, background .2s; }
+.pl:hover { transform: translateY(-2px); border-color: var(--rule2); background: var(--s3); }
+.pl.sel { border-color: var(--a); background: var(--asoft); }
+.pl .av { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 0; background: var(--s3) center / cover no-repeat; cursor: pointer; padding: 0; box-shadow: 0 0 0 2px var(--tc, var(--rule2)); }
+.pl .meta { min-width: 0; display: grid; gap: 1px; }
+.pl .id { font: 600 12px var(--mono); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.pl .id i { width: 6px; height: 6px; border-radius: 2px; background: var(--tc); }
+.pl input { width: 100%; min-width: 0; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--ink2); font: 12.5px var(--font); padding: 1px 4px; margin-left: -5px; transition: border-color .2s; }
+.pl input::placeholder { color: var(--mute); } .pl input:hover { border-color: var(--rule2); } .pl input:focus { outline: none; border-color: var(--a); color: var(--ink); }
+.empty { color: var(--mute); font-size: 12.5px; padding: 8px 10px; border: 1px dashed var(--rule2); border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="app">
+<aside class="side">
+  <div class="logo"><img src="hauk-wordmark.svg" alt="Hauk"></div>
+  <nav class="nav" id="nav">
+    <a href="#top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+    <a href="#replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Replay</a>
+    <a href="#squadSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.2.1 3.8 1.4 4.5 3.9"/></svg>Squad<span class="n" id="nSquad">–</span></a>
+    <a href="#eventsSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events<span class="n" id="nEv">–</span></a>
+  </nav>
+  <div class="sidecard"><div class="k">This clip</div><div class="v" id="sLen">–</div><div class="s" id="sSub">loading…</div><div class="live"><i></i>Automatic analysis</div></div>
+</aside>
+<main class="wrap" id="top">
+  <header class="rise">
+    <div><h1>Match replay</h1><div class="meta">Amateur 11-a-side · test clip · everything below is detected automatically</div></div>
+    <div class="hbtns"><span class="chip"><i></i>Prototype</span>
+      <a class="recbtn" href="http://10.42.0.1:8080" target="_blank" rel="noopener" title="Join the HaukCam Wi-Fi on your phone first, then tap">
+        <i></i>Record<small>on HaukCam Wi-Fi</small></a></div>
+  </header>
+
+  <section class="kpis" aria-label="Summary">
+    <div class="panel kpi rise warm" style="--i:1"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 6"/></svg>Possession</div><div class="split"><span><small>Team A</small><b id="kA">–</b></span><span><small>Team B</small><b id="kB">–</b></span></div><div class="pbar" id="pbar"></div></div>
+    <div class="panel kpi rise" style="--i:2"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17L17 5M9 5h8v8"/></svg>Passes completed</div><div class="split"><span><small>Team A</small><b id="kPA">–</b><em id="kPAs"></em></span><span><small>Team B</small><b id="kPB">–</b><em id="kPBs"></em></span></div></div>
+    <div class="panel kpi rise" style="--i:3"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h9M13 7l5 5-5 5"/></svg>Interceptions</div><div class="split"><span><small>Team A</small><b id="kIA">–</b><em id="kIAs"></em></span><span><small>Team B</small><b id="kIB">–</b><em id="kIBs"></em></span></div></div>
+    <div class="panel kpi rise" style="--i:4"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></svg>Challenges</div><div class="v" id="kDuel">–</div><div class="sub" id="kDuelS"></div></div>
+    <div class="panel kpi rise" style="--i:5"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-8 6 0 9-6s5-4 7-6"/></svg>Distance covered</div><div class="split"><span><small>Team A</small><b id="kDA">–</b><em id="kDAs"></em></span><span><small>Team B</small><b id="kDB">–</b><em id="kDBs"></em></span></div></div>
+  </section>
+
+  <div class="stage" id="replay">
+    <section class="panel view rise" style="--i:6">
+      <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
+        <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
+      <div class="vidbox" id="vidbox"><video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
+        <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom">⟲</button></div></div>
+    </section>
+    <section class="panel view rise" style="--i:7">
+      <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
+        <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
+        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div></div>
+      <div class="mapbox">
+      <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
+        <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
+    </section>
+  </div>
+
+  <section class="panel transport rise" style="--i:8">
+    <div class="track"><div class="ticks" id="ticks"></div><input type="range" id="t" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
+    <div class="trow">
+      <button class="iconbtn" id="play" aria-label="Play"><svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <span class="time" id="clock">0:00.0 <span>/ 0:28.7</span></span>
+      <span class="status" id="status"><i></i><b id="statusText" style="font-weight:400">–</b></span>
+      <span class="grow"></span>
+      <div class="seg" role="group" aria-label="Speed"><button data-s="0.5" aria-pressed="false">0.5×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button></div>
+    </div>
+  </section>
+
+  <section class="panel rise" style="--i:10" id="squadSec">
+    <div class="phead"><h2>Squad</h2><span>Click a card to open the player. Click a name to edit it.</span></div>
+    <div class="squad" id="squad"></div>
+  </section>
+
+  <section class="panel profile" id="profile" hidden aria-live="polite">
+    <div class="pcol">
+      <div class="pid">
+        <div class="photo" id="pPhoto" role="img" aria-label="Player photo"></div>
+        <div style="min-width:0">
+          <input class="pname" id="pName" aria-label="Player name" placeholder="Add name" maxlength="28">
+          <div class="pteam" id="pTeam"><i></i><span></span></div>
+          <button class="plink" id="pPhotoBtn">Change photo</button><input type="file" id="pPhotoFile" accept="image/*" hidden>
+        </div>
+        <button class="close" id="pClose" aria-label="Close player profile"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
-    </header>
-    <main>
-      <div id="loading" class="loading">Loading the review…</div>
-      <section id="workspace" hidden>
-        <div class="batch-line">
-          <div>
-            <h1>Find the match ball</h1>
-            <p id="progress-label"></p>
-          </div>
-          <span id="save-state" role="status">Saved on this device</span>
-        </div>
-        <div id="progress-track"><div id="progress-fill"></div></div>
-        <div class="work-grid">
-          <section class="viewer" aria-label="Frame to annotate">
-            <div class="viewer-heading">
-              <span id="frame-label"></span
-              ><span id="time-label" class="mono"></span>
-            </div>
-            <div class="view-tools">
-              <span id="zoom-level" class="mono">1.0×</span>
-              <button id="reset-view" class="quiet">Reset view</button>
-              <button id="remove-box" class="secondary" disabled>
-                Remove box
-              </button>
-            </div>
-            <div class="image-stage" id="image-stage">
-              <canvas
-                id="overview"
-                tabindex="0"
-                role="img"
-                aria-label="Match frame. Pinch with two fingers to zoom and pan. Drag one finger to draw a ball box."
-              ></canvas>
-              <span id="image-feedback" role="status">Loading frame…</span>
-            </div>
-            <div class="context-bar" aria-label="Nearby frames for context">
-              <span>Check the movement</span>
-              <div>
-                <button id="before-button" class="context-button">
-                  ← Before</button
-                ><button
-                  id="current-button"
-                  class="context-button active"
-                  aria-pressed="true"
-                >
-                  This frame</button
-                ><button id="after-button" class="context-button">
-                  After →
-                </button>
-              </div>
-            </div>
-            <div class="absence-tools" aria-label="Quick ball absence labels">
-              <div class="absence-single">
-                <button id="outside-next" class="secondary">Outside &amp; next</button>
-                <button id="unknown-next" class="secondary">Can't tell &amp; next</button>
-              </div>
-              <button id="mark-run" class="secondary">Mark several frames</button>
-            </div>
-            <p class="hint" id="overview-hint">
-              Pinch with two fingers to zoom. Drag one finger from one corner of
-              the ball to the opposite corner. Lift to finish.
-            </p>
-          </section>
-          <section class="decisions" aria-label="Ball visibility">
-            <h2>How much can you see?</h2>
-            <div class="status-grid">
-              <button class="status-button" data-status="visible">
-                <span class="status-icon">○</span
-                ><span>Visible<small>Ball is fully visible</small></span>
-              </button>
-              <button class="status-button" data-status="partial">
-                <span class="status-icon">◐</span
-                ><span
-                  >Partly covered<small
-                    >Some of the ball is visible</small
-                  ></span
-                >
-              </button>
-              <button class="status-button" data-status="not_visible">
-                <span class="status-icon">⊘</span
-                ><span>Not visible<small>No ball you can locate</small></span>
-              </button>
-              <button class="status-button" data-status="unsure">
-                <span class="status-icon">?</span
-                ><span>Unsure<small>Too small or ambiguous</small></span>
-              </button>
-            </div>
-            <fieldset id="absence-reasons" hidden>
-              <legend>What happened to the ball?</legend>
-              <button data-reason="outside_frame">Outside the frame</button
-              ><button data-reason="hidden">Hidden behind something</button
-              ><button data-reason="unknown">Can't tell</button>
-            </fieldset>
-            <label class="edge-option" id="edge-option" hidden
-              ><input type="checkbox" id="edge-clipped" /> Cut off by the image
-              edge</label
-            >
-            <p id="decision-help" class="decision-help" aria-live="polite">
-              Follow the ball being played. If you can't identify it, choose
-              Unsure.
-            </p>
-          </section>
-        </div>
-        <footer class="navigation">
-          <button
-            id="previous-button"
-            class="secondary"
-            aria-label="Previous frame"
-          >
-            ← Back
-          </button>
-          <button id="skip-button" class="quiet">Skip</button>
-          <button id="save-next-button" class="primary">
-            Save & next <span>→</span>
-          </button>
-        </footer>
-        <p id="error" role="alert" hidden></p>
-      </section>
-      <section id="results-view" hidden>
-        <div class="section-heading">
-          <div>
-            <h1>Your results</h1>
-            <p id="results-summary"></p>
-          </div>
-          <button id="back-to-work" class="secondary">
-            Continue labelling →
-          </button>
-        </div>
-        <div class="reviewer">
-          <label for="reviewer-name">Your name <span>(optional)</span></label
-          ><input
-            id="reviewer-name"
-            autocomplete="nickname"
-            maxlength="50"
-            placeholder="So we know whose review this is"
-          />
-        </div>
-        <div class="send-card">
-          <div>
-            <h2>Send your work back</h2>
-            <p>
-              Share or download your results, then send the file to the person
-              who sent you this link.
-            </p>
-          </div>
-          <div class="send-actions">
-            <button id="share-results" class="primary">Share results</button
-            ><button id="download-results" class="secondary">
-              Download results
-            </button>
-          </div>
-          <span id="export-message" role="status"></span>
-        </div>
-        <h2 class="review-heading">Check a frame</h2>
-        <div id="frame-list" class="frame-list"></div>
-        <details class="organiser">
-          <summary>Collect reviews & export training labels</summary>
-          <p>
-            Import the JSON files your friends send back. Choose between
-            conflicting answers before exporting.
-          </p>
-          <label class="file-label secondary"
-            >Import results<input
-              id="import-files"
-              type="file"
-              accept=".json,application/json"
-              multiple
-          /></label>
-          <p id="import-feedback" role="status"></p>
-          <div id="collected-summary"></div>
-          <div id="conflicts"></div>
-          <button id="export-coco" class="secondary">
-            Download COCO labels
-          </button>
-          <p class="hint">
-            Includes marked balls and confirmed outside-frame examples. Hidden,
-            unsure, skipped and unresolved frames are excluded.
-          </p>
-        </details>
-      </section>
-    </main>
-    <dialog id="run-dialog" aria-labelledby="run-title">
-      <div class="run-heading">
-        <h2 id="run-title">Mark a run without a visible ball</h2>
-        <button id="run-close" class="secondary">Cancel</button>
-      </div>
-      <p id="run-source"></p>
-      <p>Tap the last frame you want to include. Saved reviews are kept.</p>
-      <fieldset class="run-reasons">
-        <legend>What happened to the ball?</legend>
-        <button data-run-reason="outside_frame" type="button">Outside frame</button>
-        <button data-run-reason="hidden" type="button">Hidden</button>
-        <button data-run-reason="unknown" type="button">Can't tell</button>
-      </fieldset>
-      <p class="run-guidance">Choose Outside frame only when you know the ball left the image. If you lost sight of it, choose Can't tell. Orange outlines show AI candidates to check.</p>
-      <button id="run-all" class="secondary">Select all shown</button>
-      <div id="run-grid" class="run-grid" aria-label="Tap the last frame in the run"></div>
-      <div class="run-footer">
-        <p id="run-summary" role="status"></p>
-        <p id="run-error" role="alert"></p>
-        <button id="run-submit" class="primary">Mark frames</button>
-      </div>
-    </dialog>
-    <dialog id="help-dialog">
-      <button
-        class="dialog-close icon-button"
-        id="close-help"
-        aria-label="Close help"
-      >
-        ×
-      </button>
-      <h2>Zoom, outline, save</h2>
-      <ol>
-        <li>
-          Pinch with two fingers to zoom into the match ball. Move both fingers
-          together to pan.
-        </li>
-        <li>
-          Drag one finger from one corner of the ball to the opposite corner to
-          draw a box. Drag again to replace it.
-        </li>
-        <li>Choose Visible or Partly covered, then Save & next.</li>
-      </ol>
-      <p>
-        For a covered ball, outline only the visible part. Mark “Cut off” when
-        the ball reaches the edge of the image.
-      </p>
-      <p>
-        Use Before and After to understand the movement. Your label always
-        belongs to This frame. If you can't see a ball, choose Not visible and a
-        reason. Use Unsure for a blob you can't identify.
-      </p>
-      <p>
-        On a computer, use Ctrl + mouse wheel to zoom. Use 1–4 for visibility,
-        Enter to save and arrows to nudge the marked centre. Hold Shift to nudge
-        five pixels.
-      </p>
-      <button id="start-review" class="primary">Got it</button>
-    </dialog>
-    <script type="module" src="app.js?v=4"></script>
-  </body>
-</html>
+      <div class="pstats" id="pStats"></div>
+    </div>
+    <div class="pcol">
+      <div class="ctitle">Heatmap<span class="att">Attacking ↑</span></div>
+      <canvas class="mini" id="pHeat" width="640" height="940" aria-label="Movement heatmap"></canvas>
+      <div class="keyrow"><span>less <b class="ramp"></b> more time</span></div>
+    </div>
+    <div class="pcol">
+      <div class="ctitle">Passes<span class="att">Attacking ↑</span><div class="seg" role="group" aria-label="Which passes" id="pSeg"><button data-v="all" aria-pressed="true">All</button><button data-v="gave" aria-pressed="false">Given</button><button data-v="got" aria-pressed="false">Received</button></div></div>
+      <canvas class="mini" id="pPass" width="640" height="940" aria-label="Pass map"></canvas>
+      <div class="keyrow"><span><i style="background:var(--a)"></i>given, completed</span><span><i style="background:var(--hot)"></i>given, lost</span><span><i style="background:#5fb4ff"></i>received</span><span><i style="background:#7ee0a5"></i>won from opponent</span><span id="pPassNote"></span></div>
+    </div>
+    <div class="hl">
+      <div class="hlhead">Highlights<span id="hlNote"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button></div>
+      <div class="clips" id="clips"></div>
+    </div>
+  </section>
+
+  <div class="lower">
+    <section class="panel rise" style="--i:11" id="eventsSec">
+      <div class="phead"><h2>Events</h2><span id="evCount"></span></div>
+      <ul class="events" id="events"><li class="loading">Loading match…</li></ul>
+    </section>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const V = $("vid");
+let D, frames = [], fNow = 0, showPasses = false, showTrail = true, selected = null, speed = 1;
+const KINDNAME = { shielding: "Shielding", tackle: "Tackle", loose: "Loose ball" };
+const TYPE = { pass: ["Pass", "--a"], intercepted: ["Interception", "--hot"], contested: ["Duel", "--b"], shot: ["Shot", "--a"] };
+const PLAY = '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>', PAUSE = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>';
+
+const fmt = f => { const s = f / D.fps; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`; };
+const teamOf = l => (l[0] === "A" || l === "GK A") ? "A" : (l[0] === "B" || l === "GK B") ? "B" : "R";
+const evFrame = e => e.frame ?? e.start;
+
+// names and custom photos are kept in this browser only
+const store = (() => { try { return JSON.parse(localStorage.getItem("hauk.players") || "{}"); } catch { return {}; } })();
+const save = () => { try { localStorage.setItem("hauk.players", JSON.stringify(store)); } catch {} };
+const nameOf = p => (store[p] && store[p].name) || "";
+const photoOf = p => (store[p] && store[p].photo) || ((D.photos || {})[p] || {}).file || "";
+const setP = (p, k, v) => { (store[p] = store[p] || {})[k] = v; save(); };
+const shown = p => nameOf(p) || p;
+function squad() {
+  const all = Object.keys(D.stats).concat(D.stats.REF ? [] : ["REF"]).filter((v, i, a) => a.indexOf(v) === i);
+  const order = p => [p.startsWith("GK") ? 0 : 1, +p.replace(/\D/g, "") || 0];
+  const row = (t, lab, col) => { const ps = all.filter(p => teamOf(p) === t).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
+    return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}<span style="color:var(--mute);font-weight:400">${ps.length}</span></div><div class="cards">` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}" style="--tc:var(${col})">
+      <button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button>
+      <div class="meta"><span class="id"><i></i>${p}</span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div></div>`).join("") + "</div></div>" : ""; };
+  $("squad").innerHTML = row("A", "Team A", "--a") + row("B", "Team B", "--b");
+}
+$("squad").addEventListener("click", e => { if (e.target.tagName === "INPUT") return; const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; select(selected === p ? null : p, true); } });
+$("squad").addEventListener("change", e => { const el = e.target.closest(".pl"); if (el && e.target.tagName === "INPUT") { setP(el.dataset.p, "name", e.target.value.trim()); table(); if (selected === el.dataset.p) profile(selected); } });
+$("pName").addEventListener("change", e => { if (selected) { setP(selected, "name", e.target.value.trim()); table(); squad(); } });
+$("pPhotoBtn").onclick = () => $("pPhotoFile").click();
+$("pPhotoFile").onchange = e => {   // shrink to 240 px so it fits in browser storage
+  const f = e.target.files[0]; if (!f || !selected) return; const img = new Image(), p = selected;
+  img.onload = () => { const c = document.createElement("canvas"), k = 240 / Math.min(img.width, img.height); c.width = c.height = 240;
+    c.getContext("2d").drawImage(img, (240 - img.width * k) / 2, (240 - img.height * k) / 2, img.width * k, img.height * k);
+    setP(p, "photo", c.toDataURL("image/jpeg", .85)); URL.revokeObjectURL(img.src); profile(p); squad(); };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+};
+
+// Kit colour per team, measured from the chest area of that team's player photos (median), then snapped to a clean
+// map colour: near-white, near-black or the measured hue. Falls back to the UI colours until measured.
+let KIT = { A: { fill: "#f28c28", edge: "#050506", ink: "#111" }, B: { fill: "#c8cdd5", edge: "#050506", ink: "#111" } };
+async function measureKits() {
+  const out = {};
+  for (const t of ["A", "B"]) {
+    const ids = Object.keys(D.photos || {}).filter(p => teamOf(p) === t && !p.startsWith("GK")), cols = [];
+    for (const p of ids) {
+      const img = new Image(); img.src = D.photos[p].file; try { await img.decode(); } catch { continue; }
+      const c = document.createElement("canvas"), w = c.width = 20, hh = c.height = 20, g = c.getContext("2d");
+      g.drawImage(img, img.width * .4, img.height * .3, img.width * .2, img.height * .2, 0, 0, w, hh);
+      const d = g.getImageData(0, 0, w, hh).data, px = [];
+      for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+      cols.push([0, 1, 2].map(k => med(px.map(v => v[k]))));
+    }
+    if (!cols.length) continue;
+    const [r, g, b] = [0, 1, 2].map(k => med(cols.map(v => v[k]))), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, sat = mx ? (mx - mn) / mx : 0;
+    let fill;
+    const dark = l < .25;
+    if (dark) fill = "#141517"; else if (sat < .25) fill = l > .4 ? "#eef0f2" : "#8a8f96";
+    else { const k = 200 / mx; fill = `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`; }
+    out[t] = { fill, edge: dark ? "rgba(255,255,255,.85)" : "#050506", ink: dark ? "#f1f2f4" : "#111" };
+  }
+  if (out.A && out.B && out.A.fill === out.B.fill) return;   // could not tell the kits apart: keep the UI colours
+  Object.assign(KIT, out); draw();
+}
+const med = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+async function load() {
+  try { D = await (await fetch("match.json")).json(); }
+  catch (e) { $("events").innerHTML = '<li class="loading">Could not load the match data.</li>'; return; }
+  frames = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
+  D.pos = frames.map(f => Object.fromEntries(D.positions[f].map(p => [p[0], p])));
+  D.bk = Object.keys(D.ball).map(Number).sort((a, b) => a - b);
+  D.pk = Object.keys(D.possession).map(Number).sort((a, b) => a - b);
+  $("t").max = D.frames - 1;
+  $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
+  $("foot").textContent = `Prototype output on a 29-second test clip, produced automatically by the Hauk pipeline (player detection and tracking, ball tracking, event detection). Player labels are tracking IDs, not shirt numbers. Events have not yet been checked against a hand-labelled answer key. Pitch measured as ${D.length} × ${D.width} m.`;
+  kpis(); events(); table(); squad(); ticks(); fitCanvas(); draw(); measureKits();
+}
+
+function kpis() {
+  const s = D.share, ctrl = (s.A || 0) + (s.B || 0), tot = Object.values(s).reduce((a, b) => a + b, 0);
+  $("kA").textContent = `${Math.round(100 * s.A / ctrl)}%`; $("kB").textContent = `${Math.round(100 * s.B / ctrl)}%`;
+  $("pbar").innerHTML = [["A", "--a"], ["contested", "--s3"], ["loose", "--s3"], ["B", "--b"]].map(([k, c]) => `<span style="width:${100 * (s[k] || 0) / tot}%;background:var(${c})"></span>`).join("");
+  // per team: passes, interceptions, distance
+  const T = { A: { p: 0, c: 0, km: 0, i: 0 }, B: { p: 0, c: 0, km: 0, i: 0 } };
+  for (const [id, st] of Object.entries(D.stats)) { const t = T[teamOf(id)]; if (!t) continue; t.p += st.passes || 0; t.c += st.completed || 0; t.km += st.km || 0; }
+  for (const e of D.events) if (e.type === "intercepted" && T[teamOf(e.to_player)]) T[teamOf(e.to_player)].i++;
+  for (const k of ["A", "B"]) {
+    $("kP" + k).textContent = T[k].c; $("kP" + k + "s").textContent = T[k].p ? `of ${T[k].p} · ${Math.round(100 * T[k].c / T[k].p)}%` : "none tried";
+    $("kI" + k).textContent = T[k].i; $("kI" + k + "s").textContent = "";
+    $("kD" + k).textContent = T[k].km.toFixed(2); $("kD" + k + "s").textContent = "km";
+  }
+  const ch = D.events.filter(e => e.type === "contested"), kn = k => ch.filter(e => e.kind === k).length;
+  $("kDuel").textContent = ch.length; $("kDuelS").textContent = `${kn("shielding")} shielding · ${kn("tackle")} tackles · ${kn("loose")} loose balls`;
+}
+
+function evText(e) {
+  if (e.type === "pass") return `<b>${e.from_player}</b> to <b>${e.to_player}</b> · ${e.metres} m`;
+  if (e.type === "intercepted") return `<b>${e.to_player}</b> wins it from <b>${e.from_player}</b>`;
+  if (e.type === "contested") {
+    const s = ((e.end - e.start) / D.fps).toFixed(1), who = e.player ? `<b>${shown(e.player)}</b>` : "";
+    if (e.kind === "shielding") return `${who} keeps the ball under a challenge · ${s} s`;
+    if (e.kind === "tackle") return e.won ? `${who} tackled, ball won by Team ${e.team === "A" ? "B" : "A"}` : `Tackle on ${who}, Team ${e.team} keeps it`;
+    return `Loose ball fought over · ${s} s`;
+  }
+  if (e.type === "shot") return `<b>${e.player}</b> · ${e.speed} m/s · ${e.outcome}`;
+  return e.type;
+}
+function events() {
+  $("evCount").textContent = `${D.events.length} detected`;
+  $("events").innerHTML = D.events.map((e, i) => { let [n, c] = TYPE[e.type] || [e.type, "--mute"]; if (e.kind) n = KINDNAME[e.kind] || n;
+    return `<li><button data-i="${i}"><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("");
+  $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) seek(Math.max(0, evFrame(D.events[+b.dataset.i]) - 15)); };
+}
+function ticks() { $("ticks").innerHTML = D.events.map(e => `<i style="left:${100 * evFrame(e) / D.frames}%;background:var(${(TYPE[e.type] || [0, "--mute"])[1]})"></i>`).join(""); }
+
+const COLS = [["Player", null], ["Touches", "touches"], ["Time on ball", "poss_s"], ["Passes", "passes"], ["Completed", "completed"], ["Received", "received"], ["Lost", "lost"], ["Won", "won"], ["Distance", "km"]];
+let sortKey = "passes";
+function table() {
+  if (!document.querySelector("#stats")) return;
+  const rows = Object.entries(D.stats).filter(([k]) => k !== "REF").sort((a, b) => (b[1][sortKey] - a[1][sortKey]) || a[0].localeCompare(b[0], undefined, { numeric: true }));
+  document.querySelector("#stats thead").innerHTML = "<tr>" + COLS.map(([n, k]) => `<th data-k="${k || ""}"${k === sortKey ? ' aria-sort="descending"' : ""}>${n}</th>`).join("") + "</tr>";
+  const cell = (v, txt) => `<td class="${+v ? "" : "z"}">${txt ?? v}</td>`;
+  document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) => `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><span class="who"><i style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${shown(p)}</span></td>`
+    + cell(s.touches) + cell(s.poss_s, s.poss_s.toFixed(1) + " s") + cell(s.passes) + cell(s.completed) + cell(s.received) + cell(s.lost) + cell(s.won) + cell(s.km, Math.round(s.km * 1000) + " m") + "</tr>").join("");
+  document.querySelector("#stats thead").onclick = e => { const k = e.target.dataset.k; if (k) { sortKey = k; table(); } };
+  document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) select(selected === tr.dataset.p ? null : tr.dataset.p, true); };
+}
+
+// ---------- player profile ----------
+function select(p, scroll) {
+  selected = p; table(); squad(); draw();
+  if (!p) { $("profile").hidden = true; return; }
+  profile(p); $("profile").hidden = false;
+  if (scroll) $("profile").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+$("pClose").onclick = () => select(null);
+function track(p) { const out = []; frames.forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
+// Player views use a vertical pitch turned so the player's team always attacks upward. Teams swap ends at half time,
+// so the direction is worked out per half from where that team's goalkeeper (or, failing that, the team) stands.
+function attackDir(t, f) {
+  const halves = D.halves || [[0, D.frames]], hv = halves.find(([s, e]) => f >= s && f < e) || halves[0];
+  D._dir = D._dir || {}; const key = t + hv[0];
+  if (!(key in D._dir)) {
+    const mean = ids => { let sx = 0, n = 0; frames.forEach((fr, i) => { if (fr < hv[0] || fr >= hv[1]) return; for (const id of ids) { const r = D.pos[i][id]; if (r) { sx += r[1]; n++; } } }); return n ? sx / n : null; };
+    const all = Object.keys(D.stats), gk = mean([`GK ${t}`]), team = mean(all.filter(p => teamOf(p) === t)), opp = mean(all.filter(p => teamOf(p) === (t === "A" ? "B" : "A")));
+    const own = gk !== null ? gk : (team !== null && opp !== null ? team - opp : 0);
+    D._dir[key] = own <= 0 ? 1 : -1;   // own goal on the left (-x) -> attacks +x
+  }
+  return D._dir[key];
+}
+function vPitch(c) {   // u across the pitch, v along it (v > 0 = attacking end, drawn at the top)
+  const W = c.width, H = c.height, pad = W * .06, s = Math.min((W - 2 * pad) / D.width, (H - 2 * pad) / D.length);
+  return { s, q: (u, v) => [W / 2 + u * s, H / 2 - v * s], pt: (x, y, d) => [W / 2 - d * y * s, H / 2 - d * x * s] };
+}
+function vLines(g, c, P, alpha = .22) {
+  const L = D.length, Wm = D.width, { q, s } = P, lw = c.width / 340;
+  g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = lw;
+  const rect = (u0, v0, u1, v1) => { const [x0, y0] = q(u0, v0), [x1, y1] = q(u1, v1); g.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); };
+  rect(-Wm / 2, -L / 2, Wm / 2, L / 2);
+  g.beginPath(); g.moveTo(...q(-Wm / 2, 0)); g.lineTo(...q(Wm / 2, 0)); g.stroke();
+  g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
+  for (const e of [-1, 1]) for (const [dd, hw] of [[16.5, 20.16], [5.5, 9.16]]) rect(-hw, e * L / 2, hw, e * (L / 2 - dd));
+}
+function vBase(g, c, P) {
+  g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);
+  const L = D.length, Wm = D.width;
+  for (let i = 0; i < 12; i++) if (i % 2) { const [x0, y0] = P.q(-Wm / 2, L / 2 - i * L / 12); g.fillStyle = css("--turf2"); g.fillRect(x0, y0, Wm * P.s, L / 12 * P.s); }
+  vLines(g, c, P);
+}
+function profile(p) {
+  const st = D.stats[p] || {}, t = teamOf(p), ph = (D.photos || {})[p];
+  $("pName").value = nameOf(p);
+  $("pName").placeholder = p === "REF" ? "Referee" : p.startsWith("GK") ? `Goalkeeper ${p.slice(3)}` : `Player ${p}`;
+  $("pTeam").querySelector("i").style.background = `var(${t === "A" ? "--a" : t === "B" ? "--b" : "--mute"})`;
+  $("pTeam").querySelector("span").textContent = t === "R" ? "Official" : `Team ${t} · ${p}`;
+  $("pPhoto").style.backgroundImage = photoOf(p) ? `url("${photoOf(p)}")` : "none";
+  // numbers
+  const tr = track(p); let top = 0;
+  for (let i = 10; i < tr.length; i++) { const a = tr[i - 10], b = tr[i]; const v = Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / D.fps); if (v > top) top = v; }  // over ~1 s, from smoothed positions
+  const att = st.passes || 0, comp = st.completed || 0;
+  const cells = [["Distance", `${Math.round((st.km || 0) * 1000)}<small>m</small>`], ["Top speed", `${(top * 3.6).toFixed(1)}<small>km/h</small>`],
+    ["Passes", `${comp}<small>of ${att}${att ? ` · ${Math.round(100 * comp / att)}%` : ""}</small>`], ["Received", st.received || 0],
+    ["Touches", st.touches || 0], ["Time on ball", `${(st.poss_s || 0).toFixed(1)}<small>s</small>`],
+    ["Won the ball", st.won || 0], ["Lost the ball", st.lost || 0]];
+  $("pStats").innerHTML = cells.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  heat(p, tr); passes(p); highlights(p);
+}
+function heat(p, tr) {
+  const c = $("pHeat"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
+  // blue -> cyan -> green -> yellow -> red, soft blur; grid in (across, along) so it matches the turned pitch
+  const L = D.length, Wm = D.width, nu = Math.ceil(Wm), nv = Math.ceil(L), grid = new Float32Array(nu * nv), sig = 2.2;
+  for (const [f, x, y] of tr) { const d = attackDir(t, f), u = -d * y + Wm / 2, v = d * x + L / 2;
+    for (let gu = Math.max(0, Math.floor(u - 3 * sig)); gu < Math.min(nu, u + 3 * sig); gu++)
+      for (let gv = Math.max(0, Math.floor(v - 3 * sig)); gv < Math.min(nv, v + 3 * sig); gv++) {
+        const du = gu + .5 - u, dv = gv + .5 - v; grid[gv * nu + gu] += Math.exp(-(du * du + dv * dv) / (2 * sig * sig)); } }
+  let mx = 0; for (const v of grid) mx = Math.max(mx, v);
+  const off = document.createElement("canvas"); off.width = nu; off.height = nv;
+  const og = off.getContext("2d"), img = og.createImageData(nu, nv);
+  for (let gv = 0; gv < nv; gv++) for (let gu = 0; gu < nu; gu++) {
+    const [r, gg, b, al] = ramp(mx ? Math.pow(grid[gv * nu + gu] / mx, .75) : 0), k = ((nv - 1 - gv) * nu + gu) * 4;   // attacking end at the top
+    img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = al * 255;
+  }
+  og.putImageData(img, 0, 0);
+  const [x0, y0] = P.q(-Wm / 2, L / 2);
+  g.save(); g.beginPath(); g.rect(x0, y0, Wm * P.s, L * P.s); g.clip();
+  g.filter = `blur(${Math.round(c.width / 60)}px)`; g.drawImage(off, x0, y0, Wm * P.s, L * P.s); g.filter = "none"; g.restore();
+  vLines(g, c, P, .3);
+}
+const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
+function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
+// ---------- highlights: every moment the player is on the ball ----------
+let reel = null;   // {list, i}: clips being played one after another
+function moments(p) {
+  const out = [];
+  for (const [a, b] of (D.touches || {})[p] || []) out.push({ a, b, k: "Touch", c: "--ink2" });
+  for (const e of D.events) {
+    if (e.from_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `Pass to ${shown(e.to_player)}` : "Lost the ball", c: e.type === "pass" ? "--a" : "--hot" });
+    else if (e.to_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `From ${shown(e.from_player)}` : "Won the ball", c: e.type === "pass" ? "--recv" : "--won" });
+    else if (e.type === "shot" && e.player === p) out.push({ a: e.frame, b: e.frame + 30, k: "Shot", c: "--a" });
+  }
+  // a touch that is just the start or end of a listed pass adds nothing: keep the pass
+  const ev = out.filter(m => m.k !== "Touch");
+  return out.filter(m => m.k !== "Touch" || !ev.some(e => Math.abs(e.a - m.b) < 15 || Math.abs(e.b - m.a) < 15)).sort((x, y) => x.a - y.a);
+}
+function highlights(p) {
+  const ms = moments(p); reel = null;
+  $("hlNote").textContent = ms.length ? `${ms.length} moments on the ball` : "No moments on the ball in this clip";
+  $("hlAll").hidden = !ms.length;
+  $("clips").innerHTML = ms.map((m, i) => `<button class="clip" data-i="${i}"><span class="t">${fmt(m.a)}</span><span class="k"><i style="background:var(${m.c})"></i>${m.k}</span></button>`).join("");
+  $("clips").onclick = e => { const b = e.target.closest(".clip"); if (b) playClip(ms, +b.dataset.i, false); };
+  $("hlAll").onclick = () => playClip(ms, 0, true);
+}
+function playClip(list, i, all) {
+  const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
+  document.querySelectorAll(".clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  const go = () => { seek(Math.max(0, m.a - 2 * D.fps)); setPlay(true); };
+  if (camFollow) go();
+  else { setCam(true); V.addEventListener("loadedmetadata", () => setTimeout(go, 0), { once: true }); }   // after setCam restores its time
+  $("replay").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+V.addEventListener("timeupdate", () => reelCheck());
+function reelCheck() {
+  if (!reel || V.currentTime * D.fps < reel.end) return;
+  if (reel.all && reel.i + 1 < reel.list.length) playClip(reel.list, reel.i + 1, true);
+  else { setPlay(false); reel = null; document.querySelectorAll(".clip").forEach(b => b.classList.remove("on")); }
+}
+$("t").addEventListener("input", () => { reel = null; });
+
+let passView = "all";
+document.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { passView = b.dataset.v; document.querySelectorAll("#pSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (selected) passes(selected); });
+function passes(p) {
+  const c = $("pPass"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
+  const gave = D.events.filter(e => e.from_xy && e.from_player === p), got = D.events.filter(e => e.from_xy && e.to_player === p);
+  const draw1 = (e, col, other, atEnd) => {
+    const d = attackDir(t, e.frame), [x0, y0] = P.pt(e.from_xy[0], e.from_xy[1], d), [x1, y1] = P.pt(e.to_xy[0], e.to_xy[1], d);
+    arrow(g, x0, y0, x1, y1, col, 1, 5);
+    g.beginPath(); g.arc(atEnd ? x0 : x1, atEnd ? y0 : y1, 7, 0, 7); g.fillStyle = col; g.fill();   // this player's end
+    const [lx, ly] = atEnd ? [x1, y1] : [x0, y0], s = shown(other);   // the other player's ID at their end
+    g.font = "600 22px Geist, Inter, sans-serif"; const w = g.measureText(s).width + 16;
+    g.fillStyle = "rgba(5,5,6,.88)"; g.beginPath(); g.roundRect(lx - w / 2, ly - 44, w, 30, 8); g.fill();
+    g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, lx, ly - 29);
+  };
+  if (passView !== "got") for (const e of gave) draw1(e, css(e.type === "pass" ? "--a" : "--hot"), e.to_player, true);
+  if (passView !== "gave") for (const e of got) draw1(e, e.type === "pass" ? "#5fb4ff" : "#7ee0a5", e.from_player, false);
+  $("pPassNote").textContent = `${gave.length} given · ${got.length} received`;
+  const n = (passView !== "got" ? gave.length : 0) + (passView !== "gave" ? got.length : 0);
+  if (!n) { g.fillStyle = css("--mute"); g.font = "500 28px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2 + 60); }
+}
+
+// value at fractional frame f, linearly between the two neighbouring samples
+function lerpIdx(keys, f) { let lo = 0, hi = keys.length - 1; if (f <= keys[0]) return [0, 0, 0]; if (f >= keys[hi]) return [hi, hi, 0];
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; keys[m] <= f ? lo = m : hi = m; } return [lo, hi, (f - keys[lo]) / (keys[hi] - keys[lo])]; }
+function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), a = D.ball[D.bk[i]], b = D.ball[D.bk[j]]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+
+function draw() {
+  if (!D) return;
+  const c = $("pitch"), g = c.getContext("2d"), { vert, W, H, s, X, Y } = geom(), L = D.length, Wm = D.width, z = view.z * 12.3 / s;   // marker sizes are tied to the pitch scale (a circle is about 2 m wide unzoomed)
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);
+  baseTf(g); g.transform(view.z, 0, 0, view.z, W / 2 - view.z * view.px, H / 2 - view.z * view.py);
+  for (let i = 0; i < 12; i++) if (i % 2) { g.fillStyle = css("--turf2"); g.fillRect(X(-L / 2 + i * L / 12), Y(Wm / 2), L / 12 * s, Wm * s); }
+  g.strokeStyle = css("--chalk"); g.lineWidth = 1.5 / z;
+  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s);
+  g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
+  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
+  for (const sg of [-1, 1]) {
+    for (const [d, h] of [[16.5, 20.16], [5.5, 9.16]]) { const x0 = X(sg * L / 2), x1 = X(sg * (L / 2 - d)); g.strokeRect(Math.min(x0, x1), Y(h), Math.abs(x1 - x0), 2 * h * s); }
+    g.beginPath(); g.arc(X(sg * (L / 2 - 11)), Y(0), 9.15 * s, sg > 0 ? Math.PI - .93 : -.93, sg > 0 ? Math.PI + .93 : .93); g.stroke();
+  }
+  const f = fNow;
+  // pass arrows: all, the selected player's, or the one in flight now
+  for (const e of D.events) {
+    if (!e.from_xy) continue;
+    const live = f >= e.frame && f <= e.arrive + 24;
+    if (!(showPasses || live || (selected && (e.from_player === selected || e.to_player === selected)))) continue;
+    const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--a") : css("--b")) : css("--hot");
+    arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z);
+  }
+  // ball trail (last 1.5 s)
+  if (showTrail) {
+    g.lineWidth = 2 / z; g.lineCap = "round";
+    for (let k = 0; k < 45; k += 3) { const p = ballAt(f - k - 3), q = ballAt(f - k); g.strokeStyle = `rgba(255,255,255,${.35 * (1 - k / 45)})`; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
+  }
+  // players, blended between samples
+  const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
+  g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const id in A) {
+    if (teamOf(id) === "R") continue;   // referee is not shown on the map
+    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
+    g.globalAlpha = a[3] ? .45 : 1;
+    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
+    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
+    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
+    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(id.replace("GK ", "G"), 0, 1 / z); g.restore();
+    g.globalAlpha = 1;
+  }
+  // ball: white with a dark edge and a soft ring so it stands out on the black pitch
+  if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f), pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
+    g.beginPath(); g.arc(X(bx), Y(by), pulse, 0, 7); g.fillStyle = "rgba(255,255,255,.12)"; g.fill();
+    g.beginPath(); g.arc(X(bx), Y(by), 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke(); }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  hud(f);
+}
+function shirt(g, cx, cy, r, fill, edge) {   // a simple football shirt: body, sleeves, collar
+  const k = r / 16; g.save(); g.translate(cx, cy); g.scale(k, k);
+  g.beginPath(); g.moveTo(-6, -15); g.quadraticCurveTo(0, -10, 6, -15); g.lineTo(13, -12); g.lineTo(19, -4); g.lineTo(13, 0); g.lineTo(11, -3);
+  g.lineTo(11, 15); g.lineTo(-11, 15); g.lineTo(-11, -3); g.lineTo(-13, 0); g.lineTo(-19, -4); g.lineTo(-13, -12); g.closePath();
+  g.fillStyle = fill; g.fill(); g.lineWidth = 1.6; g.strokeStyle = edge; g.stroke(); g.restore();
+}
+function arrow(g, x0, y0, x1, y1, col, alpha, lw = 2) {
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0); if (L < 4) return;
+  g.globalAlpha = alpha; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - 9 * Math.cos(a), y1 - 9 * Math.sin(a)); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a - .4), y1 - (9 + 2.5 * lw) * Math.sin(a - .4)); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a + .4), y1 - (9 + 2.5 * lw) * Math.sin(a + .4)); g.closePath(); g.fill();
+  g.beginPath(); g.arc(x0, y0, 1.5 + lw, 0, 7); g.fill(); g.globalAlpha = 1;
+}
+let lastHud = -1;
+function hud(f) {
+  const fi = Math.floor(f); if (fi === lastHud) return; lastHud = fi;
+  $("clock").innerHTML = `${fmt(fi)} <span>/ ${fmt(D.frames - 1)}</span>`; $("t").value = fi;
+  const [k] = lerpIdx(D.pk, fi), st = D.possession[D.pk[k]] || "loose";
+  const m = { A: ["Team A in possession", "--a"], B: ["Team B in possession", "--b"], contested: ["Contested", "--hot"], loose: ["Ball in flight / loose", "--mute"] }[st];
+  $("statusText").textContent = m[0]; $("status").style.setProperty("--sc", `var(${m[1]})`);
+  document.querySelectorAll("#events button").forEach(b => { const e = D.events[+b.dataset.i]; b.classList.toggle("now", fi >= evFrame(e) && fi <= (e.arrive ?? e.end ?? evFrame(e)) + 15); });
+}
+
+// the video is the clock
+function seek(f) { fNow = f; V.currentTime = f / D.fps; draw(); }
+function loop() { fNow = V.currentTime * D.fps; reelCheck(); draw(); if (!V.paused) requestAnimationFrame(loop); }
+function setPlay(p) { if (p) { if (V.ended) V.currentTime = 0; V.play().catch(() => {}); } else V.pause(); }
+V.addEventListener("play", () => { $("playIcon").innerHTML = PAUSE; $("play").setAttribute("aria-label", "Pause"); requestAnimationFrame(loop); });
+V.addEventListener("pause", () => { $("playIcon").innerHTML = PLAY; $("play").setAttribute("aria-label", "Play"); loop(); });
+V.addEventListener("seeked", () => { if (V.paused && D) loop(); });
+// video zoom: scroll / pinch / buttons, drag to move, double-click to reset; a click without dragging still plays/pauses
+let vz = { z: 1, x: 0, y: 0 }, vMoved = 0; const vb = $("vidbox"), vptr = new Map(); let vPinch = null;
+function applyVz() { const r = vb.getBoundingClientRect(); vz.z = Math.max(1, Math.min(6, vz.z));
+  vz.x = Math.min(0, Math.max(r.width * (1 - vz.z), vz.x)); vz.y = Math.min(0, Math.max(r.height * (1 - vz.z), vz.y));
+  V.style.transform = `translate(${vz.x}px, ${vz.y}px) scale(${vz.z})`; vb.classList.toggle("zoomed", vz.z > 1); }
+function vZoomAt(px, py, nz) { nz = Math.max(1, Math.min(6, nz)); vz.x = px - (px - vz.x) * nz / vz.z; vz.y = py - (py - vz.y) * nz / vz.z; vz.z = nz; applyVz(); }
+const vPt = ev => { const r = vb.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+vb.addEventListener("wheel", ev => { ev.preventDefault(); const [x, y] = vPt(ev); vZoomAt(x, y, vz.z * Math.exp(-ev.deltaY * .0012)); }, { passive: false });
+vb.addEventListener("pointerdown", ev => { if (ev.target.closest(".zoom")) return; vptr.set(ev.pointerId, vPt(ev)); vMoved = 0; vb.setPointerCapture(ev.pointerId); vb.classList.add("drag"); });
+vb.addEventListener("pointermove", ev => { if (!vptr.has(ev.pointerId)) return; const p0 = vptr.get(ev.pointerId), p1 = vPt(ev); vptr.set(ev.pointerId, p1);
+  if (vptr.size === 2) { const [a, b] = [...vptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (vPinch) vZoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, vz.z * d / vPinch); vPinch = d; vMoved = 99; return; }
+  vMoved += Math.abs(p1[0] - p0[0]) + Math.abs(p1[1] - p0[1]); if (vz.z > 1) { vz.x += p1[0] - p0[0]; vz.y += p1[1] - p0[1]; applyVz(); } });
+const vUp = ev => { vptr.delete(ev.pointerId); if (vptr.size < 2) vPinch = null; if (!vptr.size) vb.classList.remove("drag"); };
+vb.addEventListener("pointerup", vUp); vb.addEventListener("pointercancel", vUp);
+V.addEventListener("click", () => { if (vMoved < 6) setPlay(V.paused); });
+V.addEventListener("dblclick", () => { vz = { z: 1, x: 0, y: 0 }; applyVz(); });
+const vMid = () => { const r = vb.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$("vzIn").onclick = () => vZoomAt(...vMid(), vz.z * 1.5); $("vzOut").onclick = () => vZoomAt(...vMid(), vz.z / 1.5); $("vzReset").onclick = () => { vz = { z: 1, x: 0, y: 0 }; applyVz(); };
+$("play").onclick = () => { reel = null; setPlay(V.paused); };
+$("t").oninput = e => seek(+e.target.value);
+$("lyPasses").onclick = e => { showPasses = !showPasses; e.currentTarget.setAttribute("aria-pressed", showPasses); draw(); };
+$("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribute("aria-pressed", showTrail); draw(); };
+document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { speed = +b.dataset.s; V.playbackRate = speed; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+let camFollow = true, boxes = true;
+$("boxBtn").onclick = () => { boxes = !boxes; $("boxBtn").setAttribute("aria-pressed", boxes); setCam(camFollow); };
+function setCam(follow) {
+  camFollow = follow; const t = V.currentTime, was = !V.paused;
+  V.src = (follow ? "follow" : "footage") + (boxes ? "" : "_clean") + ".mp4"; vz = { z: 1, x: 0, y: 0 }; applyVz();
+  $("camTitle").innerHTML = follow ? "Follow cam<span>auto-framed from the panorama</span>" : "Panorama<span>both cameras stitched, player boxes</span>";
+  $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
+  V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
+}
+// 2D map view: horizontal (default) or vertical, zoom with wheel / pinch / buttons, drag to move
+let orient = "h", view = { z: 1, px: 0, py: 0 };
+function geom() {
+  const c = $("pitch"), vert = orient === "v", W = vert ? c.height : c.width, H = vert ? c.width : c.height, pad = W * .025;
+  const s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width), dA = vert ? attackDir("A", fNow) : 1;
+  if (!view.px) { view.px = W / 2; view.py = H / 2; }
+  return { vert, W, H, s, dA, X: x => W / 2 + dA * x * s, Y: y => H / 2 - dA * y * s };
+}
+function baseTf(g) { if (orient === "v") g.setTransform(0, -1, 1, 0, 0, $("pitch").height); }   // vertical: turn 90 degrees, Team A attacking up
+function toBase(ev) {   // pointer -> unrotated, unzoomed map coordinates
+  const c = $("pitch"), r = c.getBoundingClientRect(), mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
+  return orient === "v" ? [c.height - my, mx] : [mx, my];
+}
+function zoomAt(bx, by, nz) {
+  const { W, H } = geom(); nz = Math.max(1, Math.min(8, nz));
+  const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;   // map point under the pointer stays put
+  view.z = nz; view.px = mx - (bx - W / 2) / nz; view.py = my - (by - H / 2) / nz; clampView(); draw();
+}
+function clampView() { const { W, H } = geom(), hw = W / 2 / view.z, hh = H / 2 / view.z;
+  view.px = Math.max(hw, Math.min(W - hw, view.px)); view.py = Math.max(hh, Math.min(H - hh, view.py)); }
+function fitCanvas() {
+  const c = $("pitch"), b = c.parentElement.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1) * 1.15;
+  if (!b.width || !b.height) return; const w = Math.round(b.width * k), hh = Math.round(b.height * k);
+  if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; view = { z: 1, px: 0, py: 0 }; if (D) draw(); }
+}
+new ResizeObserver(fitCanvas).observe(document.querySelector(".mapbox"));
+function setOrient(o) {
+  orient = o;
+  view = { z: 1, px: 0, py: 0 }; $("replay").classList.toggle("vert", o === "v"); fitCanvas();
+  $("orH").setAttribute("aria-pressed", o === "h"); $("orV").setAttribute("aria-pressed", o === "v");
+  $("mapSub").textContent = o === "v" ? "Team A attacking ↑ · scroll to zoom" : "scroll to zoom · drag to move";
+  try { localStorage.setItem("hauk.orient", o); } catch {}
+  if (D) draw();
+}
+$("orH").onclick = () => setOrient("h"); $("orV").onclick = () => setOrient("v");
+$("zIn").onclick = () => { const { W, H } = geom(); zoomAt(W / 2, H / 2, view.z * 1.5); };
+$("zOut").onclick = () => { const { W, H } = geom(); zoomAt(W / 2, H / 2, view.z / 1.5); };
+$("zReset").onclick = () => { view = { z: 1, px: 0, py: 0 }; draw(); };
+const pm = $("pitch"), ptrs = new Map(); let moved = 0, pinch0 = null;
+pm.addEventListener("wheel", ev => { if (!D) return; ev.preventDefault(); const [bx, by] = toBase(ev); zoomAt(bx, by, view.z * Math.exp(-ev.deltaY * .0008)); }, { passive: false });
+pm.addEventListener("dblclick", () => { view = { z: 1, px: 0, py: 0 }; draw(); });
+pm.addEventListener("pointerdown", ev => { ptrs.set(ev.pointerId, toBase(ev)); moved = 0; pm.setPointerCapture(ev.pointerId); if (ptrs.size === 1) pm.classList.add("drag"); });
+pm.addEventListener("pointermove", ev => {
+  if (!ptrs.has(ev.pointerId) || !D) return;
+  const prev = ptrs.get(ev.pointerId), cur = toBase(ev); ptrs.set(ev.pointerId, cur);
+  if (ptrs.size === 2) {   // pinch
+    const [p, q] = [...ptrs.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (pinch0) zoomAt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, view.z * d / pinch0); pinch0 = d; moved = 99; return;
+  }
+  moved += Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]);
+  if (view.z > 1) { view.px -= (cur[0] - prev[0]) / view.z; view.py -= (cur[1] - prev[1]) / view.z; clampView(); draw(); }
+});
+const up = ev => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch0 = null; if (!ptrs.size) pm.classList.remove("drag"); };
+pm.addEventListener("pointerup", up); pm.addEventListener("pointercancel", up);
+pm.addEventListener("click", ev => {
+  if (moved > 6 || !D) return;   // that was a drag, not a click
+  const { X, Y } = geom(), [bx, by] = toBase(ev), { W, H } = geom();
+  const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;
+  const [i] = lerpIdx(frames, fNow); let best = null, bd = 26 * geom().s / 12.3 / view.z;
+  for (const id in D.pos[i]) { if (id === "REF") continue; const q = D.pos[i][id], d = Math.hypot(X(q[1]) - mx, Y(q[2]) - my); if (d < bd) { bd = d; best = id; } }
+  if (best) select(best, true);
+});
+try { if (localStorage.getItem("hauk.orient") === "v") setOrient("v"); } catch {}
+$("camFollow").onclick = () => setCam(true); $("camWide").onclick = () => setCam(false);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.code === "Space") { e.preventDefault(); setPlay(V.paused); }
+  if (e.key === "ArrowRight") seek(Math.min(D.frames - 1, fNow + 30));
+  if (e.key === "ArrowLeft") seek(Math.max(0, fNow - 30));
+});
+load();
+</script>
+<script>
+/* motion + shell: sliding pills, count-up numbers, timeline fill, play glow, sidebar state */
+(() => {
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function countUp(el) {
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const node = [...el.childNodes].find(n => n.nodeType === 3 && /[\d.]+/.test(n.textContent)); if (!node) return;
+    const txt = node.textContent, m = txt.match(/[\d.]+/), to = parseFloat(m[0]), dec = (m[0].split(".")[1] || "").length, t0 = performance.now();
+    (function step(now) { const u = Math.min(1, (now - t0) / 900);
+      node.textContent = txt.replace(m[0], (to * ease(u)).toFixed(dec)); if (u < 1) requestAnimationFrame(step); })(t0);
+  }
+  const _kpis = kpis;
+  kpis = function () { _kpis(); ["kA", "kB", "kPA", "kPB", "kIA", "kIB", "kDuel", "kDA", "kDB"].forEach(id => countUp($(id)));
+    const ids = Object.keys(D.stats).filter(k => k !== "REF");
+    $("nSquad").textContent = ids.length; $("nEv").textContent = D.events.length;
+    const s = D.frames / D.fps; $("sLen").textContent = `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+    $("sSub").textContent = `${ids.length} players tracked · ${D.events.length} events`; };
+  const _events = events;
+  events = function () { _events(); [...$("events").children].forEach((li, i) => li.style.setProperty("--i", Math.min(i, 20))); };
+  const _squad = squad;
+  squad = function () { _squad(); document.querySelectorAll("#squad .pl").forEach((p, i) => p.style.animationDelay = `${300 + i * 25}ms`); };
+
+  function pill(seg) { const b = seg.querySelector('[aria-pressed="true"]'), ind = seg.querySelector(".ind"); if (!b) { ind.style.width = 0; return; }
+    ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
+  document.querySelectorAll(".seg").forEach(seg => {
+    seg.classList.add("js"); seg.insertAdjacentHTML("afterbegin", '<span class="ind" aria-hidden="true"></span>');
+    new MutationObserver(() => pill(seg)).observe(seg, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] });
+    pill(seg);
+  });
+  addEventListener("resize", () => document.querySelectorAll(".seg").forEach(pill));
+  document.fonts && document.fonts.ready.then(() => document.querySelectorAll(".seg").forEach(pill));
+  new MutationObserver(() => { if (!$("profile").hidden) document.querySelectorAll("#profile .seg").forEach(pill); })
+    .observe($("profile"), { attributes: true, attributeFilter: ["hidden"] });
+
+  const R = $("t");
+  (function fill() { R.style.setProperty("--p", `${100 * (R.value - R.min) / ((R.max - R.min) || 1)}%`); requestAnimationFrame(fill); })();
+  V.addEventListener("play", () => document.body.classList.add("playing"));
+  V.addEventListener("pause", () => document.body.classList.remove("playing"));
+
+  const links = [...document.querySelectorAll("#nav a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+  const mark = () => { let on = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 140) on = i; });
+    if (innerHeight + scrollY >= document.body.scrollHeight - 4) on = links.length - 1;
+    links.forEach((a, i) => a.classList.toggle("on", i === on)); };
+  addEventListener("scroll", mark, { passive: true }); mark();
+})();
+</script>
