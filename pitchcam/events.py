@@ -56,6 +56,8 @@ VEL_SPAN = 2            # ball samples each side for velocities (~0.4 s): the ba
 DRIBBLE_WIN = 3         # ball samples each side (~0.3 s) the ball must stay with the player to count as dribbling
 AIR_SPEED = 40.0
 FOOT_TOUCH = 0.15       # ball within this share of the player's box height of a seen foot point = touching it (~0.25 m)
+FLY_V = 8.0             # m/s: the ball never slowed below this while "with" a player = it flew past them (controlling it slows it;
+                        # test clip: fly-bys 9.7-18.6 m/s at their slowest, real touches 0.4-6.0; checked against the owner's marks)
 FOOT_MATCH_M = 1.5      # m: a posed box belongs to the tracked player whose dot is this close        # m/s: faster "movement" on the pitch means the ball is in the air (projection is wrong)
 
 
@@ -262,6 +264,9 @@ def drop_fly_by(runs, ball, feet=None):
         a, b, s, pid = out[i]
         pa, pb = out[i - 1], out[i + 1]
         seen_foot = any((feet or {}).get(g) == pid for g in range(a, b + 1))
+        if not seen_foot and s in ("A", "B") and min_speed(ball, a, b) > FLY_V:
+            del out[i]
+            continue
         if (b - a) / FPS <= NO_TOUCH_S and pa[3] != pid and pb[3] != pid and not seen_foot:
             p0, p1 = np.array(ball[pa[1]][:2]), np.array(ball[pb[0]][:2])
             d = p1 - p0; n = np.linalg.norm(d)
@@ -272,6 +277,16 @@ def drop_fly_by(runs, ball, feet=None):
                     del out[i]
                     continue
         i += 1
+    return out
+
+
+def min_speed(ball, a, b, span=2):
+    """Slowest ball speed (m/s) during frames a..b, each over +-span samples (the position jitters ~0.4 m per sample)."""
+    ks = sorted(ball); out = 1e9
+    for i, f in enumerate(ks):
+        if a <= f <= b:
+            p, q = ks[max(0, i - span)], ks[min(len(ks) - 1, i + span)]
+            if q > p: out = min(out, math.hypot(ball[q][0] - ball[p][0], ball[q][1] - ball[p][1]) * FPS / (q - p))
     return out
 
 
