@@ -164,8 +164,8 @@ module body() {
             for (x = [-1, 1], y = [-1, 1])
                 translate([x * cam_hole_dx/2, y * cam_hole_dy/2 + cam_lens_dy  /* local +y = down */, -cam_standoff_h - 1])
                     cylinder(d = 1.8, h = cam_standoff_h);
-        // tray screw pilots (M2.5)
-        for (p = tray_post) translate([p[0], p[1], tray_z - 8]) cylinder(d = 2.2, h = 9);
+        // tray screw pilots (M2 self-tapping; owner has M2 x 6)
+        for (p = tray_post) translate([p[0], p[1], tray_z - 8]) cylinder(d = 1.7, h = 9);
         // gasket groove in the rim
         translate([0, 0, body_h - groove_d]) linear_extrude(groove_d + 1) rim_path(groove_w);
         // lid inserts
@@ -244,9 +244,9 @@ module tray() {
             for (x = [-1, 1], y = [-1, 1])
                 translate([x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 0]) cylinder(d = 6, h = tray_t + pi_standoff);
         }
-        for (p = tray_post) translate([p[0], p[1], -1]) cylinder(d = 2.9, h = 10);          // M2.5 to the posts
+        for (p = tray_post) translate([p[0], p[1], -1]) cylinder(d = 2.4, h = 10);          // M2 clearance to the posts
         for (x = [-1, 1], y = [-1, 1])
-            translate([x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 1]) cylinder(d = 2.2, h = 10); // M2.5 Pi screws
+            translate([x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 1]) cylinder(d = 1.7, h = 10); // M2 Pi screws (Pi holes are 2.7, M2 passes through)
         // airflow slots
         for (i = [-2:2]) translate([i * 9 - 2, pi_y - 15, -1]) cube([4, 30, 5]);
     }
