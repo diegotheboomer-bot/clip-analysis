@@ -28,7 +28,7 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 ## Session handoff (3 Dec 2026)
 
 - **Match dashboard** (`pitchcam/web/match/`, artifact https://claude.ai/artifact/EJQM7ouR1MJnSP25uUHr4C): follow cam / panorama video, 2D map, squad strip (round photos cropped by `build_data.py`, names editable, kept in the browser only), player profile (stats, heatmap, passes given/received, highlights that play just that moment). `follow.mp4` and `footage.mp4` are not in git (rebuild with `followcam.py`).
-- **Events:** passes played out of or into a duel now count (found A3 -> A1 at 0:19.0). Still no answer key: the next useful step is the owner marking passes/touches on the test clip.
+- **Events:** passes played out of or into a duel now count (found A3 -> A1 at 0:19.0). Answer key: the owner marks events on the marking page (`pitchcam/web/mark/`, artifact https://claude.ai/artifact/PL8uZRchKxCGqrLE7WbSeg; marks are saved in its database, read them with the artifact data tool, collection `answers`, doc `events`), then `python3 pitchcam/score_events.py pano5.events.json event_marks.json`.
 - **Ball false alarms checked (v2b, 3 Dec):** only 34 confident candidates away from the track in the whole clip; 30 are one fixed object behind the far fence (removed by `remove_static`), the rest are a sock, a bird and a spot in the goal. Wrong boxes are no longer the main problem: the misses (ball between feet) need more labelled footage.
 
 ## Session handoff (2 Dec 2026): things that live outside the repo or are still in flight

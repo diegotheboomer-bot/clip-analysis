@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark the Events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0b0c0e; --s1: #121316; --s2: #191b1f; --s3: #22252a; --rule: #24272c; --rule2: #33373d; --ink: #eceef1; --ink2: #b4b9c1; --mute: #7d838c;
+  --a: #f28c28; --b: #c8cdd5; --pass: #3ecf8e; --lost: #f0564b; --duel: #c8cdd5; --shot: #5fb4ff; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Geist, system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 14px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; }
+header p { margin: 0; color: var(--mute); font-size: 13px; }
+.save { margin-left: auto; font-size: 12.5px; color: var(--mute); display: inline-flex; gap: 7px; align-items: center; }
+.save i { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
+.save.ok i { background: var(--pass); } .save.err i { background: var(--lost); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+@media (max-width: 980px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--s1); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+video { width: 100%; display: block; background: #000; aspect-ratio: 16 / 9; object-fit: contain; cursor: pointer; }
+.bar { padding: 10px 14px 12px; display: grid; gap: 10px; border-top: 1px solid var(--rule); }
+.track { position: relative; height: 26px; cursor: pointer; }
+.track .rail { position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--s3); }
+.track .fill { position: absolute; left: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--ink2); }
+.track .head { position: absolute; top: 5px; width: 3px; height: 16px; border-radius: 2px; background: var(--ink); transform: translateX(-1px); }
+.track .tick { position: absolute; top: 0; width: 3px; height: 8px; border-radius: 1px; transform: translateX(-1px); }
+.ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; color: inherit; }
+.ib { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--rule2); background: var(--s2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
+.ib:hover { background: var(--s3); }
+.ib.play { background: var(--ink); color: #111; border-color: var(--ink); width: 42px; }
+.clock { font: 500 13px "Geist Mono", monospace; color: var(--ink2); margin: 0 6px; }
+.seg { display: inline-flex; border: 1px solid var(--rule2); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 0 11px; height: 32px; cursor: pointer; color: var(--mute); font-size: 12.5px; }
+.seg button[aria-pressed="true"] { background: var(--s3); color: var(--ink); }
+.grow { flex: 1; }
+kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px solid var(--rule2); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+
+.side { display: grid; gap: 14px; min-width: 0; }
+.sec { padding: 14px; display: grid; gap: 10px; }
+.sec h2 { margin: 0; font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+.sec h2 span { color: var(--mute); font-weight: 400; font-size: 12px; }
+.teams { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.team { height: 44px; border-radius: 9px; border: 1px solid var(--rule2); background: var(--s2); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13.5px; }
+.team i { width: 10px; height: 10px; border-radius: 3px; }
+.team[aria-pressed="true"] { border-color: var(--ink); background: var(--s3); box-shadow: inset 0 0 0 1px var(--ink); }
+.acts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.act { height: 52px; border-radius: 9px; border: 1px solid var(--rule2); background: var(--s2); cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; padding: 0 12px; text-align: left; font-size: 13.5px; font-weight: 500; }
+.act:hover { background: var(--s3); }
+.act i { width: 9px; height: 9px; border-radius: 50%; }
+.act span { min-width: 0; } .act small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; color: var(--mute); font-weight: 400; font-size: 11.5px; }
+.act.flash { animation: fl .35s; } @keyframes fl { from { background: var(--rule2); } }
+.ids { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.ids label { display: grid; gap: 4px; font-size: 12px; color: var(--mute); }
+.ids input { min-width: 0; width: 100%; height: 34px; border-radius: 8px; border: 1px solid var(--rule2); background: var(--s2); color: var(--ink); padding: 0 10px; font: 13px Geist, sans-serif; text-transform: uppercase; } .ids input::placeholder { text-transform: none; }
+.ids input:focus { outline: none; border-color: var(--a); }
+.hint { color: var(--mute); font-size: 12px; margin: 0; line-height: 1.5; }
+
+.list { max-height: 360px; overflow: auto; margin: 0 -14px -14px; border-top: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.row:hover { background: var(--s2); }
+.row.now { background: var(--s2); box-shadow: inset 3px 0 0 var(--a); }
+.row .t { font: 12.5px "Geist Mono", monospace; color: var(--ink2); }
+.row .w { display: flex; align-items: center; gap: 7px; font-size: 13px; min-width: 0; }
+.row .w i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.row .w span { color: var(--mute); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.del { border: 0; background: transparent; color: var(--mute); cursor: pointer; width: 26px; height: 26px; border-radius: 6px; }
+.del:hover { background: var(--s3); color: var(--ink); }
+.empty { padding: 18px 14px; color: var(--mute); font-size: 12.5px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--s1); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--ink2); display: flex; gap: 10px; }
+.step b { color: var(--a); font-weight: 600; }
+.done { display: flex; gap: 8px; }
+.done .ib { flex: 1; }
+</style></head><body>
+<div class="wrap">
+  <header>
+    <h1>Mark the events</h1>
+    <p>Test clip, 29 s. Your marks become the answer key the pass and possession detection is scored against.</p>
+    <span class="save" id="save"><i></i><span>Not saved yet</span></span>
+  </header>
+
+  <div class="steps">
+    <div class="step"><b>1</b><span>Play at 0.5×. Pause when a player kicks or loses the ball.</span></div>
+    <div class="step"><b>2</b><span>Pick the team that kicked it (<kbd>A</kbd> / <kbd>B</kbd>), then press what happened.</span></div>
+    <div class="step"><b>3</b><span>Player IDs are optional: the boxes in the video show them. Saves by itself.</span></div>
+  </div>
+
+  <div class="main">
+    <section class="panel">
+      <video id="v" src="follow.mp4" playsinline preload="auto" muted></video>
+      <div class="bar">
+        <div class="track" id="track"><div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="head" id="head"></div></div>
+        <div class="ctrl">
+          <button class="ib" id="back" title="Back 1 s (←)">−1s</button>
+          <button class="ib" id="fb" title="Back 1 frame (,)">‹</button>
+          <button class="ib play" id="play" aria-label="Play (space)"><svg viewBox="0 0 16 16" width="14" height="14" id="pi"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+          <button class="ib" id="ff" title="Forward 1 frame (.)">›</button>
+          <button class="ib" id="fwd" title="Forward 1 s (→)">+1s</button>
+          <span class="clock" id="clock">0:00.0</span>
+          <span class="grow"></span>
+          <div class="seg" id="speed"><button data-s=".25" aria-pressed="false">0.25×</button><button data-s=".5" aria-pressed="true">0.5×</button><button data-s="1" aria-pressed="false">1×</button></div>
+          <div class="seg" id="cam"><button data-c="follow.mp4" aria-pressed="true">Follow</button><button data-c="footage.mp4" aria-pressed="false">Wide</button></div>
+        </div>
+        <p class="hint"><kbd>space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 1 s · <kbd>,</kbd><kbd>.</kbd> 1 frame · <kbd>Z</kbd> undo</p>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel sec">
+        <h2>Who kicked it</h2>
+        <div class="teams">
+          <button class="team" data-t="A" aria-pressed="true"><i style="background:var(--a)"></i>Team A <kbd>A</kbd></button>
+          <button class="team" data-t="B" aria-pressed="false"><i style="background:var(--b)"></i>Team B <kbd>B</kbd></button>
+        </div>
+        <h2 style="margin-top:4px">What happened</h2>
+        <div class="acts">
+          <button class="act" data-k="pass"><i style="background:var(--pass)"></i><span>Pass<small>reached a teammate</small></span><kbd>P</kbd></button>
+          <button class="act" data-k="lost"><i style="background:var(--lost)"></i><span>Lost it<small>opponent got the ball</small></span><kbd>L</kbd></button>
+          <button class="act" data-k="duel"><i style="background:var(--duel)"></i><span>Duel<small>ball fought over</small></span><kbd>D</kbd></button>
+          <button class="act" data-k="shot"><i style="background:var(--shot)"></i><span>Shot<small>at goal</small></span><kbd>S</kbd></button>
+        </div>
+        <div class="ids">
+          <label>From player (optional)<input id="from" maxlength="5" placeholder="e.g. A6"></label>
+          <label>To player (optional)<input id="to" maxlength="5" placeholder="e.g. A3"></label>
+        </div>
+      </section>
+      <section class="panel sec">
+        <h2>Your marks<span id="count">0</span></h2>
+        <div class="list" id="list"></div>
+      </section>
+      <div class="done">
+        <button class="ib" id="dl">Download marks</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id), V = $("v"), FPS = 30;
+const KIND = { pass: ["Pass", "--pass"], lost: ["Lost it", "--lost"], duel: ["Duel", "--duel"], shot: ["Shot", "--shot"] };
+let marks = [], team = "A", ref = null, saveT = null, undo = [];
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- storage: shared db when available (Claude reads it), else this browser ----------
+function status(cls, txt) { $("save").className = "save " + cls; $("save").querySelector("span").textContent = txt; }
+function local(write) { try { if (write) localStorage.setItem("hauk.marks", JSON.stringify(marks)); else return JSON.parse(localStorage.getItem("hauk.marks") || "[]"); } catch { return []; } }
+function persist() {
+  local(true);
+  if (!ref) { status("", "Saved in this browser"); return; }
+  clearTimeout(saveT); status("", "Saving…");
+  saveT = setTimeout(() => ref.set({ marks, fps: FPS, clip: "pano5 test clip", updated: new Date().toISOString() })
+    .then(() => status("ok", `Saved · ${marks.length} marks`)).catch(() => status("err", "Not saved to the shared copy: kept in this browser")), 600);
+}
+(async () => {
+  marks = local(false); render();
+  const timer = setTimeout(() => status("", marks.length ? "Saved in this browser" : "Not saved yet"), 10000);
+  try {
+    const db = await (window.claude && claude.use ? claude.use("db") : null);
+    if (!db) { clearTimeout(timer); status("", "Saving in this browser only"); return; }
+    ref = db.doc("answers/events");
+    const snap = await ref.get(); clearTimeout(timer);
+    const d = snap.data();
+    if (d && Array.isArray(d.marks) && d.marks.length >= marks.length) { marks = d.marks.filter(m => m && KIND[m.kind] && typeof m.t === "number"); render(); }
+    status("ok", marks.length ? `Saved · ${marks.length} marks` : "Ready");
+  } catch { clearTimeout(timer); status("", "Saving in this browser only"); }
+})();
+
+// ---------- marking ----------
+function add(kind) {
+  const t = Math.round(V.currentTime * FPS) / FPS;
+  const m = { t: +t.toFixed(3), frame: Math.round(t * FPS), kind, team, from: $("from").value.trim().toUpperCase(), to: kind === "duel" || kind === "shot" ? "" : $("to").value.trim().toUpperCase() };
+  marks.push(m); undo.push(m);
+  marks.sort((a, b) => a.t - b.t); $("from").value = $("to").value = "";
+  const b = document.querySelector(`.act[data-k="${kind}"]`); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+  render(); persist();
+}
+function render() {
+  $("count").textContent = marks.length;
+  $("list").innerHTML = marks.length ? marks.map((m, i) => {
+    const [n, c] = KIND[m.kind], who = [m.from, m.to].filter(Boolean).join(" → ");
+    return `<div class="row" data-i="${i}"><span class="t">${fmt(m.t)}</span><span class="w"><i style="background:var(${c})"></i>${n}<span>Team ${esc(m.team)}${who ? " · " + esc(who) : ""}</span></span><button class="del" data-del="${i}" aria-label="Delete mark">×</button></div>`;
+  }).join("") : '<div class="empty">No marks yet. Pause on a kick, then press P, L, D or S.</div>';
+  const dur = V.duration || 29;
+  $("ticks").innerHTML = marks.map(m => `<div class="tick" style="left:${100 * m.t / dur}%;background:var(${KIND[m.kind][1]})"></div>`).join("");
+}
+$("list").onclick = e => {
+  const d = e.target.closest("[data-del]"); if (d) { marks.splice(+d.dataset.del, 1); render(); persist(); return; }
+  const r = e.target.closest(".row"); if (r) { V.pause(); V.currentTime = marks[+r.dataset.i].t; }
+};
+document.querySelectorAll(".act").forEach(b => b.onclick = () => add(b.dataset.k));
+function setTeam(t) { team = t; document.querySelectorAll(".team").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t)); }
+document.querySelectorAll(".team").forEach(b => b.onclick = () => setTeam(b.dataset.t));
+
+// ---------- player ----------
+const PLAY = '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>', PAUSE = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>';
+V.playbackRate = .5;
+const toggle = () => V.paused ? V.play().catch(() => {}) : V.pause();
+const step = s => { V.pause(); V.currentTime = Math.max(0, Math.min((V.duration || 29) - .01, V.currentTime + s)); };
+$("play").onclick = toggle; V.onclick = toggle;
+$("back").onclick = () => step(-1); $("fwd").onclick = () => step(1); $("fb").onclick = () => step(-1 / FPS); $("ff").onclick = () => step(1 / FPS);
+V.onplay = () => $("pi").innerHTML = PAUSE; V.onpause = () => $("pi").innerHTML = PLAY;
+V.onloadedmetadata = render;
+function tick() {
+  const d = V.duration || 29, p = 100 * V.currentTime / d;
+  $("fill").style.width = p + "%"; $("head").style.left = p + "%"; $("clock").textContent = fmt(V.currentTime);
+  const near = marks.findIndex(m => Math.abs(m.t - V.currentTime) < .15);
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("now", +r.dataset.i === near));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$("track").onpointerdown = e => { const r = $("track").getBoundingClientRect(), go = ev => { V.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (V.duration || 29); };
+  go(e); const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); }; addEventListener("pointermove", go); addEventListener("pointerup", up); };
+document.querySelectorAll("#speed button").forEach(b => b.onclick = () => { V.playbackRate = +b.dataset.s; document.querySelectorAll("#speed button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+document.querySelectorAll("#cam button").forEach(b => b.onclick = () => { const t = V.currentTime, r = V.playbackRate; V.src = b.dataset.c; V.onloadeddata = () => { V.currentTime = t; V.playbackRate = r; V.onloadeddata = null; };
+  document.querySelectorAll("#cam button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Enter" || e.key === "Escape") e.target.blur(); return; }
+  const k = e.key.toLowerCase(), map = { p: "pass", l: "lost", d: "duel", s: "shot" };
+  if (k === " ") { e.preventDefault(); toggle(); }
+  else if (k === "arrowleft") step(-1); else if (k === "arrowright") step(1);
+  else if (k === ",") step(-1 / FPS); else if (k === ".") step(1 / FPS);
+  else if (k === "a" || k === "b") setTeam(k.toUpperCase());
+  else if (map[k]) add(map[k]);
+  else if (k === "z" && undo.length) { const i = marks.indexOf(undo.pop()); if (i >= 0) { marks.splice(i, 1); render(); persist(); } }
+});
+// download: plain JSON file for sending to Claude if the shared copy is not available
+$("dl").onclick = async () => {
+  const data = JSON.stringify({ fps: FPS, clip: "pano5 test clip", marks }, null, 1);
+  const dl = window.claude && claude.use ? await claude.use("downloads") : null;
+  if (dl) { try { await dl.save({ filename: "event_marks.json", data }); return; } catch {} }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = "event_marks.json"; a.click();
+};
+</script>
+</body></html>
