@@ -1,0 +1,88 @@
+<title>Hauk Possession Marks</title>
+<style>
+:root{--bg:#0b0c0f;--fg:#f2f2f2;--mut:rgba(255,255,255,.55);--line:rgba(255,255,255,.14);--acc:#f28c28;--got:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 4px}p.sub{margin:0 0 12px;color:var(--mut);font-size:13px}
+.vb{position:relative;border-radius:14px;overflow:hidden;background:#000;user-select:none}
+video{display:block;width:100%;height:auto}
+svg#ov{position:absolute;inset:0;width:100%;height:100%}
+.bx{fill:rgba(255,255,255,.02);stroke:rgba(255,255,255,.7);stroke-width:2;cursor:pointer}
+.bx:hover,.bx.on{stroke:var(--acc);stroke-width:3;fill:rgba(242,140,40,.15)}.bx.est{stroke-dasharray:5 4}
+#ov text{fill:#fff;font:600 15px system-ui;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}
+.pop{position:absolute;display:none;gap:6px;padding:6px;border-radius:12px;background:rgba(20,20,24,.85);backdrop-filter:blur(12px);border:1px solid var(--line);align-items:center}
+.pop.show{display:flex}.pop b{padding:0 6px}
+button{font:inherit;color:var(--fg);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.16)}.got{background:var(--got);border-color:var(--got);color:#000}.gave{background:var(--acc);border-color:var(--acc);color:#000}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}
+.t{font-variant-numeric:tabular-nums;color:var(--mut)}
+#st{margin-left:auto;font-size:12px;color:var(--mut)}#st.ok{color:#22e39a}#st.err{color:#ff4d5e}
+.list{display:flex;flex-wrap:wrap;gap:6px}.chip{display:flex;gap:6px;align-items:center;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--got)}.chip.passed i{background:var(--acc)}.chip button{padding:0 6px;border:0;background:none;color:var(--mut)}
+.keys{color:var(--mut);font-size:12px;margin-top:14px}
+</style>
+<main>
+<h1>Mark who has the ball</h1>
+<p class="sub">Pause, click a player's box, then Received or Passed. Marks save automatically and I can read them.</p>
+<div class="vb" id="vb"><video id="v" src="follow_clean.mp4" playsinline muted preload="auto"></video><svg id="ov"></svg>
+<div class="pop" id="pop"><b id="popP"></b><button class="got" id="bGot">Received</button><button class="gave" id="bGave">Passed</button><button id="bNo" aria-label="Cancel">✕</button></div></div>
+<div class="bar"><button id="play">Play</button><button id="back">−1 frame</button><button id="fwd">+1 frame</button>
+<input type="range" id="seek" min="0" step="1" value="0"><span class="t" id="time">0:00.0</span>
+<button id="rate">1×</button></div>
+<div class="bar"><b>Marks</b><span class="t" id="count"></span><button id="undo">Undo</button><span id="st">Loading…</span></div>
+<div class="list" id="list"></div>
+<p class="keys">Keys: Space play/pause · ← → one frame · R received · P passed (after clicking a box) · Esc cancel · Ctrl+Z undo</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),V=$("v"),ov=$("ov"),pop=$("pop");
+let BX=null,BK=[],PATH=null,FPS=30,marks=[],pick=null,ref=null,saveT=0,undo=[];
+const LS="hauk.marks.v1";
+const fNow=()=>Math.round(V.currentTime*FPS);
+const fmt=f=>{const s=f/FPS;return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const nice=p=>p.replace(/^([AB])(\d)$/,"$10$2");
+function status(c,t){$("st").className=c;$("st").textContent=t}
+function local(save){try{if(save)localStorage.setItem(LS,JSON.stringify(marks));else return JSON.parse(localStorage.getItem(LS)||"[]")}catch{return[]}}
+function persist(){local(true);if(!ref){status("","Saved in this browser only");return}
+  clearTimeout(saveT);status("","Saving…");
+  saveT=setTimeout(()=>ref.set({marks,fps:FPS,clip:"pano5 test clip",updated:new Date().toISOString()})
+    .then(()=>status("ok","Saved · "+marks.length+" marks")).catch(()=>status("err","Not saved online: kept in this browser")),500)}
+function boxesAt(f){if(!BK.length)return[];let lo=0,hi=BK.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BK[m]<=f)lo=m;else hi=m-1}return BX.frames[BK[lo]]||[]}
+function toVid(b,f){const vw=V.videoWidth||1280,vh=V.videoHeight||720,c=PATH[Math.max(0,Math.min(PATH.length-1,f))],sx=vw/c[2],sy=vh/c[3];
+  return[(b[0]-c[0])*sx,(b[1]-c[1])*sy,(b[2]-c[0])*sx,(b[3]-c[1])*sy]}
+function render(){
+  const f=fNow();$("seek").value=f;$("time").textContent=fmt(f)+" · frame "+f;
+  if(!BX||!PATH)return;const vw=V.videoWidth||1280,vh=V.videoHeight||720;ov.setAttribute("viewBox",`0 0 ${vw} ${vh}`);
+  ov.innerHTML=boxesAt(f).filter(r=>r[0]!=="REF").map(r=>{const[x0,y0,x1,y1]=toVid(r.slice(1,5),f),p=4;if(x1<0||x0>vw)return"";
+    return`<g><rect class="bx ${r[5]?"est":""} ${pick===r[0]?"on":""}" data-p="${esc(r[0])}" x="${x0-p}" y="${y0-p}" width="${x1-x0+2*p}" height="${y1-y0+2*p}" rx="4"/><text x="${(x0+x1)/2}" y="${y0-8}" text-anchor="middle">${esc(nice(r[0]))}</text></g>`}).join("")}
+function list(){$("count").textContent=marks.length+" ("+marks.filter(m=>m.kind==="passed").length+" passed)";
+  $("list").innerHTML=marks.map((m,i)=>`<span class="chip ${m.kind}" data-i="${i}"><i></i>${fmt(m.frame)} ${esc(nice(m.player))} ${m.kind}<button data-d="${i}" aria-label="Delete">✕</button></span>`).join("")}
+function seek(f){V.currentTime=(Math.max(0,f)+.5)/FPS}
+function closePop(){pop.classList.remove("show");pick=null;render()}
+function add(kind){if(!pick)return;const f=fNow();marks=marks.filter(m=>!(m.player===pick&&Math.abs(m.frame-f)<2));
+  const m={frame:f,t:+(f/FPS).toFixed(3),player:pick,kind};marks.push(m);undo.push(m);marks.sort((a,b)=>a.frame-b.frame);closePop();list();persist()}
+ov.addEventListener("click",e=>{const r=e.target.closest(".bx");if(!r)return;V.pause();const vr=$("vb").getBoundingClientRect(),br=r.getBoundingClientRect();
+  pick=r.dataset.p;$("popP").textContent=nice(pick);pop.classList.add("show");render();const pw=pop.offsetWidth;
+  pop.style.left=Math.max(6,Math.min(vr.width-pw-6,br.left-vr.left+br.width/2-pw/2))+"px";pop.style.top=Math.min(vr.height-50,br.bottom-vr.top+8)+"px"});
+$("bGot").onclick=()=>add("received");$("bGave").onclick=()=>add("passed");$("bNo").onclick=closePop;
+$("play").onclick=()=>V.paused?V.play():V.pause();V.onplay=()=>{$("play").textContent="Pause";closePop()};V.onpause=()=>$("play").textContent="Play";
+$("back").onclick=()=>{V.pause();seek(fNow()-1)};$("fwd").onclick=()=>{V.pause();seek(fNow()+1)};
+$("seek").oninput=e=>{V.pause();seek(+e.target.value)};
+$("rate").onclick=()=>{const r=[1,.5,.25],n=r[(r.indexOf(V.playbackRate)+1)%3];V.playbackRate=n;$("rate").textContent=n+"×"};
+$("undo").onclick=()=>{const m=undo.pop();if(m){marks=marks.filter(x=>x!==m);list();persist()}};
+$("list").onclick=e=>{const d=e.target.dataset.d;if(d!=null){marks.splice(+d,1);list();persist();return}const c=e.target.closest(".chip");if(c){V.pause();seek(marks[+c.dataset.i].frame)}};
+V.addEventListener("timeupdate",render);V.addEventListener("seeked",render);V.addEventListener("loadedmetadata",()=>{render()});
+(function loop(){if(!V.paused)render();requestAnimationFrame(loop)})();
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;const k=e.key;
+  if(k===" "){e.preventDefault();$("play").click()}else if(k==="ArrowLeft"){e.preventDefault();$("back").click()}else if(k==="ArrowRight"){e.preventDefault();$("fwd").click()}
+  else if(k==="r"||k==="R")add("received");else if(k==="p"||k==="P")add("passed");else if(k==="Escape")closePop();else if(k==="z"&&(e.ctrlKey||e.metaKey))$("undo").click()});
+Promise.all([fetch("boxes.json").then(r=>r.json()),fetch("follow.path.json").then(r=>r.json())]).then(([b,p])=>{BX=b;FPS=b.fps||30;PATH=p;
+  BK=Object.keys(b.frames).map(Number).sort((x,y)=>x-y);$("seek").max=p.length-1;render();list()}).catch(()=>status("err","Player boxes failed to load"));
+(async()=>{marks=local(false);list();const timer=setTimeout(()=>status("",marks.length?"Saved in this browser":"Not saved yet"),10000);
+  try{const db=await(window.claude&&claude.use?claude.use("db"):null);if(!db){clearTimeout(timer);status("","Saving in this browser only");return}
+    ref=db.doc("answers/possession");const s=await ref.get();clearTimeout(timer);const d=s.data();
+    if(d&&Array.isArray(d.marks)&&d.marks.length>=marks.length){marks=d.marks.filter(m=>m&&typeof m.frame==="number"&&m.player&&(m.kind==="received"||m.kind==="passed"));list();local(true)}
+    else if(marks.length)persist();
+    status("ok",marks.length?"Saved · "+marks.length+" marks":"Ready")}catch{clearTimeout(timer);status("","Saving in this browser only")}})();
+</script>
