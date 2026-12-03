@@ -19,6 +19,60 @@ def label(pid):
     return "REF"
 
 
+FOOT_OFFSET = 0.6   # m: a controlled ball is drawn this far from the player's dot, on the side the detector saw it
+MAX_SPEED = 32.0    # m/s: faster than a hard shot = a wrong detection or a ball in the air; dropped
+SMOOTH = 2          # samples each side for the light smoothing of free-ball stretches
+
+
+def clean_ball(ball, state, players, frames):
+    """Ball path for the 2D map that obeys the physics: with a player it stays at their feet; between a release and
+    the next touch it travels in a straight line (it only turns when kicked, touched or bouncing); anything else is
+    smoothed with impossible jumps removed. Returns {frame: (x, y)} on every player sample frame."""
+    import numpy as np
+    pos = {f: {pid: (x, y) for pid, _, _, x, y in ps} for f, ps in players.items()}
+    keys = sorted(ball)
+    # 1) drop impossible jumps (wrong detection or ball in the air projecting far away)
+    good, last = {}, None
+    for f in keys:
+        x, y = ball[f][:2]
+        if last is not None and math.dist((x, y), good[last]) / ((f - last) / E.FPS) > MAX_SPEED:
+            continue
+        good[f] = (x, y); last = f
+    # 2) anchor points: controlled frames sit at the holder's feet
+    anchor = {}
+    for f, (s, pid, _) in state.items():
+        if s in ("A", "B") and pid and f in good:
+            p = pos.get(f, {}).get(pid) or pos.get(f - 1, {}).get(pid)
+            if p:
+                dx, dy = good[f][0] - p[0], good[f][1] - p[1]; d = math.hypot(dx, dy) or 1
+                k = min(FOOT_OFFSET, d) / d
+                anchor[f] = (p[0] + dx * k, p[1] + dy * k)
+    # 3) free stretches: between two anchors less than 5 s apart, a straight line (a pass, a clearance, a shot)
+    #    longer gaps keep the (smoothed) detections
+    out = dict(good)
+    out.update(anchor)
+    ak = sorted(anchor)
+    for a, b in zip(ak, ak[1:]):
+        if 3 < b - a <= 5 * E.FPS and all(state.get(g, ("",))[0] != "contested" for g in keys if a < g < b):
+            for g in [g for g in out if a < g < b]:
+                u = (g - a) / (b - a); out[g] = (anchor[a][0] + (anchor[b][0] - anchor[a][0]) * u, anchor[a][1] + (anchor[b][1] - anchor[a][1]) * u)
+    fk = sorted(out)
+    xs = np.array([out[f][0] for f in fk]); ys = np.array([out[f][1] for f in fk])
+    free = np.array([f not in anchor for f in fk])
+    for arr in (xs, ys):   # light moving average on free (non-anchored, non-straight) samples only
+        sm = arr.copy()
+        for i in np.where(free)[0]:
+            lo, hi = max(0, i - SMOOTH), min(len(arr), i + SMOOTH + 1); sm[i] = arr[lo:hi].mean()
+        arr[:] = sm
+    # 4) every player sample frame, linear in between
+    res = {}
+    for f in frames:
+        if f < fk[0] or f > fk[-1]:
+            continue
+        x = float(np.interp(f, fk, xs)); y = float(np.interp(f, fk, ys)); res[f] = (round(x, 2), round(y, 2))
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("points"); ap.add_argument("dets"); ap.add_argument("-o", required=True)
     a = ap.parse_args(); base = Path(a.video).with_suffix("")
@@ -51,15 +105,17 @@ def main():
         if k in last: s(k)["km"] += math.dist(xy, last[k]) / 1000
         last[k] = xy
     for v in st.values(): v["poss_s"] = round(v["poss_s"], 1); v["km"] = round(v["km"], 3)
+    smooth = clean_ball(ball, state, players, sorted(pos))
     for e in ev:   # player labels in events
         for k in ("player", "from_player", "to_player"):
             if k in e: e[k] = label(e[k])
         if "frame" in e and e["type"] in ("pass", "intercepted"):
-            e["from_xy"] = [round(v, 1) for v in ball[e["frame"]][:2]]; e["to_xy"] = [round(v, 1) for v in ball[e["arrive"]][:2]]
+            near = lambda f: smooth[min(smooth, key=lambda g: abs(g - f))]
+            e["from_xy"] = [round(v, 1) for v in near(e["frame"])]; e["to_xy"] = [round(v, 1) for v in near(e["arrive"])]
     out = dict(fps=E.FPS, step=STEP, length=round(L, 1), width=round(W, 1), frames=frames[-1] + 1,
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},
-               ball={str(f): [round(x, 2), round(y, 2), int(est)] for f, (x, y, est) in ball.items()},
+               ball={str(f): [x, y, 0] for f, (x, y) in smooth.items()},
                possession={str(f): v[0] for f, v in state.items()}, share=share, events=ev, stats=st)
     Path(a.o).write_text(json.dumps(out, separators=(",", ":")))
     print(f"{a.o}: {len(pos)} samples, {len(ev)} events, {Path(a.o).stat().st_size // 1024} KB")
