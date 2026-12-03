@@ -105,6 +105,33 @@ td.z { color: #4a4f57; }
 .events .tx b { color: var(--ink); font-weight: 500; }
 .foot { color: var(--mute); font-size: 12px; line-height: 1.55; max-width: 90ch; }
 .loading { color: var(--mute); padding: 32px 0; text-align: center; }
+/* player profile */
+.profile { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+@media (max-width: 1100px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+.pcol { padding: 16px; min-width: 0; border-left: 1px solid var(--rule); display: grid; gap: 10px; align-content: start; }
+.pcol:first-child { border-left: 0; }
+@media (max-width: 1100px) { .pcol { border-left: 0; border-top: 1px solid var(--rule); } .pcol:first-child { border-top: 0; } }
+.pid { display: flex; gap: 14px; align-items: flex-start; }
+.photo { width: 104px; aspect-ratio: 3 / 4; border-radius: 8px; background: var(--s2) center / cover no-repeat; flex: none; border: 1px solid var(--rule); }
+.pname { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.pteam { color: var(--ink2); font-size: 13px; margin-top: 2px; display: inline-flex; align-items: center; gap: 7px; }
+.pteam i { width: 8px; height: 8px; border-radius: 2px; }
+.pnote { color: var(--mute); font-size: 12px; margin-top: 8px; line-height: 1.45; }
+.close { margin-left: auto; width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--rule2); background: transparent; color: var(--ink2); cursor: pointer; display: grid; place-items: center; }
+.close:hover { color: var(--ink); background: var(--s2); }
+.pstats { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.pstats div { padding: 10px 12px; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.pstats div:nth-child(-n+2) { border-top: 0; } .pstats div:nth-child(odd) { border-left: 0; }
+.pstats .k { color: var(--mute); font-size: 11.5px; } .pstats .v { font-size: 17px; font-weight: 500; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.pstats .v small { color: var(--mute); font-size: 12px; font-weight: 400; margin-left: 3px; }
+.ctitle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; }
+.ctitle span { color: var(--mute); font-size: 12px; font-weight: 400; }
+.mini { width: 100%; height: auto; aspect-ratio: 16 / 10.5; border-radius: 8px; display: block; }
+.keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
+.keyrow span { display: inline-flex; align-items: center; gap: 6px; }
+.keyrow i { width: 14px; height: 2px; border-radius: 1px; }
+.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(242,140,40,0), #f28c28 55%, #ffe3c4); }
+.empty { color: var(--mute); font-size: 12.5px; padding: 8px 10px; border: 1px dashed var(--rule2); border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -150,9 +177,35 @@ td.z { color: #4a4f57; }
     </div>
   </section>
 
+  <section class="panel profile" id="profile" hidden aria-live="polite">
+    <div class="pcol">
+      <div class="pid">
+        <div class="photo" id="pPhoto" role="img" aria-label="Player photo"></div>
+        <div style="min-width:0">
+          <div class="pname" id="pName">–</div>
+          <div class="pteam" id="pTeam"><i></i><span></span></div>
+          <div class="pnote" id="pPhotoNote"></div>
+        </div>
+        <button class="close" id="pClose" aria-label="Close player profile"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pstats" id="pStats"></div>
+    </div>
+    <div class="pcol">
+      <div class="ctitle">Movement<span>where this player spent the clip</span></div>
+      <canvas class="mini" id="pHeat" width="800" height="525" aria-label="Movement heatmap"></canvas>
+      <div class="keyrow"><span><b class="ramp"></b>time spent</span><span><i style="background:rgba(255,255,255,.7)"></i>path</span><span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>end position</span></div>
+    </div>
+    <div class="pcol">
+      <div class="ctitle">Passes and shots<span id="pPassNote"></span></div>
+      <canvas class="mini" id="pPass" width="800" height="525" aria-label="Pass map"></canvas>
+      <div class="keyrow"><span><i style="background:var(--a)"></i>completed</span><span><i style="background:var(--hot)"></i>lost</span><span><i style="background:var(--b)"></i>received</span><span><i style="background:#7ee0a5"></i>shot</span></div>
+      <div class="empty" id="pShots" hidden>No shots by this player in the clip.</div>
+    </div>
+  </section>
+
   <div class="lower">
     <section class="panel">
-      <div class="phead"><h2>Players</h2><span>Click a player to show their passes</span></div>
+      <div class="phead"><h2>Players</h2><span>Click a player for their profile</span></div>
       <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
     </section>
     <section class="panel">
@@ -223,7 +276,92 @@ function table() {
   document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) => `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><span class="who"><i style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${p}</span></td>`
     + cell(s.touches) + cell(s.poss_s, s.poss_s.toFixed(1) + " s") + cell(s.passes) + cell(s.completed) + cell(s.received) + cell(s.lost) + cell(s.won) + cell(s.km, Math.round(s.km * 1000) + " m") + "</tr>").join("");
   document.querySelector("#stats thead").onclick = e => { const k = e.target.dataset.k; if (k) { sortKey = k; table(); } };
-  document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; selected = selected === tr.dataset.p ? null : tr.dataset.p; table(); draw(); };
+  document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) select(selected === tr.dataset.p ? null : tr.dataset.p, true); };
+}
+
+// ---------- player profile ----------
+function select(p, scroll) {
+  selected = p; table(); draw();
+  if (!p) { $("profile").hidden = true; return; }
+  profile(p); $("profile").hidden = false;
+  if (scroll) $("profile").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+$("pClose").onclick = () => select(null);
+function track(p) { const out = []; frames.forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
+function pitchXY(c, padFrac = .05) {
+  const W = c.width, H = c.height, pad = W * padFrac, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
+  return { s, X: x => W / 2 + x * s, Y: y => H / 2 - y * s };
+}
+function pitchBase(g, c, P) {
+  const L = D.length, Wm = D.width, { X, Y, s } = P;
+  g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = css("--chalk"); g.lineWidth = 1.2;
+  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s);
+  g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
+  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
+  for (const sg of [-1, 1]) for (const [d, h] of [[16.5, 20.16], [5.5, 9.16]]) { const x0 = X(sg * L / 2), x1 = X(sg * (L / 2 - d)); g.strokeRect(Math.min(x0, x1), Y(h), Math.abs(x1 - x0), 2 * h * s); }
+}
+function profile(p) {
+  const st = D.stats[p] || {}, t = teamOf(p), ph = (D.photos || {})[p];
+  $("pName").textContent = p === "REF" ? "Referee" : p.startsWith("GK") ? `Goalkeeper ${p.slice(3)}` : `Player ${p}`;
+  $("pTeam").querySelector("i").style.background = `var(${t === "A" ? "--a" : t === "B" ? "--b" : "--mute"})`;
+  $("pTeam").querySelector("span").textContent = t === "R" ? "Official" : `Team ${t} · tracking ID ${p}`;
+  $("pPhoto").style.backgroundImage = ph ? `url("${ph.file}")` : "none";
+  $("pPhotoNote").textContent = ph ? `Photo from ${fmt(ph.frame)}, cropped automatically from the footage.` : "No clear photo in this clip.";
+  // numbers
+  const tr = track(p); let top = 0;
+  for (let i = 10; i < tr.length; i++) { const a = tr[i - 10], b = tr[i]; const v = Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / D.fps); if (v > top) top = v; }  // over ~1 s, from smoothed positions
+  const att = st.passes || 0, comp = st.completed || 0;
+  const cells = [["Distance", `${Math.round((st.km || 0) * 1000)}<small>m</small>`], ["Top speed", `${(top * 3.6).toFixed(1)}<small>km/h</small>`],
+    ["Passes", `${comp}<small>of ${att}${att ? ` · ${Math.round(100 * comp / att)}%` : ""}</small>`], ["Received", st.received || 0],
+    ["Touches", st.touches || 0], ["Time on ball", `${(st.poss_s || 0).toFixed(1)}<small>s</small>`],
+    ["Won the ball", st.won || 0], ["Lost the ball", st.lost || 0]];
+  $("pStats").innerHTML = cells.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  heat(p, tr); passes(p);
+}
+function heat(p, tr) {
+  const c = $("pHeat"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
+  // density on a 1 m grid, Gaussian blur of 2.5 m
+  const L = D.length, Wm = D.width, nx = Math.ceil(L), ny = Math.ceil(Wm), grid = new Float32Array(nx * ny), sig = 2.5;
+  for (const [, x, y] of tr) for (let gx = Math.max(0, Math.floor(x + L / 2 - 3 * sig)); gx < Math.min(nx, x + L / 2 + 3 * sig); gx++)
+    for (let gy = Math.max(0, Math.floor(y + Wm / 2 - 3 * sig)); gy < Math.min(ny, y + Wm / 2 + 3 * sig); gy++) {
+      const dx = gx + .5 - (x + L / 2), dy = gy + .5 - (y + Wm / 2); grid[gy * nx + gx] += Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig)); }
+  const mx = Math.max(...grid) || 1, off = document.createElement("canvas"); off.width = nx; off.height = ny;
+  const og = off.getContext("2d"), img = og.createImageData(nx, ny);
+  for (let gy = 0; gy < ny; gy++) for (let gx = 0; gx < nx; gx++) {
+    const v = grid[gy * nx + gx] / mx, k = ((ny - 1 - gy) * nx + gx) * 4;     // flip: +y is up on the pitch
+    const r = 242 + 13 * Math.max(0, v - .6) / .4, gg = 140 + 90 * Math.max(0, v - .6) / .4, b = 40 + 156 * Math.max(0, v - .6) / .4;
+    img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = Math.min(235, 255 * Math.pow(v, .8));
+  }
+  og.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.globalAlpha = .9;
+  g.drawImage(off, P.X(-L / 2), P.Y(Wm / 2), L * P.s, Wm * P.s); g.globalAlpha = 1;
+  pitchLinesOnly(g, P);
+  if (tr.length) {
+    g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 1.5; g.beginPath();
+    tr.forEach(([, x, y], i) => i ? g.lineTo(P.X(x), P.Y(y)) : g.moveTo(P.X(x), P.Y(y))); g.stroke();
+    const e = tr[tr.length - 1]; g.beginPath(); g.arc(P.X(e[1]), P.Y(e[2]), 5, 0, 7); g.fillStyle = "#fff"; g.fill();
+    const b = tr[0]; g.beginPath(); g.arc(P.X(b[1]), P.Y(b[2]), 4, 0, 7); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
+  }
+}
+function pitchLinesOnly(g, P) {   // redraw chalk over the heat so the pitch stays readable
+  const L = D.length, Wm = D.width, { X, Y, s } = P; g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1;
+  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s); g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
+  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
+}
+function passes(p) {
+  const c = $("pPass"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
+  const mine = D.events.filter(e => e.from_xy && (e.from_player === p || e.to_player === p));
+  let made = 0, recv = 0;
+  for (const e of mine) {
+    if (e.from_player === p) { made++; arrow(g, P.X(e.from_xy[0]), P.Y(e.from_xy[1]), P.X(e.to_xy[0]), P.Y(e.to_xy[1]), css(e.type === "pass" ? "--a" : "--hot"), 1); }
+    else { recv++; arrow(g, P.X(e.from_xy[0]), P.Y(e.from_xy[1]), P.X(e.to_xy[0]), P.Y(e.to_xy[1]), css("--b"), .8); }
+  }
+  const shots = D.events.filter(e => e.type === "shot" && e.player === p);
+  for (const e of shots) { /* shot start point; outcome in the events list */ }
+  $("pShots").hidden = shots.length > 0;
+  $("pPassNote").textContent = `${made} played · ${recv} received${shots.length ? ` · ${shots.length} shots` : ""}`;
+  if (!mine.length) { g.fillStyle = css("--mute"); g.font = "500 26px Geist, Inter, sans-serif"; g.textAlign = "center"; g.fillText("No passes in this clip", c.width / 2, c.height / 2); }
 }
 
 // value at fractional frame f, linearly between the two neighbouring samples
@@ -314,6 +452,14 @@ function setCam(follow) {
   $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
   V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
 }
+$("pitch").addEventListener("click", ev => {
+  const c = $("pitch"), r = c.getBoundingClientRect(), mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
+  const W = c.width, H = c.height, pad = 36, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
+  const [i] = lerpIdx(frames, fNow); let best = null, bd = 22;
+  for (const id in D.pos[i]) { const q = D.pos[i][id], d = Math.hypot(W / 2 + q[1] * s - mx, H / 2 - q[2] * s - my); if (d < bd) { bd = d; best = id; } }
+  if (best) select(best, true);
+});
+$("pitch").style.cursor = "pointer";
 $("camFollow").onclick = () => setCam(true); $("camWide").onclick = () => setCam(false);
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" && e.target.type !== "range") return;

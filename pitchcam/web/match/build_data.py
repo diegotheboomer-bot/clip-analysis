@@ -7,6 +7,7 @@ import argparse, csv, json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import events as E
+import pitchmap
 
 STEP = 3   # video frames between samples (the ball is tracked every 3rd frame), 10 per second at 30 fps
 
@@ -73,6 +74,58 @@ def clean_ball(ball, state, players, frames):
     return res
 
 
+PHOTO_H = 220      # px height of the saved player photo
+
+
+def crop_rect(b):
+    """portrait crop around a player box, with margin"""
+    x1, y1, x2, y2 = b; h = y2 - y1; m = 0.2 * h; cx = (x1 + x2) / 2; half = max((x2 - x1) / 2 + m, 0.4 * (h + 2 * m))
+    return (cx - half, y1 - m, cx + half, y2 + m)
+
+
+def player_photos(video, points, rows_csv, out_dir):
+    """One cropped photo per tracking slot: the frame where that player's box is tallest (closest to the camera)
+    and doesn't overlap anyone else, so the photo shows just that player. Slots are matched to detector boxes by
+    pitch position (within 1 m). Returns {label: file name}."""
+    import cv2
+    base, _, L, W, dets = pitchmap.load_setup(video, points)
+    by_f = {}
+    for d in dets:
+        by_f.setdefault(d["frame"], []).append(d)
+    best = {}
+    for r in rows_csv:
+        if int(r["estimated"]):
+            continue
+        f = int(r["frame"]); x, y = float(r["x_m"]), float(r["y_m"])
+        cands = by_f.get(f, [])
+        if not cands:
+            continue
+        d = min(cands, key=lambda d: math.hypot(d["x"] - x, d["y"] - y))
+        if math.hypot(d["x"] - x, d["y"] - y) > 1.0:
+            continue
+        b = d["box"]; h = b[3] - b[1]
+        crop = crop_rect(b)
+        others = sum(pitchmap.iou(crop, o["box"]) > 0 for o in cands if o is not d)   # anyone else inside the photo?
+        score = h - 1000 * others                      # prefer nobody else in the picture, then the biggest view
+        if score > best.get(r["track_id"], (-1e9,))[0]:
+            best[r["track_id"]] = (score, f, b)
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    cap = cv2.VideoCapture(video); out = {}
+    for pid, (_, f, b) in sorted(best.items(), key=lambda t: t[1][1]):
+        x1, y1, x2, y2 = b; h = y2 - y1
+        cap.set(cv2.CAP_PROP_POS_FRAMES, f); ok, im = cap.read()
+        if not ok:
+            continue
+        X1, Y1, X2, Y2 = [int(v) for v in crop_rect(b)]
+        X1, Y1 = max(0, X1), max(0, Y1); X2, Y2 = min(im.shape[1], X2), min(im.shape[0], Y2)
+        crop = im[Y1:Y2, X1:X2]
+        crop = cv2.resize(crop, (int(crop.shape[1] * PHOTO_H / crop.shape[0]), PHOTO_H), interpolation=cv2.INTER_CUBIC)
+        name = f"{label(pid).replace(' ', '')}.jpg"
+        cv2.imwrite(str(Path(out_dir) / name), crop, [cv2.IMWRITE_JPEG_QUALITY, 88])
+        out[label(pid)] = dict(file=f"photos/{name}", frame=f, px_height=round(h))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("points"); ap.add_argument("dets"); ap.add_argument("-o", required=True)
     a = ap.parse_args(); base = Path(a.video).with_suffix("")
@@ -112,7 +165,8 @@ def main():
         if "frame" in e and e["type"] in ("pass", "intercepted"):
             near = lambda f: smooth[min(smooth, key=lambda g: abs(g - f))]
             e["from_xy"] = [round(v, 1) for v in near(e["frame"])]; e["to_xy"] = [round(v, 1) for v in near(e["arrive"])]
-    out = dict(fps=E.FPS, step=STEP, length=round(L, 1), width=round(W, 1), frames=frames[-1] + 1,
+    photos = player_photos(a.video, a.points, rows, Path(a.o).parent / "photos")
+    out = dict(fps=E.FPS, photos=photos, step=STEP, length=round(L, 1), width=round(W, 1), frames=frames[-1] + 1,
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},
                ball={str(f): [x, y, 0] for f, (x, y) in smooth.items()},
