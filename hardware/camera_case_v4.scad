@@ -61,12 +61,13 @@ bank_w   = 69;     // along x
 bank_t   = 13.5;
 bank_lift = 6.5;   // rails/pad height under the bank (room for the nut trap)
 bank_y0  = -102.2; // rear end of the bank (just in front of the rear wall)
+bank_slack = 1.5;  // extra room per side and at the front: the bank can be ~2 mm bigger than listed; pad a loose fit with tape
 bank_top = 3.2 + bank_lift + bank_t;   // floor_t + lift + thickness
 
 // ── Pi tray (separate print) ────────────────────────────────────────────
 tray_t     = 2.5;
 tray_post  = [[-44, -62], [44, -62], [-44, -18], [44, -18]];
-tray_z     = bank_top + 2;              // underside of the tray
+tray_z     = bank_top + 4;              // underside of the tray (4 mm over the bank: a bank up to ~2 mm thicker still fits)
 
 // ── Pi 5 ────────────────────────────────────────────────────────────────
 pi_hole_dx = 58;
@@ -75,7 +76,7 @@ pi_standoff = 4;      // on the tray
 pi_y        = -40;
 
 // ── Mounting ────────────────────────────────────────────────────────────
-nut_af   = 11.2;   // 1/4"-20 hex nut
+nut_af   = 11.6;   // 1/4"-20 hex nut (standard 11.1 across flats + slack; the bolt pulls it tight)
 nut_h    = 5.6;
 bolt_d   = 6.8;
 mount_y  = -45;    // under the bank / centre of mass
@@ -138,10 +139,10 @@ module body() {
             for (x = [-1, 1]) translate([x * (bank_w/2 - 8) - 2, bank_y0 + 4, 0]) cube([4, bank_l - 8, floor_t + bank_lift]);
             translate([-13, mount_y - 13, 0]) cube([26, 26, floor_t + bank_lift]);
             // low fences so the bank can't slide (sides + front stop)
-            for (x = [-1, 1]) translate([x * (bank_w/2 + 1) - 1, bank_y0 + 10, 0]) cube([2, bank_l - 20, floor_t + bank_lift + 6]);
+            for (x = [-1, 1]) translate([x * (bank_w/2 + bank_slack + 1) - 1, bank_y0 + 10, 0]) cube([2, bank_l - 20, floor_t + bank_lift + 6]);
             // front stop as two corner tabs: the bank's ports (centred on this short end) face the nose,
             // whose empty bottom gives the plugs (~30 mm) and cable bends room below the cameras
-            for (x = [-1, 1]) translate([x * (bank_w/2 - 9) - 6, bank_y0 + bank_l + 0.5, 0]) cube([12, 2, floor_t + bank_lift + 6]);
+            for (x = [-1, 1]) translate([x * (bank_w/2 - 9) - 6, bank_y0 + bank_l + bank_slack, 0]) cube([12, 2, floor_t + bank_lift + 6]);
             // lid screw bosses
             lid_screw_xy() cylinder(d = 9, h = body_h);
             // rain baffles over the vents (either side of the bank): hoods
