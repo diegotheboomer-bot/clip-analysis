@@ -48,6 +48,12 @@ GOAL_W = 7.32           # m: goal width (Laws of the Game)
 SHOT_POST_MARGIN = 3.0  # m: a shot that misses the post by up to this much still counts as a shot (off target)
 SHOT_MIN_SPEED = 9.0    # m/s: slower balls towards goal are passes or dribbles
 SHOT_MAX_DIST = 35.0    # m: from further away it is a clearance or long ball, not a shot
+CONTROL = False         # possession only from control (seen foot on the ball, or dribbling), not from being near it
+DRIBBLE_R = 1.5         # m: while dribbling the ball stays this close to the player's dot (ball + feet + tracking error)
+DRIBBLE_DV = 2.0        # m/s: ...and moves with them: ball and player velocities differ by less than this
+TOUCH_DV = 4.0          # m/s: the ball's velocity changes this much next to a player = they touched it (it only changes direction when touched)
+VEL_SPAN = 2            # ball samples each side for velocities (~0.4 s): the ball position jitters ~0.4 m per sample
+DRIBBLE_WIN = 3         # ball samples each side (~0.3 s) the ball must stay with the player to count as dribbling
 AIR_SPEED = 40.0
 FOOT_TOUCH = 0.15       # ball within this share of the player's box height of a seen foot point = touching it (~0.25 m)
 FOOT_MATCH_M = 1.5      # m: a posed box belongs to the tracked player whose dot is this close        # m/s: faster "movement" on the pitch means the ball is in the air (projection is wrong)
@@ -124,6 +130,8 @@ def possession(ball, players, feet=None):
     Nearest player within POSS_R has the ball. An opponent close by is normal marking, not a duel: contested only
     when the nearest of each team are about equally close (within CONTEST_GAP) and both within CONTEST_R. The current
     holder keeps the ball until someone is clearly closer (HOLD_MARGIN), so tracking noise doesn't flip it."""
+    if CONTROL:
+        return control(ball, players, feet)
     state, holder = {}, None
     feet = feet or {}
     team_of = {pid: t for ps in players.values() for pid, role, t, x, y in ps}
@@ -151,6 +159,70 @@ def possession(ball, players, feet=None):
                 d1, p1, t1 = hd, holder[0], holder[1]
         holder = (p1, t1)
         state[f] = (t1, p1, d1)
+    return state
+
+
+def control(ball, players, feet=None):
+    """Per ball frame, like possession(), but a player only has the ball when they control it (owner, 3 Dec):
+    a seen foot on the ball (pose), or dribbling = the ball stays within DRIBBLE_R of them over ~0.6 s and moves with
+    them (same velocity within DRIBBLE_DV). Being the nearest player, or an opponent standing next to the ball, is not
+    possession. Both teams controlling at once (each meets the rule) is contested. Otherwise the ball is loose / in
+    flight; team_possession() then keeps the team of the last controller.
+    Not handled yet (owner: later): a player retrieving a ball nobody else can reach before touching it."""
+    feet = feet or {}
+    keys = sorted(ball)
+    team_of = {pid: t for ps in players.values() for pid, role, t, x, y in ps}
+    def pos(f, pid):
+        for g in (f, f - 1, f + 1):
+            for q, role, t, x, y in players.get(g, ()):
+                if q == pid:
+                    return x, y
+        return None
+    def vel(n, pid=None):   # m/s over neighbouring ball samples
+        a, b = keys[max(0, n - VEL_SPAN)], keys[min(len(keys) - 1, n + VEL_SPAN)]   # long enough to average out ball jitter
+        if b == a:
+            return 0.0, 0.0
+        pa, pb = (ball[a][:2], ball[b][:2]) if pid is None else (pos(a, pid), pos(b, pid))
+        if pa is None or pb is None:
+            return None
+        return (pb[0] - pa[0]) * FPS / (b - a), (pb[1] - pa[1]) * FPS / (b - a)
+    def dribbling(n, pid):
+        ok = 0
+        for m in range(max(0, n - DRIBBLE_WIN), min(len(keys), n + DRIBBLE_WIN + 1)):
+            p = pos(keys[m], pid)
+            if p is None or math.hypot(ball[keys[m]][0] - p[0], ball[keys[m]][1] - p[1]) > DRIBBLE_R:
+                continue
+            vb, vp = vel(m), vel(m, pid)
+            if vp is not None and math.hypot(vb[0] - vp[0], vb[1] - vp[1]) < DRIBBLE_DV:
+                ok += 1
+        span = min(len(keys), n + DRIBBLE_WIN + 1) - max(0, n - DRIBBLE_WIN)
+        return ok >= max(2, span - 2)   # with the player on nearly every sample (allows a noisy sample or two)
+    state, touch_next = {}, {}
+    for n, f in enumerate(keys):
+        bx, by = ball[f][:2]
+        ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
+        if f in feet and team_of.get(feet[f]):
+            t = team_of[feet[f]]
+            other = any(g in feet and feet[g] != feet[f] and team_of.get(feet[g]) not in (None, t) for g in range(f - int(CONTEST_S * FPS), f))
+            state[f] = ("contested" if other else t, feet[f], 0.0)
+            continue
+        near = sorted((math.hypot(x - bx, y - by), pid, t) for pid, role, t, x, y in ps if math.hypot(x - bx, y - by) <= DRIBBLE_R)
+        ctrl = [(d, pid, t) for d, pid, t in near if dribbling(n, pid)]
+        if not ctrl and near and 0 < n < len(keys) - 1:   # a touch: the ball's velocity jumps next to the nearest player
+            a0, a1, a2 = keys[n - 1], f, keys[n + 1]
+            v0 = ((ball[a1][0] - ball[a0][0]) * FPS / (a1 - a0), (ball[a1][1] - ball[a0][1]) * FPS / (a1 - a0))
+            v1 = ((ball[a2][0] - ball[a1][0]) * FPS / (a2 - a1), (ball[a2][1] - ball[a1][1]) * FPS / (a2 - a1))
+            if math.hypot(v1[0] - v0[0], v1[1] - v0[1]) > TOUCH_DV and (len(near) == 1 or near[1][2] == near[0][2] or near[1][0] - near[0][0] > CONTEST_GAP):
+                ctrl = [near[0]]
+                touch_next[keys[n + 1]] = near[0]
+        if not ctrl and f in touch_next:
+            ctrl = [touch_next[f]]
+        if not ctrl:
+            state[f] = ("loose", None, near[0][0] if near else None)
+        elif len({t for d, pid, t in ctrl}) > 1 and next(d for d, pid, t in ctrl if t != ctrl[0][2]) - ctrl[0][0] < CONTEST_GAP:
+            state[f] = ("contested", ctrl[0][1], ctrl[0][0])   # both teams on it and about equally close; a marker a step behind is not
+        else:
+            state[f] = (ctrl[0][2], ctrl[0][1], ctrl[0][0])
     return state
 
 
