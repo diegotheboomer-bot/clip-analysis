@@ -152,6 +152,29 @@ def drop_fly_by(runs, ball):
     return out
 
 
+def clean_runs(state, ball):
+    """Spells of real control: touches() without players the ball only ran past."""
+    return drop_fly_by(touches(state), ball)
+
+
+def team_possession(ball, runs):
+    """Per ball frame: the team of the last real touch ('A' / 'B'), 'contested' during a duel, 'loose' before the
+    first touch or when nobody touches the ball for more than PASS_MAX_S. A ball in flight between teammates, or a
+    defender standing close without touching it, does not change possession."""
+    out, k, cur, last_end = {}, 0, "loose", None
+    for f in sorted(ball):
+        while k < len(runs) and runs[k][0] <= f:
+            cur, last_end = runs[k][2], runs[k][1]; k += 1
+        if cur == "contested" and last_end is not None and f > last_end:
+            prev = [r[2] for r in runs[:k] if r[2] != "contested"]
+            cur = prev[-1] if prev else "loose"
+        if last_end is not None and (f - last_end) / FPS > PASS_MAX_S and not (k < len(runs) and runs[k - 1][0] <= f <= runs[k - 1][1]):
+            out[f] = "loose"
+        else:
+            out[f] = cur
+    return out
+
+
 def velocity(ball, f0, f1):
     a, b = ball[f0], ball[f1]
     dt = (f1 - f0) / FPS
@@ -181,7 +204,7 @@ def shot_check(ball, f_kick, L, W):
 
 def events(ball, players, L, W):
     state = possession(ball, players)
-    runs = drop_fly_by(touches(state), ball)
+    runs = clean_runs(state, ball)
     ev = []
     # contested spells: consecutive runs flipping team within CONTEST_S, or a run of contested frames
     for a, b, s, pid in runs:
@@ -232,7 +255,7 @@ def events(ball, players, L, W):
             merged.append(e)
     ev = merged
     share = {}
-    for f, (s, _, _) in state.items():
+    for s in team_possession(ball, runs).values():
         share[s] = share.get(s, 0) + 1
     return ev, share
 
@@ -249,7 +272,7 @@ def main():
         t = e.get("frame", e.get("start")) / FPS
         print(f"{int(t // 60):02d}:{t % 60:04.1f}  " + "  ".join(f"{k}={v}" for k, v in e.items() if k not in ("frame",)))
     Path(f"{base}.events.json").write_text(json.dumps(dict(possession=share, events=ev,
-        state={f: s for f, (s, _, _) in possession(ball, players).items()}), indent=1))
+        state=team_possession(ball, clean_runs(possession(ball, players), ball))), indent=1))
 
 
 if __name__ == "__main__":

@@ -143,7 +143,7 @@ def main():
     # per-player stats
     st, touch_list = {}, {}
     def s(pid): return st.setdefault(label(pid), dict(passes=0, completed=0, received=0, lost=0, won=0, touches=0, poss_s=0.0, km=0.0))
-    for run in E.touches(state):
+    for run in E.clean_runs(state, ball):
         if run[2] in ("A", "B"):
             s(run[3])["touches"] += 1
             s(run[3])["poss_s"] += (run[1] - run[0] + STEP) / E.FPS
@@ -171,7 +171,7 @@ def main():
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},
                ball={str(f): [x, y, 0] for f, (x, y) in smooth.items()},
-               possession={str(f): v[0] for f, v in state.items()}, share=share, events=ev, stats=st, touches=touch_list)
+               possession={str(f): v for f, v in E.team_possession(ball, E.clean_runs(state, ball)).items()}, share=share, events=ev, stats=st, touches=touch_list)
     Path(a.o).write_text(json.dumps(out, separators=(",", ":")))
     print(f"{a.o}: {len(pos)} samples, {len(ev)} events, {Path(a.o).stat().st_size // 1024} KB")
 
