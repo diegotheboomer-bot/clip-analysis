@@ -792,7 +792,8 @@ function smoothBall(sig = 1.5, clampM = 99, breaks = false) {   // measured on t
   D.bs = out; D.hold = hold;
 }
 let MARKBALL = null;   // set by the marking script: ball position from the owner's marks, or null
-function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; return rawBall(f); }
+function rawBall(f) { const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 
 function draw() {
   if (!D) return;
@@ -842,13 +843,9 @@ function draw() {
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { let [bx, by] = ballAt(f); const pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
-    if (hxy) {   // someone has it: draw the ball at their feet, just outside their circle on the side the ball is, so their number stays readable
-      const dx = X(bx) - X(hxy[0]), dy = Y(by) - Y(hxy[1]), d = Math.hypot(dx, dy), R = hxy[2] + 14 / z;
-      const px = X(hxy[0]) + (d ? dx / d : 1) * R, py = Y(hxy[1]) + (d ? dy / d : 0) * R;
-      g.beginPath(); g.arc(px, py, 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke();
-    } else {
-    g.beginPath(); g.arc(X(bx), Y(by), pulse, 0, 7); g.fillStyle = "rgba(255,255,255,.12)"; g.fill();
-    g.beginPath(); g.arc(X(bx), Y(by), 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke(); } }
+    const arm = 16 / z;   // orange plus: easy to see on the dark pitch and over white or black kits
+    g.lineCap = "round"; g.beginPath(); g.moveTo(X(bx) - arm, Y(by)); g.lineTo(X(bx) + arm, Y(by)); g.moveTo(X(bx), Y(by) - arm); g.lineTo(X(bx), Y(by) + arm);
+    g.strokeStyle = "#050506"; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = "#f28c28"; g.lineWidth = 5 / z; g.stroke(); void pulse; void hxy; }
   g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }
@@ -1138,8 +1135,7 @@ load();
         g += `<g class="lk" data-k="${k}" style="cursor:pointer"><line class="draw" x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="${col}" stroke-opacity="${.45 + .45 * w}" stroke-width="${.35 + 1.6 * w}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/>
           <line x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="transparent" stroke-width="3"/></g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = 1.6 + 2.8 * Math.sqrt(v / mx), [x, y] = avg[id], num = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
-        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${x}" cy="${y}" r="${r + .45}" fill="#0c0c0e"/>
-          <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .35}"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(1.8, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
+        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .35}" stroke="#0c0c0e" stroke-width=".25"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(1.8, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
       el.innerHTML = g + "</svg>"; $("netNote").textContent = `${ids.length} players · ${lk.length} pass links`;
       el.querySelectorAll(".lk").forEach(l => { const list = link[l.dataset.k], [p, q] = l.dataset.k.split("|"), pq = list.filter(e => e.from_player === p).length;
         l.onmousemove = ev => showTip(ev, `<b>${shown(p)} ↔ ${shown(q)}</b><div>${pq} ${shown(p)} → ${shown(q)} · ${list.length - pq} back</div><div class="m">click to watch</div>`);
@@ -1351,8 +1347,10 @@ load();
       // Passed, then a straight line from the passer to the next marked player. Outside the marks: the detector.
       MARKBALL = f => { if (f < f0 || f > M[M.length - 1].frame) return null;
         let i = 0; while (i + 1 < M.length && M[i + 1].frame <= f) i++; const m = M[i], n = M[i + 1];
-        if (!n || (m.kind === "received" && n.player === m.player)) return posOf(m.player, f);
-        const a = posOf(m.player, m.frame), b = posOf(n.player, n.frame); if (!a || !b) return null;
+        const near = (p, g) => { const h = posOf(p, g), r = rawBall(g); if (!h) return r; const dx = r[0] - h[0], dy = r[1] - h[1], d = Math.hypot(dx, dy), R = 1.5;   // detector ball, but never more than 1.5 m from the player who has it
+          return d <= R ? r : [h[0] + dx * R / d, h[1] + dy * R / d]; };
+        if (!n || (m.kind === "received" && n.player === m.player)) return near(m.player, f);
+        const a = near(m.player, m.frame), b = near(n.player, n.frame); if (!a || !b) return null;
         const u = Math.max(0, Math.min(1, (f - m.frame) / Math.max(1, n.frame - m.frame))); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
       // possession: team of the last marked player
       for (const k of D.pk) if (k >= f0) { let last = null; for (const m of M) { if (m.frame <= k) last = m; else break; } if (last) D.possession[k] = teamOf(last.player); }
