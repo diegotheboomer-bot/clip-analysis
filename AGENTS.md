@@ -25,6 +25,12 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - **Case:** `hardware/camera_case_v4.*` is in the repo. The newer "Hauk Cam R4" design (battery inside, tray, white lid / grey body / black lens rings / orange logo inlay, screws from underneath, USB-C underneath, ridge vent, status LED) was built in Blender **outside the repo on purpose** (the owner asked for that): ask the owner for it. No print files were exported yet: the owner will measure battery, Pi+cooler, sealed USB-C socket and heat-set inserts first. The owner has **no 3D printer**; a printer vs a print service (ASA, 256 mm build volume matters) is undecided.
 - **Not in git (rebuild if missing):** the test panorama. Source clips are "Video Project.mp4" (left) and "Video Project 1.mp4" (right) on the owner's Drive. `python3 pitchcam/stitch.py left.mp4 right.mp4 -o pano5.mp4` with default options reproduces it (sync +1.035 s, lens f=984, 3590x962, ~862 frames; verified against the ball clicks). Working files in the cloud session scratch space are wiped between sessions.
 
+## Session handoff (3 Dec 2026)
+
+- **Match dashboard** (`pitchcam/web/match/`, artifact https://claude.ai/artifact/EJQM7ouR1MJnSP25uUHr4C): follow cam / panorama video, 2D map, squad strip (round photos cropped by `build_data.py`, names editable, kept in the browser only), player profile (stats, heatmap, passes given/received, highlights that play just that moment). `follow.mp4` and `footage.mp4` are not in git (rebuild with `followcam.py`).
+- **Events:** passes played out of or into a duel now count (found A3 -> A1 at 0:19.0). Still no answer key: the next useful step is the owner marking passes/touches on the test clip.
+- **Ball false alarms checked (v2b, 3 Dec):** only 34 confident candidates away from the track in the whole clip; 30 are one fixed object behind the far fence (removed by `remove_static`), the rest are a sock, a bird and a spot in the goal. Wrong boxes are no longer the main problem: the misses (ball between feet) need more labelled footage.
+
 ## Session handoff (2 Dec 2026): things that live outside the repo or are still in flight
 
 - **Kaggle round 2 ball training** was queued (notebook "notebook9b9cf76d6a"). When done: owner uploads the new `best.onnx` to Drive as `ball_v2.onnx` and sends the link. Download with `curl -L "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"` (worked in the sandbox). Score on frames >= 451 (baseline in Scoring).
