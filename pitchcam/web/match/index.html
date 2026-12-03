@@ -84,7 +84,9 @@ header .meta { color: var(--mute); font-size: 13.5px; margin-top: 6px; }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:first-child { grid-column: 1 / -1; } }
 
 /* stage */
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+#pitch { aspect-ratio: 68 / 108; }
+@media (max-width: 1060px) { #pitch { max-width: 420px; justify-self: center; } }
 @media (max-width: 1060px) { .stage { grid-template-columns: minmax(0, 1fr); } }
 .view { padding: 12px; display: grid; gap: 10px; align-content: start; }
 .vhead { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; min-height: 32px; gap: 10px; flex-wrap: wrap; }
@@ -147,10 +149,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 table { display: none; }
 
 /* player profile */
-.profile { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
+.profile { display: grid; grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
 
 @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.985); } }
-@media (max-width: 1150px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1150px) { .profile { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .profile .pcol:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .profile { grid-template-columns: minmax(0, 1fr); } }
 .hl { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding: 16px 18px 18px; display: grid; gap: 12px; }
 .hlhead { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
 .hlhead span { color: var(--mute); font-weight: 400; font-size: 12px; }
@@ -185,7 +188,9 @@ table { display: none; }
 .pstats .v small { color: var(--mute); font-size: 11.5px; font-weight: 400; margin-left: 3px; }
 .ctitle { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
 .ctitle span { color: var(--mute); font-size: 12px; font-weight: 400; }
-.mini { width: 100%; height: auto; aspect-ratio: 16 / 10.5; border-radius: 12px; display: block; }
+.mini { width: 100%; max-width: 340px; height: auto; aspect-ratio: 64 / 94; border-radius: 12px; display: block; justify-self: center; }
+.ctitle { min-height: 36px; } .ctitle .att { margin-right: auto; margin-left: 4px; color: var(--mute); font: 500 11.5px var(--font); }
+.pcol .keyrow { justify-content: center; }
 .keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
 .keyrow span { display: inline-flex; align-items: center; gap: 6px; }
 .keyrow i { width: 14px; height: 3px; border-radius: 2px; }
@@ -241,9 +246,9 @@ table { display: none; }
       <video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
     </section>
     <section class="panel view rise" style="--i:7">
-      <div class="vhead"><div class="t">2D map<span>positions in metres</span></div>
-        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">All passes</button><button id="lyTrail" aria-pressed="true">Ball trail</button></div></div>
-      <canvas id="pitch" width="1280" height="720" aria-label="2D pitch replay"></canvas>
+      <div class="vhead"><div class="t">2D map<span>A attacking ↑</span></div>
+        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div>
+      <canvas id="pitch" width="680" height="1080" aria-label="2D pitch replay"></canvas>
     </section>
   </div>
 
@@ -277,13 +282,13 @@ table { display: none; }
       <div class="pstats" id="pStats"></div>
     </div>
     <div class="pcol">
-      <div class="ctitle">Heatmap</div>
-      <canvas class="mini" id="pHeat" width="800" height="525" aria-label="Movement heatmap"></canvas>
+      <div class="ctitle">Heatmap<span class="att">Attacking ↑</span></div>
+      <canvas class="mini" id="pHeat" width="640" height="940" aria-label="Movement heatmap"></canvas>
       <div class="keyrow"><span>less <b class="ramp"></b> more time</span></div>
     </div>
     <div class="pcol">
-      <div class="ctitle">Passes<div class="seg" role="group" aria-label="Which passes" id="pSeg"><button data-v="all" aria-pressed="true">All</button><button data-v="gave" aria-pressed="false">Given</button><button data-v="got" aria-pressed="false">Received</button></div></div>
-      <canvas class="mini" id="pPass" width="800" height="525" aria-label="Pass map"></canvas>
+      <div class="ctitle">Passes<span class="att">Attacking ↑</span><div class="seg" role="group" aria-label="Which passes" id="pSeg"><button data-v="all" aria-pressed="true">All</button><button data-v="gave" aria-pressed="false">Given</button><button data-v="got" aria-pressed="false">Received</button></div></div>
+      <canvas class="mini" id="pPass" width="640" height="940" aria-label="Pass map"></canvas>
       <div class="keyrow"><span><i style="background:var(--a)"></i>given, completed</span><span><i style="background:var(--hot)"></i>given, lost</span><span><i style="background:#5fb4ff"></i>received</span><span><i style="background:#7ee0a5"></i>won from opponent</span><span id="pPassNote"></span></div>
     </div>
     <div class="hl">
@@ -343,6 +348,33 @@ $("pPhotoFile").onchange = e => {   // shrink to 240 px so it fits in browser st
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
 
+// Kit colour per team, measured from the chest area of that team's player photos (median), then snapped to a clean
+// map colour: near-white, near-black or the measured hue. Falls back to the UI colours until measured.
+let KIT = { A: { fill: "#f28c28", edge: "#050506", ink: "#111" }, B: { fill: "#c8cdd5", edge: "#050506", ink: "#111" } };
+async function measureKits() {
+  const out = {};
+  for (const t of ["A", "B"]) {
+    const ids = Object.keys(D.photos || {}).filter(p => teamOf(p) === t && !p.startsWith("GK")), cols = [];
+    for (const p of ids) {
+      const img = new Image(); img.src = D.photos[p].file; try { await img.decode(); } catch { continue; }
+      const c = document.createElement("canvas"), w = c.width = 20, hh = c.height = 20, g = c.getContext("2d");
+      g.drawImage(img, img.width * .4, img.height * .3, img.width * .2, img.height * .2, 0, 0, w, hh);
+      const d = g.getImageData(0, 0, w, hh).data, px = [];
+      for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+      cols.push([0, 1, 2].map(k => med(px.map(v => v[k]))));
+    }
+    if (!cols.length) continue;
+    const [r, g, b] = [0, 1, 2].map(k => med(cols.map(v => v[k]))), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, sat = mx ? (mx - mn) / mx : 0;
+    let fill;
+    const dark = l < .25;
+    if (dark) fill = "#141517"; else if (sat < .25) fill = l > .4 ? "#eef0f2" : "#8a8f96";
+    else { const k = 200 / mx; fill = `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`; }
+    out[t] = { fill, edge: dark ? "rgba(255,255,255,.85)" : "#050506", ink: dark ? "#f1f2f4" : "#111" };
+  }
+  if (out.A && out.B && out.A.fill === out.B.fill) return;   // could not tell the kits apart: keep the UI colours
+  Object.assign(KIT, out); draw();
+}
+const med = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 async function load() {
   try { D = await (await fetch("match.json")).json(); }
   catch (e) { $("events").innerHTML = '<li class="loading">Could not load the match data.</li>'; return; }
@@ -353,7 +385,7 @@ async function load() {
   $("t").max = D.frames - 1;
   $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
   $("foot").textContent = `Prototype output on a 29-second test clip, produced automatically by the Hauk pipeline (player detection and tracking, ball tracking, event detection). Player labels are tracking IDs, not shirt numbers. Events have not yet been checked against a hand-labelled answer key. Pitch measured as ${D.length} × ${D.width} m.`;
-  kpis(); events(); table(); squad(); ticks(); draw();
+  kpis(); events(); table(); squad(); ticks(); draw(); measureKits();
 }
 
 function kpis() {
@@ -409,18 +441,37 @@ function select(p, scroll) {
 }
 $("pClose").onclick = () => select(null);
 function track(p) { const out = []; frames.forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
-function pitchXY(c, padFrac = .05) {
-  const W = c.width, H = c.height, pad = W * padFrac, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
-  return { s, X: x => W / 2 + x * s, Y: y => H / 2 - y * s };
+// Player views use a vertical pitch turned so the player's team always attacks upward. Teams swap ends at half time,
+// so the direction is worked out per half from where that team's goalkeeper (or, failing that, the team) stands.
+function attackDir(t, f) {
+  const halves = D.halves || [[0, D.frames]], hv = halves.find(([s, e]) => f >= s && f < e) || halves[0];
+  D._dir = D._dir || {}; const key = t + hv[0];
+  if (!(key in D._dir)) {
+    const mean = ids => { let sx = 0, n = 0; frames.forEach((fr, i) => { if (fr < hv[0] || fr >= hv[1]) return; for (const id of ids) { const r = D.pos[i][id]; if (r) { sx += r[1]; n++; } } }); return n ? sx / n : null; };
+    const all = Object.keys(D.stats), gk = mean([`GK ${t}`]), team = mean(all.filter(p => teamOf(p) === t)), opp = mean(all.filter(p => teamOf(p) === (t === "A" ? "B" : "A")));
+    const own = gk !== null ? gk : (team !== null && opp !== null ? team - opp : 0);
+    D._dir[key] = own <= 0 ? 1 : -1;   // own goal on the left (-x) -> attacks +x
+  }
+  return D._dir[key];
 }
-function pitchBase(g, c, P) {
-  const L = D.length, Wm = D.width, { X, Y, s } = P;
+function vPitch(c) {   // u across the pitch, v along it (v > 0 = attacking end, drawn at the top)
+  const W = c.width, H = c.height, pad = W * .06, s = Math.min((W - 2 * pad) / D.width, (H - 2 * pad) / D.length);
+  return { s, q: (u, v) => [W / 2 + u * s, H / 2 - v * s], pt: (x, y, d) => [W / 2 - d * y * s, H / 2 - d * x * s] };
+}
+function vLines(g, c, P, alpha = .22) {
+  const L = D.length, Wm = D.width, { q, s } = P, lw = c.width / 340;
+  g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = lw;
+  const rect = (u0, v0, u1, v1) => { const [x0, y0] = q(u0, v0), [x1, y1] = q(u1, v1); g.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); };
+  rect(-Wm / 2, -L / 2, Wm / 2, L / 2);
+  g.beginPath(); g.moveTo(...q(-Wm / 2, 0)); g.lineTo(...q(Wm / 2, 0)); g.stroke();
+  g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
+  for (const e of [-1, 1]) for (const [dd, hw] of [[16.5, 20.16], [5.5, 9.16]]) rect(-hw, e * L / 2, hw, e * (L / 2 - dd));
+}
+function vBase(g, c, P) {
   g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = css("--chalk"); g.lineWidth = 1.2;
-  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s);
-  g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
-  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
-  for (const sg of [-1, 1]) for (const [d, h] of [[16.5, 20.16], [5.5, 9.16]]) { const x0 = X(sg * L / 2), x1 = X(sg * (L / 2 - d)); g.strokeRect(Math.min(x0, x1), Y(h), Math.abs(x1 - x0), 2 * h * s); }
+  const L = D.length, Wm = D.width;
+  for (let i = 0; i < 12; i++) if (i % 2) { const [x0, y0] = P.q(-Wm / 2, L / 2 - i * L / 12); g.fillStyle = css("--turf2"); g.fillRect(x0, y0, Wm * P.s, L / 12 * P.s); }
+  vLines(g, c, P);
 }
 function profile(p) {
   const st = D.stats[p] || {}, t = teamOf(p), ph = (D.photos || {})[p];
@@ -441,23 +492,25 @@ function profile(p) {
   heat(p, tr); passes(p); highlights(p);
 }
 function heat(p, tr) {
-  const c = $("pHeat"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
-  // same look as the earlier heatmap page: blue -> cyan -> green -> yellow -> red, soft blur
-  const L = D.length, Wm = D.width, nx = Math.ceil(L), ny = Math.ceil(Wm), grid = new Float32Array(nx * ny), sig = 2.2;
-  for (const [, x, y] of tr) for (let gx = Math.max(0, Math.floor(x + L / 2 - 3 * sig)); gx < Math.min(nx, x + L / 2 + 3 * sig); gx++)
-    for (let gy = Math.max(0, Math.floor(y + Wm / 2 - 3 * sig)); gy < Math.min(ny, y + Wm / 2 + 3 * sig); gy++) {
-      const dx = gx + .5 - (x + L / 2), dy = gy + .5 - (y + Wm / 2); grid[gy * nx + gx] += Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig)); }
+  const c = $("pHeat"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
+  // blue -> cyan -> green -> yellow -> red, soft blur; grid in (across, along) so it matches the turned pitch
+  const L = D.length, Wm = D.width, nu = Math.ceil(Wm), nv = Math.ceil(L), grid = new Float32Array(nu * nv), sig = 2.2;
+  for (const [f, x, y] of tr) { const d = attackDir(t, f), u = -d * y + Wm / 2, v = d * x + L / 2;
+    for (let gu = Math.max(0, Math.floor(u - 3 * sig)); gu < Math.min(nu, u + 3 * sig); gu++)
+      for (let gv = Math.max(0, Math.floor(v - 3 * sig)); gv < Math.min(nv, v + 3 * sig); gv++) {
+        const du = gu + .5 - u, dv = gv + .5 - v; grid[gv * nu + gu] += Math.exp(-(du * du + dv * dv) / (2 * sig * sig)); } }
   let mx = 0; for (const v of grid) mx = Math.max(mx, v);
-  const off = document.createElement("canvas"); off.width = nx; off.height = ny;
-  const og = off.getContext("2d"), img = og.createImageData(nx, ny);
-  for (let gy = 0; gy < ny; gy++) for (let gx = 0; gx < nx; gx++) {
-    const [r, gg, b, al] = ramp(mx ? Math.pow(grid[gy * nx + gx] / mx, .75) : 0), k = ((ny - 1 - gy) * nx + gx) * 4;   // flip: +y is up
+  const off = document.createElement("canvas"); off.width = nu; off.height = nv;
+  const og = off.getContext("2d"), img = og.createImageData(nu, nv);
+  for (let gv = 0; gv < nv; gv++) for (let gu = 0; gu < nu; gu++) {
+    const [r, gg, b, al] = ramp(mx ? Math.pow(grid[gv * nu + gu] / mx, .75) : 0), k = ((nv - 1 - gv) * nu + gu) * 4;   // attacking end at the top
     img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = al * 255;
   }
   og.putImageData(img, 0, 0);
-  g.save(); g.beginPath(); g.rect(P.X(-L / 2), P.Y(Wm / 2), L * P.s, Wm * P.s); g.clip();
-  g.filter = `blur(${Math.round(c.width / 90)}px)`; g.drawImage(off, P.X(-L / 2), P.Y(Wm / 2), L * P.s, Wm * P.s); g.filter = "none"; g.restore();
-  pitchLinesOnly(g, P);
+  const [x0, y0] = P.q(-Wm / 2, L / 2);
+  g.save(); g.beginPath(); g.rect(x0, y0, Wm * P.s, L * P.s); g.clip();
+  g.filter = `blur(${Math.round(c.width / 60)}px)`; g.drawImage(off, x0, y0, Wm * P.s, L * P.s); g.filter = "none"; g.restore();
+  vLines(g, c, P, .3);
 }
 const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
@@ -499,30 +552,26 @@ function reelCheck() {
 }
 $("t").addEventListener("input", () => { reel = null; });
 
-function pitchLinesOnly(g, P) {   // redraw chalk over the heat so the pitch stays readable
-  const L = D.length, Wm = D.width, { X, Y, s } = P; g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1;
-  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s); g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
-  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
-}
 let passView = "all";
 document.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { passView = b.dataset.v; document.querySelectorAll("#pSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (selected) passes(selected); });
 function passes(p) {
-  const c = $("pPass"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
+  const c = $("pPass"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
   const gave = D.events.filter(e => e.from_xy && e.from_player === p), got = D.events.filter(e => e.from_xy && e.to_player === p);
   const draw1 = (e, col, other, atEnd) => {
-    const x0 = P.X(e.from_xy[0]), y0 = P.Y(e.from_xy[1]), x1 = P.X(e.to_xy[0]), y1 = P.Y(e.to_xy[1]);
-    arrow(g, x0, y0, x1, y1, col, 1, 4);
-    // the other player's ID at their end of the pass
-    const [lx, ly] = atEnd ? [x1, y1] : [x0, y0], t = shown(other);
-    g.font = "600 20px Geist, Inter, sans-serif"; const w = g.measureText(t).width + 14;
-    g.fillStyle = "rgba(11,12,14,.85)"; g.beginPath(); g.roundRect(lx - w / 2, ly - 38, w, 26, 6); g.fill();
-    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, lx, ly - 25);
+    const d = attackDir(t, e.frame), [x0, y0] = P.pt(e.from_xy[0], e.from_xy[1], d), [x1, y1] = P.pt(e.to_xy[0], e.to_xy[1], d);
+    arrow(g, x0, y0, x1, y1, col, 1, 5);
+    g.beginPath(); g.arc(atEnd ? x0 : x1, atEnd ? y0 : y1, 7, 0, 7); g.fillStyle = col; g.fill();   // this player's end
+    const [lx, ly] = atEnd ? [x1, y1] : [x0, y0], s = shown(other);   // the other player's ID at their end
+    g.font = "600 22px Geist, Inter, sans-serif"; const w = g.measureText(s).width + 16;
+    g.fillStyle = "rgba(5,5,6,.88)"; g.beginPath(); g.roundRect(lx - w / 2, ly - 44, w, 30, 8); g.fill();
+    g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, lx, ly - 29);
   };
   if (passView !== "got") for (const e of gave) draw1(e, css(e.type === "pass" ? "--a" : "--hot"), e.to_player, true);
   if (passView !== "gave") for (const e of got) draw1(e, e.type === "pass" ? "#5fb4ff" : "#7ee0a5", e.from_player, false);
   $("pPassNote").textContent = `${gave.length} given · ${got.length} received`;
   const n = (passView !== "got" ? gave.length : 0) + (passView !== "gave" ? got.length : 0);
-  if (!n) { g.fillStyle = css("--mute"); g.font = "500 26px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2); }
+  if (!n) { g.fillStyle = css("--mute"); g.font = "500 28px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2 + 60); }
 }
 
 // value at fractional frame f, linearly between the two neighbouring samples
@@ -532,9 +581,11 @@ function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), a = D.ball[D.bk[i]], b 
 
 function draw() {
   if (!D) return;
-  const c = $("pitch"), g = c.getContext("2d"), W = c.width, H = c.height, pad = 36;
+  // drawn as a landscape pitch, then turned 90 degrees so it stands upright with Team A attacking up
+  const c = $("pitch"), g = c.getContext("2d"), W = c.height, H = c.width, pad = 30, dA = attackDir("A", fNow);
   const L = D.length, Wm = D.width, s = Math.min((W - 2 * pad) / L, (H - 2 * pad) / Wm);
-  const X = x => W / 2 + x * s, Y = y => H / 2 - y * s;
+  const X = x => W / 2 + dA * x * s, Y = y => H / 2 - dA * y * s;
+  g.setTransform(0, -1, 1, 0, 0, c.height);
   g.fillStyle = css("--turf"); g.fillRect(0, 0, W, H);
   for (let i = 0; i < 12; i++) if (i % 2) { g.fillStyle = css("--turf2"); g.fillRect(X(-L / 2 + i * L / 12), Y(Wm / 2), L / 12 * s, Wm * s); }
   g.strokeStyle = css("--chalk"); g.lineWidth = 1.5;
@@ -561,20 +612,22 @@ function draw() {
   }
   // players, blended between samples
   const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
-  g.font = "700 17px Geist, Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "700 19px Geist, Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   for (const id in A) {
-    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), gk = id.startsWith("GK");
-    const col = t === "A" ? css("--a") : t === "B" ? css("--b") : "#4a4f57", r = 26;
+    if (teamOf(id) === "R") continue;   // referee is not shown on the map
+    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24;
     g.globalAlpha = a[3] ? .45 : 1;
-    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 2.5; g.stroke(); }
-    shirt(g, X(x), Y(y), r, gk ? "#1c1d20" : col, gk ? col : "rgba(0,0,0,.55)");
-    g.fillStyle = gk || t === "R" ? "#f1f2f4" : "#111"; g.fillText(id === "REF" ? "R" : id.replace("GK ", "G"), X(x), Y(y) + 4);
+    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4; g.stroke(); }
+    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2; g.strokeStyle = k.edge; g.stroke();
+    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4, 0, 7); g.lineWidth = 1.5; g.strokeStyle = k.ink; g.stroke(); }
+    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); g.rotate(Math.PI / 2); g.fillText(id.replace("GK ", "G"), 0, 1); g.restore();
     g.globalAlpha = 1;
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f), pulse = 24 + 4 * Math.sin(performance.now() / 260);
     g.beginPath(); g.arc(X(bx), Y(by), pulse, 0, 7); g.fillStyle = "rgba(255,255,255,.12)"; g.fill();
     g.beginPath(); g.arc(X(bx), Y(by), 12, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#050506"; g.stroke(); }
+  g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }
 function shirt(g, cx, cy, r, fill, edge) {   // a simple football shirt: body, sleeves, collar
@@ -621,10 +674,11 @@ function setCam(follow) {
   V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
 }
 $("pitch").addEventListener("click", ev => {
-  const c = $("pitch"), r = c.getBoundingClientRect(), mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
-  const W = c.width, H = c.height, pad = 36, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
+  const c = $("pitch"), r = c.getBoundingClientRect(); let mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
+  const W = c.height, H = c.width, pad = 30, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width), dA = attackDir("A", fNow);
+  [mx, my] = [c.height - my, mx];   // undo the 90 degree turn
   const [i] = lerpIdx(frames, fNow); let best = null, bd = 22;
-  for (const id in D.pos[i]) { const q = D.pos[i][id], d = Math.hypot(W / 2 + q[1] * s - mx, H / 2 - q[2] * s - my); if (d < bd) { bd = d; best = id; } }
+  for (const id in D.pos[i]) { const q = D.pos[i][id], d = Math.hypot(W / 2 + dA * q[1] * s - mx, H / 2 - dA * q[2] * s - my); if (d < bd) { bd = d; best = id; } }
   if (best && best !== "REF") select(best, true);
 });
 $("pitch").style.cursor = "pointer";
