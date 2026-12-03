@@ -7,3 +7,4 @@ next-env.d.ts
 __pycache__/
 *.egg-info/
 pitchcam/web/match/footage.mp4
+pitchcam/web/match/follow.mp4

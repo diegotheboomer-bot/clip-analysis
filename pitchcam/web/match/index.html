@@ -45,12 +45,18 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .legend { display: flex; gap: 12px; color: var(--mute); font-size: .7rem; margin-top: 8px; flex-wrap: wrap; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 
-.footage { padding: 8px; }
-.footage video { width: 100%; display: block; border-radius: calc(var(--r) - 8px); background: #000; aspect-ratio: 2048 / 552; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 920px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.footage, .pitchcard { padding: 8px; display: flex; align-items: center; }
+.footage video { width: 100%; display: block; border-radius: calc(var(--r) - 8px); background: #000; aspect-ratio: 16 / 9; object-fit: contain; }
+.pitchcard canvas { width: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 99px; padding: 2px; background: var(--glass); }
+.seg button { border: 0; box-shadow: none; background: transparent; padding: 5px 12px; }
+.seg button[aria-pressed="true"] { background: rgba(242,140,40,.2); color: #ffd6ad; }
 .label { position: absolute; top: 18px; left: 20px; font: 500 .68rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.85);
   padding: 5px 10px; border-radius: 99px; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); z-index: 1; }
 
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
 @media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
 .board { display: grid; gap: 12px; }
 canvas { width: 100%; height: auto; display: block; border-radius: calc(var(--r) - 8px); }
@@ -73,7 +79,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline
 .marks i { position: absolute; top: 0; width: 2px; height: 7px; border-radius: 1px; transform: translateX(-1px); }
 
 h2 { font: 500 .7rem var(--font); text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin: 4px 6px 10px; }
-.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 720px; overflow-y: auto; scrollbar-width: thin; }
 .events li button { width: 100%; text-align: left; display: grid; grid-template-columns: 3.5em 1fr; gap: 10px; align-items: baseline; background: transparent; border-color: transparent; box-shadow: none; border-radius: 12px; padding: 9px 10px; font-weight: 400; line-height: 1.35; }
 .events li button:hover { background: var(--faint); }
 .events li button.now { background: rgba(242,140,40,.10); border-color: rgba(242,140,40,.45); }
@@ -101,7 +107,7 @@ td.zero { color: rgba(255,255,255,.28); }
     <div class="brand">
       <img src="hauk-wordmark.svg" alt="Hauk">
       <span class="div" aria-hidden="true"></span>
-      <div><h1>Match Replay</h1><div class="sub">Test clip &middot; 29 s &middot; footage, 2D positions, possession and passes</div></div>
+      <div><h1>Match Replay</h1><div class="sub">Test clip &middot; 29 s &middot; follow cam, 2D positions, possession and passes</div></div>
     </div>
     <div class="poss glass" aria-label="Possession share">
       <div class="names"><span id="pa">Team A</span><span id="pb">Team B</span></div>
@@ -110,35 +116,41 @@ td.zero { color: rgba(255,255,255,.28); }
     </div>
   </header>
 
-  <section class="glass footage">
-    <span class="label">Camera &middot; player boxes</span>
-    <video id="vid" src="footage.mp4" muted playsinline preload="auto"></video>
+  <div class="stage">
+    <section class="glass footage">
+      <span class="label" id="camlabel">Follow cam</span>
+      <video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
+    </section>
+    <section class="glass pitchcard">
+      <span class="label">2D map</span>
+      <canvas id="pitch" width="1200" height="760" aria-label="2D pitch replay"></canvas>
+    </section>
+  </div>
+
+  <section class="glass board">
+    <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="t" min="0" value="0" step="1" aria-label="Time"></div>
+    <div class="ctrl">
+      <button id="play" aria-pressed="false">Play</button>
+      <span class="time" id="clock">0:00.0</span>
+      <span class="state" id="state">Loose / in flight</span>
+      <span class="spacer"></span>
+      <div class="seg" role="group" aria-label="Camera view"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div>
+      <button id="showPasses" aria-pressed="false">All passes</button>
+      <button id="showTrails" aria-pressed="true">Ball trail</button>
+      <button id="speed">1&times;</button>
+    </div>
   </section>
 
   <div class="main">
-    <section class="glass board">
-      <canvas id="pitch" width="1200" height="760" aria-label="2D pitch replay"></canvas>
-      <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="t" min="0" value="0" step="1" aria-label="Time"></div>
-      <div class="ctrl">
-        <button id="play" aria-pressed="false">Play</button>
-        <span class="time" id="clock">0:00.0</span>
-        <span class="state" id="state">Loose / in flight</span>
-        <span class="spacer"></span>
-        <button id="showPasses" aria-pressed="false">All passes</button>
-        <button id="showTrails" aria-pressed="true">Ball trail</button>
-        <button id="speed">1&times;</button>
-      </div>
+    <section class="glass">
+      <h2>Players</h2>
+      <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
     </section>
     <aside class="glass">
       <h2>Events</h2>
       <ul class="events" id="events"><li class="loading">Loading match&hellip;</li></ul>
     </aside>
   </div>
-
-  <section class="glass">
-    <h2>Players</h2>
-    <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
-  </section>
   <p class="note" id="note"></p>
 </div>
 
@@ -256,6 +268,13 @@ function arrow(g, x0, y0, x1, y1, col) {
 }
 
 const V = $("vid");
+function setCam(follow) {
+  const t = V.currentTime, wasPlaying = !V.paused;
+  V.src = follow ? "follow.mp4" : "footage.mp4"; $("camlabel").textContent = follow ? "Follow cam" : "Wide panorama";
+  $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
+  V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (wasPlaying) V.play().catch(() => {}); }, { once: true });
+}
+$("camFollow").onclick = () => setCam(true); $("camWide").onclick = () => setCam(false);
 function frameIndexAt(f) { let i = frames.findIndex(k => k >= f); return i < 0 ? frames.length - 1 : i; }
 function syncFromVideo() { const f = Math.round(V.currentTime * D.fps); const i = frameIndexAt(f); if (i !== cur) { cur = i; draw(); } }
 function seek(f) { cur = frameIndexAt(f); V.currentTime = frames[cur] / D.fps; draw(); }

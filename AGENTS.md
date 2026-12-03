@@ -185,6 +185,7 @@ python3 pitchcam/pitchmap.py render pano5.mp4 pitchcam/testdata/pano5_points.jso
 python3 pitchcam/pitchmap.py track pano5.mp4 pitchcam/testdata/pano5_points.json pitchcam/testdata/pano5_kits_v2.json   # positions only, ~10 s
 python3 pitchcam/pitchmap.py score pano5.mp4 pitchcam/testdata/pano5_points.json pitchcam/testdata/pano5_answer_key.json
 python3 pitchcam/events.py pano5.mp4 pitchcam/testdata/pano5_points.json dets.json   # possession/passes/shots (test version, unverified)
+python3 pitchcam/followcam.py pano5.boxes.mp4 --ball-dets dets.json --tracks pano5.tracks.jsonl -o follow.mp4   # Veo-style digital pan/zoom following the ball
 python3 pitchcam/bench.py LABEL --video pano5.mp4 --ball-dets dets.json   # players + ball, logged to testdata/bench_history.jsonl
 
 # Case: export printable parts (OpenSCAD 2021+, headless needs xvfb-run)
