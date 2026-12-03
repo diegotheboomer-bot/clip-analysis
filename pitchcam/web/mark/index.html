@@ -84,12 +84,12 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
   <div class="steps">
     <div class="step"><b>1</b><span>Play at 0.5×. Pause when a player kicks or loses the ball.</span></div>
     <div class="step"><b>2</b><span>Pick the team that kicked it (<kbd>A</kbd> / <kbd>B</kbd>), then press what happened.</span></div>
-    <div class="step"><b>3</b><span>Player IDs are optional: the boxes in the video show them. Saves by itself.</span></div>
+    <div class="step"><b>3</b><span>Player shirt numbers are optional: leave them empty if you can't read them. Saves by itself.</span></div>
   </div>
 
   <div class="main">
     <section class="panel">
-      <video id="v" src="follow.mp4" playsinline preload="auto" muted></video>
+      <video id="v" src="zoom.mp4" playsinline preload="auto" muted></video>
       <div class="bar">
         <div class="track" id="track"><div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="head" id="head"></div></div>
         <div class="ctrl">
@@ -101,7 +101,7 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
           <span class="clock" id="clock">0:00.0</span>
           <span class="grow"></span>
           <div class="seg" id="speed"><button data-s=".25" aria-pressed="false">0.25×</button><button data-s=".5" aria-pressed="true">0.5×</button><button data-s="1" aria-pressed="false">1×</button></div>
-          <div class="seg" id="cam"><button data-c="follow.mp4" aria-pressed="true">Follow</button><button data-c="footage.mp4" aria-pressed="false">Wide</button></div>
+          <div class="seg" id="cam"><button data-c="zoom.mp4" aria-pressed="true">Zoom</button><button data-c="wide.mp4" aria-pressed="false">Wide</button></div>
         </div>
         <p class="hint"><kbd>space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 1 s · <kbd>,</kbd><kbd>.</kbd> 1 frame · <kbd>Z</kbd> undo</p>
       </div>
@@ -122,8 +122,8 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
           <button class="act" data-k="shot"><i style="background:var(--shot)"></i><span>Shot<small>at goal</small></span><kbd>S</kbd></button>
         </div>
         <div class="ids">
-          <label>From player (optional)<input id="from" maxlength="5" placeholder="e.g. A6"></label>
-          <label>To player (optional)<input id="to" maxlength="5" placeholder="e.g. A3"></label>
+          <label>From (shirt no., optional)<input id="from" maxlength="5" placeholder="e.g. 7"></label>
+          <label>To (shirt no., optional)<input id="to" maxlength="5" placeholder="e.g. 10"></label>
         </div>
       </section>
       <section class="panel sec">

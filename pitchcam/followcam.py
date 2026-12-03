@@ -79,6 +79,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("--ball-dets", required=True); ap.add_argument("--tracks", required=True)
     ap.add_argument("-o", required=True)
+    ap.add_argument("--zoom", type=float, default=1.0, help="1 = normal; 2 = twice as close (crop half as wide), e.g. for marking events")
     a = ap.parse_args()
     cap = cv2.VideoCapture(a.video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
@@ -89,6 +90,7 @@ def main():
     ball = balltrack.track(dets, players=balltrack.load_players(a.tracks))
     people = load_tracks(a.tracks)
     cx, cy, cw = camera_path(n, fps, pw, ph, ball, people)
+    cw = cw / a.zoom
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p",
                             "-movflags", "+faststart", a.o], stdin=subprocess.PIPE)
