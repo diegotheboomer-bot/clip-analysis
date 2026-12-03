@@ -38,6 +38,8 @@ CONTEST_S = 1.5         # s: control flipping between teams faster than this = c
 NO_TOUCH_S = 0.7        # s: a spell this short by one player between two others is checked for a real touch
 NO_TOUCH_DEV = 1.0      # m: ...and dropped if the ball kept going straight past them (within this of the straight line)
 PASS_MIN_M = 3.0        # m: the ball must travel this far between two different players (a dribble never changes player)
+SHIELD_S = 0.5          # s: an opponent this long at the ball while the holder keeps it = shielding
+HOLD_GAP_S = 0.7       # s: someone had the ball if their control ended this recently before a challenge
 MERGE_S = 0.5           # s: contested spells closer than this are one scramble
 PASS_MAX_S = 5.0        # s: longer gaps with nobody on the ball are not one pass
 GOAL_W = 7.32           # m: goal width (Laws of the Game)
@@ -222,6 +224,46 @@ def team_possession(ball, runs):
     return out
 
 
+def challenge_kind(start, end, runs, feet, team_of):
+    """What sort of challenge a contested spell is (the owner's three kinds):
+    - shielding: a team had the ball just before, kept it after, and no opponent foot was seen on the ball;
+    - tackle: someone had the ball and an opponent got a foot to it, or the ball changed team (won=True);
+    - loose: nobody had the ball just before (in flight / bouncing) and both teams went for it."""
+    before = [r for r in runs if r[2] in ("A", "B") and r[1] <= start and (start - r[1]) / FPS <= HOLD_GAP_S]
+    after = [r for r in runs if r[2] in ("A", "B") and r[0] >= end]
+    if not before:
+        return dict(kind="loose", team=None)
+    team, holder = before[-1][2], before[-1][3]
+    nxt = after[0][2] if after else None
+    opp_foot = any(team_of.get(p) not in (None, team) for f, p in feet.items() if start - 3 <= f <= end + 3)
+    if nxt == team and not opp_foot:
+        return dict(kind="shielding", team=team, player=holder)
+    return dict(kind="tackle", team=team, player=holder, won=bool(nxt and nxt != team))
+
+
+def shielding(state, runs, ball, players, ev):
+    """The holder keeps the ball while an opponent stays within CONTEST_R of it for SHIELD_S or more."""
+    out, cur = [], None
+    taken = [(e["start"], e["end"]) for e in ev if e["type"] == "contested"]
+    for f in sorted(state):
+        s, pid, _ = state[f]
+        opp = None
+        if s in ("A", "B") and pid:
+            ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
+            bx, by = ball[f][:2]
+            opp = min((math.hypot(x - bx, y - by) for q, r, t, x, y in ps if t != s), default=99)
+        if opp is not None and opp <= CONTEST_R:
+            if cur and cur["player"] == pid and f - cur["end"] <= 6:
+                cur["end"] = f
+            else:
+                cur = dict(type="contested", kind="shielding", start=f, end=f, team=s, player=pid)
+                out.append(cur)
+        else:
+            cur = None
+    return [e for e in out if (e["end"] - e["start"]) / FPS >= SHIELD_S
+            and not any(a <= e["end"] and e["start"] <= b for a, b in taken)]
+
+
 def velocity(ball, f0, f1):
     a, b = ball[f0], ball[f1]
     dt = (f1 - f0) / FPS
@@ -301,6 +343,12 @@ def events(ball, players, L, W, feet=None):
         else:
             merged.append(e)
     ev = merged
+    team_of = {pid: t for ps in players.values() for pid, role, t, x, y in ps}
+    for e in ev:
+        if e["type"] == "contested":
+            e.update(challenge_kind(e["start"], e["end"], runs, feet or {}, team_of))
+    ev += shielding(state, runs, ball, players, ev)
+    ev.sort(key=lambda e: e.get("frame", e.get("start")))
     share = {}
     for s in team_possession(ball, runs).values():
         share[s] = share.get(s, 0) + 1

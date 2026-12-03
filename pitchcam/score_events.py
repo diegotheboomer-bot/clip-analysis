@@ -32,10 +32,15 @@ def main():
         for i, m in enumerate(want):
             if i not in used:
                 print(f"         missed {kind} at {m['t']:.1f} s, team {m['team']} {m.get('from', '')}")
-    duels = [m for m in marks if m["kind"] == "duel"]
-    spells = [(e["start"] / FPS, e["end"] / FPS) for e in det if e["type"] == "contested"]
-    found = sum(1 for m in duels if any(a - MATCH_S <= m["t"] <= b + MATCH_S for a, b in spells))
-    print(f"duel   marked {len(duels):3d}  inside a detected duel {found:3d}  (detected spells {len(spells)})")
+    # challenges: shielding / tackle / loose-ball duel ("duel"). Marks made before the three kinds existed
+    # ("duel" with old=True in the key) match any kind.
+    spells = [(e["start"] / FPS, e["end"] / FPS, {"shielding": "shield", "tackle": "tackle", "loose": "duel"}.get(e.get("kind"), "duel"))
+              for e in det if e["type"] == "contested"]
+    for kind in ("shield", "tackle", "duel"):
+        ms = [m for m in marks if m["kind"] == kind]
+        hit = sum(1 for m in ms if any(a - MATCH_S <= m["t"] <= b + MATCH_S and (k == kind or m.get("old")) for a, b, k in spells))
+        anyk = sum(1 for m in ms if any(a - MATCH_S <= m["t"] <= b + MATCH_S for a, b, k in spells))
+        print(f"{kind:6s} marked {len(ms):3d}  found as this kind {hit:3d}  found as any challenge {anyk:3d}  detected {sum(k == kind for *_, k in spells)}")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root { --bg: #0b0c0e; --s1: #121316; --s2: #191b1f; --s3: #22252a; --rule: #24272c; --rule2: #33373d; --ink: #eceef1; --ink2: #b4b9c1; --mute: #7d838c;
-  --a: #f28c28; --b: #c8cdd5; --pass: #3ecf8e; --lost: #f0564b; --duel: #c8cdd5; --shot: #5fb4ff; color-scheme: dark; }
+  --a: #f28c28; --b: #c8cdd5; --pass: #3ecf8e; --lost: #f0564b; --duel: #c8cdd5; --shot: #5fb4ff; --shield: #f2c94c; --tackle: #c58cff; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Geist, system-ui, sans-serif; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 14px; }
@@ -83,7 +83,7 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
 
   <div class="steps">
     <div class="step"><b>1</b><span>Play at 0.5×. Pause when a player kicks or loses the ball.</span></div>
-    <div class="step"><b>2</b><span>Pick the team that kicked it (<kbd>A</kbd> / <kbd>B</kbd>), then press what happened.</span></div>
+    <div class="step"><b>2</b><span>Pick the team that kicked it or had the ball (<kbd>A</kbd> / <kbd>B</kbd>), then press what happened.</span></div>
     <div class="step"><b>3</b><span>Player shirt numbers are optional: leave them empty if you can't read them. Saves by itself.</span></div>
   </div>
 
@@ -109,7 +109,7 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
 
     <div class="side">
       <section class="panel sec">
-        <h2>Who kicked it</h2>
+        <h2>Which team (kicked it, or had it)</h2>
         <div class="teams">
           <button class="team" data-t="A" aria-pressed="true"><i style="background:var(--a)"></i>Team A <kbd>A</kbd></button>
           <button class="team" data-t="B" aria-pressed="false"><i style="background:var(--b)"></i>Team B <kbd>B</kbd></button>
@@ -118,7 +118,9 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
         <div class="acts">
           <button class="act" data-k="pass"><i style="background:var(--pass)"></i><span>Pass<small>reached a teammate</small></span><kbd>P</kbd></button>
           <button class="act" data-k="lost"><i style="background:var(--lost)"></i><span>Lost it<small>opponent got the ball</small></span><kbd>L</kbd></button>
-          <button class="act" data-k="duel"><i style="background:var(--duel)"></i><span>Duel<small>ball fought over</small></span><kbd>D</kbd></button>
+          <button class="act" data-k="shield"><i style="background:var(--shield)"></i><span>Shielding<small>kept it while challenged</small></span><kbd>H</kbd></button>
+          <button class="act" data-k="tackle"><i style="background:var(--tackle)"></i><span>Tackle<small>leg in on the holder</small></span><kbd>T</kbd></button>
+          <button class="act" data-k="duel"><i style="background:var(--duel)"></i><span>Loose-ball duel<small>nobody had it, both fight</small></span><kbd>D</kbd></button>
           <button class="act" data-k="shot"><i style="background:var(--shot)"></i><span>Shot<small>at goal</small></span><kbd>S</kbd></button>
         </div>
         <div class="ids">
@@ -138,7 +140,7 @@ kbd { font: 500 11px "Geist Mono", monospace; color: var(--mute); border: 1px so
 </div>
 <script>
 const $ = id => document.getElementById(id), V = $("v"), FPS = 30;
-const KIND = { pass: ["Pass", "--pass"], lost: ["Lost it", "--lost"], duel: ["Duel", "--duel"], shot: ["Shot", "--shot"] };
+const KIND = { pass: ["Pass", "--pass"], lost: ["Lost it", "--lost"], shield: ["Shielding", "--shield"], tackle: ["Tackle", "--tackle"], duel: ["Loose-ball duel", "--duel"], shot: ["Shot", "--shot"] };
 let marks = [], team = "A", ref = null, saveT = null, undo = [];
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -171,7 +173,7 @@ function persist() {
 // ---------- marking ----------
 function add(kind) {
   const t = Math.round(V.currentTime * FPS) / FPS;
-  const m = { t: +t.toFixed(3), frame: Math.round(t * FPS), kind, team, from: $("from").value.trim().toUpperCase(), to: kind === "duel" || kind === "shot" ? "" : $("to").value.trim().toUpperCase() };
+  const m = { t: +t.toFixed(3), frame: Math.round(t * FPS), kind, team, from: $("from").value.trim().toUpperCase(), to: kind !== "pass" && kind !== "lost" ? "" : $("to").value.trim().toUpperCase() };
   marks.push(m); undo.push(m);
   marks.sort((a, b) => a.t - b.t); $("from").value = $("to").value = "";
   const b = document.querySelector(`.act[data-k="${kind}"]`); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
@@ -182,7 +184,7 @@ function render() {
   $("list").innerHTML = marks.length ? marks.map((m, i) => {
     const [n, c] = KIND[m.kind], who = [m.from, m.to].filter(Boolean).join(" → ");
     return `<div class="row" data-i="${i}"><span class="t">${fmt(m.t)}</span><span class="w"><i style="background:var(${c})"></i>${n}<span>Team ${esc(m.team)}${who ? " · " + esc(who) : ""}</span></span><button class="del" data-del="${i}" aria-label="Delete mark">×</button></div>`;
-  }).join("") : '<div class="empty">No marks yet. Pause on a kick, then press P, L, D or S.</div>';
+  }).join("") : '<div class="empty">No marks yet. Pause on a kick or challenge, then press a key.</div>';
   const dur = V.duration || 29;
   $("ticks").innerHTML = marks.map(m => `<div class="tick" style="left:${100 * m.t / dur}%;background:var(${KIND[m.kind][1]})"></div>`).join("");
 }
@@ -218,7 +220,7 @@ document.querySelectorAll("#cam button").forEach(b => b.onclick = () => { const 
   document.querySelectorAll("#cam button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") { if (e.key === "Enter" || e.key === "Escape") e.target.blur(); return; }
-  const k = e.key.toLowerCase(), map = { p: "pass", l: "lost", d: "duel", s: "shot" };
+  const k = e.key.toLowerCase(), map = { p: "pass", l: "lost", d: "duel", s: "shot", h: "shield", t: "tackle" };
   if (k === " ") { e.preventDefault(); toggle(); }
   else if (k === "arrowleft") step(-1); else if (k === "arrowright") step(1);
   else if (k === ",") step(-1 / FPS); else if (k === ".") step(1 / FPS);

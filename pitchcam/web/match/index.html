@@ -251,6 +251,7 @@ const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const V = $("vid");
 let D, frames = [], fNow = 0, showPasses = false, showTrail = true, selected = null, speed = 1;
+const KINDNAME = { shielding: "Shielding", tackle: "Tackle", loose: "Loose ball" };
 const TYPE = { pass: ["Pass", "--a"], intercepted: ["Interception", "--hot"], contested: ["Duel", "--b"], shot: ["Shot", "--a"] };
 const PLAY = '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>', PAUSE = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>';
 
@@ -313,13 +314,18 @@ function kpis() {
 function evText(e) {
   if (e.type === "pass") return `<b>${e.from_player}</b> to <b>${e.to_player}</b> · ${e.metres} m`;
   if (e.type === "intercepted") return `<b>${e.to_player}</b> wins it from <b>${e.from_player}</b>`;
-  if (e.type === "contested") return `Ball contested for ${((e.end - e.start) / D.fps).toFixed(1)} s`;
+  if (e.type === "contested") {
+    const s = ((e.end - e.start) / D.fps).toFixed(1), who = e.player ? `<b>${shown(e.player)}</b>` : "";
+    if (e.kind === "shielding") return `${who} keeps the ball under a challenge · ${s} s`;
+    if (e.kind === "tackle") return e.won ? `${who} tackled, ball won by Team ${e.team === "A" ? "B" : "A"}` : `Tackle on ${who}, Team ${e.team} keeps it`;
+    return `Loose ball fought over · ${s} s`;
+  }
   if (e.type === "shot") return `<b>${e.player}</b> · ${e.speed} m/s · ${e.outcome}`;
   return e.type;
 }
 function events() {
   $("evCount").textContent = `${D.events.length} detected`;
-  $("events").innerHTML = D.events.map((e, i) => { const [n, c] = TYPE[e.type] || [e.type, "--mute"];
+  $("events").innerHTML = D.events.map((e, i) => { let [n, c] = TYPE[e.type] || [e.type, "--mute"]; if (e.kind) n = KINDNAME[e.kind] || n;
     return `<li><button data-i="${i}"><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("");
   $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) seek(Math.max(0, evFrame(D.events[+b.dataset.i]) - 15)); };
 }

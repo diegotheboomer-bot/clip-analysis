@@ -28,7 +28,8 @@
    "frame": 372,
    "kind": "duel",
    "t": 12.4,
-   "team": "A"
+   "team": "A",
+   "old": true
   },
   {
    "frame": 412,
@@ -70,7 +71,9 @@
    "frame": 811,
    "kind": "duel",
    "t": 27.033,
-   "team": "A"
+   "team": "A",
+   "old": true
   }
- ]
+ ],
+ "note": "Owner's marks 3 Dec. The two 'duel' marks (old=True) were made before shielding/tackle/loose-ball duel were separate, so they match any challenge kind."
 }
