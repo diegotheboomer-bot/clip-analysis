@@ -1,0 +1,203 @@
+"""Possession, passes and shots from the ball track and the player positions (test version).
+
+    python3 pitchcam/events.py pano5.mp4 pitchcam/testdata/pano5_points.json dets.json
+
+Needs the outputs of `pitchmap.py track` (pano.positions.csv, pano.tracks.jsonl) and the ball detector's
+candidates (dets.json). Writes pano.events.json and prints the events.
+
+How it decides:
+- Possession: the ball is with a player when it is within POSS_R of them. Players of both teams that close, or
+  control flipping between the teams within CONTEST_S, is "contested" (a duel, a scramble, the ball bouncing about).
+- Pass: the ball leaves one player and reaches another. Same team = pass, other team = intercepted. Very short
+  touches (under PASS_MIN_M) are dribbling, not passes.
+- Shot: after a kick, the ball heads for a goal: its straight-line path crosses the goal line within SHOT_POST_MARGIN
+  of the goal, fast enough, from close enough. Outcome: goal (crosses between the posts), keeper (the keeper gets it),
+  blocked (an outfield player gets it), off target / unknown.
+
+Known limits: the ball position on the pitch is only right when the ball is on the ground (a ball in the air
+projects too far away); the ball track has gaps; the keeper's role comes from the player pipeline.
+"""
+import csv
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+import balltrack
+import pitchmap
+
+FPS = 30.0
+POSS_R = 1.6            # m: ball this close to a player's feet = that player has it (ball + feet + tracking error)
+CONTEST_R = 2.0         # m: players of both teams this close to the ball = a duel
+MIN_CONTROL = 2         # ball frames (sampled every 3 video frames, so ~0.2 s) to count as a touch
+CONTEST_S = 1.5         # s: control flipping between teams faster than this = contested, not two possessions
+PASS_MIN_M = 5.0        # m: shorter moves between players are dribbles/duels, not passes
+PASS_MAX_S = 5.0        # s: longer gaps with nobody on the ball are not one pass
+GOAL_W = 7.32           # m: goal width (Laws of the Game)
+SHOT_POST_MARGIN = 3.0  # m: a shot that misses the post by up to this much still counts as a shot (off target)
+SHOT_MIN_SPEED = 9.0    # m/s: slower balls towards goal are passes or dribbles
+SHOT_MAX_DIST = 35.0    # m: from further away it is a clearance or long ball, not a shot
+AIR_SPEED = 40.0        # m/s: faster "movement" on the pitch means the ball is in the air (projection is wrong)
+
+
+def load_players(csv_file):
+    """{frame: [(id, role, x, y)]} from pano.positions.csv; referee left out (touches by the referee are not possession)."""
+    out = {}
+    for r in csv.DictReader(open(csv_file)):
+        if r["role"] == "Referee":
+            continue
+        team = "A" if r["role"].endswith("A") else "B"
+        out.setdefault(int(r["frame"]), []).append((r["track_id"], r["role"], team, float(r["x_m"]), float(r["y_m"])))
+    return out
+
+
+def ball_on_pitch(video, points_file, dets_file):
+    """Ball track ({frame: (x_m, y_m, estimated)}) on the pitch, plus pitch length and width."""
+    base = Path(video).with_suffix("")
+    geo = pitchmap.Geometry(f"{base}.geometry.npz")
+    pts = {k: v for k, v in json.loads(Path(points_file).read_text())["points"].items() if v}
+    import cv2
+    Hs, L, W = pitchmap.calibrate(pts, geo, cv2.imread(f"{base}.background.jpg"))
+    dets = json.loads(Path(dets_file).read_text())
+    tr = balltrack.track(dets, players=balltrack.load_players(f"{base}.tracks.jsonl"))
+    out = {}
+    for f, (x, y, conf, est) in sorted(tr.items()):
+        seen = geo.to_camera([(x, y)])[0]
+        if not seen:
+            continue
+        q = [Hs[c] @ np.r_[px, 1] for c, px in seen]
+        xy = np.mean([v[:2] / v[2] for v in q], axis=0)
+        out[f] = (float(xy[0]), float(xy[1]), bool(est))
+    return out, L, W
+
+
+def possession(ball, players):
+    """Per ball frame: ('A' | 'B' | 'contested' | 'loose', player id or None, distance)."""
+    state = {}
+    for f, (bx, by, _) in ball.items():
+        ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
+        near = sorted((math.hypot(x - bx, y - by), pid, role, team) for pid, role, team, x, y in ps)
+        if not near or near[0][0] > POSS_R:
+            state[f] = ("loose", None, near[0][0] if near else None)
+            continue
+        d, pid, role, team = near[0]
+        both = {t for dd, _, _, t in near if dd <= CONTEST_R}
+        state[f] = ("contested" if len(both) == 2 else team, pid, d)
+    return state
+
+
+def touches(state):
+    """Runs of control: [(first frame, last frame, team or 'contested', player)]."""
+    runs, cur = [], None
+    for f in sorted(state):
+        s, pid, _ = state[f]
+        if s == "loose":
+            cur = None
+            continue
+        key = (s, pid)
+        if cur and cur[3] == key and f - cur[1] <= 6:
+            cur[1] = f
+        else:
+            cur = [f, f, s, key]
+            runs.append(cur)
+    out = []
+    for a, b, s, (_, pid) in runs:
+        n = sum(1 for f in state if a <= f <= b)
+        if n >= MIN_CONTROL or s == "contested":
+            out.append((a, b, s, pid))
+    return out
+
+
+def velocity(ball, f0, f1):
+    a, b = ball[f0], ball[f1]
+    dt = (f1 - f0) / FPS
+    return ((b[0] - a[0]) / dt, (b[1] - a[1]) / dt) if dt > 0 else (0.0, 0.0)
+
+
+def shot_check(ball, f_kick, L, W):
+    """Is the ball heading for a goal after the kick at f_kick? Uses the first ~0.5 s of flight."""
+    later = [f for f in sorted(ball) if f_kick < f <= f_kick + 15 and not ball[f][2]]
+    if len(later) < 2:
+        return None
+    vx, vy = velocity(ball, f_kick, later[-1])
+    speed = math.hypot(vx, vy)
+    if speed < SHOT_MIN_SPEED or speed > AIR_SPEED:
+        return None
+    x, y = ball[f_kick][:2]
+    gx = L / 2 if vx > 0 else -L / 2
+    if abs(vx) < 1e-6 or abs(gx - x) > SHOT_MAX_DIST:
+        return None
+    t = (gx - x) / vx
+    y_at = y + vy * t
+    if abs(y_at) > GOAL_W / 2 + SHOT_POST_MARGIN:
+        return None
+    return dict(goal="right" if gx > 0 else "left", speed=round(speed, 1), dist=round(abs(gx - x), 1),
+                on_target=abs(y_at) <= GOAL_W / 2, aim_y=round(y_at, 1))
+
+
+def events(ball, players, L, W):
+    state = possession(ball, players)
+    runs = touches(state)
+    ev = []
+    # contested spells: consecutive runs flipping team within CONTEST_S, or a run of contested frames
+    for a, b, s, pid in runs:
+        if s == "contested":
+            ev.append(dict(type="contested", start=a, end=b))
+    for (a0, b0, s0, p0), (a1, b1, s1, p1) in zip(runs, runs[1:]):
+        if "contested" in (s0, s1) or p0 == p1:
+            continue
+        gap = (a1 - b0) / FPS
+        if gap > PASS_MAX_S:
+            continue
+        d = math.hypot(ball[a1][0] - ball[b0][0], ball[a1][1] - ball[b0][1])
+        shot = shot_check(ball, b0, L, W)
+        if shot:
+            keeper = s1 != s0 and any(r[0] == p1 and r[1].startswith("Keeper") for r in players.get(a1, []))
+            shot["outcome"] = "keeper" if keeper else ("blocked" if s1 != s0 else "teammate")
+            ev.append(dict(type="shot", frame=b0, team=s0, player=p0, **shot))
+            continue
+        if d < PASS_MIN_M:
+            if s0 != s1 and gap < CONTEST_S:
+                ev.append(dict(type="contested", start=b0, end=a1))
+            continue
+        ev.append(dict(type="pass" if s0 == s1 else "intercepted", frame=b0, team=s0, from_player=p0, to_player=p1,
+                       arrive=a1, metres=round(d, 1)))
+    # a shot that nobody touches afterwards (goal, wide, or the track lost it)
+    for a, b, s, pid in runs[-1:]:
+        shot = shot_check(ball, b, L, W)
+        if shot:
+            ev.append(dict(type="shot", frame=b, team=s, player=pid, outcome="unknown", **shot))
+    ev.sort(key=lambda e: e.get("frame", e.get("start")))
+    # one scramble = one contested spell: join spells less than CONTEST_S apart
+    merged = []
+    for e in ev:
+        if e["type"] == "contested" and merged and merged[-1]["type"] == "contested" and (e["start"] - merged[-1]["end"]) / FPS < CONTEST_S:
+            merged[-1]["end"] = max(merged[-1]["end"], e["end"])
+        else:
+            merged.append(e)
+    ev = merged
+    share = {}
+    for f, (s, _, _) in state.items():
+        share[s] = share.get(s, 0) + 1
+    return ev, share
+
+
+def main():
+    video, points_file, dets_file = sys.argv[1:4]
+    base = Path(video).with_suffix("")
+    ball, L, W = ball_on_pitch(video, points_file, dets_file)
+    players = load_players(f"{base}.positions.csv")
+    ev, share = events(ball, players, L, W)
+    tot = sum(share.values())
+    print("Ball frames: " + ", ".join(f"{k} {100 * v / tot:.0f}%" for k, v in sorted(share.items())))
+    for e in ev:
+        t = e.get("frame", e.get("start")) / FPS
+        print(f"{int(t // 60):02d}:{t % 60:04.1f}  " + "  ".join(f"{k}={v}" for k, v in e.items() if k not in ("frame",)))
+    Path(f"{base}.events.json").write_text(json.dumps(dict(possession=share, events=ev,
+        state={f: s for f, (s, _, _) in possession(ball, players).items()}), indent=1))
+
+
+if __name__ == "__main__":
+    main()
