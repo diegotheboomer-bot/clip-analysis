@@ -6,7 +6,7 @@
 <style>
 /* Layout: product-style analysis view. Header + headline numbers, then footage and 2D map side by side on one shared
    timeline, then players and events. Solid surfaces, one accent (Hauk orange) used only for state and the primary action. */
-:root {
+:root { --recv: #5fb4ff; --won: #7ee0a5;
   color-scheme: dark;
   --bg: #0b0c0e; --s1: #131417; --s2: #1a1c20; --s3: #23262b;
   --ink: #eef0f2; --ink2: #b5bac2; --mute: #7d838c; --rule: rgba(255,255,255,.07); --rule2: rgba(255,255,255,.12);
@@ -227,9 +227,9 @@ td.z { color: #4a4f57; }
       <div class="keyrow"><span>less <b class="ramp"></b> more time</span></div>
     </div>
     <div class="pcol">
-      <div class="ctitle">Passes and shots<span id="pPassNote"></span></div>
+      <div class="ctitle">Passes<div class="seg" role="group" aria-label="Which passes" id="pSeg"><button data-v="all" aria-pressed="true">All</button><button data-v="gave" aria-pressed="false">Given</button><button data-v="got" aria-pressed="false">Received</button></div></div>
       <canvas class="mini" id="pPass" width="800" height="525" aria-label="Pass map"></canvas>
-      <div class="keyrow"><span><i style="background:var(--a)"></i>completed</span><span><i style="background:var(--hot)"></i>lost</span><span><i style="background:var(--b)"></i>received</span><span><i style="background:#7ee0a5"></i>shot</span></div>
+      <div class="keyrow"><span><i style="background:var(--a)"></i>given, completed</span><span><i style="background:var(--hot)"></i>given, lost</span><span><i style="background:#5fb4ff"></i>received</span><span><i style="background:#7ee0a5"></i>won from opponent</span><span id="pPassNote"></span></div>
     </div>
     <div class="hl">
       <div class="hlhead">Highlights<span id="hlNote"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button></div>
@@ -406,7 +406,7 @@ function moments(p) {
   for (const [a, b] of (D.touches || {})[p] || []) out.push({ a, b, k: "Touch", c: "--ink2" });
   for (const e of D.events) {
     if (e.from_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `Pass to ${shown(e.to_player)}` : "Lost the ball", c: e.type === "pass" ? "--a" : "--hot" });
-    else if (e.to_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `From ${shown(e.from_player)}` : "Won the ball", c: e.type === "pass" ? "--b" : "--a" });
+    else if (e.to_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `From ${shown(e.from_player)}` : "Won the ball", c: e.type === "pass" ? "--recv" : "--won" });
     else if (e.type === "shot" && e.player === p) out.push({ a: e.frame, b: e.frame + 30, k: "Shot", c: "--a" });
   }
   // a touch that is just the start or end of a listed pass adds nothing: keep the pass
@@ -439,18 +439,25 @@ function pitchLinesOnly(g, P) {   // redraw chalk over the heat so the pitch sta
   g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s); g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
   g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
 }
+let passView = "all";
+document.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { passView = b.dataset.v; document.querySelectorAll("#pSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (selected) passes(selected); });
 function passes(p) {
   const c = $("pPass"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
-  const mine = D.events.filter(e => e.from_xy && (e.from_player === p || e.to_player === p));
-  let made = 0, recv = 0;
-  for (const e of mine) {
-    if (e.from_player === p) { made++; arrow(g, P.X(e.from_xy[0]), P.Y(e.from_xy[1]), P.X(e.to_xy[0]), P.Y(e.to_xy[1]), css(e.type === "pass" ? "--a" : "--hot"), 1); }
-    else { recv++; arrow(g, P.X(e.from_xy[0]), P.Y(e.from_xy[1]), P.X(e.to_xy[0]), P.Y(e.to_xy[1]), css("--b"), .8); }
-  }
-  const shots = D.events.filter(e => e.type === "shot" && e.player === p);
-  for (const e of shots) { /* shot start point; outcome in the events list */ }
-  $("pPassNote").textContent = `${made} played · ${recv} received${shots.length ? ` · ${shots.length} shots` : ""}`;
-  if (!mine.length) { g.fillStyle = css("--mute"); g.font = "500 26px Geist, Inter, sans-serif"; g.textAlign = "center"; g.fillText("No passes in this clip", c.width / 2, c.height / 2); }
+  const gave = D.events.filter(e => e.from_xy && e.from_player === p), got = D.events.filter(e => e.from_xy && e.to_player === p);
+  const draw1 = (e, col, other, atEnd) => {
+    const x0 = P.X(e.from_xy[0]), y0 = P.Y(e.from_xy[1]), x1 = P.X(e.to_xy[0]), y1 = P.Y(e.to_xy[1]);
+    arrow(g, x0, y0, x1, y1, col, 1, 4);
+    // the other player's ID at their end of the pass
+    const [lx, ly] = atEnd ? [x1, y1] : [x0, y0], t = shown(other);
+    g.font = "600 20px Geist, Inter, sans-serif"; const w = g.measureText(t).width + 14;
+    g.fillStyle = "rgba(11,12,14,.85)"; g.beginPath(); g.roundRect(lx - w / 2, ly - 38, w, 26, 6); g.fill();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, lx, ly - 25);
+  };
+  if (passView !== "got") for (const e of gave) draw1(e, css(e.type === "pass" ? "--a" : "--hot"), e.to_player, true);
+  if (passView !== "gave") for (const e of got) draw1(e, e.type === "pass" ? "#5fb4ff" : "#7ee0a5", e.from_player, false);
+  $("pPassNote").textContent = `${gave.length} given · ${got.length} received`;
+  const n = (passView !== "got" ? gave.length : 0) + (passView !== "gave" ? got.length : 0);
+  if (!n) { g.fillStyle = css("--mute"); g.font = "500 26px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2); }
 }
 
 // value at fractional frame f, linearly between the two neighbouring samples
@@ -504,12 +511,12 @@ function draw() {
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f); g.beginPath(); g.arc(X(bx), Y(by), 7, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#0b0c0e"; g.stroke(); }
   hud(f);
 }
-function arrow(g, x0, y0, x1, y1, col, alpha) {
+function arrow(g, x0, y0, x1, y1, col, alpha, lw = 2) {
   const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0); if (L < 4) return;
-  g.globalAlpha = alpha; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
+  g.globalAlpha = alpha; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = "round";
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - 9 * Math.cos(a), y1 - 9 * Math.sin(a)); g.stroke();
-  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 11 * Math.cos(a - .38), y1 - 11 * Math.sin(a - .38)); g.lineTo(x1 - 11 * Math.cos(a + .38), y1 - 11 * Math.sin(a + .38)); g.closePath(); g.fill();
-  g.beginPath(); g.arc(x0, y0, 3, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a - .4), y1 - (9 + 2.5 * lw) * Math.sin(a - .4)); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a + .4), y1 - (9 + 2.5 * lw) * Math.sin(a + .4)); g.closePath(); g.fill();
+  g.beginPath(); g.arc(x0, y0, 1.5 + lw, 0, 7); g.fill(); g.globalAlpha = 1;
 }
 let lastHud = -1;
 function hud(f) {
