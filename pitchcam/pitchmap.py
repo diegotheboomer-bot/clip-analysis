@@ -503,12 +503,17 @@ def split_on_kit(pts, min_run=5):
     return [ps for _, ps in merged]
 
 
-MIN_PLAYER_CONF = 0.55  # average detector confidence below which a track is not a player (players average ~0.85)
+MIN_PLAYER_CONF = 0.45  # average detector confidence below which a track is not a player (players average ~0.85; a player
+                        # half hidden behind another can average ~0.5, so 0.55 threw real players away)
 SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
 
 
 HIDE_DIST = 4.0    # m: someone can only hide a player who is this close to them on the pitch
 HIDE_MAX_S = 3.0   # s: after this, a hidden player is treated as lost (can be picked up anywhere they could have run to)
+LOST_WAIT_S = 0.0     # s: a leftover detection may take over a lost slot straight away; the reach limit below
+                      # (2 m + 7 m/s) already stops it from grabbing someone the player could not have run to
+LEFTOVER_TAKES_HIDDEN = True  # a slot waiting "behind" someone can be claimed by a detection within reach: the
+                              # player often reappears under a new tracker ID before the hide timer ends
 HIDE_SHARE = 0.15 # share of the hidden player's box that the one in front must cover
 
 
@@ -586,8 +591,8 @@ def slot_tracking(rows, fps, n_frames, W):
             # second ago (re-found: its estimated path is redrawn smoothly between the two sightings, no jump).
             for d in left:
                 free = [s for s in slots if s["pos"] is None]
-                lost = sorted([s for s in slots if s["pos"] is not None and s["last"] != f and (f - s["last"]) / fps > 1.0
-                               and s.get("behind") is None   # someone hidden behind a player waits to reappear next to them
+                lost = sorted([s for s in slots if s["pos"] is not None and s["last"] != f and (f - s["last"]) / fps > LOST_WAIT_S
+                               and (s.get("behind") is None or LEFTOVER_TAKES_HIDDEN)   # someone hidden behind a player waits to reappear next to them
                                and np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]) <= 2 + 7 * (f - s["last"]) / fps],
                               key=lambda s: np.hypot(d["x"] - s["pos"][0], d["y"] - s["pos"][1]))   # only someone it could have run to
                 sl = free[0] if free else (lost[0] if lost else None)
@@ -846,7 +851,9 @@ def draw_boxes(frame, dets, colours, hidden=False):
         cv2.putText(frame, tag, (x1, y1 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
 
 
-def render(video, points_file, kits_file, scale=8, pad=24, ball_dets=None, ball_model=None):
+def track(video, points_file, kits_file):
+    """Detections -> roles -> fixed-slot tracks. Writes pano.positions.csv and pano.review.json (no videos, so it
+    is quick to re-run after a tracking change and then score)."""
     base, background, L, W, rows = load_setup(video, points_file)
     kit = json.loads(Path(kits_file).read_text())
     labels = kit["groups"]
@@ -882,7 +889,12 @@ def render(video, points_file, kits_file, scale=8, pad=24, ball_dets=None, ball_
         for f in sorted(pos):
             for p in pos[f]:
                 w.writerow([f, round(f / fps, 3), p["id"], ROLE_NAMES[p["role"]], round(p["x"], 2), round(p["y"], 2), int(p["est"])])
+    return base, L, W, rows, pos, hidden_boxes, fps
 
+
+def render(video, points_file, kits_file, scale=8, pad=24, ball_dets=None, ball_model=None):
+    base, L, W, rows, pos, hidden_boxes, fps = track(video, points_file, kits_file)
+    cap = cv2.VideoCapture(video)
     # Dot colour = the real kit colour of that role in this match.
     colours = {}
     for rl in MAX_PER_FRAME:
@@ -912,7 +924,7 @@ def render(video, points_file, kits_file, scale=8, pad=24, ball_dets=None, ball_
     if ball_dets:   # the ball detector's candidates (run_dets.py output): tracked, then one box per frame
         import balltrack
         bd = json.loads(Path(ball_dets).read_text())
-        ball_box = balltrack.boxes_per_frame(bd, balltrack.track(bd))
+        ball_box = balltrack.boxes_per_frame(bd, balltrack.track(bd, players=balltrack.load_players(f"{base}.tracks.jsonl")))
         if ball_model:   # frames between the scanned ones: one tile around the interpolated spot, snap to a real detection
             import balldetect
             probe = balldetect.BallModel(ball_model).probe
@@ -1021,6 +1033,7 @@ def main():
     d.add_argument("--extra-model", help="second detector filling gaps, e.g. yolo11s.pt for the referee")
     k = sub.add_parser("kits"); k.add_argument("video"); k.add_argument("points"); k.add_argument("--groups", type=int, default=7)
     r = sub.add_parser("render"); r.add_argument("video"); r.add_argument("points"); r.add_argument("kits"); r.add_argument("--ball-model", help="ball .onnx: refines the ball box on frames between the scanned ones"); r.add_argument("--ball-dets", help="ball detections json (run_dets output): draws the tracked ball in the boxes video")
+    t = sub.add_parser("track", help="positions only (no videos): quick re-run after a tracking change"); t.add_argument("video"); t.add_argument("points"); t.add_argument("kits")
     sc = sub.add_parser("score"); sc.add_argument("video"); sc.add_argument("points"); sc.add_argument("key")
     a = ap.parse_args()
     if a.cmd == "detect":
@@ -1029,6 +1042,8 @@ def main():
         kits(a.video, a.points, a.groups)
     elif a.cmd == "score":
         score(a.video, a.points, a.key)
+    elif a.cmd == "track":
+        track(a.video, a.points, a.kits)
     else:
         render(a.video, a.points, a.kits, ball_dets=a.ball_dets, ball_model=a.ball_model)
 

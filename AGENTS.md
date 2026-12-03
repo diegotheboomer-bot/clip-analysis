@@ -181,7 +181,9 @@ python3 pitchcam/server.py --simulate --out /tmp/rec      # then open http://loc
 python3 pitchcam/pitchmap.py detect pano5.mp4 --model player_v2.onnx --extra-model yolo11s.pt
 python3 pitchcam/pitchmap.py kits pano5.mp4 pitchcam/testdata/pano5_points.json --groups 9
 python3 pitchcam/pitchmap.py render pano5.mp4 pitchcam/testdata/pano5_points.json pitchcam/testdata/pano5_kits.json
+python3 pitchcam/pitchmap.py track pano5.mp4 pitchcam/testdata/pano5_points.json pitchcam/testdata/pano5_kits_v2.json   # positions only, ~10 s
 python3 pitchcam/pitchmap.py score pano5.mp4 pitchcam/testdata/pano5_points.json pitchcam/testdata/pano5_answer_key.json
+python3 pitchcam/bench.py LABEL --video pano5.mp4 --ball-dets dets.json   # players + ball, logged to testdata/bench_history.jsonl
 
 # Case: export printable parts (OpenSCAD 2021+, headless needs xvfb-run)
 xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardware/camera_case_v4.scad
@@ -192,13 +194,18 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
 - `score` matches our positions to the answer key within 2 m on the pitch: found %, extra dots, right role %, median error.
 - The first 15 s of the test clip were used in training. Judge generalisation on frames ≥ 450 only
   (filter `pano5_answer_key.json` to `frame >= 450`; that subset is 15 frames / 345 people).
-- Current results (player_v2 + referee filler + slots + occlusion + kit split + swap fixing):
-  last 15 s: found 97%, 11 extra, right role 100%, median 0.29 m. Whole clip: found 94%, 46 extra, 99%, 0.31 m.
+- Current results on the rebuilt panorama (player_v2 + referee filler + slots + occlusion + kit split + swap fixing,
+  kits from `pano5_kits_v2.json`), 3 Dec 2026: held-out found 95.7% (330/345), 15 extra, right role 99.1%,
+  median 0.32 m. Whole clip: 92.7%, 56 extra, 99.4%, 0.36 m. (The older 97% was measured on the first panorama.)
+  Most remaining misses are two players overlapping in one detector box, plus 3 true detector misses on the far side.
 - Known issue with the key itself: several far-side clicks are on players' waists, not feet, which counts some
   correct dots as "extra". Don't tune tracking to those.
 - **Ball** (`pano5_ball_key.json`: 36 frames with the ball, 5 not visible; run `python3 pitchcam/balltrack.py dets.json pitchcam/testdata/pano5_ball_key.json`, dets from the ONNX model on 640 px tiles upscaled to 1280):
   v1 model, whole key: tracker 26/36 found, 1 wrong, 1 false ball on a not-visible frame (best per-frame rule 19/36).
-  **Held-out frames >= 451 (18 with the ball, 2 not visible): tracker 9/18 (1 wrong), best single box 8/18, any box within 15 px 11/18. This is the number round 2 has to beat.**
+  Held-out frames >= 451 (18 with the ball, 2 not visible): v1 tracker 9/18 (1 wrong); v2b tracker 14/18 (1 wrong);
+  **v2b + "turns only at a player's feet" rule (balltrack.py, needs pano.tracks.jsonl): 16/18, 0 wrong.** The one
+  "false ball" (frame 703) is the ball hidden behind a player's legs: the key says not visible, the estimate is right.
+  The 2 misses (787, 808) are the ball between players' feet, barely detected: needs training examples of that.
   The detector is sensitive to where the tile grid falls (19-27/36 depending on the offset): another sign it needs more training on this camera.
 - Ball labels for retraining: `pitchcam/testdata/pano5_ball_labels_first14s.json` (frames 1-430; read its `note`: some labels are only ~10 px accurate and must not be used as positions).
 

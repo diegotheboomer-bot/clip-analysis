@@ -39,11 +39,13 @@ def players(video):
     return out
 
 
-def ball(dets_file, lo=HELD_OUT_BALL, radius=15):
+def ball(dets_file, lo=HELD_OUT_BALL, radius=15, video=None):
     import balltrack as bt
     dets = {k: v for k, v in json.load(open(dets_file)).items() if int(k) >= lo}
+    tracks = Path(video).with_suffix(".tracks.jsonl") if video else None
+    players = bt.load_players(tracks) if tracks and tracks.exists() else None   # lets the ball turn at players' feet
     key = {f["frame"]: f["ball"] for f in json.load(open(DATA / "pano5_ball_key.json"))["frames"] if f["frame"] >= lo}
-    s = bt.score(bt.track(dets), dets, key, radius)
+    s = bt.score(bt.track(dets, players=players), dets, key, radius)
     vis = [f for f in key if key[f]]
     any_box = sum(1 for f in vis if any(d[4] >= 0.05 and math.hypot(d[0] - key[f][0], d[1] - key[f][1]) <= radius for d in dets.get(str(f), [])))
     return {"ball_held_out": {"ball_frames": s["ball frames"], "tracker_found": s["found (detected)"] + s["found (filled in)"], "tracker_wrong": s["wrong place"],
@@ -57,7 +59,7 @@ def main():
     a = ap.parse_args()
     res = {"label": a.label, "time": time.strftime("%Y-%m-%d %H:%M")}
     if a.video: res.update(players(a.video))
-    if a.ball_dets: res.update(ball(a.ball_dets))
+    if a.ball_dets: res.update(ball(a.ball_dets, video=a.video))
     prev = None
     if HISTORY.exists():
         rows = [json.loads(l) for l in HISTORY.read_text().splitlines() if l.strip()]

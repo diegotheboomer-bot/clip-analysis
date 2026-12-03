@@ -32,6 +32,12 @@ BREAK_COST = 3.0    # ball gone and found again elsewhere
 FILL_MAX = 4        # longest hidden stretch (steps) filled by interpolation
 STATIC_R = 10       # px: candidates this close, in different frames, count as "the same spot"
 STATIC_FRAC = 0.12  # a spot that has a candidate in more than this share of frames is a fixed object, not the ball
+FOOT_X = 1.0        # ball is "at a player's feet" within this many box widths of the box centre, sideways (a ball
+                    # a step in front of the foot is still being played: 0.6 missed a real kick at frame 493)...
+FOOT_UP, FOOT_DOWN = 0.35, 0.25   # ...and from this share of the box height above the feet to this share below
+FOOT_ACC = 0.2      # share of the turning cost left when the turn happens at a player's feet (a kick or touch)
+FOOT_NO_PENALTY = True   # a faint candidate at a player's feet loses no points: the detector is least sure exactly
+                         # there (ball half hidden by a boot), and those are the moments the ball changes direction
 
 
 def _dedupe(ds, radius=12):
@@ -65,8 +71,31 @@ def remove_static(dets, radius=STATIC_R, frac=STATIC_FRAC):
     return {f: [d for d in dets[f] if cells.get((int(d[0] // radius), int(d[1] // radius)), 0) <= limit] for f in frames}
 
 
-def track(dets, step=3):
-    """dets: {frame: [[x, y, w, h, conf], ...]} on frames `step` apart. Returns {frame: (x, y, conf, estimated)}."""
+def at_feet(players, f, x, y):
+    """Is (x, y) at the feet of a player in frame f (or the nearest frame with player boxes, within 2)?"""
+    for g in (f, f - 1, f + 1, f - 2, f + 2):
+        if g in players:
+            for x1, y1, x2, y2 in players[g]:
+                w, h = x2 - x1, y2 - y1
+                if abs(x - (x1 + x2) / 2) <= FOOT_X * w and y2 - FOOT_UP * h <= y <= y2 + FOOT_DOWN * h:
+                    return True
+            return False
+    return False
+
+
+def load_players(tracks_file):
+    """Player boxes per frame from pitchmap's pano.tracks.jsonl: {frame: [(x1, y1, x2, y2), ...]}."""
+    out = {}
+    for line in open(tracks_file):
+        d = json.loads(line)
+        out[d["frame"]] = [tuple(p["box"]) for p in d["people"]]
+    return out
+
+
+def track(dets, step=3, players=None):
+    """dets: {frame: [[x, y, w, h, conf], ...]} on frames `step` apart. Returns {frame: (x, y, conf, estimated)}.
+    players: optional {frame: [player boxes]} (load_players). The ball only changes direction when it is kicked,
+    touched or bounces, so a turn at a player's feet costs little and a turn in open grass costs the full amount."""
     dets = remove_static({str(f): v for f, v in dets.items()})
     frames = sorted(int(f) for f in dets)
     nodes = []   # (frame index, frame number, x, y, conf)
@@ -79,6 +108,9 @@ def track(dets, step=3):
     for n, nd in enumerate(nodes):
         by_t.setdefault(nd[0], []).append(n)
     reward = [math.log(nd[4] / CONF0) for nd in nodes]
+    feet = [bool(players) and at_feet(players, nd[1], nd[2], nd[3]) for nd in nodes]
+    if FOOT_NO_PENALTY:
+        reward = [max(r, 0.0) if ft else r for r, ft in zip(reward, feet)]
 
     # candidate links i -> j: close in time (and not faster than JUMP), or a break to a strong candidate later
     out_edges = [[] for _ in nodes]
@@ -108,6 +140,8 @@ def track(dets, step=3):
                     a, b, c = nodes[h], nodes[i], nodes[j]
                     v1 = ((b[2] - a[2]) / g0, (b[3] - a[3]) / g0); v2 = ((c[2] - b[2]) / g, (c[3] - b[3]) / g)
                     acc = min(math.hypot(v2[0] - v1[0], v2[1] - v1[1]), A_CAP) / A_SCALE
+                    if feet[i]:
+                        acc *= FOOT_ACC
                 cand = best[(h, i)] + base - acc
                 if cand > s:
                     s, prev = cand, (h, i)
