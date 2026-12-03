@@ -15,6 +15,12 @@ fi
 rm -rf "$WT"/photos
 cp "$SRC"/index.html "$SRC"/match.json "$SRC"/hauk-wordmark.svg "$WT"/ && cp -r "$SRC"/photos "$WT"/
 for v in follow footage follow_clean footage_clean; do cp "$VIDS/$v.mp4" "$WT"/; done
+# Recording app preview: the real phone page with the simulated recorder API injected.
+mkdir -p "$WT"/record && cp "$ROOT"/pitchcam/web/record/mock.js "$WT"/record/
+sed -e '0,/^<script>/s//<script src="mock.js"><\/script>\n<script>/' \
+    -e "s|next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();|next.src = mockFrame(i);|" \
+    "$ROOT"/pitchcam/static/index.html > "$WT"/record/index.html
+grep -q 'mockFrame(i)' "$WT"/record/index.html || { echo "record preview: preview line not found"; exit 1; }
 touch "$WT"/.nojekyll
 git -C "$WT" add -A
 git -C "$WT" commit -qm "Publish match dashboard" || echo "nothing changed"

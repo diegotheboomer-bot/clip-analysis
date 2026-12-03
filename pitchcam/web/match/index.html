@@ -74,6 +74,7 @@ header .meta { color: var(--mute); font-size: 13.5px; margin-top: 6px; }
 .hbtns { display: flex; align-items: center; gap: 10px; }
 .recbtn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 20px; background: var(--afill); box-shadow: var(--asheen); color: #fff; text-decoration: none; font: 600 13px var(--font); transition: transform .2s var(--ease); }
 .recbtn:hover { transform: translateY(-1px); } .recbtn:active { transform: scale(.96); }
+.prevlink { margin-left: 10px; font: 500 12px var(--font); color: var(--dim, rgba(255,255,255,.6)); text-decoration: none; } .prevlink:hover { color: #fff; }
 .recbtn i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
 .recbtn small { font-weight: 400; font-size: 11px; opacity: .8; }
 @media (max-width: 600px) { .recbtn small { display: none; } }
@@ -180,7 +181,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 table { display: none; }
 
 /* player profile */
-.profile { display: grid; grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
+.profile { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
 
 @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.985); } }
 @media (max-width: 1150px) { .profile { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .profile .pcol:first-child { grid-column: 1 / -1; } }
@@ -219,7 +220,7 @@ table { display: none; }
 .pstats .v small { color: var(--mute); font-size: 11.5px; font-weight: 400; margin-left: 3px; }
 .ctitle { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
 .ctitle span { color: var(--mute); font-size: 12px; font-weight: 400; }
-.mini { width: 100%; max-width: 340px; height: auto; aspect-ratio: 64 / 94; border-radius: 12px; display: block; justify-self: center; }
+.mini { width: 100%; max-width: 520px; height: auto; aspect-ratio: 64 / 94; border-radius: 12px; display: block; justify-self: center; }
 .ctitle { min-height: 36px; } .ctitle .att { margin-right: auto; margin-left: 4px; color: var(--mute); font: 500 11.5px var(--font); }
 .pcol .keyrow { justify-content: center; }
 .keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
@@ -263,7 +264,8 @@ table { display: none; }
     <div><h1>Match replay</h1><div class="meta">Amateur 11-a-side · test clip · everything below is detected automatically</div></div>
     <div class="hbtns"><span class="chip"><i></i>Prototype</span>
       <a class="recbtn" href="http://10.42.0.1:8080" target="_blank" rel="noopener" title="Join the HaukCam Wi-Fi on your phone first, then tap">
-        <i></i>Record<small>on HaukCam Wi-Fi</small></a></div>
+        <i></i>Record<small>on HaukCam Wi-Fi</small></a>
+      <a class="prevlink" href="record/" target="_blank" rel="noopener" title="Try the recording app with a simulated camera">App preview</a></div>
   </header>
 
   <section class="kpis" aria-label="Summary">
