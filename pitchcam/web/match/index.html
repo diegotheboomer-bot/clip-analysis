@@ -246,6 +246,52 @@ table { display: none; }
 .pl input::placeholder { color: var(--mute); } .pl input:hover { border-color: var(--rule2); } .pl input:focus { outline: none; border-color: var(--a); color: var(--ink); }
 .empty { color: var(--mute); font-size: 12.5px; padding: 8px 10px; border: 1px dashed var(--rule2); border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+/* ── matte glass: flatter fill, heavier frost, no glossy sheen; panels lift a touch on hover ── */
+.panel { background: rgba(255,255,255,.045) !important; border-color: rgba(255,255,255,.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 44px -28px rgba(0,0,0,.8) !important;
+  transition: transform .45s var(--ease), border-color .35s, box-shadow .45s var(--ease); }
+.panel::after { opacity: .13 !important; }
+.panel.lift:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 26px 50px -26px rgba(0,0,0,.85) !important; }
+/* colour that drifts from Hauk orange to amber, used on section titles and the primary numbers */
+.grad { background: linear-gradient(90deg, #f6b26b, #e06d1b 45%, #f39a55); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hue 9s ease-in-out infinite alternate; }
+@keyframes hue { to { background-position: 100% 0; } }
+
+/* ── analysis ── */
+.angrid { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.angrid > .panel { grid-column: span 6; padding-bottom: 14px; }
+.angrid > .wide { grid-column: span 12; }
+@media (max-width: 1100px) { .angrid > .panel { grid-column: span 12; } }
+.chd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 20px 6px; }
+.chd h3 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+.chd p { margin: 4px 0 0; color: var(--mute); font-size: 12px; max-width: 52ch; line-height: 1.45; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 2px 20px 0; color: var(--ink2); font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chart { position: relative; padding: 6px 14px 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax { fill: var(--mute); font: 11px var(--mono); }
+.chart .grid { stroke: rgba(255,255,255,.06); }
+.chart .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+.chart.on .draw { animation: dash 1.4s var(--ease) forwards; }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+.chart .pop { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; transition: transform .6s var(--ease), opacity .4s; }
+.chart.on .pop { transform: scale(1); opacity: 1; }
+.chart .grow { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform .8s var(--ease); }
+.chart.on .grow { transform: scaleX(1); }
+.chart .fade { opacity: 0; transition: opacity .9s var(--ease); } .chart.on .fade { opacity: 1; }
+.chart .hit:hover + .mk, .chart .mk.hot { filter: brightness(1.25); }
+.cross { stroke: rgba(255,255,255,.35); stroke-width: 1; pointer-events: none; }
+.tip { position: fixed; z-index: 50; pointer-events: none; padding: 9px 11px; border-radius: 12px; font-size: 12px; line-height: 1.45; color: var(--ink);
+  background: rgba(22,23,26,.86); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.7); opacity: 0; transform: translateY(4px) scale(.97); transition: opacity .15s, transform .2s var(--ease); }
+.tip.show { opacity: 1; transform: none; }
+.tip b { font-weight: 600; } .tip .m { color: var(--mute); font-family: var(--mono); font-size: 11px; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px 20px 4px; }
+.nums div { background: rgba(0,0,0,.22); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; }
+.nums small { display: block; color: var(--mute); font-size: 11.5px; } .nums b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.antable { margin: 8px 20px 0; font-size: 12px; color: var(--ink2); } .antable summary { cursor: pointer; color: var(--mute); }
+.antable table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.antable td, .antable th { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: right; } .antable th:first-child, .antable td:first-child { text-align: left; }
 </style>
 
 <div class="app">
@@ -254,6 +300,7 @@ table { display: none; }
   <nav class="nav" id="nav">
     <a href="#top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
     <a href="#replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Replay</a>
+    <a href="#anSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysis</a>
     <a href="#squadSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.2.1 3.8 1.4 4.5 3.9"/></svg>Squad<span class="n" id="nSquad">–</span></a>
     <a href="#eventsSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events<span class="n" id="nEv">–</span></a>
   </nav>
@@ -304,6 +351,22 @@ table { display: none; }
     </div>
   </section>
 
+  <section id="anSec" aria-label="Analysis">
+    <div class="phead" style="padding:6px 2px 10px"><h2 class="grad" style="font-size:20px">Analysis</h2><span>hover any chart for details · from the tracking data, test version</span></div>
+    <div class="angrid">
+      <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line Team A has it, below Team B. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
+        <div class="legend" id="lgFlow"></div><div class="chart" id="cFlow"></div></section>
+      <section class="panel lift rise" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p>Dots at each player's average position, size by touches. Lines join players who passed to each other; thicker = more passes.</p></div><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true">Team A</button><button data-t="B" aria-pressed="false">Team B</button></div></div>
+        <div class="chart" id="cNet"></div></section>
+      <section class="panel lift rise" style="--i:11"><div class="chd"><div><h3>Where the ball was</h3><p>Share of the clip the ball spent in each zone (thirds × channels), seen from the left goal.</p></div><div class="seg" role="group" aria-label="Who had it"><button data-z="all" aria-pressed="true">All</button><button data-z="A" aria-pressed="false">A had it</button><button data-z="B" aria-pressed="false">B had it</button></div></div>
+        <div class="chart" id="cZone"></div></section>
+      <section class="panel lift rise" style="--i:12"><div class="chd"><div><h3>Player comparison</h3><p>Every tracked player on one scale, sorted.</p></div><div class="seg" role="group" aria-label="Measure"><button data-m="km" aria-pressed="true">Distance</button><button data-m="touches" aria-pressed="false">Touches</button><button data-m="poss_s" aria-pressed="false">On ball</button><button data-m="passes" aria-pressed="false">Passes</button></div></div>
+        <div class="legend" id="lgBars"></div><div class="chart" id="cBars"></div></section>
+      <section class="panel lift rise" style="--i:13"><div class="chd"><div><h3>Work rate</h3><p>Metres run by each team in every 3-second slice (position jitter adds a little, so read it as relative).</p></div></div>
+        <div class="legend" id="lgRun"></div><div class="nums" id="runNums"></div><div class="chart" id="cRun"></div>
+        <details class="antable"><summary>Show as table</summary><div id="runTable"></div></details></section>
+    </div>
+  </section>
   <section class="panel rise" style="--i:10" id="squadSec">
     <div class="phead"><h2>Squad</h2><span>Click a card to open the player. Click a name to edit it.</span></div>
     <div class="squad" id="squad"></div>
@@ -873,3 +936,180 @@ load();
   addEventListener("scroll", mark, { passive: true }); mark();
 })();
 </script>
+<script>
+/* Analysis charts: all derived from match.json (positions every D.step frames, ball, possession, events, stats).
+   SVG so they stay sharp; each animates in once when scrolled into view and has a hover tooltip. */
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  // charts use the measured kit colours, but a near-black kit would vanish on the dark panels: lift it to a mid grey
+  // (and a near-white kit stays white), so both teams always read; the team name is next to every mark anyway
+  const lift = hex => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || ""); if (!m) return hex;
+    const c = m.slice(1).map(h => parseInt(h, 16)), Y = (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255;
+    if (Y >= .32) return hex; const k = (.5 - Y) / (1 - Y); return "#" + c.map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, "0")).join(""); };
+  const TA = () => lift((KIT.A || {}).fill || css("--a")), TB = () => lift((KIT.B || {}).fill || css("--b"));
+  const tcol = t => t === "A" ? TA() : t === "B" ? TB() : "#8a9099";
+  const tip = document.createElement("div"); tip.className = "tip"; document.body.appendChild(tip);
+  const showTip = (ev, html) => { tip.innerHTML = html; tip.classList.add("show");
+    const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px"; };
+  const hideTip = () => tip.classList.remove("show");
+  const svg = (w, h) => `<svg viewBox="0 0 ${w} ${h}" role="img">`;
+  const sec = f => (f / D.fps);
+  const cw = (id, fb) => Math.max(320, Math.round(($(id).clientWidth || fb + 28) - 28));   // draw at the real width: text stays 11-12 px on phones
+  const mmss = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+  function reveal(el) { el.classList.remove("on"); void el.offsetWidth;
+    el.querySelectorAll(".draw").forEach(p => { const L = p.getTotalLength ? p.getTotalLength() : 1000; p.style.setProperty("--len", L); });
+    requestAnimationFrame(() => el.classList.add("on")); }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { threshold: .25 });
+  const watch = el => { if (el.dataset.seen) reveal(el); else { el.dataset.seen = 1; io.observe(el); } };
+  const legend = (id, items) => $(id).innerHTML = items.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
+  function segs(root, attr, fn) { root.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => {
+    root.querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset[attr]); }); }
+
+  // ── 1. possession flow ─────────────────────────────────────────────
+  function flow(win = 3) {
+    const W = cw("cFlow", 1200), H = 250, L = 40, R = 12, T = 14, B = 40, iw = W - L - R, ih = H - T - B, mid = T + ih / 2;
+    const N = D.frames, half = win * D.fps / 2, pk = D.pk, pv = pk.map(k => D.possession[k]);
+    const pts = []; for (let f = 0; f < N; f += 3) { let a = 0, b = 0;
+      for (let i = 0; i < pk.length; i++) if (Math.abs(pk[i] - f) <= half) { if (pv[i] === "A") a++; else if (pv[i] === "B") b++; }
+      pts.push([f, a + b ? (a - b) / (a + b) : 0, a, b]); }
+    const X = f => L + iw * f / (N - 1), Y = v => mid - v * ih / 2;
+    const area = (sign) => `M${X(0)},${mid} ` + pts.map(([f, v]) => `L${X(f)},${Y(sign > 0 ? Math.max(0, v) : Math.min(0, v))}`).join(" ") + ` L${X(N - 1)},${mid}Z`;
+    const line = "M" + pts.map(([f, v]) => `${X(f)},${Y(v)}`).join(" L");
+    let g = svg(W, H) + `<defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TA()}" stop-opacity=".55"/><stop offset="1" stop-color="${TA()}" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="gB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${TB()}" stop-opacity=".45"/><stop offset="1" stop-color="${TB()}" stop-opacity=".04"/></linearGradient></defs>`;
+    for (const v of [1, .5, -.5, -1]) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+    g += `<text class="ax" x="${L - 8}" y="${Y(1) + 4}" text-anchor="end">A</text><text class="ax" x="${L - 8}" y="${Y(-1) + 4}" text-anchor="end">B</text>`;
+    g += `<path class="fade" d="${area(1)}" fill="url(#gA)"/><path class="fade" d="${area(-1)}" fill="url(#gB)"/>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.25)"/>`;
+    g += `<path class="draw" d="${line}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let s = 0; s <= sec(N); s += (W < 700 ? 10 : 5)) g += `<text class="ax" x="${X(s * D.fps)}" y="${H - 8}" text-anchor="middle">${mmss(s).replace(/\.0$/, "")}</text>`;
+    D.events.forEach((e, i) => { const f = e.frame ?? e.start, c = e.type === "intercepted" ? css("--hot") : e.type === "contested" ? "#8a9099" : tcol(e.team);
+      g += `<rect class="pop" style="transition-delay:${400 + i * 40}ms" x="${X(f) - 2}" y="${H - B + 6}" width="4" height="10" rx="2" fill="${c}"/>`; });
+    g += `<line class="cross" id="flowX" y1="${T}" y2="${H - B + 16}" x1="-99999" x2="-99999"/><circle id="flowDot" r="5" fill="#fff" stroke="#141416" stroke-width="2" cx="-20" cy="-20"/>`;
+    g += `<rect x="${L}" y="${T}" width="${iw}" height="${H - T - B + 16}" fill="transparent" id="flowHit" style="cursor:crosshair"/></svg>`;
+    const el = $("cFlow"); el.innerHTML = g;
+    const hit = el.querySelector("#flowHit"), sv = el.querySelector("svg");
+    hit.onmousemove = ev => { const r = sv.getBoundingClientRect(), fx = ((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1);
+      const p = pts[Math.max(0, Math.min(pts.length - 1, Math.round(fx / 3)))], tot = p[2] + p[3];
+      el.querySelector("#flowX").setAttribute("x1", X(p[0])); el.querySelector("#flowX").setAttribute("x2", X(p[0]));
+      el.querySelector("#flowDot").setAttribute("cx", X(p[0])); el.querySelector("#flowDot").setAttribute("cy", Y(p[1]));
+      const ev2 = D.events.filter(e => Math.abs((e.frame ?? e.start) - p[0]) < D.fps * .6);
+      showTip(ev, `<div class="m">${mmss(sec(p[0]))} · ±${win / 2} s</div>` + (tot ? `<div><i style="background:${TA()}"></i>Team A <b>${Math.round(100 * p[2] / tot)}%</b></div><div><i style="background:${TB()}"></i>Team B <b>${Math.round(100 * p[3] / tot)}%</b></div>` : "<div>Nobody in control</div>")
+        + ev2.map(e => `<div class="m">${(TYPE[e.type] || [e.type])[0]} · ${e.from_player || e.player || ""}${e.to_player ? " → " + e.to_player : ""}</div>`).join("")); };
+    hit.onmouseleave = () => { hideTip(); el.querySelector("#flowX").setAttribute("x1", -99999); el.querySelector("#flowX").setAttribute("x2", -99999); el.querySelector("#flowDot").setAttribute("cx", -20); };
+    hit.onclick = ev => { const r = sv.getBoundingClientRect(); seek(Math.round(((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1))); $("replay").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    legend("lgFlow", [[TA(), "Team A"], [TB(), "Team B"], [css("--hot"), "interception"], ["#8a9099", "duel"]]);
+    watch(el);
+  }
+
+  // pitch outline in a viewBox of the real pitch (x along length, y across), 1 unit = 1 m
+  function pitchSvg(pad = 3) { const Lh = D.length / 2, Wh = D.width / 2;
+    return { vb: `${-Lh - pad} ${-Wh - pad} ${D.length + 2 * pad} ${D.width + 2 * pad}`,
+      lines: `<g fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".35"><rect x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" rx="1"/>
+        <line x1="0" y1="${-Wh}" x2="0" y2="${Wh}"/><circle r="9.15"/><rect x="${-Lh}" y="-20.16" width="16.5" height="40.32"/><rect x="${Lh - 16.5}" y="-20.16" width="16.5" height="40.32"/>
+        <rect x="${-Lh}" y="-9.16" width="5.5" height="18.32"/><rect x="${Lh - 5.5}" y="-9.16" width="5.5" height="18.32"/></g>` }; }
+
+  // ── 2. pass network ────────────────────────────────────────────────
+  function net(team = "A") {
+    const P = pitchSvg(), avg = {}, n = {};
+    D.pos.forEach(m => { for (const id in m) { if (teamOf(id) !== team) continue; const r = m[id]; (avg[id] = avg[id] || [0, 0]); avg[id][0] += r[1]; avg[id][1] += r[2]; n[id] = (n[id] || 0) + 1; } });
+    const ids = Object.keys(avg).filter(id => n[id] > 10); ids.forEach(id => { avg[id][0] /= n[id]; avg[id][1] /= n[id]; });
+    const pair = {}; D.events.filter(e => e.type === "pass" && e.team === team && e.from_player && e.to_player).forEach(e => {
+      const k = [e.from_player, e.to_player].sort().join("|"); (pair[k] = pair[k] || { n: 0, list: [] }).n++; pair[k].list.push(e); });
+    const maxT = Math.max(1, ...ids.map(id => (D.stats[id] || {}).touches || 0));
+    let g = `<svg viewBox="${P.vb}" role="img" aria-label="Pass network for team ${team}"><rect x="${-D.length / 2 - 3}" y="${-D.width / 2 - 3}" width="${D.length + 6}" height="${D.width + 6}" rx="2.5" fill="rgba(0,0,0,.25)"/>${P.lines}`;
+    Object.entries(pair).forEach(([k, v], i) => { const [a, b] = k.split("|"); if (!avg[a] || !avg[b]) return;
+      g += `<line class="draw ne" data-k="${k}" x1="${avg[a][0]}" y1="${avg[a][1]}" x2="${avg[b][0]}" y2="${avg[b][1]}" stroke="${tcol(team)}" stroke-opacity=".8" stroke-width="${.6 + v.n * .7}" stroke-linecap="round" style="animation-delay:${300 + i * 120}ms"/>`;
+      g += `<line class="hit" data-k="${k}" x1="${avg[a][0]}" y1="${avg[a][1]}" x2="${avg[b][0]}" y2="${avg[b][1]}" stroke="transparent" stroke-width="4"/>`; });
+    ids.forEach((id, i) => { const st = D.stats[id] || {}, r = 1.6 + 2.4 * Math.sqrt((st.touches || 0) / maxT);
+      g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 50}ms;cursor:pointer"><circle cx="${avg[id][0]}" cy="${avg[id][1]}" r="${r + 1.4}" fill="transparent"/><circle cx="${avg[id][0]}" cy="${avg[id][1]}" r="${r}" fill="${tcol(team)}" stroke="#141416" stroke-width=".5"/>
+        <text x="${avg[id][0]}" y="${avg[id][1] - r - 1}" text-anchor="middle" fill="#e7e9ec" font-size="2.6" font-family="Geist Mono, monospace">${id.replace(/^GK /, "GK")}</text></g>`; });
+    const el = $("cNet"); el.innerHTML = g + "</svg>";
+    el.querySelectorAll(".hit").forEach(h => { h.onmousemove = ev => { const v = pair[h.dataset.k], [a, b] = h.dataset.k.split("|");
+      showTip(ev, `<b>${shown(a)} ↔ ${shown(b)}</b><div>${v.n} pass${v.n > 1 ? "es" : ""}</div>` + v.list.map(e => `<div class="m">${mmss(sec(e.frame))} ${e.from_player} → ${e.to_player} · ${e.metres} m</div>`).join("")); }; h.onmouseleave = hideTip; });
+    el.querySelectorAll(".nd").forEach(nd => { const id = nd.dataset.id, st = D.stats[id] || {};
+      nd.onmousemove = ev => showTip(ev, `<b>${shown(id)}</b><div>${st.touches || 0} touches · ${st.passes || 0} passes (${st.completed || 0} completed)</div><div>${st.received || 0} received · ${(st.poss_s || 0).toFixed(1)} s on the ball</div><div class="m">click to open profile</div>`);
+      nd.onmouseleave = hideTip; nd.onclick = () => { hideTip(); select(id, true); }; });
+    watch(el);
+  }
+
+  // ── 3. zones ───────────────────────────────────────────────────────
+  function zones(who = "all") {
+    const P = pitchSvg(), Lh = D.length / 2, Wh = D.width / 2, cnt = Array.from({ length: 3 }, () => [0, 0, 0]);
+    let tot = 0;
+    D.bk.forEach(k => { const b = D.ball[k]; if (who !== "all") { const i = lerpIdx(D.pk, k)[0]; if (D.possession[D.pk[i]] !== who) return; }
+      const cx = Math.min(2, Math.max(0, Math.floor((b[0] + Lh) / (D.length / 3)))), cy = Math.min(2, Math.max(0, Math.floor((b[1] + Wh) / (D.width / 3))));
+      cnt[cy][cx]++; tot++; });
+    const mx = Math.max(1, ...cnt.flat()), lab = [["Left third", "Middle third", "Right third"], ["top channel", "centre", "bottom channel"]];
+    let g = `<svg viewBox="${P.vb}" role="img" aria-label="Ball location by zone"><rect x="${-Lh - 3}" y="${-Wh - 3}" width="${D.length + 6}" height="${D.width + 6}" rx="2.5" fill="rgba(0,0,0,.25)"/>`;
+    const zw = D.length / 3, zh = D.width / 3, base = who === "B" ? TB() : TA();
+    cnt.forEach((row, cy) => row.forEach((c, cx) => { const x = -Lh + cx * zw, y = -Wh + cy * zh, pct = tot ? 100 * c / tot : 0, a = .06 + .74 * c / mx;
+      g += `<g class="zc pop" data-i="${cy},${cx}" style="transition-delay:${(cy * 3 + cx) * 45}ms"><rect x="${x + .5}" y="${y + .5}" width="${zw - 1}" height="${zh - 1}" rx="1.6" fill="${base}" fill-opacity="${a}"/>
+        <text x="${x + zw / 2}" y="${y + zh / 2 + 1.6}" text-anchor="middle" font-size="4.6" font-weight="600" fill="${a > .5 ? "#141416" : "#e7e9ec"}" font-family="Geist, sans-serif">${Math.round(pct)}%</text></g>`; }));
+    const el = $("cZone"); el.innerHTML = g + P.lines + "</svg>";
+    el.querySelectorAll(".zc").forEach(z => { const [cy, cx] = z.dataset.i.split(",").map(Number), c = cnt[cy][cx];
+      z.onmousemove = ev => showTip(ev, `<b>${lab[0][cx]}, ${lab[1][cy]}</b><div>${tot ? (100 * c / tot).toFixed(1) : 0}% of ${who === "all" ? "the clip" : "Team " + who + "'s possession"}</div><div class="m">≈ ${(c * (D.bk[1] - D.bk[0]) / D.fps).toFixed(1)} s</div>`);
+      z.onmouseleave = hideTip; });
+    watch(el);
+  }
+
+  // ── 4. player comparison ──────────────────────────────────────────
+  const MET = { km: ["Distance", v => (v * 1000).toFixed(0) + " m", v => v * 1000], touches: ["Touches", v => v, v => v], poss_s: ["On the ball", v => v.toFixed(1) + " s", v => v], passes: ["Passes", v => v, v => v] };
+  function bars(m = "km") {
+    const rows = Object.entries(D.stats).filter(([id]) => id !== "REF").map(([id, s]) => [id, s[m] || 0]).sort((a, b) => b[1] - a[1]);
+    const W = cw("cBars", 560), rh = 19, L = 62, R = 60, H = rows.length * rh + 6, mx = Math.max(1e-9, ...rows.map(r => r[1]));
+    let g = svg(W, H);
+    rows.forEach(([id, v], i) => { const y = 3 + i * rh, w = Math.max(v ? 3 : 0, (W - L - R) * v / mx), t = teamOf(id);
+      g += `<g class="br" data-id="${id}" style="cursor:pointer"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/>
+        <text x="${L - 10}" y="${y + 13}" text-anchor="end" fill="#b3b8c0" font-size="11.5" font-family="Geist Mono, monospace">${shown(id).slice(0, 9)}</text>
+        <rect class="grow mk" style="transition-delay:${i * 28}ms" x="${L}" y="${y + 3}" width="${w}" height="${rh - 6}" rx="4" fill="${tcol(t)}"/>
+        <text class="fade" style="transition-delay:${300 + i * 28}ms" x="${L + w + 6}" y="${y + 13}" fill="#e7e9ec" font-size="11.5" font-family="Geist, sans-serif">${MET[m][1](v)}</text></g>`; });
+    const el = $("cBars"); el.innerHTML = g + "</svg>";
+    el.querySelectorAll(".br").forEach(b => { const id = b.dataset.id, s = D.stats[id];
+      b.onmousemove = ev => showTip(ev, `<b>${shown(id)}</b> <span class="m">Team ${teamOf(id)}</span><div>${(s.km * 1000).toFixed(0)} m · ${s.touches} touches · ${s.poss_s.toFixed(1)} s on ball</div><div>${s.passes} passes, ${s.completed} completed · ${s.received} received</div><div class="m">click to open profile</div>`);
+      b.onmouseleave = hideTip; b.onclick = () => { hideTip(); select(id, true); }; });
+    legend("lgBars", [[TA(), "Team A"], [TB(), "Team B"]]);
+    watch(el);
+  }
+
+  // ── 5. work rate ──────────────────────────────────────────────────
+  function run() {
+    const bin = 3 * D.fps, nb = Math.ceil(D.frames / bin), M = { A: new Array(nb).fill(0), B: new Array(nb).fill(0) };
+    for (let i = 1; i < frames.length; i++) { const a = D.pos[i - 1], b = D.pos[i], k = Math.min(nb - 1, Math.floor(frames[i] / bin));
+      for (const id in b) { const t = teamOf(id); if (!M[t] || !a[id]) continue; const d = Math.hypot(b[id][1] - a[id][1], b[id][2] - a[id][2]); if (d < 3) M[t][k] += d; } }
+    const W = cw("cRun", 560), H = 210, L = 42, R = 10, T = 12, B = 28, iw = W - L - R, ih = H - T - B, mx = Math.ceil(Math.max(...M.A, ...M.B) / 50) * 50 || 50;
+    const X = i => L + iw * (i + .5) / nb, Y = v => T + ih * (1 - v / mx);
+    let g = svg(W, H);
+    for (let v = 0; v <= mx; v += mx / 4) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let i = 0; i < nb; i += 2) g += `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${i * 3}s</text>`;
+    for (const t of ["B", "A"]) { const d = "M" + M[t].map((v, i) => `${X(i)},${Y(v)}`).join(" L");
+      g += `<path class="draw" d="${d}" fill="none" stroke="${tcol(t)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      M[t].forEach((v, i) => g += `<circle class="pop" style="transition-delay:${600 + i * 30}ms" cx="${X(i)}" cy="${Y(v)}" r="4" fill="${tcol(t)}" stroke="#141416" stroke-width="2"/>`);
+      g += `<text class="fade" x="${X(nb - 1) - 4}" y="${Y(M[t][nb - 1]) + (t === "A" ? -10 : 16)}" text-anchor="end" fill="#e7e9ec" font-size="11.5">Team ${t}</text>`; }
+    g += `<line class="cross" id="runX" y1="${T}" y2="${H - B}" x1="-99999" x2="-99999"/><rect id="runHit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+    const el = $("cRun"); el.innerHTML = g; const sv = el.querySelector("svg"), hit = el.querySelector("#runHit");
+    hit.onmousemove = ev => { const r = sv.getBoundingClientRect(), i = Math.max(0, Math.min(nb - 1, Math.floor(((ev.clientX - r.left) * W / r.width - L) / iw * nb)));
+      el.querySelector("#runX").setAttribute("x1", X(i)); el.querySelector("#runX").setAttribute("x2", X(i));
+      showTip(ev, `<div class="m">${i * 3}–${i * 3 + 3} s</div><div><i style="background:${TA()}"></i>Team A <b>${M.A[i].toFixed(0)} m</b></div><div><i style="background:${TB()}"></i>Team B <b>${M.B[i].toFixed(0)} m</b></div>`); };
+    hit.onmouseleave = () => { hideTip(); el.querySelector("#runX").setAttribute("x1", -99999); el.querySelector("#runX").setAttribute("x2", -99999); };
+    const sum = t => M[t].reduce((a, b) => a + b, 0), peak = t => M[t].indexOf(Math.max(...M[t]));
+    $("runNums").innerHTML = `<div><small>Team A total</small><b>${sum("A").toFixed(0)} m</b></div><div><small>Team B total</small><b>${sum("B").toFixed(0)} m</b></div><div><small>Team A busiest</small><b>${peak("A") * 3}–${peak("A") * 3 + 3} s</b></div>`;
+    $("runTable").innerHTML = `<table><tr><th>Slice</th><th>Team A (m)</th><th>Team B (m)</th></tr>${M.A.map((v, i) => `<tr><td>${i * 3}–${i * 3 + 3} s</td><td>${v.toFixed(0)}</td><td>${M.B[i].toFixed(0)}</td></tr>`).join("")}</table>`;
+    legend("lgRun", [[TA(), "Team A"], [TB(), "Team B"]]);
+    watch(el);
+  }
+
+  let st = { w: 3, t: "A", z: "all", m: "km" };
+  let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => { if (D) { flow(st.w); bars(st.m); run(); } }, 250); });
+  function all() { flow(st.w); net(st.t); zones(st.z); bars(st.m); run(); }
+  const root = $("anSec");
+  segs(root, "w", v => { st.w = +v; flow(st.w); }); segs(root, "t", v => { st.t = v; net(v); });
+  segs(root, "z", v => { st.z = v; zones(v); }); segs(root, "m", v => { st.m = v; bars(v); });
+  const _k = kpis; kpis = function () { _k(); all(); };
+  // kit colours arrive later (measured from the photos): repaint with them
+  const _mk = measureKits; measureKits = async function () { await _mk(); all(); };
+})();
+</script>
+
