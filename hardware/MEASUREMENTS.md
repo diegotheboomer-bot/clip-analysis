@@ -7,3 +7,6 @@
 | Screws | M3 x 14 (10), M2 x 6 (10), M2.5 x 0.45 pan Phillips | M3: lid. M2.5: Pi and tray (pilots 2.2 mm, tray clearance 2.9). M2: cameras (Camera Module 3 holes are M2). |
 | Power bank | 105.8 x 67.8 x 13.1 mm, 222 g (listing) | Fits the bed (106.5 x 69 x 13.5). Ports centred on a short end: that end faces the nose (front stop has a gap). One port only (in and out): to charge, open the lid and move the plug from the Pi cable to the socket cable (owner OK with that). Both cable ends live in the nose. |
 | USB-C panel socket | listing: 22 mm thread (nut ID 22, OD 28), flange 28, 30 mm deep | Case hole 22.6 mm. The listing's "mounting hole 2.8 cm" arrow is on the flange, not the hole. |
+
+**Parts on hand (owner, 3 Dec 2026; nothing more will be ordered):** 2x Camera Module 3 Wide, aluminium heatsink (passive, not the Active Cooler), 300 mm Pi 5 camera cables, M2.5 pan Phillips, M3x14 (10), M2x6 (10), neutral-cure silicone, masking tape, microSD, USB-C panel socket, power bank, SmallRig 1/4" hex nut, acrylic disc.
+No heat-set inserts: lid uses M3 self-tapping pilots (2.6 mm). Seal: cure-in-place silicone gasket (no cord).
