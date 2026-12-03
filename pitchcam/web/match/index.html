@@ -108,6 +108,18 @@ td.z { color: #4a4f57; }
 /* player profile */
 .profile { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
 @media (max-width: 1100px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+.hl { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding: 14px 16px 16px; display: grid; gap: 10px; }
+.hlhead { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; }
+.hlhead span { color: var(--mute); font-weight: 400; font-size: 12px; }
+.hlbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 7px; border: 0; background: var(--a); color: #111; font: 600 12.5px inherit; cursor: pointer; }
+.hlbtn:hover { filter: brightness(1.08); }
+.clips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.clip { flex: none; min-width: 128px; text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--rule2); background: var(--s2); color: var(--ink); cursor: pointer; display: grid; gap: 3px; }
+.clip:hover { border-color: var(--ink2); }
+.clip.on { border-color: var(--a); box-shadow: inset 0 0 0 1px var(--a); }
+.clip .t { font: 12px "Geist Mono", ui-monospace, monospace; color: var(--mute); }
+.clip .k { font-size: 13px; display: flex; align-items: center; gap: 7px; }
+.clip .k i { width: 7px; height: 7px; border-radius: 50%; }
 .pcol { padding: 16px; min-width: 0; border-left: 1px solid var(--rule); display: grid; gap: 10px; align-content: start; }
 .pcol:first-child { border-left: 0; }
 @media (max-width: 1100px) { .pcol { border-left: 0; border-top: 1px solid var(--rule); } .pcol:first-child { border-top: 0; } }
@@ -218,6 +230,10 @@ td.z { color: #4a4f57; }
       <div class="ctitle">Passes and shots<span id="pPassNote"></span></div>
       <canvas class="mini" id="pPass" width="800" height="525" aria-label="Pass map"></canvas>
       <div class="keyrow"><span><i style="background:var(--a)"></i>completed</span><span><i style="background:var(--hot)"></i>lost</span><span><i style="background:var(--b)"></i>received</span><span><i style="background:#7ee0a5"></i>shot</span></div>
+    </div>
+    <div class="hl">
+      <div class="hlhead">Highlights<span id="hlNote"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button></div>
+      <div class="clips" id="clips"></div>
     </div>
   </section>
 
@@ -360,7 +376,7 @@ function profile(p) {
     ["Touches", st.touches || 0], ["Time on ball", `${(st.poss_s || 0).toFixed(1)}<small>s</small>`],
     ["Won the ball", st.won || 0], ["Lost the ball", st.lost || 0]];
   $("pStats").innerHTML = cells.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-  heat(p, tr); passes(p);
+  heat(p, tr); passes(p); highlights(p);
 }
 function heat(p, tr) {
   const c = $("pHeat"), g = c.getContext("2d"), P = pitchXY(c); pitchBase(g, c, P);
@@ -383,6 +399,41 @@ function heat(p, tr) {
 }
 const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
+// ---------- highlights: every moment the player is on the ball ----------
+let reel = null;   // {list, i}: clips being played one after another
+function moments(p) {
+  const out = [];
+  for (const [a, b] of (D.touches || {})[p] || []) out.push({ a, b, k: "Touch", c: "--ink2" });
+  for (const e of D.events) {
+    if (e.from_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `Pass to ${shown(e.to_player)}` : "Lost the ball", c: e.type === "pass" ? "--a" : "--hot" });
+    else if (e.to_player === p) out.push({ a: e.frame, b: e.arrive, k: e.type === "pass" ? `From ${shown(e.from_player)}` : "Won the ball", c: e.type === "pass" ? "--b" : "--a" });
+    else if (e.type === "shot" && e.player === p) out.push({ a: e.frame, b: e.frame + 30, k: "Shot", c: "--a" });
+  }
+  // a touch that is just the start or end of a listed pass adds nothing: keep the pass
+  const ev = out.filter(m => m.k !== "Touch");
+  return out.filter(m => m.k !== "Touch" || !ev.some(e => Math.abs(e.a - m.b) < 15 || Math.abs(e.b - m.a) < 15)).sort((x, y) => x.a - y.a);
+}
+function highlights(p) {
+  const ms = moments(p); reel = null;
+  $("hlNote").textContent = ms.length ? `${ms.length} moments on the ball` : "No moments on the ball in this clip";
+  $("hlAll").hidden = !ms.length;
+  $("clips").innerHTML = ms.map((m, i) => `<button class="clip" data-i="${i}"><span class="t">${fmt(m.a)}</span><span class="k"><i style="background:var(${m.c})"></i>${m.k}</span></button>`).join("");
+  $("clips").onclick = e => { const b = e.target.closest(".clip"); if (b) playClip(ms, +b.dataset.i, false); };
+  $("hlAll").onclick = () => playClip(ms, 0, true);
+}
+function playClip(list, i, all) {
+  const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
+  document.querySelectorAll(".clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  setCam(true); seek(Math.max(0, m.a - 2 * D.fps)); setPlay(true);
+  $("stage") ? $("stage").scrollIntoView({ behavior: "smooth", block: "start" }) : V.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+V.addEventListener("timeupdate", () => {
+  if (!reel || V.currentTime * D.fps < reel.end) return;
+  if (reel.all && reel.i + 1 < reel.list.length) playClip(reel.list, reel.i + 1, true);
+  else { setPlay(false); reel = null; document.querySelectorAll(".clip").forEach(b => b.classList.remove("on")); }
+});
+$("t").addEventListener("input", () => { reel = null; });
+
 function pitchLinesOnly(g, P) {   // redraw chalk over the heat so the pitch stays readable
   const L = D.length, Wm = D.width, { X, Y, s } = P; g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1;
   g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s); g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
