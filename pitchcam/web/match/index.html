@@ -1254,7 +1254,7 @@ load();
    - possession = team of the last marked player;
    - a Passed mark followed by someone else's Received mark = a pass (same team) or an interception (other team). */
 (() => {
-  const KEY = "hauk.marks.v1";
+  const KEY = "hauk.marks.v2";   // v2: earlier browser-only test marks are ignored, the owner's marks.json is the default
   let marks = []; try { marks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
   let useMarks = true; try { useMarks = localStorage.getItem(KEY + ".use") !== "0"; } catch {}
   const saveM = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ".use", useMarks ? "1" : "0"); } catch {} };
