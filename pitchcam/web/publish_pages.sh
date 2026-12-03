@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Publish the match dashboard to GitHub Pages (branch gh-pages, served at https://<owner>.github.io/<repo>/).
+# Usage: pitchcam/web/publish_pages.sh DIR_WITH_VIDEOS
+#   DIR_WITH_VIDEOS holds follow.mp4, footage.mp4, follow_clean.mp4, footage_clean.mp4 (not in git on main: too big).
+# The page, match.json and photos come from pitchcam/web/match/. Everything on the site is public.
+set -euo pipefail
+VIDS=${1:?folder with the four videos}
+ROOT=$(git rev-parse --show-toplevel); SRC=$ROOT/pitchcam/web/match
+WT=$(mktemp -d)
+if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+  git fetch -q origin gh-pages && git worktree add -q "$WT" origin/gh-pages && git -C "$WT" checkout -q -B gh-pages
+else
+  git worktree add -q --detach "$WT" && git -C "$WT" checkout -q --orphan gh-pages && git -C "$WT" rm -rqf .
+fi
+rm -rf "$WT"/photos
+cp "$SRC"/index.html "$SRC"/match.json "$SRC"/hauk-wordmark.svg "$WT"/ && cp -r "$SRC"/photos "$WT"/
+for v in follow footage follow_clean footage_clean; do cp "$VIDS/$v.mp4" "$WT"/; done
+touch "$WT"/.nojekyll
+git -C "$WT" add -A
+git -C "$WT" commit -qm "Publish match dashboard" || echo "nothing changed"
+git -C "$WT" push -q origin gh-pages
+git worktree remove --force "$WT"
+echo "Published. Live in about a minute."

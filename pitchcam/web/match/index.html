@@ -63,6 +63,12 @@ header { display: flex; align-items: flex-end; justify-content: space-between; g
 header h1 { font-size: 34px; font-weight: 600; letter-spacing: -.025em; margin: 0; }
 header .meta { color: var(--mute); font-size: 13.5px; margin-top: 6px; }
 .chip { font-size: 12px; color: var(--ink2); border: 1px solid var(--rule2); background: var(--s2); border-radius: 20px; padding: 6px 12px; white-space: nowrap; }
+.hbtns { display: flex; align-items: center; gap: 10px; }
+.recbtn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 20px; background: var(--afill); box-shadow: var(--asheen); color: #fff; text-decoration: none; font: 600 13px var(--font); transition: transform .2s var(--ease); }
+.recbtn:hover { transform: translateY(-1px); } .recbtn:active { transform: scale(.96); }
+.recbtn i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.recbtn small { font-weight: 400; font-size: 11px; opacity: .8; }
+@media (max-width: 600px) { .recbtn small { display: none; } }
 .chip i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--a); margin-right: 7px; vertical-align: 1px; }
 
 /* headline cards */
@@ -245,7 +251,9 @@ table { display: none; }
 <main class="wrap" id="top">
   <header class="rise">
     <div><h1>Match replay</h1><div class="meta">Amateur 11-a-side · test clip · everything below is detected automatically</div></div>
-    <span class="chip"><i></i>Prototype</span>
+    <div class="hbtns"><span class="chip"><i></i>Prototype</span>
+      <a class="recbtn" href="http://10.42.0.1:8080" target="_blank" rel="noopener" title="Join the HaukCam Wi-Fi on your phone first, then tap">
+        <i></i>Record<small>on HaukCam Wi-Fi</small></a></div>
   </header>
 
   <section class="kpis" aria-label="Summary">
