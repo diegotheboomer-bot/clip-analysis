@@ -1336,7 +1336,7 @@ load();
         else if (!M.slice(0, i).some(x => x.player === m.player && x.kind === "received" && m.frame - x.frame < 90)) (touches[m.player] = touches[m.player] || []).push([Math.max(0, m.frame - 3), m.frame]); });
       // passes / interceptions
       const ev = [];
-      M.forEach((m, i) => { if (m.kind !== "passed") return; const r = M.slice(i + 1).find(x => x.kind === "received" && x.player !== m.player); if (!r) return;
+      M.forEach((m, i) => { if (m.kind !== "passed") return; const r = M.slice(i + 1).find(x => x.player !== m.player); if (!r) return;   // next player marked got it, even if only their Passed was marked
         const a = posOf(m.player, m.frame), b = posOf(r.player, r.frame), same = teamOf(m.player) === teamOf(r.player);
         ev.push({ type: same ? "pass" : "intercepted", frame: m.frame, arrive: r.frame, team: teamOf(m.player), from_player: m.player, to_player: r.player,
           from_xy: a, to_xy: b, metres: a && b ? +Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) : null, marked: true }); });
@@ -1354,7 +1354,9 @@ load();
     kpis(); events(); table(); ticks(); squad(); draw(); if (selected) profile(selected);
   }
   const _load = kpis; let first = true;
-  kpis = function () { _load(); if (first && D) { first = false; list(); if (useMarks && marks.length) setTimeout(apply, 0); } };
+  kpis = function () { _load(); if (first && D) { first = false;
+    const go = () => { list(); if (useMarks && marks.length) setTimeout(apply, 0); };
+    if (marks.length) go(); else fetch("marks.json").then(r => r.json()).then(m => { if (Array.isArray(m)) marks = m; go(); }).catch(go); } };   // owner's marks are the default
 })();
 </script>
 
