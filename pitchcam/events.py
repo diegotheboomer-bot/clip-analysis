@@ -29,11 +29,14 @@ import balltrack
 import pitchmap
 
 FPS = 30.0
-POSS_R = 1.6            # m: ball this close to a player's feet = that player has it (ball + feet + tracking error)
-CONTEST_R = 2.0         # m: players of both teams this close to the ball = a duel
+POSS_R = 2.3            # m: ball this close to a player's dot = that player has it (ball + feet + ~1 m tracking error on the run)
+CONTEST_R = 1.5         # m: both teams this close to the ball, and about equally close, = a duel
+CONTEST_GAP = 0.5       # m: "about equally close"
+HOLD_MARGIN = 0.6       # m: someone else must be this much closer to take the ball off the current holder
 MIN_CONTROL = 2         # ball frames (sampled every 3 video frames, so ~0.2 s) to count as a touch
 CONTEST_S = 1.5         # s: control flipping between teams faster than this = contested, not two possessions
-PASS_MIN_M = 5.0        # m: shorter moves between players are dribbles/duels, not passes
+PASS_MIN_M = 3.0        # m: the ball must travel this far between two different players (a dribble never changes player)
+MERGE_S = 0.5           # s: contested spells closer than this are one scramble
 PASS_MAX_S = 5.0        # s: longer gaps with nobody on the ball are not one pass
 GOAL_W = 7.32           # m: goal width (Laws of the Game)
 SHOT_POST_MARGIN = 3.0  # m: a shot that misses the post by up to this much still counts as a shot (off target)
@@ -74,17 +77,28 @@ def ball_on_pitch(video, points_file, dets_file):
 
 
 def possession(ball, players):
-    """Per ball frame: ('A' | 'B' | 'contested' | 'loose', player id or None, distance)."""
-    state = {}
-    for f, (bx, by, _) in ball.items():
+    """Per ball frame: ('A' | 'B' | 'contested' | 'loose', player id or None, distance).
+    Nearest player within POSS_R has the ball. An opponent close by is normal marking, not a duel: contested only
+    when the nearest of each team are about equally close (within CONTEST_GAP) and both within CONTEST_R. The current
+    holder keeps the ball until someone is clearly closer (HOLD_MARGIN), so tracking noise doesn't flip it."""
+    state, holder = {}, None
+    for f, (bx, by, _) in sorted(ball.items()):
         ps = players.get(f) or players.get(f - 1) or players.get(f + 1) or []
-        near = sorted((math.hypot(x - bx, y - by), pid, role, team) for pid, role, team, x, y in ps)
+        near = sorted((math.hypot(x - bx, y - by), pid, team) for pid, role, team, x, y in ps)
         if not near or near[0][0] > POSS_R:
-            state[f] = ("loose", None, near[0][0] if near else None)
+            state[f] = ("loose", None, near[0][0] if near else None); holder = None
             continue
-        d, pid, role, team = near[0]
-        both = {t for dd, _, _, t in near if dd <= CONTEST_R}
-        state[f] = ("contested" if len(both) == 2 else team, pid, d)
+        d1, p1, t1 = near[0]
+        opp = next(((d, p, t) for d, p, t in near if t != t1), None)
+        if opp and opp[0] <= CONTEST_R and opp[0] - d1 < CONTEST_GAP:
+            state[f] = ("contested", p1, d1); holder = None
+            continue
+        if holder:
+            hd = next((d for d, p, t in near if p == holder[0]), None)
+            if hd is not None and hd <= POSS_R and hd - d1 < HOLD_MARGIN:
+                d1, p1, t1 = hd, holder[0], holder[1]
+        holder = (p1, t1)
+        state[f] = (t1, p1, d1)
     return state
 
 
@@ -173,7 +187,7 @@ def events(ball, players, L, W):
     # one scramble = one contested spell: join spells less than CONTEST_S apart
     merged = []
     for e in ev:
-        if e["type"] == "contested" and merged and merged[-1]["type"] == "contested" and (e["start"] - merged[-1]["end"]) / FPS < CONTEST_S:
+        if e["type"] == "contested" and merged and merged[-1]["type"] == "contested" and (e["start"] - merged[-1]["end"]) / FPS < MERGE_S:
             merged[-1]["end"] = max(merged[-1]["end"], e["end"])
         else:
             merged.append(e)

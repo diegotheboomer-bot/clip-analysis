@@ -1,0 +1,234 @@
+<title>Hauk Match Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: broadcast-style match board. Replay pitch is the hero; events and stats sit beside / below it. */
+:root {
+  --bg: #eef0ed; --panel: #ffffff; --ink: #161a17; --mute: #5f6863; --line: #d6dbd7;
+  --turf: #2f6b3e; --turf2: #2a6138; --chalk: rgba(255,255,255,.82);
+  --a: #f28c28; --b: #2f7fd8; --hot: #e0453a; --ok: #1f9d63;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1311; --panel: #171c19; --ink: #e9ede9; --mute: #94a09a; --line: #2a322d;
+  --turf: #1f4a2a; --turf2: #1b4226; --chalk: rgba(255,255,255,.7); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1311; --panel: #171c19; --ink: #e9ede9; --mute: #94a09a; --line: #2a322d;
+  --turf: #1f4a2a; --turf2: #1b4226; --chalk: rgba(255,255,255,.7); color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; display: grid; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: .02em; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.sub { color: var(--mute); font-size: .85rem; margin-top: 2px; }
+.poss { min-width: 260px; flex: 1; max-width: 460px; }
+.poss .names { display: flex; justify-content: space-between; font-family: var(--display); font-size: 1.1rem; text-transform: uppercase; letter-spacing: .04em; }
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); margin-top: 4px; }
+.bar span { display: block; height: 100%; }
+.legend { display: flex; gap: 12px; color: var(--mute); font-size: .75rem; margin-top: 4px; flex-wrap: wrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.board { display: grid; gap: 10px; }
+canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+.ctrl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+button { font: 600 .85rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.time { font: 500 .9rem var(--mono); font-variant-numeric: tabular-nums; min-width: 4.5em; }
+.state { font-family: var(--display); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 10px; border-radius: 4px; }
+.scrub { position: relative; height: 34px; }
+.scrub input { width: 100%; position: absolute; top: 12px; margin: 0; }
+.marks { position: absolute; inset: 0 0 auto 0; height: 10px; }
+.marks i { position: absolute; top: 0; width: 3px; height: 10px; border-radius: 1px; transform: translateX(-1px); }
+h2 { font-family: var(--display); font-size: 1.15rem; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 8px; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 470px; overflow-y: auto; }
+.events li button { width: 100%; text-align: left; display: grid; grid-template-columns: 3.6em 1fr; gap: 8px; align-items: baseline; background: transparent; border-color: transparent; padding: 6px 8px; font-weight: 500; }
+.events li button:hover { border-color: var(--line); }
+.events li button.now { border-color: var(--a); }
+.events .t { font: 500 .8rem var(--mono); color: var(--mute); }
+.tag { font-family: var(--display); font-size: .9rem; letter-spacing: .05em; text-transform: uppercase; margin-right: 6px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--display); font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); cursor: pointer; user-select: none; }
+th[aria-sort] { color: var(--ink); }
+tr.sel td { background: color-mix(in srgb, var(--a) 14%, transparent); }
+tbody tr { cursor: pointer; }
+.note { color: var(--mute); font-size: .78rem; line-height: 1.45; max-width: 75ch; }
+.loading { color: var(--mute); padding: 40px 0; text-align: center; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Hauk Match Replay</h1>
+      <div class="sub">Test clip · 29 s · 2D positions, ball, possession and passes</div>
+    </div>
+    <div class="poss" aria-label="Possession share">
+      <div class="names"><span id="pa">Team A</span><span id="pb">Team B</span></div>
+      <div class="bar" id="pbar"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--a)"></i>Team A</span><span><i class="dot" style="background:var(--b)"></i>Team B</span><span><i class="dot" style="background:var(--hot)"></i>Contested</span><span><i class="dot" style="background:var(--line)"></i>Loose / in flight</span></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="card board">
+      <canvas id="pitch" width="1200" height="760" aria-label="2D pitch replay"></canvas>
+      <div class="scrub"><div class="marks" id="marks"></div><input type="range" id="t" min="0" value="0" step="1" aria-label="Time"></div>
+      <div class="ctrl">
+        <button id="play" aria-pressed="false">Play</button>
+        <span class="time" id="clock">0:00.0</span>
+        <span class="state" id="state">–</span>
+        <span style="flex:1"></span>
+        <button id="showPasses" aria-pressed="false">All passes</button>
+        <button id="showTrails" aria-pressed="true">Ball trail</button>
+        <button id="speed">1×</button>
+      </div>
+    </section>
+    <aside class="card">
+      <h2>Events</h2>
+      <ul class="events" id="events"><li class="loading">Loading match…</li></ul>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h2>Players</h2>
+    <div class="tbl"><table id="stats"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let D, frames = [], cur = 0, playing = false, speed = 1, showPasses = false, showTrail = true, selected = null;
+const TYPE = { pass: ["Pass", "--ok"], intercepted: ["Intercepted", "--hot"], contested: ["Duel", "--hot"], shot: ["Shot", "--a"] };
+
+function fmt(f) { const s = f / D.fps; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`; }
+function teamOf(lbl) { return lbl.startsWith("A") || lbl === "GK A" ? "A" : lbl.startsWith("B") || lbl === "GK B" ? "B" : "R"; }
+function nearestKey(obj, f) { let best = null; for (const k of obj) { if (k <= f) best = k; else break; } return best; }
+
+async function load() {
+  try {
+    const r = await fetch("match.json"); D = await r.json();
+  } catch (e) { $("events").innerHTML = '<li class="loading">Could not load match.json next to this page.</li>'; return; }
+  frames = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
+  D.ballKeys = Object.keys(D.ball).map(Number).sort((a, b) => a - b);
+  D.possKeys = Object.keys(D.possession).map(Number).sort((a, b) => a - b);
+  $("t").max = frames.length - 1;
+  $("note").textContent = D.note + " Player labels are tracking slots (A1–A10, B1–B10, GK A/B), not shirt numbers. Pitch measured as " + D.length + " × " + D.width + " m.";
+  possessionBar(); eventList(); statsTable(); markers(); draw();
+}
+
+function possessionBar() {
+  const s = D.share, tot = Object.values(s).reduce((a, b) => a + b, 0), ctrl = (s.A || 0) + (s.B || 0);
+  $("pa").textContent = `Team A ${Math.round(100 * (s.A || 0) / ctrl)}%`; $("pb").textContent = `Team B ${Math.round(100 * (s.B || 0) / ctrl)}%`;
+  $("pbar").innerHTML = [["A", "--a"], ["contested", "--hot"], ["loose", "--line"], ["B", "--b"]]
+    .map(([k, c]) => `<span style="width:${100 * (s[k] || 0) / tot}%;background:var(${c})" title="${k} ${Math.round(100 * (s[k] || 0) / tot)}%"></span>`).join("");
+}
+
+function evFrame(e) { return e.frame ?? e.start; }
+function evText(e) {
+  if (e.type === "pass") return `<b>${e.from_player}</b> → <b>${e.to_player}</b> · ${e.metres} m`;
+  if (e.type === "intercepted") return `<b>${e.from_player}</b> → won by <b>${e.to_player}</b> · ${e.metres} m`;
+  if (e.type === "contested") return `Contested ball · ${((e.end - e.start) / D.fps).toFixed(1)} s`;
+  if (e.type === "shot") return `<b>${e.player}</b> at ${e.goal} goal · ${e.speed} m/s · ${e.outcome}`;
+  return e.type;
+}
+function eventList() {
+  $("events").innerHTML = D.events.map((e, i) => {
+    const [name, col] = TYPE[e.type] || [e.type, "--mute"];
+    return `<li><button data-i="${i}"><span class="t">${fmt(evFrame(e))}</span><span><span class="tag" style="color:var(${col})">${name}</span>${evText(e)}</span></button></li>`;
+  }).join("") || '<li class="loading">No events found.</li>';
+  $("events").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; const e = D.events[+b.dataset.i]; seek(Math.max(0, evFrame(e) - 15)); };
+}
+function markers() {
+  $("marks").innerHTML = D.events.map(e => `<i style="left:${100 * evFrame(e) / D.frames}%;background:var(${(TYPE[e.type] || [0, "--mute"])[1]})"></i>`).join("");
+}
+
+const COLS = [["Player", null], ["Touches", "touches"], ["On ball s", "poss_s"], ["Passes", "passes"], ["Completed", "completed"], ["Received", "received"], ["Lost", "lost"], ["Won", "won"], ["Distance m", "km"]];
+let sortKey = "passes";
+function statsTable() {
+  const rows = Object.entries(D.stats).filter(([k]) => k !== "REF").sort((a, b) => (b[1][sortKey] - a[1][sortKey]) || a[0].localeCompare(b[0], undefined, { numeric: true }));
+  document.querySelector("#stats thead").innerHTML = "<tr>" + COLS.map(([n, k]) => `<th data-k="${k || ""}" ${k === sortKey ? 'aria-sort="descending"' : ""}>${n}</th>`).join("") + "</tr>";
+  document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) =>
+    `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><i class="dot" style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${p}</td><td>${s.touches}</td><td>${s.poss_s.toFixed(1)}</td><td>${s.passes}</td><td>${s.completed}</td><td>${s.received}</td><td>${s.lost}</td><td>${s.won}</td><td>${Math.round(s.km * 1000)}</td></tr>`).join("");
+  document.querySelector("#stats thead").onclick = e => { const k = e.target.dataset.k; if (k) { sortKey = k; statsTable(); } };
+  document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; selected = selected === tr.dataset.p ? null : tr.dataset.p; statsTable(); draw(); };
+}
+
+// ---- pitch drawing (metres -> canvas) ----
+function draw() {
+  const c = $("pitch"), g = c.getContext("2d"), W = c.width, H = c.height, pad = 40;
+  const L = D.length, Wm = D.width, s = Math.min((W - 2 * pad) / L, (H - 2 * pad) / Wm);
+  const X = x => W / 2 + x * s, Y = y => H / 2 - y * s;   // y up on the pitch = up on screen
+  g.fillStyle = css("--turf"); g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) if (i % 2) { g.fillStyle = css("--turf2"); g.fillRect(X(-L / 2 + i * L / 10), Y(Wm / 2), L / 10 * s, Wm * s); }
+  g.strokeStyle = css("--chalk"); g.lineWidth = 2;
+  g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s);
+  g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
+  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
+  for (const sg of [-1, 1]) for (const [d, h] of [[16.5, 20.16], [5.5, 9.16]]) {
+    const x0 = X(sg * L / 2), x1 = X(sg * (L / 2 - d)); g.strokeRect(Math.min(x0, x1), Y(h), Math.abs(x1 - x0), 2 * h * s);
+  }
+  for (const sg of [-1, 1]) { g.beginPath(); g.arc(X(sg * (L / 2 - 11)), Y(0), 2.5, 0, 7); g.fillStyle = css("--chalk"); g.fill(); }
+  const f = frames[cur];
+  // passes: all of them, or the selected player's, or the ones in flight now
+  const passes = D.events.filter(e => e.from_xy && (showPasses || (selected && (e.from_player === selected || e.to_player === selected)) || (f >= e.frame && f <= e.arrive + 20)));
+  for (const e of passes) arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), css(e.type === "pass" ? (teamOf(e.from_player) === "A" ? "--a" : "--b") : "--hot"));
+  // ball trail
+  if (showTrail) {
+    const ks = D.ballKeys.filter(k => k <= f && k > f - 45);
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath();
+    ks.forEach((k, i) => { const b = D.ball[k]; i ? g.lineTo(X(b[0]), Y(b[1])) : g.moveTo(X(b[0]), Y(b[1])); }); g.stroke(); g.setLineDash([]);
+  }
+  // players
+  const pk = nearestKey(frames, f), ps = D.positions[pk] || [];
+  g.font = "600 13px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const [lbl, x, y, est] of ps) {
+    const t = teamOf(lbl), col = t === "A" ? css("--a") : t === "B" ? css("--b") : "#222";
+    const r = lbl.startsWith("GK") ? 13 : 12;
+    g.globalAlpha = est ? .55 : 1;
+    if (lbl === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 6, 0, 7); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); }
+    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = col; g.fill();
+    g.lineWidth = lbl.startsWith("GK") ? 3 : 1.5; g.strokeStyle = lbl.startsWith("GK") ? "#fff" : "rgba(0,0,0,.45)"; g.stroke();
+    g.fillStyle = t === "R" ? "#fff" : "#111"; g.fillText(lbl.replace("GK ", "G").replace("REF", "R"), X(x), Y(y) + 1);
+    g.globalAlpha = 1;
+  }
+  // ball
+  const bk = nearestKey(D.ballKeys, f);
+  if (bk !== null && f - bk <= 9) { const b = D.ball[bk]; g.beginPath(); g.arc(X(b[0]), Y(b[1]), 6, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#111"; g.stroke(); }
+  // HUD
+  $("clock").textContent = fmt(f); $("t").value = cur;
+  const pkk = nearestKey(D.possKeys, f), st = pkk === null ? "loose" : D.possession[pkk];
+  const sc = { A: ["Team A on the ball", "--a"], B: ["Team B on the ball", "--b"], contested: ["Contested", "--hot"], loose: ["Loose / in flight", "--line"] }[st];
+  $("state").textContent = sc[0]; $("state").style.background = `var(${sc[1]})`; $("state").style.color = st === "loose" ? "var(--ink)" : "#111";
+  document.querySelectorAll("#events button").forEach(b => { const e = D.events[+b.dataset.i]; b.classList.toggle("now", f >= evFrame(e) && f <= (e.arrive ?? e.end ?? evFrame(e)) + 15); });
+}
+function arrow(g, x0, y0, x1, y1, col) {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - 10 * Math.cos(a), y1 - 10 * Math.sin(a)); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 14 * Math.cos(a - .4), y1 - 14 * Math.sin(a - .4)); g.lineTo(x1 - 14 * Math.cos(a + .4), y1 - 14 * Math.sin(a + .4)); g.closePath(); g.fill();
+}
+
+function seek(f) { let i = frames.findIndex(k => k >= f); cur = i < 0 ? frames.length - 1 : i; draw(); }
+let lastT = 0;
+function tick(t) {
+  if (!playing) return;
+  if (t - lastT >= 1000 * D.step / D.fps / speed) { lastT = t; cur++; if (cur >= frames.length) { cur = frames.length - 1; setPlay(false); } draw(); }
+  requestAnimationFrame(tick);
+}
+function setPlay(p) { playing = p; $("play").textContent = p ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", p); if (p) { if (cur >= frames.length - 1) cur = 0; requestAnimationFrame(tick); } }
+$("play").onclick = () => setPlay(!playing);
+$("t").oninput = e => { cur = +e.target.value; draw(); };
+$("showPasses").onclick = e => { showPasses = !showPasses; e.target.setAttribute("aria-pressed", showPasses); draw(); };
+$("showTrails").onclick = e => { showTrail = !showTrail; e.target.setAttribute("aria-pressed", showTrail); draw(); };
+$("speed").onclick = e => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed + "×"; };
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" && e.target.type !== "range") return; if (e.code === "Space") { e.preventDefault(); setPlay(!playing); } if (e.key === "ArrowRight") { cur = Math.min(frames.length - 1, cur + 10); draw(); } if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 10); draw(); } });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => D && draw());
+new MutationObserver(() => D && draw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+load();
+</script>
