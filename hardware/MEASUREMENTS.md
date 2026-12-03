@@ -5,5 +5,5 @@
 | Raspberry Pi 5 | 87.8 x 56.3 x 18.0 mm (3 Dec 2026) | Board is 85 x 56 mm nominal; the USB/Ethernet ports stick out 2.8-3.0 mm past the board edge (measured). Leave that end clear. Measured WITHOUT the cooler (not arrived yet): re-measure total height once it is fitted. |
 | Lid seal | silicone sealant (tube), no cord yet | Plan: cure-in-place gasket (bead in the groove, cling film over the lid tongue so it does not stick) or order 2 mm silicone cord. |
 | Screws | M3 x 14 (10), M2 x 6 (10), M2.5 x 0.45 pan Phillips | M3: lid. M2.5: Pi and tray (pilots 2.2 mm, tray clearance 2.9). M2: cameras (Camera Module 3 holes are M2). |
-| Power bank | 105.8 x 67.8 x 13.1 mm, 222 g (listing) | Fits the bed (106.5 x 69 x 13.5). Ports centred on a short end: that end faces the nose (front stop has a gap). Check it can charge and power the Pi at once. |
+| Power bank | 105.8 x 67.8 x 13.1 mm, 222 g (listing) | Fits the bed (106.5 x 69 x 13.5). Ports centred on a short end: that end faces the nose (front stop has a gap). One port only (in and out): to charge, open the lid and move the plug from the Pi cable to the socket cable (owner OK with that). Both cable ends live in the nose. |
 | USB-C panel socket | listing: 22 mm thread (nut ID 22, OD 28), flange 28, 30 mm deep | Case hole 22.6 mm. The listing's "mounting hole 2.8 cm" arrow is on the flange, not the hole. |
