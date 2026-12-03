@@ -84,9 +84,17 @@ header .meta { color: var(--mute); font-size: 13.5px; margin-top: 6px; }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:first-child { grid-column: 1 / -1; } }
 
 /* stage */
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
-#pitch { aspect-ratio: 68 / 108; }
-@media (max-width: 1060px) { #pitch { max-width: 420px; justify-self: center; } }
+.stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stage.vert { grid-template-columns: minmax(0, 1fr) 310px; }
+#pitch { aspect-ratio: 128 / 76; touch-action: none; cursor: grab; }
+#pitch.drag { cursor: grabbing; }
+.stage.vert #pitch { aspect-ratio: 68 / 108; }
+@media (max-width: 1060px) { .stage, .stage.vert { grid-template-columns: minmax(0, 1fr); } .stage.vert .mapbox { max-width: 420px; justify-self: center; width: 100%; } }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.mapbox { position: relative; }
+.zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 4px; }
+.zoom button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--rule2); background: rgba(10,10,12,.7); backdrop-filter: blur(10px); color: var(--ink); font: 500 15px var(--font); cursor: pointer; transition: background .2s, transform .15s; }
+.zoom button:hover { background: rgba(40,40,44,.85); } .zoom button:active { transform: scale(.92); }
 @media (max-width: 1060px) { .stage { grid-template-columns: minmax(0, 1fr); } }
 .view { padding: 12px; display: grid; gap: 10px; align-content: start; }
 .vhead { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; min-height: 32px; gap: 10px; flex-wrap: wrap; }
@@ -246,9 +254,12 @@ table { display: none; }
       <video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
     </section>
     <section class="panel view rise" style="--i:7">
-      <div class="vhead"><div class="t">2D map<span>A attacking ↑</span></div>
-        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div>
-      <canvas id="pitch" width="680" height="1080" aria-label="2D pitch replay"></canvas>
+      <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
+        <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
+        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div></div>
+      <div class="mapbox">
+      <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
+        <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
     </section>
   </div>
 
@@ -581,14 +592,11 @@ function ballAt(f) { const [i, j, u] = lerpIdx(D.bk, f), a = D.ball[D.bk[i]], b 
 
 function draw() {
   if (!D) return;
-  // drawn as a landscape pitch, then turned 90 degrees so it stands upright with Team A attacking up
-  const c = $("pitch"), g = c.getContext("2d"), W = c.height, H = c.width, pad = 30, dA = attackDir("A", fNow);
-  const L = D.length, Wm = D.width, s = Math.min((W - 2 * pad) / L, (H - 2 * pad) / Wm);
-  const X = x => W / 2 + dA * x * s, Y = y => H / 2 - dA * y * s;
-  g.setTransform(0, -1, 1, 0, 0, c.height);
-  g.fillStyle = css("--turf"); g.fillRect(0, 0, W, H);
+  const c = $("pitch"), g = c.getContext("2d"), { vert, W, H, s, X, Y } = geom(), z = view.z, L = D.length, Wm = D.width;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);
+  baseTf(g); g.transform(z, 0, 0, z, W / 2 - z * view.px, H / 2 - z * view.py);
   for (let i = 0; i < 12; i++) if (i % 2) { g.fillStyle = css("--turf2"); g.fillRect(X(-L / 2 + i * L / 12), Y(Wm / 2), L / 12 * s, Wm * s); }
-  g.strokeStyle = css("--chalk"); g.lineWidth = 1.5;
+  g.strokeStyle = css("--chalk"); g.lineWidth = 1.5 / z;
   g.strokeRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s);
   g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
   g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
@@ -603,30 +611,30 @@ function draw() {
     const live = f >= e.frame && f <= e.arrive + 24;
     if (!(showPasses || live || (selected && (e.from_player === selected || e.to_player === selected)))) continue;
     const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--a") : css("--b")) : css("--hot");
-    arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55);
+    arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z);
   }
   // ball trail (last 1.5 s)
   if (showTrail) {
-    g.lineWidth = 2; g.lineCap = "round";
+    g.lineWidth = 2 / z; g.lineCap = "round";
     for (let k = 0; k < 45; k += 3) { const p = ballAt(f - k - 3), q = ballAt(f - k); g.strokeStyle = `rgba(255,255,255,${.35 * (1 - k / 45)})`; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
   }
   // players, blended between samples
   const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
-  g.font = "700 19px Geist, Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   for (const id in A) {
     if (teamOf(id) === "R") continue;   // referee is not shown on the map
-    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24;
+    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
     g.globalAlpha = a[3] ? .45 : 1;
-    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4; g.stroke(); }
-    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2; g.strokeStyle = k.edge; g.stroke();
-    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4, 0, 7); g.lineWidth = 1.5; g.strokeStyle = k.ink; g.stroke(); }
-    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); g.rotate(Math.PI / 2); g.fillText(id.replace("GK ", "G"), 0, 1); g.restore();
+    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
+    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
+    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
+    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(id.replace("GK ", "G"), 0, 1 / z); g.restore();
     g.globalAlpha = 1;
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
-  if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f), pulse = 24 + 4 * Math.sin(performance.now() / 260);
+  if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { const [bx, by] = ballAt(f), pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
     g.beginPath(); g.arc(X(bx), Y(by), pulse, 0, 7); g.fillStyle = "rgba(255,255,255,.12)"; g.fill();
-    g.beginPath(); g.arc(X(bx), Y(by), 12, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#050506"; g.stroke(); }
+    g.beginPath(); g.arc(X(bx), Y(by), 12 / z, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 / z; g.strokeStyle = "#050506"; g.stroke(); }
   g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }
@@ -673,15 +681,63 @@ function setCam(follow) {
   $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
   V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
 }
-$("pitch").addEventListener("click", ev => {
-  const c = $("pitch"), r = c.getBoundingClientRect(); let mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
-  const W = c.height, H = c.width, pad = 30, s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width), dA = attackDir("A", fNow);
-  [mx, my] = [c.height - my, mx];   // undo the 90 degree turn
-  const [i] = lerpIdx(frames, fNow); let best = null, bd = 22;
-  for (const id in D.pos[i]) { const q = D.pos[i][id], d = Math.hypot(W / 2 + dA * q[1] * s - mx, H / 2 - dA * q[2] * s - my); if (d < bd) { bd = d; best = id; } }
-  if (best && best !== "REF") select(best, true);
+// 2D map view: horizontal (default) or vertical, zoom with wheel / pinch / buttons, drag to move
+let orient = "h", view = { z: 1, px: 0, py: 0 };
+function geom() {
+  const c = $("pitch"), vert = orient === "v", W = vert ? c.height : c.width, H = vert ? c.width : c.height, pad = 30;
+  const s = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width), dA = vert ? attackDir("A", fNow) : 1;
+  if (!view.px) { view.px = W / 2; view.py = H / 2; }
+  return { vert, W, H, s, dA, X: x => W / 2 + dA * x * s, Y: y => H / 2 - dA * y * s };
+}
+function baseTf(g) { if (orient === "v") g.setTransform(0, -1, 1, 0, 0, $("pitch").height); }   // vertical: turn 90 degrees, Team A attacking up
+function toBase(ev) {   // pointer -> unrotated, unzoomed map coordinates
+  const c = $("pitch"), r = c.getBoundingClientRect(), mx = (ev.clientX - r.left) * c.width / r.width, my = (ev.clientY - r.top) * c.height / r.height;
+  return orient === "v" ? [c.height - my, mx] : [mx, my];
+}
+function zoomAt(bx, by, nz) {
+  const { W, H } = geom(); nz = Math.max(1, Math.min(8, nz));
+  const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;   // map point under the pointer stays put
+  view.z = nz; view.px = mx - (bx - W / 2) / nz; view.py = my - (by - H / 2) / nz; clampView(); draw();
+}
+function clampView() { const { W, H } = geom(), hw = W / 2 / view.z, hh = H / 2 / view.z;
+  view.px = Math.max(hw, Math.min(W - hw, view.px)); view.py = Math.max(hh, Math.min(H - hh, view.py)); }
+function setOrient(o) {
+  orient = o; const c = $("pitch"); [c.width, c.height] = o === "v" ? [680, 1080] : [1280, 760];
+  view = { z: 1, px: 0, py: 0 }; $("replay").classList.toggle("vert", o === "v");
+  $("orH").setAttribute("aria-pressed", o === "h"); $("orV").setAttribute("aria-pressed", o === "v");
+  $("mapSub").textContent = o === "v" ? "Team A attacking ↑ · scroll to zoom" : "scroll to zoom · drag to move";
+  try { localStorage.setItem("hauk.orient", o); } catch {}
+  if (D) draw();
+}
+$("orH").onclick = () => setOrient("h"); $("orV").onclick = () => setOrient("v");
+$("zIn").onclick = () => { const { W, H } = geom(); zoomAt(W / 2, H / 2, view.z * 1.5); };
+$("zOut").onclick = () => { const { W, H } = geom(); zoomAt(W / 2, H / 2, view.z / 1.5); };
+$("zReset").onclick = () => { view = { z: 1, px: 0, py: 0 }; draw(); };
+const pm = $("pitch"), ptrs = new Map(); let moved = 0, pinch0 = null;
+pm.addEventListener("wheel", ev => { if (!D) return; ev.preventDefault(); const [bx, by] = toBase(ev); zoomAt(bx, by, view.z * Math.exp(-ev.deltaY * .0008)); }, { passive: false });
+pm.addEventListener("dblclick", () => { view = { z: 1, px: 0, py: 0 }; draw(); });
+pm.addEventListener("pointerdown", ev => { ptrs.set(ev.pointerId, toBase(ev)); moved = 0; pm.setPointerCapture(ev.pointerId); if (ptrs.size === 1) pm.classList.add("drag"); });
+pm.addEventListener("pointermove", ev => {
+  if (!ptrs.has(ev.pointerId) || !D) return;
+  const prev = ptrs.get(ev.pointerId), cur = toBase(ev); ptrs.set(ev.pointerId, cur);
+  if (ptrs.size === 2) {   // pinch
+    const [p, q] = [...ptrs.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (pinch0) zoomAt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, view.z * d / pinch0); pinch0 = d; moved = 99; return;
+  }
+  moved += Math.abs(cur[0] - prev[0]) + Math.abs(cur[1] - prev[1]);
+  if (view.z > 1) { view.px -= (cur[0] - prev[0]) / view.z; view.py -= (cur[1] - prev[1]) / view.z; clampView(); draw(); }
 });
-$("pitch").style.cursor = "pointer";
+const up = ev => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch0 = null; if (!ptrs.size) pm.classList.remove("drag"); };
+pm.addEventListener("pointerup", up); pm.addEventListener("pointercancel", up);
+pm.addEventListener("click", ev => {
+  if (moved > 6 || !D) return;   // that was a drag, not a click
+  const { X, Y } = geom(), [bx, by] = toBase(ev), { W, H } = geom();
+  const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;
+  const [i] = lerpIdx(frames, fNow); let best = null, bd = 26 / view.z;
+  for (const id in D.pos[i]) { if (id === "REF") continue; const q = D.pos[i][id], d = Math.hypot(X(q[1]) - mx, Y(q[2]) - my); if (d < bd) { bd = d; best = id; } }
+  if (best) select(best, true);
+});
+try { if (localStorage.getItem("hauk.orient") === "v") setOrient("v"); } catch {}
 $("camFollow").onclick = () => setCam(true); $("camWide").onclick = () => setCam(false);
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
