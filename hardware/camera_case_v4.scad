@@ -12,7 +12,7 @@
 //   • logo engraved in the lid
 //
 // Print in BLACK ASA (outdoors) or PETG. 3-4 walls, 25% infill. Body upright,
-// lid face-down, tray flat. !! VERIFY camera hole spacing with a caliper.
+// lid face-down, tray flat. Camera holes and lens from the official Camera Module 3 Wide drawing (21 x 12.5 mm, M2).
 // ─────────────────────────────────────────────────────────────────────────
 
 part = "assembly";   // "body", "lid", "tray", "assembly"
@@ -38,10 +38,10 @@ tongue_h    = 0.8;    // presses the cord ~30% when the lid is screwed down
 insert_d    = 2.6;    // pilot for M3 self-tapping screws (use 4.0 for heat-set inserts)
 insert_h    = 12;
 
-// ── Cameras (Camera Module 3 Wide) — VERIFY ─────────────────────────────
+// ── Cameras (Camera Module 3 Wide), official mechanical drawing ─────────────────────────────────────────
 cam_hole_dx    = 21;
 cam_hole_dy    = 12.5;
-cam_lens_dy    = 2.0;   // lens centre above middle of hole pattern
+cam_lens_dy    = 6.15;  // lens centre above the middle of the hole pattern: official Wide drawing, lens 14.4 mm and holes 2.0 / 14.5 mm from the bottom edge
 cam_center_z   = 43.5; // above the power bank (+6 with the thicker bank)
 cam_standoff_h = 9.5;   // board face → inner wall
 lens_hole_d    = 17;
