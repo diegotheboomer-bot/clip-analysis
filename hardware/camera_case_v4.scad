@@ -66,14 +66,15 @@ bank_top = 3.2 + bank_lift + bank_t;   // floor_t + lift + thickness
 
 // ── Pi tray (separate print) ────────────────────────────────────────────
 tray_t     = 2.5;
-tray_post  = [[-44, -62], [44, -62], [-44, -18], [44, -18]];
+tray_post  = [[-46, -56], [46, -56], [-46, -12], [46, -12]];   // clear of the off-centre Pi standoffs
 tray_z     = bank_top + 4;              // underside of the tray (4 mm over the bank: a bank up to ~2 mm thicker still fits)
 
 // ── Pi 5 ────────────────────────────────────────────────────────────────
 pi_hole_dx = 58;
 pi_hole_dy = 49;
 pi_standoff = 4;      // on the tray
-pi_y        = -40;
+pi_y        = -33;     // forward: leaves ~15 mm behind the USB-C socket for a right-angle plug
+pi_x        = -11.5;   // Pi 5 holes sit 10 mm off-centre on the 85 mm board (+3 mm ports): this centres board + ports (x -44..44)
 
 // ── Mounting ────────────────────────────────────────────────────────────
 nut_af   = 11.6;   // 1/4"-20 hex nut (standard 11.1 across flats + slack; the bolt pulls it tight)
@@ -117,7 +118,7 @@ module rounded_block(h) {
 
 module lid_screw_xy() {
     for (p = [[-41, -back_d + 14], [41, -back_d + 14],
-              [-(back_w/2 - 9), -8], [back_w/2 - 9, -8]])
+              [-(back_w/2 - 9), 0], [back_w/2 - 9, 0]])   // front pair at y 0: clear of the Pi (y -61..-5)
         translate(p) children();
 }
 
@@ -245,11 +246,11 @@ module tray() {
         union() {
             translate([-49, pi_y - 27, 0]) cube([98, 54, tray_t]);
             for (x = [-1, 1], y = [-1, 1])
-                translate([x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 0]) cylinder(d = 6, h = tray_t + pi_standoff);
+                translate([pi_x + x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 0]) cylinder(d = 6, h = tray_t + pi_standoff);
         }
         for (p = tray_post) translate([p[0], p[1], -1]) cylinder(d = 2.9, h = 10);          // M2.5 clearance to the posts
         for (x = [-1, 1], y = [-1, 1])
-            translate([x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 1]) cylinder(d = 2.2, h = 10); // M2.5 Pi screws (official Pi 5 size, holes 2.7)
+            translate([pi_x + x * pi_hole_dx/2, pi_y + y * pi_hole_dy/2, 1]) cylinder(d = 2.2, h = 10); // M2.5 Pi screws (official Pi 5 size, holes 2.7)
         // airflow slots
         for (i = [-2:2]) translate([i * 9 - 2, pi_y - 15, -1]) cube([4, 30, 5]);
     }
