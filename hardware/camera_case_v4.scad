@@ -41,7 +41,7 @@ insert_h    = 12;
 // ── Cameras (Camera Module 3 Wide), official mechanical drawing ─────────────────────────────────────────
 cam_hole_dx    = 21;
 cam_hole_dy    = 12.5;
-cam_lens_dy    = 6.15;  // lens centre above the middle of the hole pattern: official Wide drawing, lens 14.4 mm and holes 2.0 / 14.5 mm from the bottom edge
+cam_lens_dy    = 6.15;  // official Wide drawing: lens 14.4 mm and holes 2.0 / 14.5 mm from the edge opposite the ribbon. Camera mounted upright (ribbon down, toward the Pi): lens level with the lower pair, upper pair 12.5 mm above
 cam_center_z   = 43.5; // above the power bank (+6 with the thicker bank)
 cam_standoff_h = 9.5;   // board face → inner wall
 lens_hole_d    = 17;
@@ -132,7 +132,7 @@ module body() {
             // camera standoffs
             for (s = [-1, 1]) at_inner(s)
                 for (x = [-1, 1], y = [-1, 1])
-                    translate([x * cam_hole_dx/2, y * cam_hole_dy/2 + cam_lens_dy  /* local +y = down */, -cam_standoff_h])
+                    translate([x * cam_hole_dx/2, y * cam_hole_dy/2 - cam_lens_dy  /* local +y = down: far pair above the lens, ribbon down */, -cam_standoff_h])
                         cylinder(d = 5, h = cam_standoff_h + 0.6);
             // posts that carry the Pi tray above the power bank
             for (p = tray_post) translate(p) cylinder(d = 7, h = tray_z);
@@ -166,7 +166,7 @@ module body() {
         // camera screw pilots (M2)
         for (s = [-1, 1]) at_inner(s)
             for (x = [-1, 1], y = [-1, 1])
-                translate([x * cam_hole_dx/2, y * cam_hole_dy/2 + cam_lens_dy  /* local +y = down */, -cam_standoff_h - 1])
+                translate([x * cam_hole_dx/2, y * cam_hole_dy/2 - cam_lens_dy  /* local +y = down: far pair above the lens, ribbon down */, -cam_standoff_h - 1])
                     cylinder(d = 1.8, h = cam_standoff_h);
         // tray screw pilots (M2.5 self-tapping into the print)
         for (p = tray_post) translate([p[0], p[1], tray_z - 8]) cylinder(d = 2.2, h = 9);
