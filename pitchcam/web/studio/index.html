@@ -1,0 +1,137 @@
+<title>Hauk Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product screen for coaches and tinkerers
+   IDEA the Hauk dashboard, extended with a workshop: label, train, run on your own camera
+   PICTURE a labelling frame from the match with boxes being drawn, beside the pipeline steps
+   COLOUR near-black ground, white ink, Hauk orange #f28c28, green for "passed"
+   TYPE Geist + Geist Mono for numbers
+   LAYOUT laptop: title row, then frame (wide) + steps column; below, rules + results + plans. Phone: stacked */
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#f2f2f2;--mute:rgba(255,255,255,.58);--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.045);--a:#f28c28;--ok:#22e39a;--bad:#ff4d5e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(242,140,40,.13),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:22px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.pro{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;border:1px solid rgba(242,140,40,.5);color:var(--a);font-weight:600;font-size:13px;background:rgba(242,140,40,.08)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px)}
+.panel h2{font-size:16px;margin:0 0 4px;font-weight:600}.panel p.h{color:var(--mute);margin:0 0 14px;font-size:13.5px}
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.fig{position:relative;aspect-ratio:16/8.4;border-radius:12px;overflow:hidden;background:#0f2a17}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button,.btn{font:inherit;font-size:13.5px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.14)}button.on{background:var(--a);border-color:var(--a);color:#111;font-weight:600}
+.cls{display:inline-flex;align-items:center;gap:6px}.cls i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.steps b{font-weight:600}.steps small{display:block;color:var(--mute);font-size:13px}
+.n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px Geist Mono,monospace;background:rgba(255,255,255,.08)}
+.done .n{background:var(--ok);color:#06130c}.now .n{background:var(--a);color:#111}
+.tag{font-size:12px;color:var(--mute);white-space:nowrap}.now .tag{color:var(--a)}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--a);border-radius:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.rule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin-bottom:10px}
+.chip{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.chip.o{border-color:rgba(242,140,40,.55);color:var(--a)}
+.res{display:grid;gap:9px}.res div{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:10px;align-items:center;font-size:13.5px}
+.res em{font-style:normal;font:500 13px Geist Mono,monospace;text-align:right}
+.price{display:grid;gap:10px}.tier{border:1px solid var(--line);border-radius:12px;padding:12px}
+.tier.pick{border-color:var(--a);background:rgba(242,140,40,.07)}
+.tier b{font-size:15px}.tier .p{float:right;font:600 15px Geist Mono,monospace}.tier ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.sw{width:44px;height:26px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;border:0;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--a)}.sw.on::after{left:21px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div><h1>Hauk Studio</h1><p class="sub">Teach your camera something new. Label a few clips, train a model on our servers, then run it on your matches or live on your Hauk Cam.</p></div>
+  <span class="pro">Pro · developer option</span>
+</header>
+
+<div class="top">
+  <section class="panel">
+    <h2>Throw-in detector · label frames</h2>
+    <p class="h">Drag on the frame to draw a box. 38 of 60 frames labelled.</p>
+    <div class="fig" id="fig"><svg id="sv" viewBox="0 0 1000 525" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="tools" id="classes"></div>
+  </section>
+  <section class="panel">
+    <h2>Pipeline</h2><p class="h">Every model goes through the same four steps.</p>
+    <ol class="steps">
+      <li class="done"><span class="n">1</span><div><b>Pick clips</b><small>6 clips from 3 matches, 4 min</small></div><span class="tag">done</span></li>
+      <li class="now"><span class="n">2</span><div><b>Label</b><small>Boxes on frames, or tap moments in time</small><div class="bar"><span id="lb" style="width:63%"></span></div></div><span class="tag" id="lt">38 / 60</span></li>
+      <li><span class="n">3</span><div><b>Train</b><small>About 25 min on a cloud GPU, starts from Hauk's base model</small></div><span class="tag">2 credits</span></li>
+      <li><span class="n">4</span><div><b>Test, then run</b><small>Scored on clips it never saw before you can switch it on</small></div><span class="tag">locked</span></li>
+    </ol>
+  </section>
+</div>
+
+<div class="grid3">
+  <section class="panel">
+    <h2>Rules</h2><p class="h">Turn what the model sees into match events, no code.</p>
+    <div class="rule"><span class="chip">When</span><span class="chip o">player</span><span class="chip">holds</span><span class="chip o">ball</span><span class="chip">above head</span><span class="chip">at</span><span class="chip o">touchline</span></div>
+    <div class="rule"><span class="chip">Then</span><span class="chip o">log "Throw-in"</span><span class="chip">for</span><span class="chip o">team of player</span></div>
+    <div class="rule"><span class="chip">And</span><span class="chip o">add 8 s clip</span><span class="chip">to highlights</span></div>
+    <button>+ Add rule</button>
+  </section>
+  <section class="panel">
+    <h2>Last test: Corner-kick model v2</h2><p class="h">Held-out clips from a match it was not trained on.</p>
+    <div class="res" id="res"></div>
+    <div class="switch"><span>Run on my Hauk Cam</span><button class="sw on" id="sw" aria-label="Run on camera"></button></div>
+  </section>
+  <section class="panel">
+    <h2>Plans</h2><p class="h">Studio sits on top of a normal Hauk subscription.</p>
+    <div class="price">
+      <div class="tier"><b>Hauk</b><span class="p">included</span><ul><li>Players, ball, passes, heatmaps</li><li>Hauk's own models only</li></ul></div>
+      <div class="tier pick"><b>Studio</b><span class="p">€9 / mo</span><ul><li>3 custom models, 10 training credits</li><li>Rules, export events as CSV</li><li>Run on uploads and on the camera</li></ul></div>
+    </div>
+  </section>
+</div>
+<p class="note">Concept preview with sample data: nothing here trains or connects to a camera yet. Prices are placeholders.</p>
+</div>
+
+<script>
+{
+const CL=[["Ball","#f28c28"],["Player","#ffffff"],["Hands up","#22e39a"],["Touchline","#4da3ff"]];
+let cur=0;
+const cls=document.getElementById("classes");
+const paint=()=>{cls.innerHTML=CL.map((c,i)=>`<button class="cls ${i===cur?"on":""}" data-i="${i}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join("")+'<span style="flex:1"></span><button id="nx">Next frame →</button>'};
+paint();
+cls.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="nx"){next();return}cur=+b.dataset.i;paint()};
+const sv=document.getElementById("sv");
+// pitch scene: stripes, touchline, a few players, a thrower
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+let g='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c4cf"/><stop offset="1" stop-color="#e6e9ec"/></linearGradient></defs>';
+g+='<rect width="1000" height="140" fill="url(#sky)"/><rect y="110" width="1000" height="40" fill="#3d4a3c"/>';
+for(let i=0;i<10;i++)g+=`<rect x="${i*100}" y="${100+r()*10}" width="${60+r()*40}" height="${30+r()*20}" fill="#5b6470" opacity=".6"/>`;
+for(let i=0;i<8;i++)g+=`<polygon points="${-200+i*180},525 ${-100+i*180},525 ${i*160+40},150 ${i*160},150" fill="${i%2?"#2f7a3a":"#2a6e34"}"/>`;
+g+='<path d="M0 470 L1000 395" stroke="#fff" stroke-width="5" opacity=".85"/><path d="M0 230 Q500 205 1000 215" stroke="#fff" stroke-width="2.5" opacity=".6" fill="none"/>';
+const ppl=[[180,270,.7,"#f2f2f2"],[310,250,.6,"#141414"],[455,300,.8,"#f2f2f2"],[600,262,.65,"#141414"],[720,330,.9,"#141414"],[860,282,.7,"#f2f2f2"]];
+const man=(x,y,k,c,arms)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="98" rx="22" ry="5" fill="#000" opacity=".25"/><rect x="-11" y="52" width="9" height="44" rx="4" fill="#222"/><rect x="2" y="52" width="9" height="44" rx="4" fill="#222"/><rect x="-15" y="10" width="30" height="46" rx="8" fill="${c}"/>${arms?'<rect x="-19" y="-24" width="7" height="38" rx="3" fill="#c99a78"/><rect x="12" y="-24" width="7" height="38" rx="3" fill="#c99a78"/>':'<rect x="-21" y="14" width="7" height="34" rx="3" fill="#c99a78"/><rect x="14" y="14" width="7" height="34" rx="3" fill="#c99a78"/>'}<circle cx="0" cy="-2" r="11" fill="#c99a78"/></g>`;
+ppl.forEach(p=>g+=man(...p,false));
+g+=man(300,370,1.25,"#f2f2f2",true)+'<circle cx="300" cy="333" r="12" fill="#fff" stroke="#111" stroke-width="2"/>';
+const base=g;
+let boxes=[[282,318,318,348,0],[270,325,330,500,1],[268,322,332,390,2],[0,388,1000,478,3],[440,296,470,405,1]];
+const draw=(tmp)=>{sv.innerHTML=base+[...boxes,...(tmp?[tmp]:[])].map(b=>{const c=CL[b[4]][1];return`<rect x="${Math.min(b[0],b[2])}" y="${Math.min(b[1],b[3])}" width="${Math.abs(b[2]-b[0])}" height="${Math.abs(b[3]-b[1])}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${b[4]===3?"10 6":""}"/><text x="${Math.min(b[0],b[2])+4}" y="${Math.min(b[1],b[3])-6}" fill="${c}" font-size="18" font-family="Geist" font-weight="600" style="paint-order:stroke;stroke:#000;stroke-width:4px">${CL[b[4]][0]}</text>`}).join("")};
+draw();
+const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return[q.x,q.y]};
+let st=null;
+sv.addEventListener("pointerdown",e=>{st=pt(e);sv.setPointerCapture(e.pointerId)});
+sv.addEventListener("pointermove",e=>{if(!st)return;const q=pt(e);draw([st[0],st[1],q[0],q[1],cur])});
+sv.addEventListener("pointerup",e=>{if(!st)return;const q=pt(e);if(Math.abs(q[0]-st[0])>8&&Math.abs(q[1]-st[1])>8)boxes.push([st[0],st[1],q[0],q[1],cur]);st=null;draw()});
+let done=38;
+const next=()=>{if(done<60)done++;document.getElementById("lt").textContent=done+" / 60";document.getElementById("lb").style.width=(done/60*100)+"%";boxes=boxes.slice(0,4).map(b=>b[4]===3?b:[b[0]+30,b[1]-4,b[2]+30,b[3]-4,b[4]]);draw()};
+const R=[["Found",92,"#22e39a","24 / 26"],["False alarms",8,"#ff4d5e","2"],["Right team",96,"#f28c28","96%"]];
+document.getElementById("res").innerHTML=R.map(x=>`<div><span>${x[0]}</span><span class="bar" style="margin:0"><span style="width:${x[1]}%;background:${x[2]}"></span></span><em>${x[3]}</em></div>`).join("");
+const sw=document.getElementById("sw");sw.onclick=()=>sw.classList.toggle("on");
+}
+</script>
