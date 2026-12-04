@@ -13,7 +13,7 @@ Settings (for strength, not looks):
 - Walls: **5 perimeters** (0.4 mm nozzle), top/bottom **6 layers**: the walls come out almost solid, which is what makes it tough.
 - Infill: **40% gyroid**.
 - Layer height 0.2 mm.
-- Supports: only for the lens recesses and the USB-C hole if your slicer flags them; none on the lid.
+- Supports: body needs tree supports set to everywhere (not build plate only) for the 8 sideways camera screw posts, plus lens/USB-C holes if flagged; none on the lid or tray.
 - Enclosed printer or a brim for ASA so it doesn't warp.
 
 Assembly notes: see `MEASUREMENTS.md` (seal with cure-in-place silicone, silicone round the lens discs, the USB-C flange and the tripod bolt).
