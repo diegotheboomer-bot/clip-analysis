@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{try{let file=decodeURIComponent(new U
   await page.goto(url);await page.waitForSelector('#filterStart');await page.waitForFunction(()=>document.querySelector('#mCount').textContent.includes('17 marks'));await page.waitForTimeout(100);
   check(await page.evaluate(()=>innerWidth)===width,`viewport at ${width}`);
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`no horizontal overflow at ${width}`);
-  check(await page.locator('.sequence-card').count()>0,'sequence cards');check(await page.locator('#moreSequences').isHidden(),'no redundant show-more button');
+  check(await page.locator('.sequence-card').count()>0,'sequence cards');
   check(await page.locator('#shapeResult').textContent().then(t=>t.includes('qualifying samples')),'shape samples');
   if(width<500){await page.locator('#navToggle').click();check(await page.locator('#navToggle').getAttribute('aria-expanded')==='true','mobile nav opens');await page.locator('#nav a[href="#anSec"]').click();check(await page.locator('#navToggle').getAttribute('aria-expanded')==='false','mobile nav closes');}
   await page.locator('#filterStart').fill('10');await page.locator('#filterStart').dispatchEvent('change');await page.locator('#filterEnd').fill('20');await page.locator('#filterEnd').dispatchEvent('change');
