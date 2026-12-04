@@ -1,3 +1,38 @@
+# Hauk Match Replay
+
+This branch publishes the match dashboard at https://diegotheboomer-bot.github.io/clip-analysis/.
+
+## Dashboard controls
+
+- Use **Explore this match** to select a time range in seconds, team, keeper/outfield group or player. Reset returns to the whole recording. Copy view link preserves these selections in the URL.
+- The time range applies to charts, summaries and player profiles. Team and player selections narrow player statistics, pass connections, sequence cards and event lists. Team possession and ball-zone charts retain both-team context, as explained beside the controls.
+- **Sequences** groups consecutive possession into passages of play. Watch a sequence or save it. A recovery/turnover label comes from an existing interception event. Unknown possession breaks a sequence. These are navigation aids, not independently verified coaching findings.
+- Team A uses circles and Team B triangles on the replay, pass networks and shape diagram. Attacking direction comes from keeper positions per half. Ball zones use defensive/middle/attacking thirds when one team is selected and its direction is available.
+- **Player comparison** has two selectable players and tracked time. Keeper/outfield is taken from existing IDs; field positions are not guessed.
+- **Team shape** shows mean width, depth and the height of the deepest four outfield players from the defended goal. Select a team and with/without-ball phase. At least eight tracked outfield players are required per sample. The diagram is a labelled single sample, not the average formation. Missing keeper direction leaves line height unavailable.
+- **Coach’s review** saves clips and notes on this device. Reorder clips, play a playlist, export/import review JSON, or export a self-contained printable HTML report. JSON import checks match identity and clip bounds. It merges by clip ID and preserves existing clips on failure. Videos are not embedded in either export.
+- Phone layout uses a real mobile viewport and a collapsible menu. Touch chart details appear in a dismissible panel. Existing replay, player naming/photos, marking and correction controls are preserved.
+
+## Calculations and limits
+
+Filtered distance is recomputed from consecutive tracking samples within the selected range. Gaps over one second and half boundaries do not add distance. Player comparison and team-movement totals use that same interval rule. Touch time is clipped to the selected range. Touch counts count intervals starting in the range; pass counts count events starting there, even if the reception falls just outside the range. Tracked time is sample count weighted by the source sampling step, not independently verified playing time. Possession percentages retain the existing controlled-time denominator.
+
+Source match.json, marks.json, boxes, tracking, ball smoothing and manual mark interpretation are unchanged. The owner excluded source/review-status badges from this update. No model or tracking accuracy improvements are claimed. Calibration, identity continuity, ball possession and event detection still require comparison with real match answer keys. The included 29-second clip cannot establish full-match fitness or tactical performance. No per-90 extrapolation is added.
+
+## Development and verification
+
+Use Node 20 or newer. Install dependencies with `npm ci`, then run `npm test`.
+
+Browser checks require Chromium and ffmpeg on PATH, plus `npm ci`. Run `npm run test:browser`. Set `CHROMIUM_PATH` if Chromium is not `/usr/bin/chromium`. `PLAYWRIGHT_MODULE` optionally points to an existing playwright-core install. The test starts its own local server and generates a temporary black H.264 video with proper HTTP range responses. It uses the existing match-data fixture and tests UI behavior; it does not validate football accuracy. It creates temporary screenshots and prints their directory.
+
+The pure transform tests cover known motion and shape, half changes, gaps, possession gaps, empty selections, review validation and HTML escaping. Browser checks cover 320/390/768/1440 px, range/team/player filters, pass connections, review persistence, imports, downloads and playback stop boundaries. The older labeler unit tests remain included.
+
+The dashboard is index.html with dashboard.css, dashboard.js and dashboard-core.mjs. Legacy replay/marking logic remains in index.html. New pure calculations are in dashboard-core.mjs. The improvement layer hooks the existing recalculation functions so marking edits repaint the active filter. Keep changes on a feature branch, avoid main and hardware/, and publish gh-pages only after checks pass.
+
+---
+
+## Older label-tool notes
+
 # PitchCam ball labelling
 
 A static browser app for reviewing the active match ball in prepared video frames.

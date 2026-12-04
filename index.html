@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hauk Match Replay</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -411,7 +412,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   </section>
 
   <section id="anSec" aria-label="Analysis">
-    <div class="phead" style="padding:6px 2px 10px"><h2 class="grad" style="font-size:20px">Analysis</h2><span>hover any chart for details · from the tracking data, test version</span></div>
+    <div class="phead" style="padding:6px 2px 10px"><h2 class="grad" style="font-size:20px">Analysis</h2><span>tap or hover a chart for details · from the tracking data, test version</span></div>
     <div class="angrid">
       <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line Team A has it, below Team B. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
         <div class="legend" id="lgFlow"></div><div class="chart" id="cFlow"></div></section>
@@ -422,7 +423,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
         <div class="chart" id="cZone"></div></section>
       <section class="panel lift rise" style="--i:12"><div class="chd"><div><h3>Player comparison</h3><p>Every tracked player on one scale, sorted.</p></div><div class="seg" role="group" aria-label="Measure"><button data-m="km" aria-pressed="true">Distance</button><button data-m="touches" aria-pressed="false">Touches</button><button data-m="poss_s" aria-pressed="false">On ball</button><button data-m="passes" aria-pressed="false">Passes</button></div></div>
         <div class="legend" id="lgBars"></div><div class="chart" id="cBars"></div></section>
-      <section class="panel lift rise" style="--i:13"><div class="chd"><div><h3>Work rate</h3><p>Metres run by each team in every 3-second slice (position jitter adds a little, so read it as relative).</p></div></div>
+      <section class="panel lift rise" style="--i:13"><div class="chd"><div><h3>Team movement</h3><p>Total tracked movement per team in 3-second slices. Position jitter affects these estimates.</p></div></div>
         <div class="legend" id="lgRun"></div><div class="nums" id="runNums"></div><div class="chart" id="cRun"></div>
         <details class="antable"><summary>Show as table</summary><div id="runTable"></div></details></section>
     </div>
@@ -617,7 +618,7 @@ function select(p, scroll) {
   if (scroll) $("profile").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
 }
 $("pClose").onclick = () => select(null);
-function track(p) { const out = []; frames.forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
+function track(p) { const D = profileMatch(); const out = []; Object.keys(D.positions).map(Number).forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
 // Player views use a vertical pitch turned so the player's team always attacks upward. Teams swap ends at half time,
 // so the direction is worked out per half from where that team's goalkeeper (or, failing that, the team) stands.
 function attackDir(t, f) {
@@ -654,7 +655,7 @@ function vBase(g, c, P) {
   g.restore();
   vLines(g, c, P);
 }
-function profile(p) {
+function profile(p) { const D = profileMatch();
   const st = D.stats[p] || {}, t = teamOf(p), ph = (D.photos || {})[p];
   $("pName").value = nameOf(p);
   $("pName").placeholder = p === "REF" ? "Referee" : p.startsWith("GK") ? `Goalkeeper ${p.slice(3)}` : `Player ${p}`;
@@ -705,7 +706,7 @@ const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
 // ---------- highlights: every moment the player is on the ball ----------
 let reel = null;   // {list, i}: clips being played one after another
-function moments(p) {
+function moments(p) { const D = profileMatch();
   const out = [];
   for (const [a, b] of (D.touches || {})[p] || []) out.push({ a, b, k: "Touch", c: "--ink2" });
   for (const e of D.events) {
@@ -750,7 +751,7 @@ function segHit(c, ev) { const r = c.getBoundingClientRect(), px = (ev.clientX -
 $("pPass").addEventListener("mousemove", ev => $("pPass").classList.toggle("hov", !!segHit($("pPass"), ev)));
 $("pPass").addEventListener("click", ev => { const e = segHit($("pPass"), ev); if (e) playClip([{ a: e.frame, b: e.arrive }], 0, false); });
 document.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { passView = b.dataset.v; document.querySelectorAll("#pSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (selected) passes(selected); });
-function passes(p) {
+function passes(p) { const D = profileMatch();
   const c = $("pPass"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
   const gave = D.events.filter(e => e.from_xy && e.from_player === p), got = D.events.filter(e => e.from_xy && e.to_player === p);
   c._segs = [];
@@ -835,7 +836,7 @@ function draw() {
     g.globalAlpha = a[3] ? .45 : 1;
     if (id === hid) { hxy = [x, y, r]; g.beginPath(); g.arc(X(x), Y(y), r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
     if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
-    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
+    g.beginPath(); if (t === "B") { g.moveTo(X(x),Y(y)-r*1.25); g.lineTo(X(x)+r*1.15,Y(y)+r*.85); g.lineTo(X(x)-r*1.15,Y(y)+r*.85); g.closePath(); } else g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
     if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
     const lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""); g.font = `800 ${(lab.length > 1 ? 19 : 23) / z}px Geist, Inter, system-ui, sans-serif`;
     g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
@@ -869,7 +870,7 @@ function hud(f) {
   const [k] = lerpIdx(D.pk, fi), st = D.possession[D.pk[k]] || "loose";
   const m = { A: ["Team A in possession", "--a"], B: ["Team B in possession", "--b"], contested: ["Contested", "--hot"], loose: ["Ball in flight / loose", "--mute"] }[st];
   $("statusText").textContent = m[0]; $("status").style.setProperty("--sc", `var(${m[1]})`);
-  document.querySelectorAll("#events button").forEach(b => { const e = D.events[+b.dataset.i]; b.classList.toggle("now", fi >= evFrame(e) && fi <= (e.arrive ?? e.end ?? evFrame(e)) + 15); });
+  document.querySelectorAll("#events button").forEach(b => { const e = b.dataset.event === undefined ? D.events[+b.dataset.i] : analysisMatch().events[+b.dataset.event]; if (!e) return; b.classList.toggle("now", fi >= evFrame(e) && fi <= (e.arrive ?? e.end ?? evFrame(e)) + 15); });
 }
 
 // the video is the clock
@@ -995,7 +996,7 @@ load();
       node.textContent = txt.replace(m[0], (to * ease(u)).toFixed(dec)); if (u < 1) requestAnimationFrame(step); })(t0);
   }
   const _kpis = kpis;
-  kpis = function () { _kpis(); ["kA", "kB", "kPA", "kPB", "kIA", "kIB", "kDuel", "kDA", "kDB"].forEach(id => countUp($(id)));
+  kpis = function () { _kpis();
     const ids = Object.keys(D.stats).filter(k => k !== "REF");
     $("nSquad").textContent = ids.length; $("nEv").textContent = D.events.length;
     const s = D.frames / D.fps; $("sLen").textContent = `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
@@ -1030,6 +1031,9 @@ load();
 })();
 </script>
 <script>
+let DASH_DATA = null;
+function analysisMatch() { return DASH_DATA || D; }
+function profileMatch() { return window.haukProfileData?.() || D; }
 /* Analysis charts: all derived from match.json (positions every D.step frames, ball, possession, events, stats).
    SVG so they stay sharp; each animates in once when scrolled into view and has a hover tooltip. */
 (() => {
@@ -1063,12 +1067,13 @@ load();
 
   // ── 1. possession flow ─────────────────────────────────────────────
   function flow(win = 3) {
+    const D = analysisMatch();
     const W = cw("cFlow", 1200), H = 250, L = 40, R = 12, T = 14, B = 40, iw = W - L - R, ih = H - T - B, mid = T + ih / 2;
-    const N = D.frames, half = win * D.fps / 2, pk = D.pk, pv = pk.map(k => D.possession[k]);
-    const pts = []; for (let f = 0; f < N; f += 3) { let a = 0, b = 0;
+    const begin = D.range?.start || 0, N = D.range?.end || D.frames, half = win * D.fps / 2, pk = D.pk, pv = pk.map(k => D.possession[k]);
+    const pts = []; for (let f = begin; f < N; f += 3) { let a = 0, b = 0;
       for (let i = 0; i < pk.length; i++) if (Math.abs(pk[i] - f) <= half) { if (pv[i] === "A") a++; else if (pv[i] === "B") b++; }
       pts.push([f, a + b ? (a - b) / (a + b) : 0, a, b]); }
-    const X = f => L + iw * f / (N - 1), Y = v => mid - v * ih / 2;
+    const X = f => L + iw * (f - begin) / Math.max(1, N - 1 - begin), Y = v => mid - v * ih / 2;
     const area = (sign) => `M${X(0)},${mid} ` + pts.map(([f, v]) => `L${X(f)},${Y(sign > 0 ? Math.max(0, v) : Math.min(0, v))}`).join(" ") + ` L${X(N - 1)},${mid}Z`;
     const line = "M" + pts.map(([f, v]) => `${X(f)},${Y(v)}`).join(" L");
     let g = svg(W, H) + `<defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TA()}" stop-opacity=".55"/><stop offset="1" stop-color="${TA()}" stop-opacity=".05"/></linearGradient>
@@ -1078,7 +1083,7 @@ load();
     g += `<path class="fade" d="${area(1)}" fill="url(#gA)"/><path class="fade" d="${area(-1)}" fill="url(#gB)"/>`;
     g += `<line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.25)"/>`;
     g += `<path class="draw" d="${line}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/>`;
-    for (let s = 0; s <= sec(N); s += (W < 700 ? 10 : 5)) g += `<text class="ax" x="${X(s * D.fps)}" y="${H - 8}" text-anchor="middle">${mmss(s).replace(/\.0$/, "")}</text>`;
+    for (let s = Math.ceil(sec(begin)); s <= sec(N); s += (W < 700 ? 10 : 5)) g += `<text class="ax" x="${X(s * D.fps)}" y="${H - 8}" text-anchor="middle">${mmss(s).replace(/\.0$/, "")}</text>`;
     D.events.forEach((e, i) => { const f = e.frame ?? e.start, c = e.type === "intercepted" ? css("--hot") : e.type === "contested" ? "#8a9099" : tcol(e.team);
       g += `<rect class="pop" style="transition-delay:${400 + i * 40}ms" x="${X(f) - 2}" y="${H - B + 6}" width="4" height="10" rx="2" fill="${c}"/>`; });
     g += `<g id="flowPH" style="pointer-events:none"><line y1="${T - 4}" y2="${H - B + 18}" stroke="${css("--a")}" stroke-width="2" stroke-linecap="round"/><circle cy="${T - 4}" r="4.5" fill="${css("--a")}" stroke="#141416" stroke-width="2"/></g>`;
@@ -1086,15 +1091,15 @@ load();
     g += `<rect x="${L}" y="${T}" width="${iw}" height="${H - T - B + 16}" fill="transparent" id="flowHit" style="cursor:crosshair"/></svg>`;
     const el = $("cFlow"); el.innerHTML = g; fx = f => X(Math.max(0, Math.min(N - 1, f))); playhead();
     const hit = el.querySelector("#flowHit"), sv = el.querySelector("svg");
-    hit.onmousemove = ev => { const r = sv.getBoundingClientRect(), fx = ((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1);
-      const p = pts[Math.max(0, Math.min(pts.length - 1, Math.round(fx / 3)))], tot = p[2] + p[3];
+    hit.onmousemove = ev => { const r = sv.getBoundingClientRect(), fx = ((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1 - begin) + begin;
+      const p = pts[Math.max(0, Math.min(pts.length - 1, Math.round((fx - begin) / 3)))], tot = p[2] + p[3];
       el.querySelector("#flowX").setAttribute("x1", X(p[0])); el.querySelector("#flowX").setAttribute("x2", X(p[0]));
       el.querySelector("#flowDot").setAttribute("cx", X(p[0])); el.querySelector("#flowDot").setAttribute("cy", Y(p[1]));
       const ev2 = D.events.filter(e => Math.abs((e.frame ?? e.start) - p[0]) < D.fps * .6);
       showTip(ev, `<div class="m">${mmss(sec(p[0]))} · ±${win / 2} s</div>` + (tot ? `<div><i style="background:${TA()}"></i>Team A <b>${Math.round(100 * p[2] / tot)}%</b></div><div><i style="background:${TB()}"></i>Team B <b>${Math.round(100 * p[3] / tot)}%</b></div>` : "<div>Nobody in control</div>")
         + ev2.map(e => `<div class="m">${(TYPE[e.type] || [e.type])[0]} · ${e.from_player || e.player || ""}${e.to_player ? " → " + e.to_player : ""}</div>`).join("")); };
     hit.onmouseleave = () => { hideTip(); el.querySelector("#flowX").setAttribute("x1", -99999); el.querySelector("#flowX").setAttribute("x2", -99999); el.querySelector("#flowDot").setAttribute("cx", -99999); };
-    hit.onclick = ev => { const r = sv.getBoundingClientRect(); seek(Math.round(((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1))); $("replay").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    hit.onclick = ev => { const r = sv.getBoundingClientRect(); seek(Math.round(((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1 - begin) + begin)); $("replay").scrollIntoView({ behavior: "smooth", block: "center" }); };
     legend("lgFlow", [[TA(), "Team A"], [TB(), "Team B"], [css("--hot"), "interception"], ["#8a9099", "duel"]]);
     watch(el);
   }
@@ -1120,14 +1125,15 @@ load();
   // so it stays readable with a full match). All passes: every pass as an arrow from where it was played to where
   // it was received (dashed = lost to the other team); click an arrow to watch it. y flipped (-y) to match the 2D map.
   function net(team = "A", mode = "top") {
+    const D = analysisMatch();
     const P = pitchSvg(), avg = {}, n = {}, el = $("cNet");
     const col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", bad = "#ff4d5e";
     let g = `<svg viewBox="${P.vb}" role="img" aria-label="Pass network for team ${team}">${P.turf}${P.lines}`;
     if (mode === "top") {
       $("netDesc").textContent = "Each player at their average position, bigger circle = more passes made and received. Lines join players who passed to each other, thicker = more passes. Click a line to watch.";
-      D.pos.forEach(m => { for (const id in m) { if (teamOf(id) !== team) continue; const r = m[id]; (avg[id] = avg[id] || [0, 0]); avg[id][0] += r[1]; avg[id][1] -= r[2]; n[id] = (n[id] || 0) + 1; } });
-      const ids = Object.keys(avg).filter(id => n[id] > 10); ids.forEach(id => { avg[id][0] /= n[id]; avg[id][1] /= n[id]; });
-      const inv = id => { const s2 = D.stats[id] || {}; return (s2.passes || 0) + (s2.received || 0); }, mx = Math.max(1, ...ids.map(inv));
+      Object.values(D.contextPositions || D.positions).map(rows => Object.fromEntries(rows.map(r => [r[0],r]))).forEach(m => { for (const id in m) { if (teamOf(id) !== team) continue; const r = m[id]; (avg[id] = avg[id] || [0, 0]); avg[id][0] += r[1]; avg[id][1] -= r[2]; n[id] = (n[id] || 0) + 1; } });
+      const ids = Object.keys(avg).filter(id => n[id] > 0 && (!D.filter?.player || id === D.filter.player || D.events.some(e => e.from_player === id || e.to_player === id))); ids.forEach(id => { avg[id][0] /= n[id]; avg[id][1] /= n[id]; });
+      const inv = id => D.events.filter(e => (e.type === "pass" || e.type === "intercepted") && e.from_player === id || e.type === "pass" && e.to_player === id).length, mx = Math.max(1, ...ids.map(inv));
       const link = {}; D.events.filter(e => e.type === "pass" && e.team === team && avg[e.from_player] && avg[e.to_player] && e.from_player !== e.to_player)
         .forEach(e => { const k = [e.from_player, e.to_player].sort().join("|"); (link[k] = link[k] || []).push(e); });
       const lk = Object.entries(link).sort((p, q) => p[1].length - q[1].length), mxL = Math.max(1, ...lk.map(l => l[1].length));
@@ -1135,12 +1141,12 @@ load();
         g += `<g class="lk" data-k="${k}" style="cursor:pointer"><line class="draw" x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="${col}" stroke-opacity="${.45 + .45 * w}" stroke-width="${.35 + 1.6 * w}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/>
           <line x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="transparent" stroke-width="3"/></g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = 1.6 + 2.8 * Math.sqrt(v / mx), [x, y] = avg[id], num = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
-        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .35}" stroke="#0c0c0e" stroke-width=".25"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(1.8, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
-      el.innerHTML = g + "</svg>"; $("netNote").textContent = `${ids.length} players · ${lk.length} pass links`;
+        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer">${team === "B" ? `<polygon points="${x},${y-r*1.25} ${x+r*1.15},${y+r*.85} ${x-r*1.15},${y+r*.85}"` : `<circle cx="${x}" cy="${y}" r="${r}"`} fill="${col}" fill-opacity="${v ? 1 : .35}" stroke="#0c0c0e" stroke-width=".25"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" fill="${ink}" font-size="${Math.max(1.8, r * .95)}" font-weight="700" font-family="Geist, sans-serif">${num}</text></g>`; });
+      el.innerHTML = g + "</svg>"; $("netNote").textContent = `${team === "B" ? "▲" : "●"} Team ${team} · ${window.haukDirection?.(team,D.range?.start||0) > 0 ? "attacks →" : window.haukDirection?.(team,D.range?.start||0) < 0 ? "← attacks" : "direction unavailable"} · ${ids.length} players · ${lk.length} pass links`;
       el.querySelectorAll(".lk").forEach(l => { const list = link[l.dataset.k], [p, q] = l.dataset.k.split("|"), pq = list.filter(e => e.from_player === p).length;
         l.onmousemove = ev => showTip(ev, `<b>${shown(p)} ↔ ${shown(q)}</b><div>${pq} ${shown(p)} → ${shown(q)} · ${list.length - pq} back</div><div class="m">click to watch</div>`);
         l.onmouseleave = hideTip; l.onclick = () => { hideTip(); playClip(list.map(e => ({ a: e.frame, b: e.arrive })), 0, true); }; });
-      el.querySelectorAll(".nd").forEach(nd => { const id = nd.dataset.id, s2 = D.stats[id] || {};
+      el.querySelectorAll(".nd").forEach(nd => { const id = nd.dataset.id, s2 = {passes:D.events.filter(e => e.from_player === id && (e.type === "pass" || e.type === "intercepted")).length,received:D.events.filter(e => e.to_player === id && e.type === "pass").length};
         nd.onmousemove = ev => showTip(ev, `<b>${shown(id)}</b><div>${s2.passes || 0} passes made · ${s2.received || 0} received</div><div class="m">click to open profile</div>`);
         nd.onmouseleave = hideTip; nd.onclick = () => { hideTip(); select(id, true); }; });
     } else {
@@ -1164,6 +1170,7 @@ load();
   // y flipped to match the 2D map. Smooth ball-density field (orange, one hue light→dark) with the 3×3 zone
   // shares on top and thirds / channels totals along the edges.
   function zones(who = "all") {
+    const D = analysisMatch();
     const P = pitchSvg(), Lh = D.length / 2, Wh = D.width / 2, cnt = Array.from({ length: 3 }, () => [0, 0, 0]), pts = [];
     const thirds = [0, 0, 0], chans = [0, 0, 0]; let tot = 0;
     D.bk.forEach(k => { const b = D.ball[k]; if (who !== "all") { const i = lerpIdx(D.pk, k)[0]; if (D.possession[D.pk[i]] !== who) return; }
@@ -1179,7 +1186,9 @@ load();
     const base = who === "B" ? [200, 205, 213] : [242, 140, 40];
     for (let k = 0; k < gw * gh; k++) { const a = mx ? Math.pow(den[k] / mx, .7) : 0; im.data[k * 4] = base[0]; im.data[k * 4 + 1] = base[1]; im.data[k * 4 + 2] = base[2]; im.data[k * 4 + 3] = a * 200; }
     cg.putImageData(im, 0, 0);
-    const zw = D.length / 3, zh = D.width / 3, pct = c => tot ? Math.round(100 * c / tot) : 0, lab = [["Left third", "Middle third", "Right third"], ["top channel", "centre", "bottom channel"]];
+    const perspective = who === "all" ? D.filter?.team : who, direction = perspective && window.haukDirection?.(perspective, D.range?.start || 0);
+    const thirdsNames = direction ? (direction > 0 ? ["Defensive third", "Middle third", "Attacking third"] : ["Attacking third", "Middle third", "Defensive third"]) : ["Left third", "Middle third", "Right third"];
+    const zw = D.length / 3, zh = D.width / 3, pct = c => tot ? Math.round(100 * c / tot) : 0, lab = [thirdsNames, ["top channel", "centre", "bottom channel"]];
     let g = `<svg viewBox="${-Lh - 4} ${-Wh - 4} ${D.length + 8} ${D.width + 14}" role="img" aria-label="Where the ball was">${P.turf}
       <g clip-path="url(#${P.clip})"><image href="${cv.toDataURL()}" x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" preserveAspectRatio="none" class="fade" style="image-rendering:auto;filter:blur(.6px)"/></g>${P.lines}`;
     // zone dividers (dashed) + labels
@@ -1193,7 +1202,7 @@ load();
         <text x="${x + zw / 2}" y="${Wh + 9.6}" text-anchor="middle" font-size="2.4" fill="#9aa0a8" font-family="Geist, sans-serif">${lab[0][i]} · ${pct(c)}%</text>`; });
     const el = $("cZone"); el.innerHTML = g + "</svg>";
     el.querySelectorAll(".zc").forEach(z => { const [cy, cx] = z.dataset.i.split(",").map(Number), c = cnt[cy][cx];
-      z.onmousemove = ev => showTip(ev, `<b>${lab[0][cx]}, ${lab[1][cy]}</b><div>${tot ? (100 * c / tot).toFixed(1) : 0}% of ${who === "all" ? "the clip" : "Team " + who + "'s possession"}</div><div class="m">≈ ${(c * (D.bk[1] - D.bk[0]) / D.fps).toFixed(1)} s</div>`);
+      z.onmousemove = ev => showTip(ev, `<b>${lab[0][cx]}, ${lab[1][cy]}</b><div>${tot ? (100 * c / tot).toFixed(1) : 0}% of ${who === "all" ? "the clip" : "Team " + who + "'s possession"}</div><div class="m">≈ ${(c * (D.step || 3) / D.fps).toFixed(1)} s</div>`);
       z.onmouseleave = hideTip; });
     watch(el);
   }
@@ -1201,6 +1210,7 @@ load();
   // ── 4. player comparison ──────────────────────────────────────────
   const MET = { km: ["Distance", v => (v * 1000).toFixed(0) + " m", v => v * 1000], touches: ["Touches", v => v, v => v], poss_s: ["On the ball", v => v.toFixed(1) + " s", v => v], passes: ["Passes", v => v, v => v] };
   function bars(m = "km") {
+    const D = analysisMatch();
     const rows = Object.entries(D.stats).filter(([id]) => id !== "REF").map(([id, s]) => [id, s[m] || 0]).sort((a, b) => b[1] - a[1]);
     const W = cw("cBars", 560), rh = 19, L = 62, R = 60, H = rows.length * rh + 6, mx = Math.max(1e-9, ...rows.map(r => r[1]));
     let g = svg(W, H);
@@ -1219,14 +1229,16 @@ load();
 
   // ── 5. work rate ──────────────────────────────────────────────────
   function run() {
-    const bin = 3 * D.fps, nb = Math.ceil(D.frames / bin), M = { A: new Array(nb).fill(0), B: new Array(nb).fill(0) };
-    for (let i = 1; i < frames.length; i++) { const a = D.pos[i - 1], b = D.pos[i], k = Math.min(nb - 1, Math.floor(frames[i] / bin));
-      for (const id in b) { const t = teamOf(id); if (!M[t] || !a[id]) continue; const d = Math.hypot(b[id][1] - a[id][1], b[id][2] - a[id][2]); if (d < 3) M[t][k] += d; } }
+    const D = analysisMatch();
+    const frames = Object.keys(D.positions).map(Number), begin = D.range?.start || 0, end = D.range?.end || D.frames;
+    const bin = 3 * D.fps, nb = Math.max(1, Math.ceil((end - begin) / bin)), M = { A: new Array(nb).fill(0), B: new Array(nb).fill(0) };
+    for (let i = 1; i < frames.length; i++) { const a = D.pos[i - 1], b = D.pos[i], k = Math.min(nb - 1, Math.floor((frames[i] - begin) / bin));
+      for (const id in b) { const t = teamOf(id); if (!M[t] || !a[id]) continue; const d = Math.hypot(b[id][1] - a[id][1], b[id][2] - a[id][2]); if (frames[i] - frames[i - 1] <= D.fps && !(D.halves || []).some(([f]) => f > frames[i-1] && f <= frames[i])) M[t][k] += d; } }
     const W = cw("cRun", 560), H = 210, L = 42, R = 10, T = 12, B = 28, iw = W - L - R, ih = H - T - B, mx = Math.ceil(Math.max(...M.A, ...M.B) / 50) * 50 || 50;
     const X = i => L + iw * (i + .5) / nb, Y = v => T + ih * (1 - v / mx);
     let g = svg(W, H);
     for (let v = 0; v <= mx; v += mx / 4) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-    for (let i = 0; i < nb; i += 2) g += `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${i * 3}s</text>`;
+    for (let i = 0; i < nb; i += 2) g += `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${Math.round(begin / D.fps + i * 3)}s</text>`;
     for (const t of ["B", "A"]) { const d = "M" + M[t].map((v, i) => `${X(i)},${Y(v)}`).join(" L");
       g += `<path class="draw" d="${d}" fill="none" stroke="${tcol(t)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
       M[t].forEach((v, i) => g += `<circle class="pop" style="transition-delay:${600 + i * 30}ms" cx="${X(i)}" cy="${Y(v)}" r="4" fill="${tcol(t)}" stroke="#141416" stroke-width="2"/>`);
@@ -1235,11 +1247,12 @@ load();
     const el = $("cRun"); el.innerHTML = g; const sv = el.querySelector("svg"), hit = el.querySelector("#runHit");
     hit.onmousemove = ev => { const r = sv.getBoundingClientRect(), i = Math.max(0, Math.min(nb - 1, Math.floor(((ev.clientX - r.left) * W / r.width - L) / iw * nb)));
       el.querySelector("#runX").setAttribute("x1", X(i)); el.querySelector("#runX").setAttribute("x2", X(i));
-      showTip(ev, `<div class="m">${i * 3}–${i * 3 + 3} s</div><div><i style="background:${TA()}"></i>Team A <b>${M.A[i].toFixed(0)} m</b></div><div><i style="background:${TB()}"></i>Team B <b>${M.B[i].toFixed(0)} m</b></div>`); };
+      showTip(ev, `<div class="m">${(begin/D.fps+i*3).toFixed(1)}–${Math.min(end/D.fps,begin/D.fps+i*3+3).toFixed(1)} s</div><div><i style="background:${TA()}"></i>Team A <b>${M.A[i].toFixed(0)} m</b></div><div><i style="background:${TB()}"></i>Team B <b>${M.B[i].toFixed(0)} m</b></div>`); };
     hit.onmouseleave = () => { hideTip(); el.querySelector("#runX").setAttribute("x1", -99999); el.querySelector("#runX").setAttribute("x2", -99999); };
+    const sliceLabel = i => `${((begin + i * bin) / D.fps).toFixed(1)}–${(Math.min(end,begin + (i+1)*bin) / D.fps).toFixed(1)} s`;
     const sum = t => M[t].reduce((a, b) => a + b, 0), peak = t => M[t].indexOf(Math.max(...M[t]));
-    $("runNums").innerHTML = `<div><small>Team A total</small><b>${sum("A").toFixed(0)} m</b></div><div><small>Team B total</small><b>${sum("B").toFixed(0)} m</b></div><div><small>Team A busiest</small><b>${peak("A") * 3}–${peak("A") * 3 + 3} s</b></div>`;
-    $("runTable").innerHTML = `<table><tr><th>Slice</th><th>Team A (m)</th><th>Team B (m)</th></tr>${M.A.map((v, i) => `<tr><td>${i * 3}–${i * 3 + 3} s</td><td>${v.toFixed(0)}</td><td>${M.B[i].toFixed(0)}</td></tr>`).join("")}</table>`;
+    $("runNums").innerHTML = `<div><small>Team A total</small><b>${sum("A").toFixed(0)} m</b></div><div><small>Team B total</small><b>${sum("B").toFixed(0)} m</b></div><div><small>Team A busiest</small><b>${sliceLabel(peak("A"))}</b></div>`;
+    $("runTable").innerHTML = `<table><tr><th>Slice</th><th>Team A (m)</th><th>Team B (m)</th></tr>${M.A.map((v, i) => `<tr><td>${sliceLabel(i)}</td><td>${v.toFixed(0)}</td><td>${M.B[i].toFixed(0)}</td></tr>`).join("")}</table>`;
     legend("lgRun", [[TA(), "Team A"], [TB(), "Team B"]]);
     watch(el);
   }
@@ -1250,6 +1263,7 @@ load();
   let st = { w: 3, t: "A", n: "top", z: "all", m: "km" };
   let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => { if (D) { flow(st.w); bars(st.m); run(); } }, 250); });
   function all() { flow(st.w); net(st.t, st.n); zones(st.z); bars(st.m); run(); }
+  window.repaintAnalysis = team => { if (team) { st.t = team; document.querySelectorAll('#anSec [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === team)); } all(); };
   const root = $("anSec");
   segs(root, "w", v => { st.w = +v; flow(st.w); }); segs(root, "t", v => { st.t = v; net(v, st.n); }); segs(root, "n", v => { st.n = v; net(st.t, v); });
   segs(root, "z", v => { st.z = v; zones(v); }); segs(root, "m", v => { st.m = v; bars(v); });
@@ -1386,3 +1400,6 @@ load();
 </script>
 
 
+
+<link rel="stylesheet" href="dashboard.css">
+<script type="module" src="dashboard.js"></script>
