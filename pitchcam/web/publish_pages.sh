@@ -23,7 +23,9 @@ sed -e '0,/^<script>/s//<script src="mock.js"><\/script>\n<script>/' \
     "$ROOT"/pitchcam/static/index.html > "$WT"/record/index.html
 grep -q 'mockFrame(i)' "$WT"/record/index.html || { echo "record preview: preview line not found"; exit 1; }
 # Hauk Vision upload page; the model file is not in git: pass its path in HAUK_MODEL (player_v2.onnx)
-mkdir -p "$WT"/vision && cp "$ROOT"/pitchcam/web/vision/index.html "$WT"/vision/
+mkdir -p "$WT"/vision && cp "$ROOT"/pitchcam/web/vision/index.html "$ROOT"/pitchcam/web/vision/points.html "$WT"/vision/
+# demo still for the tap page (not in git): HAUK_FRAME=<jpg>
+if [ -n "${HAUK_FRAME:-}" ]; then cp "$HAUK_FRAME" "$WT"/vision/demo-frame.jpg; fi
 if [ -n "${HAUK_MODEL:-}" ]; then cp "$HAUK_MODEL" "$WT"/vision/hauk-vision-f2-p.onnx; fi
 [ -f "$WT"/vision/hauk-vision-f2-p.onnx ] || echo "warning: vision/hauk-vision-f2-p.onnx missing (set HAUK_MODEL)"
 touch "$WT"/.nojekyll
