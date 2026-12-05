@@ -345,6 +345,84 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .shpchip { position: absolute; left: 10px; top: 10px; z-index: 3; display: grid; gap: 2px; padding: 8px 11px; border-radius: 11px; background: rgba(10,10,12,.72); backdrop-filter: blur(10px); border: 1px solid var(--rule2); font-size: 12px; color: var(--ink2); max-width: calc(100% - 70px); }
 .shpchip[hidden] { display: none; } .shpchip b { color: var(--ink); font-weight: 600; } .shpchip .bl { color: var(--a2); }
 .shpchip button { justify-self: start; margin-top: 3px; padding: 0; border: 0; background: none; color: var(--a2); font: 500 11.5px var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Colour rules (so the page reads evenly):
+   - neutral glass for every control; a pressed toggle is a lighter pill, not orange;
+   - team colours come from the measured kits (--tA / --tB), never from the accent;
+   - orange (--a) only for what to look at now: play / playhead / ball, the higher value in a comparison, the
+     selected player, the shape drawing, and the one primary action (Record);
+   - red (--hot) only for a ball lost to the other team. */
+:root { --tA: #e7e9ec; --tB: #8b9099; }
+.seg .ind { background: rgba(255,255,255,.15) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 3px rgba(0,0,0,.35) !important; }
+.seg:not(.js) button[aria-pressed="true"] { background: rgba(255,255,255,.15); }
+.markbtn[aria-pressed="true"] { background: rgba(255,255,255,.15) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; }
+.nav a.on { box-shadow: none; } .nav a.on svg { color: var(--ink); }
+.nav a.pres { background: transparent; border: 1px solid var(--rule2); } .nav a.pres svg { color: var(--ink2); }
+.vhead .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.menu { position: relative; }
+.menubtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rule); background: rgba(0,0,0,.28); color: var(--ink); font: 500 12.5px var(--font); cursor: pointer; }
+.menubtn span { color: var(--mute); } .menubtn:hover, .menubtn[aria-expanded="true"] { background: rgba(255,255,255,.08); }
+.menupop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 250px; padding: 10px; border-radius: 14px; border: 1px solid var(--rule2); background: rgba(18,19,22,.96); backdrop-filter: blur(16px); box-shadow: 0 20px 40px -12px rgba(0,0,0,.7); display: grid; gap: 6px; }
+.menupop[hidden] { display: none; } .menupop .seg { width: 100%; } .menupop .seg button { flex: 1; }
+.mlab { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 4px 2px 0; }
+.chk { display: grid; grid-template-columns: 18px 1fr; column-gap: 9px; align-items: center; text-align: left; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: 500 13px var(--font); cursor: pointer; }
+.chk::before { content: ""; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--rule2); grid-row: span 2; }
+.chk[aria-pressed="true"]::before { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='%23111' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--ink); }
+.chk small { grid-column: 2; color: var(--mute); font-size: 11.5px; font-weight: 400; } .chk:hover { background: rgba(255,255,255,.06); }
+.stage.wide { grid-template-columns: minmax(0, 1fr); }
+.stage.wide .mapbox { flex: none; aspect-ratio: 2.7 / 1; } .stage.wide.vert .mapbox { aspect-ratio: 68 / 108; max-width: 460px; width: 100%; justify-self: center; align-self: center; }
+.pband { position: absolute; left: 0; right: 0; top: 21px; height: 3px; pointer-events: none; border-radius: 2px; overflow: hidden; }
+.pband i { position: absolute; top: 0; bottom: 0; opacity: .85; }
+.track { height: 30px; }
+.flowtop { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin: 4px 20px 14px; }
+.fvid { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.fvid video { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; aspect-ratio: auto; }
+.fvid .iconbtn { position: absolute; left: 12px; bottom: 12px; }
+.fnow { display: flex; flex-direction: column; gap: 10px; justify-content: center; padding: 6px 4px; }
+.fnow .m { font: 500 28px var(--mono); letter-spacing: -.02em; }
+.fwho { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; } .fwho i { width: 12px; height: 12px; border-radius: 50%; }
+.fev { color: var(--ink2); font-size: 13.5px; } .fnow .watch { align-self: flex-start; height: 32px; padding: 0 14px; border-radius: 16px; font-size: 12.5px; }
+@media (max-width: 720px) { .flowtop { grid-template-columns: 1fr; } }
+.ntiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 6px 20px 14px; }
+.ntiles > div { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: rgba(0,0,0,.18); display: grid; gap: 4px; }
+.ntiles span { font-size: 11px; color: var(--mute); } .ntiles b { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink2); }
+.ntiles b i { width: 7px; height: 7px; border-radius: 50%; flex: none; } .ntiles b.hi { color: var(--a2, #f39a55); }
+.int2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
+.int2 .tops { padding-top: 0; } .int2 .tops button { grid-template-columns: 18px minmax(0, 1.5fr) minmax(0, 1fr) 76px; } .tops .nm em { display: block; font-style: normal; font-size: 11px; color: var(--mute); }
+.ztab { display: table; width: calc(100% - 40px); margin: 10px 20px 0; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ztab th { text-align: left; font: 500 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+.ztab td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.04); } .ztab td small { color: var(--mute); margin-left: 4px; }
+.ztab i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; } .ztab th i { border-radius: 50%; }
+.ztab .m { color: var(--mute); font-family: var(--mono); font-size: 11.5px; }
+.ppitch svg { display: block; width: 100%; height: auto; } .pa:hover line:nth-child(2) { stroke-width: .9; }
+.pcard .pnums { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+.few { font-size: 11.5px; color: var(--mute); margin: -2px 0 2px; }
+@media (max-width: 900px) { .ntiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .int2 { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .ntiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sgrp { margin: 16px 0 2px; font: 500 10.5px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--mute); } .sgrp:first-child { margin-top: 4px; }
+.pstats2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 18px; } .pstats2 .snote { grid-column: 1 / -1; }
+@media (max-width: 1200px) { .pstats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .pstats2 { grid-template-columns: 1fr; } }
+.snote { font-size: 11px; color: var(--mute); margin: 12px 2px 0; line-height: 1.45; }
+.vshead { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 4px 20px 10px; }
+.vsp { display: flex; align-items: center; gap: 12px; min-width: 0; } .vsp.r { flex-direction: row-reverse; text-align: right; } .vsp.r .pteam { justify-content: flex-end; }
+.vsp .photo.sm { width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--s2) center/cover; border: 1px solid var(--rule2); }
+.vsp select { max-width: 100%; background: rgba(0,0,0,.3); color: var(--ink); border: 1px solid var(--rule2); border-radius: 10px; padding: 7px 10px; font: 600 14px var(--font); cursor: pointer; }
+.vsp .pteam { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); margin-top: 5px; } .vsp .pteam i { width: 8px; height: 8px; border-radius: 50%; }
+.vsx { font: 500 12px var(--mono); color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+.vsheat { display: grid; grid-template-columns: minmax(0, 220px) auto minmax(0, 220px); justify-content: center; align-items: center; gap: 24px; padding: 0 20px 8px; }
+.vsheat canvas { width: 100%; height: auto !important; aspect-ratio: 400 / 590; display: block; border-radius: 12px; } .vsmid { text-align: center; font-size: 12px; color: var(--ink2); } .vsmid small { display: block; color: var(--mute); margin-top: 3px; }
+.vsrows { padding: 0 20px 18px; max-width: 760px; margin: 0 auto; }
+.vsrows .sgrp { text-align: center; margin-top: 18px; }
+.vsrow { display: grid; grid-template-columns: 78px minmax(0, 1fr) minmax(120px, 190px) minmax(0, 1fr) 78px; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.vsrow .k { text-align: center; font-size: 12.5px; color: var(--ink2); } .vsrow .v { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14.5px; color: var(--ink2); }
+.vsrow .v:last-child { text-align: right; } .vsrow .v small { font-weight: 400; color: var(--mute); font-size: 11px; margin-left: 3px; } .vsrow .v.hi { color: var(--a2, #f39a55); }
+.vsrow .b { height: 6px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; display: flex; } .vsrow .b.l { justify-content: flex-end; }
+.vsrow .b i { display: block; height: 100%; background: #6b7079; border-radius: 3px; transition: width .6s var(--ease); } .vsrow .b i.hi { background: #f39a55; }
+@media (max-width: 640px) { .vsrow { grid-template-columns: 58px minmax(0, 1fr) minmax(90px, 1.4fr) minmax(0, 1fr) 58px; gap: 6px; } .vsrow .k { font-size: 11.5px; }
+  .vshead { grid-template-columns: 1fr; } .vsp.r { flex-direction: row; text-align: left; } .vsp.r .pteam { justify-content: flex-start; } .vsx { display: none; }
+  .vsheat { grid-template-columns: 1fr 1fr; gap: 10px; } .vsmid { display: none; } }
+@media (max-width: 640px) { .menupop { right: auto; left: 0; } }
+.tops .nm em { white-space: normal; }
 .ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
 .marking .ov { display: block; pointer-events: auto; }
 .ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
@@ -383,8 +461,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .ngroup:first-child { padding-top: 0; }
 .nav a.ext { color: var(--ink2); }
 .nav a.ext::after { content: "↗"; margin-left: auto; font-size: 12px; color: var(--mute); }
-.nav a.pres { background: linear-gradient(160deg, rgba(242,140,40,.16), rgba(255,255,255,.02)); border: 1px solid rgba(242,140,40,.32); color: var(--ink); }
-.nav a.pres svg { color: var(--a2); opacity: 1; }
+
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .crumb { color: var(--mute); font-size: 13px; } .crumb b { color: var(--ink2); font-weight: 500; }
 .sb { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; padding: 26px clamp(18px, 3vw, 40px); }
@@ -462,7 +539,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .stbl th { color: var(--mute); font-weight: 500; font-size: 11.5px; text-align: right; padding: 4px 6px; } .stbl th:first-child, .stbl td:first-child { text-align: left; }
 .stbl td { padding: 7px 6px; border-top: 1px solid var(--rule); text-align: right; color: var(--ink2); } .stbl td b { color: var(--ink); font-weight: 600; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 8px 20px 0; }
-.pcard { border: 1px solid var(--rule); border-radius: 14px; background: rgba(0,0,0,.2); padding: 14px 16px; display: grid; gap: 10px; }
+.pcard { border: 1px solid var(--rule); border-radius: 14px; background: rgba(0,0,0,.2); padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
 .dirbar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; gap: 2px; }
 .dirbar span { display: grid; place-items: center; font: 600 11.5px var(--font); color: #111; min-width: 0; overflow: hidden; }
 .dirkey { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink2); flex-wrap: wrap; } .dirkey i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
@@ -511,7 +588,9 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <section class="panel view rise" style="--i:7">
       <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
         <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
-        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div><div class="seg" role="group" aria-label="Team lines"><button id="lyLines" aria-pressed="false" title="Join each team's lines (back, middle, front)">Lines</button></div><div class="seg" role="group" aria-label="Teams on the map" id="mapTeam"><button data-mt="all" aria-pressed="true">All</button><button data-mt="A" aria-pressed="false" data-tn="A">A</button><button data-mt="B" aria-pressed="false" data-tn="B">B</button></div></div></div>
+        <div class="menu"><button class="menubtn" id="mapMenuBtn" aria-expanded="false" aria-controls="mapMenu">Show<span id="mapMenuSum"></span><svg viewBox="0 0 16 16" width="11" height="11"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="menupop" id="mapMenu" hidden><div class="mlab">Teams</div><div class="seg" role="group" aria-label="Teams on the map" id="mapTeam"><button data-mt="all" aria-pressed="true">Both</button><button data-mt="A" aria-pressed="false" data-tn="A">A</button><button data-mt="B" aria-pressed="false" data-tn="B">B</button></div>
+            <div class="mlab">On the map</div><button class="chk" id="lyTrail" aria-pressed="true">Ball trail</button><button class="chk" id="lyPasses" aria-pressed="false">All passes</button><button class="chk" id="lyLines" aria-pressed="false">Team lines<small>back, middle, front joined</small></button></div></div></div></div>
       <div class="mapbox">
       <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
         <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
@@ -519,7 +598,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   </div>
 
   <section class="panel transport rise" style="--i:8">
-    <div class="track"><div class="ticks" id="ticks"></div><input type="range" id="t" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
+    <div class="track"><div class="ticks" id="ticks"></div><div class="pband" id="pband" title="Who had the ball"></div><input type="range" id="t" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
     <div class="trow">
       <button class="iconbtn" id="play" aria-label="Play"><svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
       <span class="time" id="clock">0:00.0 <span>/ 0:28.7</span></span>
@@ -535,16 +614,19 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   <div class="ptitle"><h1>Team analysis</h1><p>How each team played. Hover any chart for details, click to watch the moment. Everything comes from the tracking data (test version).</p></div>
     <div class="angrid">
       <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line <span data-tn="A">Team A</span> has it, below <span data-tn="B">Team B</span>. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
+        <div class="flowtop"><div class="fvid"><video id="flowVid" muted playsinline preload="metadata"></video><button class="iconbtn" id="flowPlay" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+          <div class="fnow"><div class="m" id="fnT">0:00.0</div><div class="fwho" id="fnWho"></div><div class="fev" id="fnEv"></div><button class="watch" id="flowWatch">Open with the 2D map</button></div></div>
         <div class="legend" id="lgFlow"></div><div class="chart" id="cFlow"></div></section>
       <section class="panel lift rise pair" style="--i:10"><div class="chd"><div><h3>Pass network</h3><p id="netDesc">Each player at their average position, bigger circle = more passes made and received. Lines join players who passed to each other, thicker = more passes. Click a line to watch.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Team"><button data-t="A" aria-pressed="true" data-tn="A">Team A</button><button data-t="B" aria-pressed="false" data-tn="B">Team B</button></div><div class="seg" role="group" aria-label="View"><button data-n="top" aria-pressed="true">Shape</button><button data-n="all" aria-pressed="false">All passes</button></div></div></div>
         <div class="legend" id="netLeg"><span id="netNote"></span><span class="netmin" id="netMin" role="group" aria-label="Minimum passes per line"><span>min passes</span><button data-mn="auto">auto</button><button data-mn="1">1</button><button data-mn="2">2</button><button data-mn="3">3</button><button data-mn="5">5</button></span><span class="netmin" id="netWho" role="group" aria-label="Show one player's passes" hidden></span></div>
         <div class="chart" id="cNet"></div></section>
       <section class="panel lift rise pair" style="--i:11"><div class="chd"><div><h3>Where the ball was</h3><p>Glow = where the ball spent time. Numbers = share per zone; bars below = share per third. Same orientation as the 2D map.</p></div><div class="seg" role="group" aria-label="Who had it"><button data-z="all" aria-pressed="true">All</button><button data-z="A" aria-pressed="false" data-tn="A">A had it</button><button data-z="B" aria-pressed="false" data-tn="B">B had it</button></div></div>
         <div class="chart" id="cZone"></div></section>
-      <section class="panel lift rise pair" style="--i:12" id="intSec"><div class="chd"><div><h3>Intensity</h3><p>Distance each team covered at each speed. Speed is measured over 1-second windows of the tracking.</p></div></div>
-        <div class="legend" id="lgInt"></div><div class="chart" id="cInt"></div><div class="tops" id="intTop"></div>
-        <p class="cnote">Zones: walk &lt; 7.2, jog 7.2–14.4, run 14.4–19.8, high speed 19.8–25.2, sprint &gt; 25.2 km/h. These are common professional-football zones; studies don't agree on one set, and amateur players may need lower ones. Jumps above 36 km/h are treated as tracking errors.</p></section>
-      <section class="panel lift rise pair" style="--i:13" id="passSec"><div class="chd"><div><h3>Passing</h3><p>Completed passes by direction, measured against the way the team attacks: forward = within 45° of straight at goal, back = within 45° of straight back, the rest sideways.</p></div></div>
+      <section class="panel lift rise wide" style="--i:12" id="intSec"><div class="chd"><div><h3>Intensity</h3><p>How far each team ran and how hard. Speed is measured over 1-second windows of the tracking.</p></div></div>
+        <div class="ntiles" id="intTiles"></div>
+        <div class="int2"><div><div class="legend" id="lgInt"></div><div class="chart" id="cInt"></div><table class="ztab" id="intZones"></table></div><div class="tops" id="intTop"></div></div>
+        <p class="cnote">Zones: walk &lt; 7.2, jog 7.2–14.4, run 14.4–19.8, high speed 19.8–25.2, sprint &gt; 25.2 km/h. These are common professional-football zones; studies don't agree on one set, and amateur players may need lower ones. A sprint or high-speed run counts when the player stays above the line for at least 1 s. Jumps above 36 km/h are treated as tracking errors.</p></section>
+      <section class="panel lift rise wide" style="--i:13" id="passSec"><div class="chd"><div><h3>Passing</h3><p>Every pass on the pitch (same direction as the 2D map) and the numbers behind it. Forward = within 45° of straight at goal, back = within 45° of straight back, the rest sideways. Click a pass to watch it.</p></div></div>
         <div class="pgrid" id="passNums"></div><p class="cnote" id="passNote"></p></section>
       <section class="panel lift rise wide" style="--i:14" id="shapeSec"><div class="chd"><div><h3>Team shape</h3><p id="shapeDesc">Where the outfield players stood on average when their team had the ball and when it didn't, joined into lines (back, middle, front). Attacking left to right.</p></div><div class="seg" role="group" aria-label="Team"><button data-s="A" aria-pressed="true" data-tn="A">Team A</button><button data-s="B" aria-pressed="false" data-tn="B">Team B</button></div></div>
         <div class="shp2grid" id="shapeNums"></div>
@@ -560,6 +642,10 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   </section>
   <section class="panel lift rise" style="--i:12" id="cmpSec"><div class="chd"><div><h3>Player comparison</h3><p>Every tracked player on one scale, sorted.</p></div><div class="seg" role="group" aria-label="Measure"><button data-m="km" aria-pressed="true">Distance</button><button data-m="touches" aria-pressed="false">Touches</button><button data-m="poss_s" aria-pressed="false">On ball</button><button data-m="passes" aria-pressed="false">Passes</button><button data-m="top" aria-pressed="false">Top speed</button><button data-m="hsr" aria-pressed="false">High speed</button></div></div>
         <div class="legend" id="lgBars"></div><div class="chart" id="cBars"></div></section>
+  <section class="panel lift rise" style="--i:13" id="vsSec"><div class="chd"><div><h3>Compare two players</h3><p>Pick any two players (same team or not). The higher number of each pair is in orange; for "Lost the ball" lower is better.</p></div></div>
+    <div class="vshead"><div class="vsp" data-side="0"></div><span class="vsx">vs</span><div class="vsp r" data-side="1"></div></div>
+    <div class="vsheat"><canvas id="vsH0" width="400" height="590" aria-label="Heatmap of the first player"></canvas><div class="vsmid">Where they played<small>attacking ↑</small></div><canvas id="vsH1" width="400" height="590" aria-label="Heatmap of the second player"></canvas></div>
+    <div class="vsrows" id="vsRows"></div></section>
   </div>
 
   <div class="page" data-page="player">
@@ -587,6 +673,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
           <canvas class="mini" id="pPass" width="640" height="940" aria-label="Pass map"></canvas>
           <div class="keyrow pkey"><span><b class="ln give"></b>made</span><span><b class="ln got"></b>received</span><span><b class="ln lost"></b>lost ✕</span><span><b class="dot"></b>where they had it</span><span>B3 = opponent</span></div><div class="keyrow" style="justify-content:center;margin-top:-4px"><span id="pPassNote"></span><span>· hover for details, click to watch</span></div></figure>
       </div>
+      <div class="pstats2" id="pStats2"></div>
     </div>
     <div class="hl">
       <div class="hlhead">Highlights<span id="hlNote"></span><span id="hlProg" aria-live="polite"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button><button class="hlbtn ghost" id="hlDlSel" disabled>Download selected</button><button class="hlbtn ghost" id="hlDlAll">Download all</button></div>
@@ -616,7 +703,7 @@ let D, frames = [], fNow = 0, showPasses = false, showTrail = true, showLines = 
 // Demo names: the clip has no real team names, so the dashboard shows made-up ones (ids stay A / B).
 const TN = { A: "Northvale", B: "Brookfield" }, TF = { A: "Northvale FC", B: "Brookfield Athletic" };
 const KINDNAME = { shielding: "Shielding", tackle: "Tackle", loose: "Loose ball" };
-const TYPE = { pass: ["Pass", "--a"], intercepted: ["Interception", "--hot"], contested: ["Duel", "--b"], shot: ["Shot", "--a"] };
+const TYPE = { pass: ["Pass", "--ink2"], intercepted: ["Interception", "--hot"], contested: ["Duel", "--mute"], shot: ["Shot", "--a"] };   // event kinds: neutral, red = ball lost to the other team, orange = shot (a highlight)
 const PLAY = '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>', PAUSE = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>';
 
 const fmt = f => { const s = f / D.fps; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`; };
@@ -637,7 +724,7 @@ function squad() {
     return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}<span style="color:var(--mute);font-weight:400">${ps.length}</span></div><div class="cards">` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}" style="--tc:var(${col})">
       <div class="avw"><button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button></div>
       <div class="meta"><span class="id">${t}<b>${p.startsWith("GK") ? "GK" : p.replace(/\D/g, "").padStart(2, "0")}</b></span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div></div>`).join("") + "</div></div>" : ""; };
-  $("squad").innerHTML = $("squadAll").innerHTML = (inView("A") ? row("A", TF.A, "--a") : "") + (inView("B") ? row("B", TF.B, "--b") : "");
+  $("squad").innerHTML = $("squadAll").innerHTML = (inView("A") ? row("A", TF.A, "--tA") : "") + (inView("B") ? row("B", TF.B, "--tB") : "");
 }
 ["squad", "squadAll"].forEach(id => $(id).addEventListener("click", e => { if (e.target.tagName === "INPUT") return; const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; if (id === "squadAll") $("sqDlg").close(); select(p, true); } }));
 $("sqAll").onclick = () => { $("sqN").textContent = $("squadAll").querySelectorAll(".pl").length + " players"; $("sqDlg").showModal(); };
@@ -715,7 +802,7 @@ async function load() {
   $("t").max = D.frames - 1;
   $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
   $("foot").textContent = `Prototype output on a 29-second test clip, produced automatically by the Hauk pipeline (player detection and tracking, ball tracking, event detection). Player labels are tracking IDs, not shirt numbers. Events have not yet been checked against a hand-labelled answer key. Pitch measured as ${D.length} × ${D.width} m.`;
-  names(); kpis(); events(); table(); squad(); ticks(); fitCanvas(); draw(); measureKits(); route();
+  names(); kpis(); events(); table(); squad(); versus(); ticks(); fitCanvas(); draw(); measureKits(); route();
 }
 
 // ---------- team filter ("Show stats for") ----------
@@ -743,7 +830,11 @@ function speeds() {
       if (v[j] > MAX_KMH) v[j] = -1; else if (v[j] > top) { top = v[j]; topAt = [a[0], b[0]]; } }
     for (let j = 1; j < n; j++) { const d = Math.hypot(tr[j][1] - tr[j - 1][1], tr[j][2] - tr[j - 1][2]); if (d >= 3 || v[j] < 0) continue;
       bands[ZONES.filter(z => v[j] > z).length] += d; }
-    Object.assign(D.stats[id], { top: +top.toFixed(1), topAt, hsr: bands[3] + bands[4], bands });
+    // an effort = speed above the line for at least 1 s without a break (one sample under it ends the effort)
+    const efforts = lim => { let c = 0, s0 = null; for (let j = 0; j <= n; j++) { const on = j < n && v[j] > lim;
+      if (on && s0 === null) s0 = tr[j][0]; else if (!on && s0 !== null) { if (tr[j - 1][0] - s0 >= D.fps) c++; s0 = null; } } return c; };
+    const mins = n > 1 ? (tr[n - 1][0] - tr[0][0]) / D.fps / 60 : 0;
+    Object.assign(D.stats[id], { top: +top.toFixed(1), topAt, hsr: bands[3] + bands[4], bands, sprints: efforts(ZONES[3]), hsrRuns: efforts(ZONES[2]), mins });
   }
 }
 
@@ -805,7 +896,12 @@ function events() {
     return `<li><button data-i="${i}"><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("");
   $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) { seek(Math.max(0, evFrame(D.events[+b.dataset.i]) - 15)); goWatch(); } };
 }
-function ticks() { $("ticks").innerHTML = D.events.map(e => `<i style="left:${100 * evFrame(e) / D.frames}%;background:var(${(TYPE[e.type] || [0, "--mute"])[1]})"></i>`).join(""); }
+// possession band along the timeline: one strip per spell, in the team's kit colour; gaps = nobody in control
+function pband() { const k = D.pk, out = []; let i = 0;
+  while (i < k.length) { const v = D.possession[k[i]]; let j = i; while (j + 1 < k.length && D.possession[k[j + 1]] === v) j++;
+    if (v === "A" || v === "B") out.push(`<i style="left:${100 * k[i] / D.frames}%;width:${100 * ((k[j + 1] ?? D.frames) - k[i]) / D.frames}%;background:var(--t${v})"></i>`); i = j + 1; }
+  $("pband").innerHTML = out.join(""); }
+function ticks() { pband(); $("ticks").innerHTML = D.events.map(e => `<i style="left:${100 * evFrame(e) / D.frames}%;background:var(${(TYPE[e.type] || [0, "--mute"])[1]})"></i>`).join(""); }
 
 const COLS = [["Player", null], ["Touches", "touches"], ["Time on ball", "poss_s"], ["Passes", "passes"], ["Completed", "completed"], ["Received", "received"], ["Lost", "lost"], ["Won", "won"], ["Distance", "km"]];
 let sortKey = "passes";
@@ -814,7 +910,7 @@ function table() {
   const rows = Object.entries(D.stats).filter(([k]) => k !== "REF").sort((a, b) => (b[1][sortKey] - a[1][sortKey]) || a[0].localeCompare(b[0], undefined, { numeric: true }));
   document.querySelector("#stats thead").innerHTML = "<tr>" + COLS.map(([n, k]) => `<th data-k="${k || ""}"${k === sortKey ? ' aria-sort="descending"' : ""}>${n}</th>`).join("") + "</tr>";
   const cell = (v, txt) => `<td class="${+v ? "" : "z"}">${txt ?? v}</td>`;
-  document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) => `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><span class="who"><i style="background:var(${teamOf(p) === "A" ? "--a" : "--b"})"></i>${shown(p)}</span></td>`
+  document.querySelector("#stats tbody").innerHTML = rows.map(([p, s]) => `<tr data-p="${p}" class="${p === selected ? "sel" : ""}"><td><span class="who"><i style="background:var(${teamOf(p) === "A" ? "--tA" : "--b"})"></i>${shown(p)}</span></td>`
     + cell(s.touches) + cell(s.poss_s, s.poss_s.toFixed(1) + " s") + cell(s.passes) + cell(s.completed) + cell(s.received) + cell(s.lost) + cell(s.won) + cell(s.km, Math.round(s.km * 1000) + " m") + "</tr>").join("");
   document.querySelector("#stats thead").onclick = e => { const k = e.target.dataset.k; if (k) { sortKey = k; table(); } };
   document.querySelector("#stats tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) select(selected === tr.dataset.p ? null : tr.dataset.p, true); };
@@ -868,33 +964,79 @@ function vBase(g, c, P) {
   g.restore();
   vLines(g, c, P);
 }
+// ---------- every per-player number in one place (profile + two-player comparison) ----------
+const fx0 = v => Math.round(v), fx1 = v => (+v).toFixed(1);
+const PGROUPS = [
+  ["Physical", [["Distance", "km", v => Math.round(v * 1000), "m"], ["Distance per minute", "mpm", fx0, "m"], ["High-speed running", "hsr", fx0, "m"],
+    ["High-speed runs", "hsrRuns", fx0, ""], ["Sprints", "sprints", fx0, ""], ["Top speed", "top", fx1, "km/h"]]],
+  ["On the ball", [["Touches", "touches", fx0, ""], ["Time on ball", "poss_s", fx1, "s"], ["Passes received", "received", fx0, ""]]],
+  ["Passing", [["Passes completed", "completed", fx0, ""], ["Pass accuracy", "acc", fx0, "%"], ["Forward passes", "fwd", fx0, ""], ["Average pass length", "plen", fx0, "m"],
+    ["Into the final third", "p3", fx0, ""], ["Gained towards goal", "gain", fx0, "m"]]],
+  ["Winning the ball", [["Won the ball", "won", fx0, ""], ["Kept it under a challenge", "kept", fx0, ""], ["Lost the ball", "lost", fx0, "", true]]],
+  ["Position", [["Average distance from own goal", "depth", fx0, "m"], ["Time in own third", "t1", fx0, "%"], ["Time in middle third", "t2", fx0, "%"], ["Time in final third", "t3", fx0, "%"]]]];
+function pstats(p) {
+  D._ps = D._ps || {}; if (D._ps[p]) return D._ps[p];
+  const st = D.stats[p] || {}, t = teamOf(p), o = { ...st };
+  o.mpm = st.mins ? (st.km || 0) * 1000 / st.mins : 0;
+  o.acc = st.passes ? 100 * (st.completed || 0) / st.passes : null;   // null = no passes: shown as a dash, not 0 %
+  let fwd = 0, len = 0, n = 0, p3 = 0, gain = 0;
+  for (const e of D.events) if (e.type === "pass" && e.from_player === p && e.from_xy && e.to_xy) {
+    const d = attackDir(t, e.frame), dx = (e.to_xy[0] - e.from_xy[0]) * d, dy = e.to_xy[1] - e.from_xy[1];
+    if (Math.atan2(Math.abs(dy), dx) <= Math.PI / 4) fwd++; len += Math.hypot(dx, dy); n++; if (dx > 0) gain += dx; if (e.to_xy[0] * d > D.length / 6) p3++; }
+  Object.assign(o, { fwd, plen: n ? len / n : null, p3, gain });
+  // "kept it": the player held the ball while an opponent challenged (shielding, or a tackle the opponent did not win)
+  o.kept = D.events.filter(e => e.type === "contested" && e.player === p && (e.kind === "shielding" || (e.kind === "tackle" && !e.won))).length;
+  const tr = track(p); let dep = 0; const th = [0, 0, 0];
+  for (const [f, x] of tr) { const v = x * attackDir(t, f) + D.length / 2; dep += v; th[Math.min(2, Math.max(0, Math.floor(v / (D.length / 3))))]++; }
+  o.depth = tr.length ? dep / tr.length : null; [o.t1, o.t2, o.t3] = th.map(c => tr.length ? 100 * c / tr.length : null);
+  return D._ps[p] = o;
+}
 function profile(p) {
-  const st = D.stats[p] || {}, t = teamOf(p), ph = (D.photos || {})[p];
+  const st = pstats(p), t = teamOf(p);
   $("pName").value = nameOf(p);
   $("pName").placeholder = p === "REF" ? "Referee" : p.startsWith("GK") ? `Goalkeeper ${p.slice(3)}` : `Player ${p}`;
-  $("pTeam").querySelector("i").style.background = `var(${t === "A" ? "--a" : t === "B" ? "--b" : "--mute"})`;
+  $("pTeam").querySelector("i").style.background = `var(${t === "A" ? "--tA" : t === "B" ? "--tB" : "--mute"})`;
   $("pTeam").querySelector("span").textContent = t === "R" ? "Official" : `${TF[t]} · ${p}`;
   $("pPhoto").style.backgroundImage = photoOf(p) ? `url("${photoOf(p)}")` : "none";
-  // numbers
-  const tr = track(p), top = (st.top || 0) / 3.6, topAt = st.topAt || null;   // from speeds(): best 1-second window
-  const att = st.passes || 0, comp = st.completed || 0;
+  const tr = track(p), topAt = st.topAt || null, att = st.passes || 0;
   // each stat as a bar against the best on this player's team, with a tick at the team average and the rank
-  const mates = Object.keys(D.stats).filter(q => teamOf(q) === t);
-  const rows = [["Distance", "km", v => Math.round(v * 1000), "m"], ["High-speed running", "hsr", v => Math.round(v), "m"], ["Touches", "touches", v => v, ""], ["Time on ball", "poss_s", v => v.toFixed(1), "s"],
-    ["Passes completed", "completed", v => v, att ? `of ${att} · ${Math.round(100 * comp / att)}%` : "of 0"], ["Received", "received", v => v, ""],
-    ["Won the ball", "won", v => v, ""], ["Lost the ball", "lost", v => v, ""]];
-  const html = rows.map(([k, key, f, unit], i) => { const vals = mates.map(q => (D.stats[q] || {})[key] || 0), v = st[key] || 0, mx = Math.max(...vals) || 1,
-      avg = vals.reduce((a, b) => a + b, 0) / vals.length, rank = 1 + vals.filter(x => x > v).length;
-    return `<div class="srow2" style="animation-delay:${i * 45}ms"><span class="k">${k}</span><span class="v">${f(v)}<small>${unit}</small></span>
+  const mates = Object.keys(D.stats).filter(q => teamOf(q) === t); let i = 0;
+  const row = ([k, key, f, unit, low]) => { const raw = mates.map(q => pstats(q)[key]).filter(x => x != null), v = st[key];
+    if (v == null) return `<div class="srow2" style="animation-delay:${i++ * 30}ms"><span class="k">${k}</span><span class="v">–</span><span class="rk">${key === "acc" ? "no passes" : "no data"}</span></div>`;
+    const mx = Math.max(...raw) || 1, avg = raw.reduce((a, b) => a + b, 0) / (raw.length || 1), rank = 1 + raw.filter(x => low ? x < v : x > v).length;
+    const extra = key === "completed" ? ` <small>of ${att}</small>` : "";
+    const watch = key === "top" && topAt ? ` · at ${fmt(topAt[0])} <button class="watch" id="topWatch"><svg viewBox="0 0 16 16" width="9" height="9"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Watch</button>` : "";
+    return `<div class="srow2" style="animation-delay:${i++ * 30}ms"><span class="k">${k}</span><span class="v">${f(v)}<small>${unit}</small>${extra}</span>
       <span class="bar"><i data-w="${100 * v / mx}"></i><u style="left:calc(${100 * avg / mx}% - 1px)" title="team average"></u></span>
-      <span class="rk">${v ? `${rank}${["st", "nd", "rd"][rank - 1] || "th"} of ${mates.length} in ${TN[t]}` : "none"} · team avg ${f(+avg.toFixed(key === "km" ? 3 : 1))}${unit && unit.length < 3 ? " " + unit : ""}</span></div>`; }).join("");
-  $("pStats").innerHTML = `<div class="srow2"><span class="k">Top speed</span><span class="v">${(top * 3.6).toFixed(1)}<small>km/h</small></span><span class="rk">best 1-second burst${topAt ? ` · at ${fmt(topAt[0])} <button class="watch" id="topWatch"><svg viewBox="0 0 16 16" width="9" height="9"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Watch</button>` : ""}</span></div>` + html;
+      <span class="rk">${v || low ? `${rank}${["st", "nd", "rd"][rank - 1] || "th"} of ${raw.length} in ${TN[t] || "team"}` : "none"} · team avg ${f(avg)}${unit ? " " + unit : ""}${watch}</span></div>`; };
+  // physical + on the ball under the name; passing, winning the ball and position in three columns under the pitches
+  const grp = ([g, rows]) => `<div class="sgbox"><h5 class="sgrp">${g}</h5>` + rows.map(row).join("") + "</div>";
+  $("pStats").innerHTML = PGROUPS.slice(0, 2).map(grp).join("");
+  $("pStats2").innerHTML = PGROUPS.slice(2).map(grp).join("") +
+    `<p class="snote">Bars compare with the best on ${TN[t] || "the team"}; the white tick is the team average. Sprints and high-speed runs = at least 1 s above 25.2 / 19.8 km/h.</p>`;
   if (topAt) $("topWatch").onclick = () => playClip([{ a: topAt[0], b: topAt[1] }], 0, false);
-  requestAnimationFrame(() => requestAnimationFrame(() => $("pStats").querySelectorAll(".bar i").forEach(b => b.style.width = b.dataset.w + "%")));
+  requestAnimationFrame(() => requestAnimationFrame(() => $("profile").querySelectorAll(".srow2 .bar i").forEach(b => b.style.width = b.dataset.w + "%")));
   heat(p, tr); passes(p); highlights(p);
 }
-function heat(p, tr) {
-  const c = $("pHeat"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
+// ---------- two-player comparison ----------
+let VS = null;
+function versus() {
+  const ids = Object.keys(D.stats).filter(id => id !== "REF").sort((a, b) => teamOf(a).localeCompare(teamOf(b)) || (+a.replace(/\D/g, "") || 99) - (+b.replace(/\D/g, "") || 99));
+  if (!VS) { try { VS = JSON.parse(localStorage.getItem("hauk.vs")); } catch {} }
+  if (!VS || !ids.includes(VS[0]) || !ids.includes(VS[1])) { const by = t => ids.filter(id => teamOf(id) === t).sort((a, b) => D.stats[b].km - D.stats[a].km)[0]; VS = [by("A") || ids[0], by("B") || ids[1]]; }
+  const opt = sel => ["A", "B"].map(t => `<optgroup label="${TF[t]}">` + ids.filter(id => teamOf(id) === t).map(id => `<option value="${id}"${id === sel ? " selected" : ""}>${shown(id)}</option>`).join("") + "</optgroup>").join("");
+  document.querySelectorAll("#vsSec .vsp").forEach(el => { const k = +el.dataset.side, p = VS[k], t = teamOf(p);
+    el.innerHTML = `<div class="photo sm" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></div><div><select aria-label="Player ${k + 1}">${opt(p)}</select><div class="pteam"><i style="background:var(--t${t})"></i><span>${TF[t]}</span></div></div>`;
+    el.querySelector("select").onchange = e => { VS[k] = e.target.value; try { localStorage.setItem("hauk.vs", JSON.stringify(VS)); } catch {} versus(); }; });
+  const [a, b] = VS.map(pstats);
+  $("vsRows").innerHTML = PGROUPS.map(([g, rows]) => `<h5 class="sgrp">${g}</h5>` + rows.map(([k, key, f, unit, low]) => {
+    const va = a[key], vb = b[key], mx = Math.max(va || 0, vb || 0) || 1, win = va == null || vb == null || va === vb ? -1 : (low ? va < vb : va > vb) ? 0 : 1;
+    const cell = (v, side) => `<span class="v${win === side ? " hi" : ""}">${v == null ? "–" : f(v) + (unit ? `<small>${unit}</small>` : "")}</span>`;
+    return `<div class="vsrow">${cell(va, 0)}<span class="b l"><i style="width:${100 * (va || 0) / mx}%" class="${win === 0 ? "hi" : ""}"></i></span><span class="k">${k}</span><span class="b"><i style="width:${100 * (vb || 0) / mx}%" class="${win === 1 ? "hi" : ""}"></i></span>${cell(vb, 1)}</div>`; }).join("")).join("");
+  VS.forEach((p, k) => heat(p, track(p), $("vsH" + k)));
+}
+function heat(p, tr, c = $("pHeat")) {
+  const g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
   // blue -> cyan -> green -> yellow -> red, soft blur; grid in (across, along) so it matches the turned pitch
   const L = D.length, Wm = D.width, nu = Math.ceil(Wm), nv = Math.ceil(L), grid = new Float32Array(nu * nv), sig = 2.2;
   for (const [f, x, y] of tr) { const d = attackDir(t, f), u = -d * y + Wm / 2, v = d * x + L / 2;
@@ -1140,7 +1282,7 @@ function draw() {
     const live = f >= e.frame && f <= e.arrive + 24;
     if (!(showPasses || live || (selected && (e.from_player === selected || e.to_player === selected)))) continue;
     if (mapTeam !== "all" && teamOf(e.from_player) !== mapTeam && teamOf(e.to_player) !== mapTeam) continue;
-    const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--a") : css("--b")) : css("--hot");
+    const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--tA") : css("--tB")) : css("--hot");
     arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z);
   }
   // ball trail (last 1.5 s)
@@ -1199,7 +1341,7 @@ function hud(f) {
   const fi = Math.floor(f); if (fi === lastHud) return; lastHud = fi;
   $("clock").innerHTML = `${fmt(fi)} <span>/ ${fmt(D.frames - 1)}</span>`; $("t").value = fi;
   const [k] = lerpIdx(D.pk, fi), st = D.possession[D.pk[k]] || "loose";
-  const m = { A: [TN.A + " in possession", "--a"], B: [TN.B + " in possession", "--b"], contested: ["Contested", "--hot"], loose: ["Ball in flight / loose", "--mute"] }[st];
+  const m = { A: [TN.A + " in possession", "--tA"], B: [TN.B + " in possession", "--tB"], contested: ["Contested", "--hot"], loose: ["Ball in flight / loose", "--mute"] }[st];
   $("statusText").textContent = m[0]; $("status").style.setProperty("--sc", `var(${m[1]})`);
   document.querySelectorAll("#events button").forEach(b => { const e = D.events[+b.dataset.i]; b.classList.toggle("now", fi >= evFrame(e) && fi <= (e.arrive ?? e.end ?? evFrame(e)) + 15); });
 }
@@ -1231,10 +1373,13 @@ const vMid = () => { const r = vb.getBoundingClientRect(); return [r.width / 2, 
 $("vzIn").onclick = () => vZoomAt(...vMid(), vz.z * 1.5); $("vzOut").onclick = () => vZoomAt(...vMid(), vz.z / 1.5); $("vzReset").onclick = () => { vz = { z: 1, x: 0, y: 0 }; applyVz(); };
 $("play").onclick = () => { reel = null; setPlay(V.paused); };
 $("t").oninput = e => seek(+e.target.value);
-$("lyPasses").onclick = e => { showPasses = !showPasses; e.currentTarget.setAttribute("aria-pressed", showPasses); draw(); };
-$("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribute("aria-pressed", showTrail); draw(); };
-$("lyLines").onclick = e => { showLines = !showLines; e.currentTarget.setAttribute("aria-pressed", showLines); draw(); };
-function setMapTeam(v) { mapTeam = v; document.querySelectorAll("#mapTeam button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mt === v)); if (D) draw(); }
+$("lyPasses").onclick = e => { showPasses = !showPasses; e.currentTarget.setAttribute("aria-pressed", showPasses); mapSum(); draw(); };
+$("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribute("aria-pressed", showTrail); mapSum(); draw(); };
+$("lyLines").onclick = e => { showLines = !showLines; e.currentTarget.setAttribute("aria-pressed", showLines); mapSum(); draw(); };
+$("mapMenuBtn").onclick = e => { e.stopPropagation(); const m = $("mapMenu"), open = m.hidden; m.hidden = !open; $("mapMenuBtn").setAttribute("aria-expanded", open); if (open && window.repill) repill(); };
+document.addEventListener("click", e => { if (!e.target.closest(".menu")) { $("mapMenu").hidden = true; $("mapMenuBtn").setAttribute("aria-expanded", false); } });
+function mapSum() { const n = [showTrail, showPasses, showLines].filter(Boolean).length; $("mapMenuSum").textContent = (mapTeam === "all" ? "" : " · " + TN[mapTeam]) + (n ? ` · ${n} layer${n > 1 ? "s" : ""}` : ""); }
+function setMapTeam(v) { mapTeam = v; document.querySelectorAll("#mapTeam button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mt === v)); mapSum(); if (D) draw(); }
 document.querySelectorAll("#mapTeam button").forEach(b => b.onclick = () => setMapTeam(b.dataset.mt));
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { speed = +b.dataset.s; V.playbackRate = speed; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 let camFollow = true, boxes = true;
@@ -1244,7 +1389,8 @@ function setCam(follow) {
   V.src = (follow ? "follow" : "footage") + (boxes ? "" : "_clean") + ".mp4"; vz = { z: 1, x: 0, y: 0 }; applyVz();
   $("camTitle").innerHTML = follow ? "Follow cam<span>auto-framed from the panorama</span>" : "Panorama<span>both cameras stitched, player boxes</span>";
   $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
-  V.addEventListener("loadedmetadata", () => { V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
+  $("replay").classList.toggle("wide", !follow);   // the panorama is ~3.7:1: full width on its own row, map below, no black bars
+  V.addEventListener("loadedmetadata", () => { V.style.aspectRatio = follow ? "" : `${V.videoWidth} / ${V.videoHeight}`; fitCanvas(); V.currentTime = t; V.playbackRate = speed; if (was) V.play().catch(() => {}); }, { once: true });
 }
 // 2D map view: horizontal (default) or vertical, zoom with wheel / pinch / buttons, drag to move
 let orient = "h", view = { z: 1, px: 0, py: 0 };
@@ -1469,7 +1615,7 @@ load();
       showTip(ev, `<div class="m">${mmss(sec(p[0]))} · ±${win / 2} s</div>` + (tot ? `<div><i style="background:${TA()}"></i>${TN.A} <b>${Math.round(100 * p[2] / tot)}%</b></div><div><i style="background:${TB()}"></i>${TN.B} <b>${Math.round(100 * p[3] / tot)}%</b></div>` : "<div>Nobody in control</div>")
         + ev2.map(e => `<div class="m">${(TYPE[e.type] || [e.type])[0]} · ${e.from_player || e.player || ""}${e.to_player ? " → " + e.to_player : ""}</div>`).join("")); };
     hit.onmouseleave = () => { hideTip(); el.querySelector("#flowX").setAttribute("x1", -99999); el.querySelector("#flowX").setAttribute("x2", -99999); el.querySelector("#flowDot").setAttribute("cx", -99999); };
-    hit.onclick = ev => { const r = sv.getBoundingClientRect(); seek(Math.round(((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1))); goWatch(); };
+    hit.onclick = ev => { const r = sv.getBoundingClientRect(); seek(Math.round(((ev.clientX - r.left) * W / r.width - L) / iw * (N - 1))); fvSync(true); };
     legend("lgFlow", [[TA(), TN.A], [TB(), TN.B], [css("--hot"), "interception"], ["#8a9099", "duel"]]);
     watch(el);
   }
@@ -1663,24 +1809,38 @@ load();
   // ── 5. intensity: distance per speed zone, fastest players ─────────
   const shownTeams = () => ["A", "B"].filter(inView);
   function intensity() {
-    const teams = shownTeams(), tot = {}; teams.forEach(t => tot[t] = [0, 0, 0, 0, 0]);
-    for (const [id, s] of Object.entries(D.stats)) { const t = teamOf(id); if (tot[t] && s.bands) s.bands.forEach((m, k) => tot[t][k] += m); }
+    const teams = shownTeams(), tot = {}, T = {}; teams.forEach(t => { tot[t] = [0, 0, 0, 0, 0]; T[t] = { km: 0, mins: 0, n: 0, spr: 0, hsrR: 0, top: 0, who: null }; });
+    for (const [id, s] of Object.entries(D.stats)) { const t = teamOf(id); if (!tot[t] || !s.bands) continue; s.bands.forEach((m, k) => tot[t][k] += m);
+      const a = T[t]; a.km += s.km || 0; a.mins += s.mins || 0; a.n++; a.spr += s.sprints || 0; a.hsrR += s.hsrRuns || 0; if ((s.top || 0) > a.top) { a.top = s.top; a.who = id; } }
     const shade = k => ["#34373d", "#5b606a", "#9298a2", "#f39a55", "#e06d1b"][k];   // easy running in greys, hard running in orange
-    const W = cw("cInt", 520), L = 92, R = 58, rh = 34, H = teams.length * rh + 4, mx = Math.max(1, ...teams.map(t => tot[t].reduce((a, b) => a + b, 0)));
+    const sum = t => tot[t].reduce((a, b) => a + b, 0);
+    // head-to-head tiles: the higher value of the pair is the one in orange
+    const tiles = [["Distance", t => sum(t), v => (v / 1000).toFixed(2) + " km"],
+      ["Per player per minute", t => T[t].mins ? T[t].km * 1000 / T[t].mins : 0, v => Math.round(v) + " m"],
+      ["High speed + sprint", t => tot[t][3] + tot[t][4], v => Math.round(v) + " m"],
+      ["High-speed runs", t => T[t].hsrR, v => v], ["Sprints", t => T[t].spr, v => v], ["Top speed", t => T[t].top, v => v.toFixed(1) + " km/h"]];
+    $("intTiles").innerHTML = tiles.map(([lab, f, fmt]) => { const vs = teams.map(f), hi = Math.max(...vs);
+      return `<div><span>${lab}</span>${teams.map((t, i) => `<b class="${teams.length > 1 && vs[i] === hi && hi > 0 ? "hi" : ""}"><i style="background:var(--t${t})"></i>${fmt(vs[i])}</b>`).join("")}</div>`; }).join("");
+    const W = cw("cInt", 700), L = 92, R = 64, rh = 34, H = teams.length * rh + 4, mx = Math.max(1, ...teams.map(sum));
     let g = svg(W, H);
-    teams.forEach((t, r) => { const y = 4 + r * rh, sum = tot[t].reduce((a, b) => a + b, 0); let x = L;
+    teams.forEach((t, r) => { const y = 4 + r * rh; let x = L;
       g += `<text x="${L - 10}" y="${y + 17}" text-anchor="end" fill="#e7e9ec" font-size="12" font-family="Geist, sans-serif">${TN[t]}</text>`;
       tot[t].forEach((m, k) => { const w = (W - L - R) * m / mx; if (w <= 0) return;
-        g += `<rect class="grow mk ib" data-t="${t}" data-k="${k}" style="transition-delay:${k * 60}ms" x="${x}" y="${y + 4}" width="${Math.max(0, w - 1.5)}" height="${rh - 12}" rx="4" fill="${shade(k)}"/>`; x += w; });
-      g += `<text class="fade" x="${x + 6}" y="${y + 17}" fill="#e7e9ec" font-size="12" font-family="Geist, sans-serif">${Math.round(sum)} m</text>`; });
+        g += `<rect class="grow mk ib" data-t="${t}" data-k="${k}" style="transition-delay:${k * 60}ms" x="${x}" y="${y + 4}" width="${Math.max(0, w - 1.5)}" height="${rh - 12}" rx="4" fill="${shade(k)}"/>`;
+        if (w > 34) g += `<text class="fade" x="${x + w / 2}" y="${y + 18}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${k > 1 ? "#141416" : "#e7e9ec"}" font-family="Geist, sans-serif" pointer-events="none">${Math.round(100 * m / sum(t))}%</text>`;
+        x += w; });
+      g += `<text class="fade" x="${x + 6}" y="${y + 17}" fill="#e7e9ec" font-size="12" font-family="Geist, sans-serif">${Math.round(sum(t))} m</text>`; });
     const el = $("cInt"); el.innerHTML = g + "</svg>";
-    el.querySelectorAll(".ib").forEach(b => { const t = b.dataset.t, k = +b.dataset.k, m = tot[t][k], sum = tot[t].reduce((a, c) => a + c, 0);
-      b.onmousemove = ev => showTip(ev, `<b>${TN[t]}</b> · ${ZONE_NAMES[k]}<div>${Math.round(m)} m · ${Math.round(100 * m / sum)}% of their distance</div><div class="m">${k ? ZONES[k - 1] : 0}${k < 4 ? "–" + ZONES[k] : "+"} km/h</div>`);
+    el.querySelectorAll(".ib").forEach(b => { const t = b.dataset.t, k = +b.dataset.k, m = tot[t][k];
+      b.onmousemove = ev => showTip(ev, `<b>${TN[t]}</b> · ${ZONE_NAMES[k]}<div>${Math.round(m)} m · ${Math.round(100 * m / sum(t))}% of their distance</div><div class="m">${k ? ZONES[k - 1] : 0}${k < 4 ? "–" + ZONES[k] : "+"} km/h</div>`);
       b.onmouseleave = hideTip; });
     legend("lgInt", ZONE_NAMES.map((n, k) => [shade(k), n]));
-    const ids = Object.keys(D.stats).filter(id => id !== "REF" && inView(teamOf(id))).sort((a, b) => (D.stats[b].top || 0) - (D.stats[a].top || 0)).slice(0, 5);
+    $("intZones").innerHTML = `<thead><tr><th>Zone</th><th>km/h</th>${teams.map(t => `<th><i style="background:var(--t${t})"></i>${TN[t]}</th>`).join("")}</tr></thead><tbody>` +
+      ZONE_NAMES.map((n, k) => `<tr><td><i style="background:${shade(k)}"></i>${n}</td><td class="m">${k ? ZONES[k - 1] : 0}${k < 4 ? "–" + ZONES[k] : "+"}</td>${teams.map(t => `<td>${Math.round(tot[t][k])} m <small>${Math.round(100 * tot[t][k] / (sum(t) || 1))}%</small></td>`).join("")}</tr>`).join("") + "</tbody>";
+    const ids = Object.keys(D.stats).filter(id => id !== "REF" && inView(teamOf(id))).sort((a, b) => (D.stats[b].top || 0) - (D.stats[a].top || 0)).slice(0, 8);
     const top = Math.max(1, ...ids.map(id => D.stats[id].top || 0));
-    $("intTop").innerHTML = `<h4>Fastest players</h4>` + ids.map((id, i) => `<button data-id="${id}"><span class="n">${i + 1}</span><span class="nm"><i style="background:${tcol(teamOf(id))}"></i>${shown(id)}</span><span class="bar"><u style="width:${100 * D.stats[id].top / top}%"></u></span><span class="v">${D.stats[id].top.toFixed(1)}<small>km/h</small></span></button>`).join("");
+    $("intTop").innerHTML = `<h4>Fastest players</h4>` + ids.map((id, i) => { const s = D.stats[id];
+      return `<button data-id="${id}"><span class="n">${i + 1}</span><span class="nm"><i style="background:${tcol(teamOf(id))}"></i>${shown(id)}<em>${s.sprints || 0} sprint${s.sprints === 1 ? "" : "s"} · ${Math.round(s.hsr || 0)} m high speed</em></span><span class="bar"><u style="width:${100 * s.top / top}%"></u></span><span class="v">${s.top.toFixed(1)}<small>km/h</small></span></button>`; }).join("");
     $("intTop").onclick = e => { const b = e.target.closest("button"); if (b) select(b.dataset.id, true); };
     watch(el);
   }
@@ -1690,10 +1850,13 @@ load();
     const opp = team === "A" ? "B" : "A", col = tcol(team), LC = "#f39a55";
     const ph = { w: {}, o: {} }, n = { w: 0, o: 0 }, acc = { w: [0, 0, 0], o: [0, 0, 0] };
     frames.forEach((f, i) => { const st = D.possession[D.pk[lerpIdx(D.pk, f)[0]]], k = st === team ? "w" : st === opp ? "o" : null; if (!k) return;
-      const dir = attackDir(team, f), xs = [], ys = [];
+      const dir = attackDir(team, f), xs = [], ys = [];   // normalised to attack +x here; drawn back in the map's direction below
       for (const id in D.pos[i]) if (teamOf(id) === team && !id.startsWith("GK")) { const r = D.pos[i][id], x = r[1] * dir, y = -r[2] * dir, a = ph[k][id] = ph[k][id] || [0, 0, 0]; a[0] += x; a[1] += y; a[2]++; xs.push(x); ys.push(y); }
       if (xs.length < 5) return; n[k]++; acc[k][0] += Math.max(...ys) - Math.min(...ys); acc[k][1] += Math.max(...xs) - Math.min(...xs); acc[k][2] += Math.min(...xs) + D.length / 2; });
-    $("shapeDesc").textContent = `Where ${TN[team]}'s outfield players stood on average when they had the ball and when they didn't, joined into lines (back, middle, front). Attacking left to right.`;
+    // drawn the same way round as the 2D map and the video (first-half direction), so a team attacking right to left
+    // is not mirrored; positions from a second half are flipped onto that direction
+    const d0 = attackDir(team, (D.halves || [[0]])[0][0]), sx = v => v * d0;
+    $("shapeDesc").textContent = `Where ${TN[team]}'s outfield players stood on average when they had the ball and when they didn't, joined into lines (back, middle, front). Same direction as the 2D map: ${TN[team]} attack ${d0 > 0 ? "left to right" : "right to left"}.`;
     const card = (k, title) => { const secs = n[k] * D.step / D.fps, head = `<h4>${title}<span>${secs.toFixed(0)} s of play</span></h4>`;
       const ids = Object.keys(ph[k]).filter(id => ph[k][id][2] >= n[k] * .3);
       if (secs < 2 || ids.length < 4) return `<div class="shp2">${head}<div class="nodata">Not enough time ${k === "w" ? "with" : "without"} the ball in this clip to show a shape.</div></div>`;
@@ -1701,13 +1864,13 @@ load();
       const kk = ids.length >= 6 ? 3 : 2, cuts = window.splitDepth ? (splitDepth(ids.map(id => P[id][0]), kk)[1] || []) : [], rows = [];
       let c = 0; ids.forEach((id, m) => { while (c < cuts.length && m >= cuts[c]) c++; (rows[c] = rows[c] || []).push(id); });
       const S = pitchSvg(); let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[team]} average shape, ${title.toLowerCase()}">${S.turf}${S.lines}`;
-      rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => P[id].map(v => v.toFixed(2)).join(","));
+      rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => P[id].map(v => sx(v).toFixed(2)).join(","));
         if (pts.length > 1) g += `<polyline class="fade" points="${pts.join(" ")}" fill="none" stroke="${LC}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
-      ids.forEach(id => { const [x, y] = P[id], lab = nameOf(id) ? nameOf(id).slice(0, 3) : id.replace(/\D/g, "");
+      ids.forEach(id => { const [x, y] = P[id].map(sx), lab = nameOf(id) ? nameOf(id).slice(0, 3) : id.replace(/\D/g, "");
         g += `<g class="pop"><circle cx="${x}" cy="${y}" r="2.1" fill="${col}" stroke="#0c0c0e" stroke-width=".4"/><text x="${x}" y="${y + .75}" text-anchor="middle" font-size="2" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
-      g += `<text x="${D.length / 2 - 1}" y="${D.width / 2 + 3.2}" text-anchor="end" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">attacking →</text></svg>`;
+      g += `<text x="${d0 > 0 ? D.length / 2 - 1 : -D.length / 2 + 1}" y="${D.width / 2 + 3.2}" text-anchor="${d0 > 0 ? "end" : "start"}" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">${d0 > 0 ? "attacking →" : "← attacking"}</text></svg>`;
       const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
-      return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div><div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back line from goal</div></div></div>`; };
+      return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back line from goal</div></div></div>`; };
     const el = $("shapeNums"); el.innerHTML = card("w", "With the ball") + card("o", "Without the ball");
     el.querySelectorAll(".chart").forEach(watch);
   }
@@ -1715,32 +1878,62 @@ load();
   // ── 7. passing: direction against the attack, length, final third ──
   function passing() {
     const out = shownTeams().map(t => {
-      const ps = D.events.filter(e => e.type === "pass" && e.team === t && e.from_xy && e.to_xy), c = [0, 0, 0]; let len = 0, longest = null, third = 0;
+      const ps = D.events.filter(e => e.type === "pass" && e.team === t && e.from_xy && e.to_xy), lost = D.events.filter(e => e.type === "intercepted" && teamOf(e.from_player) === t && e.from_xy && e.to_xy);
+      const c = [0, 0, 0], kind = new Map(); let len = 0, longest = null, third = 0, fwdM = 0;
       ps.forEach(e => { const d = attackDir(t, e.frame), dx = (e.to_xy[0] - e.from_xy[0]) * d, dy = e.to_xy[1] - e.from_xy[1], ang = Math.atan2(Math.abs(dy), dx) * 180 / Math.PI;
-        c[ang <= 45 ? 0 : ang >= 135 ? 2 : 1]++; const m = Math.hypot(dx, dy); len += m; if (!longest || m > longest[0]) longest = [m, e];
-        if (e.to_xy[0] * d > D.length / 6) third++; });
-      const n = ps.length, seg = (k, lab, bg, ink) => c[k] ? `<span style="flex:${c[k]};background:${bg};color:${ink}" title="${lab}: ${c[k]}">${Math.round(100 * c[k] / n)}%</span>` : "";
-      return `<div class="pcard"><h4><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:${tcol(t)}"></i>${TF[t]} · ${n} completed</h4>` +
-        (n ? `<div class="dirbar">${seg(0, "Forward", "var(--a)", "#111")}${seg(1, "Sideways", "#8b9099", "#111")}${seg(2, "Back", "#3a3d44", "#e7e9ec")}</div>
-        <div class="dirkey"><span><i style="background:var(--a)"></i>Forward ${c[0]}</span><span><i style="background:#8b9099"></i>Sideways ${c[1]}</span><span><i style="background:#3a3d44"></i>Back ${c[2]}</span></div>
-        <div class="pnums"><div><b>${(len / n).toFixed(0)} m</b>average length</div><div><b>${longest[0].toFixed(0)} m</b><button class="plink" data-f="${longest[1].frame}" data-a="${longest[1].arrive}" style="padding:0;font-size:11.5px">longest · watch</button></div><div><b>${third}</b>into the final third</div></div>`
+        const k = ang <= 45 ? 0 : ang >= 135 ? 2 : 1; c[k]++; kind.set(e, k); const m = Math.hypot(dx, dy); len += m; if (!longest || m > longest[0]) longest = [m, e];
+        if (dx > 0) fwdM += dx; if (e.to_xy[0] * d > D.length / 6) third++; });
+      const n = ps.length, att = n + lost.length, seg = (k, lab, bg, ink) => c[k] ? `<span style="flex:${c[k]};background:${bg};color:${ink}" title="${lab}: ${c[k]}">${Math.round(100 * c[k] / n)}%</span>` : "";
+      // pitch: completed passes as arrows (forward orange, the rest grey), lost ones dashed red; same orientation as the 2D map
+      const S = pitchSvg(3), col = ["#f39a55", "#9aa0a8", "#6b7079"], mk = "pm" + t;
+      let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[t]} passes"><defs>${[0, 1, 2, 3].map(k => `<marker id="${mk}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="${k < 3 ? col[k] : "#ff4d5e"}"/></marker>`).join("")}</defs>${S.turf}${S.lines}`;
+      const arrow = (e, k, i) => { const [x1, y1] = [e.from_xy[0], -e.from_xy[1]], [x2, y2] = [e.to_xy[0], -e.to_xy[1]];
+        return `<g class="pa pop" style="transition-delay:${200 + i * 40}ms;cursor:pointer" data-f="${e.frame}" data-a="${e.arrive || e.frame + 30}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="3"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${k < 3 ? col[k] : "#ff4d5e"}" stroke-width=".55" ${k === 3 ? 'stroke-dasharray="1.2 .9"' : ""} marker-end="url(#${mk}${k})" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r=".7" fill="${k < 3 ? col[k] : "#ff4d5e"}"/><title>${mmss(sec(e.frame))} ${e.from_player} → ${e.to_player}${k === 3 ? " (lost)" : ""}, ${Math.round(e.metres || Math.hypot(x2 - x1, y2 - y1))} m</title></g>`; };
+      ps.forEach((e, i) => g += arrow(e, kind.get(e), i)); lost.forEach((e, i) => g += arrow(e, 3, n + i));
+      const d0 = attackDir(t, ps[0] ? ps[0].frame : 0);
+      g += `<text x="${d0 > 0 ? D.length / 2 - 1 : -D.length / 2 + 1}" y="${D.width / 2 + 2.4}" text-anchor="${d0 > 0 ? "end" : "start"}" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">${d0 > 0 ? "attacking →" : "← attacking"}</text></svg>`;
+      const stat = (v, lab, extra = "") => `<div><b>${v}</b>${lab}${extra}</div>`;
+      return `<div class="pcard"><h4><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--t${t})"></i>${TF[t]}</h4>
+        <div class="ppitch">${g}</div>` +
+        (n ? `<div class="dirbar">${seg(0, "Forward", "#f39a55", "#111")}${seg(1, "Sideways", "#9aa0a8", "#111")}${seg(2, "Back", "#4a4e56", "#e7e9ec")}</div>
+        <div class="dirkey"><span><i style="background:#f39a55"></i>Forward ${c[0]}</span><span><i style="background:#9aa0a8"></i>Sideways ${c[1]}</span><span><i style="background:#4a4e56"></i>Back ${c[2]}</span><span><i style="background:#ff4d5e"></i>Lost ${lost.length}</span></div>
+        <div class="pnums">${stat(`${n}/${att}`, "completed")}${stat(att ? Math.round(100 * n / att) + "%" : "–", "accuracy")}${stat((len / n).toFixed(0) + " m", "average length")}
+          ${stat(longest[0].toFixed(0) + " m", "", `<button class="plink" data-f="${longest[1].frame}" data-a="${longest[1].arrive}" style="padding:0;font-size:11.5px">longest · watch</button>`)}${stat(third, "into the final third")}${stat(Math.round(fwdM) + " m", "gained towards goal")}</div>`
           : `<div style="color:var(--mute);font-size:12.5px">No completed passes found.</div>`) + "</div>"; });
     $("passNums").innerHTML = out.join("");
     $("passNums").querySelectorAll("[data-f]").forEach(b => b.onclick = () => playClip([{ a: +b.dataset.f, b: +b.dataset.a }], 0, false));
+    $("passNums").querySelectorAll(".ppitch").forEach(watch);
     const n = D.events.filter(e => e.type === "pass").length;
-    $("passNote").textContent = `${n} completed passes in a ${Math.round(D.frames / D.fps)}-second clip: too few to read much into yet. Over a full match these become meaningful.`;
+    $("passNote").textContent = `${n} completed passes in a ${Math.round(D.frames / D.fps)}-second clip: too few to read much into yet. Over a full match these become meaningful. "Gained towards goal" adds up how far forward each completed pass moved the ball.`;
   }
 
   // move the playhead on the possession flow with the replay (called on every redraw of the map)
-  let fx = null; function playhead() { const el = $("cFlow"), ph = el && el.querySelector("#flowPH"); if (!ph || !fx) return; ph.setAttribute("transform", `translate(${fx(fNow)},0)`); }
+  let fx = null; function playhead() { const el = $("cFlow"), ph = el && el.querySelector("#flowPH"); if (!ph || !fx) return; ph.setAttribute("transform", `translate(${fx(fNow)},0)`); readout(); }
+  // the small video in the possession card shares its time with the main replay: clicking the chart, playing here
+  // or watching on the match page all move the same moment, so "Open with the 2D map" lands on exactly this frame
+  const FV = $("flowVid");
+  function fvSync(force) { if (!D) return; const src = clipSrc(); if (!FV.getAttribute("src") || FV.getAttribute("src") !== src) FV.src = src;
+    if ((force || FV.paused) && Math.abs(FV.currentTime - fNow / D.fps) > .12) FV.currentTime = fNow / D.fps; }
+  function readout() { if (!D) return; const f = Math.round(fNow), st = D.possession[D.pk[lerpIdx(D.pk, f)[0]]] || "loose";
+    $("fnT").textContent = mmss(sec(f));
+    $("fnWho").innerHTML = st === "A" || st === "B" ? `<i style="background:var(--t${st})"></i>${TN[st]} in possession` : `<i style="background:var(--mute)"></i>${st === "contested" ? "Contested ball" : "Nobody in control"}`;
+    const ev = D.events.filter(e => (e.frame ?? e.start) <= f).pop();
+    $("fnEv").textContent = ev ? `Last event ${mmss(sec(ev.frame ?? ev.start))}: ${(TYPE[ev.type] || [ev.type])[0]} ${ev.from_player || ev.player || ""}${ev.to_player ? " → " + ev.to_player : ""}` : "No events yet"; }
+  function fvLoop() { if (FV.paused) return; fNow = FV.currentTime * D.fps; draw(); requestAnimationFrame(fvLoop); }
+  FV.addEventListener("play", () => { if (!V.paused) V.pause(); $("flowPlay").innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16">${PAUSE}</svg>`; requestAnimationFrame(fvLoop); });
+  FV.addEventListener("pause", () => { $("flowPlay").innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16">${PLAY}</svg>`; V.currentTime = FV.currentTime; });
+  $("flowPlay").onclick = () => { fvSync(true); if (FV.paused) { if (FV.ended) FV.currentTime = 0; FV.play().catch(() => {}); } else FV.pause(); };
+  FV.onclick = () => $("flowPlay").click();
+  $("flowWatch").onclick = () => { FV.pause(); seek(Math.round(FV.currentTime * D.fps)); goWatch(); };
   const _dr = draw; draw = function () { _dr(); playhead(); };
   let st = { w: 3, t: "A", n: "top", z: "all", m: "km", s: "A" };
   let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => { if (D) all(); }, 250); });
   // with "Show stats for" set to one team, the team pickers disappear and every chart shows that team
   const tv = t => VIEW === "both" ? t : VIEW;
+  function teamVars() { const r = document.documentElement.style; r.setProperty("--tA", TA()); r.setProperty("--tB", TB()); }
   function all() {
-    const root = $("anSec"); ["t", "z", "s"].forEach(a => { const b = root.querySelector(`[data-${a}]`); if (b) b.parentElement.hidden = VIEW !== "both"; });
-    flow(st.w); net(tv(st.t), st.n); zones(VIEW === "both" ? st.z : VIEW); bars(st.m); intensity(); shape(tv(st.s)); passing(); }
+    teamVars(); const root = $("anSec"); ["t", "z", "s"].forEach(a => { const b = root.querySelector(`[data-${a}]`); if (b) b.parentElement.hidden = VIEW !== "both"; });
+    fvSync(); flow(st.w); net(tv(st.t), st.n); zones(VIEW === "both" ? st.z : VIEW); bars(st.m); intensity(); shape(tv(st.s)); passing(); }
   window.redrawAnalysis = all; window.redrawBars = () => bars(st.m);
   const root = $("anSec");
   segs(root, "w", v => { st.w = +v; flow(st.w); }); segs(root, "t", v => { st.t = v; net(v, st.n); }); segs(root, "n", v => { st.n = v; net(st.t, v); });
@@ -1761,8 +1954,10 @@ load();
 (() => {
   const KEY = "hauk.marks.v2";   // v2: earlier browser-only test marks are ignored, the owner's marks.json is the default
   let marks = []; try { marks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
-  let useMarks = true; try { useMarks = localStorage.getItem(KEY + ".use") !== "0"; } catch {}
-  const saveM = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ".use", useMarks ? "1" : "0"); } catch {} };
+  // The page shows the software's own detection. Hand marks are the answer key used to measure and improve it
+  // (pitchcam/testdata), so they are off unless switched on here ("use" key renamed so the old default doesn't stick).
+  let useMarks = false; try { useMarks = localStorage.getItem(KEY + ".use3") === "1"; } catch {}
+  const saveM = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ".use3", useMarks ? "1" : "0"); } catch {} };
   let BX = null, BK = [], PATH = null, AUTO = null, marking = false, pick = null;
   const vb = $("vidbox");
   vb.insertAdjacentHTML("beforeend", `<svg class="ov" id="ov"></svg>
@@ -1796,7 +1991,7 @@ load();
   }
   function boxesLerp(f) {   // boxes are stored every 2nd frame: blend between the two around f so drawings glide instead of stepping
     if (!BX || !BK.length) return []; const [i, j, u] = lerpIdx(BK, f), A = BX.frames[BK[i]] || [], B = Object.fromEntries((BX.frames[BK[j]] || []).map(r => [r[0], r]));
-    return A.map(r => { const q = B[r[0]]; return q && u ? [r[0], r[1] + (q[1] - r[1]) * u, r[2] + (q[2] - r[2]) * u, r[3] + (q[3] - r[3]) * u, r[4] + (q[4] - r[4]) * u, r[5]] : r; }); }
+    return A.map(r => { const q = B[r[0]]; return q && u ? [r[0], r[1] + (q[1] - r[1]) * u, r[2] + (q[2] - r[2]) * u, r[3] + (q[3] - r[3]) * u, r[4] + (q[4] - r[4]) * u, r[5], r[6] || q[6] || 0] : r; }); }
   window.vidMap = { boxesAt, boxesLerp, toVid, ready: () => !!BX };
   [ov, pop, document.querySelector(".mhud")].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));   // keep the video's drag/zoom handlers from capturing these clicks
   ov.addEventListener("click", e => { const r = e.target.closest(".bx"); if (!r) return; e.stopPropagation(); setPlay(false);
@@ -1873,12 +2068,12 @@ load();
         if (a) { a.passes++; if (e.type === "pass") a.completed++; else a.lost++; } if (b) { if (e.type === "pass") b.received++; else b.won++; } }
       const sh = { A: 0, B: 0, contested: 0 }; for (const k of D.pk) { const v = D.possession[k]; sh[v] = (sh[v] || 0) + 1; } D.share = sh;
     }
-    kpis(); events(); table(); ticks(); squad(); draw(); if (selected) profile(selected);
+    D._ps = null; kpis(); events(); table(); ticks(); squad(); versus(); draw(); if (selected) profile(selected);
   }
   const _load = kpis; let first = true;
   kpis = function () { _load(); if (first && D) { first = false;
     const go = () => { list(); if (useMarks && marks.length) setTimeout(apply, 0); };
-    if (marks.length) go(); else fetch("marks.json").then(r => r.json()).then(m => { if (Array.isArray(m)) marks = m; go(); }).catch(go); } };   // owner's marks are the default
+    go(); } };   // owner's marks are the default
 })();
 </script>
 <script>
@@ -1965,13 +2160,14 @@ load();
     for (const r of vidMap.boxesLerp(fa)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)); later[r[0]] = toScreen((x0 + x1) / 2, y1); }   // same camera frame: a pan doesn't look like running
     for (const r of vidMap.boxesLerp(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x, y, k] = toScreen((x0 + x1) / 2, y1);
       seen[r[0]] = 1; const S = SM[r[0]], w = (x1 - x0) * k, l = later[r[0]] || [x, y];
-      if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: r[5], spot: S ? S.spot : 0 };
-      else { const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = r[5]; } }
+      const odd = r[5] || r[6] ? 1 : 0;   // estimated box (player hidden) or shirt of the other team: not trusted for lines or names
+      if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: odd, spot: S ? S.spot : 0 };
+      else { const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = odd; } }
     for (const id in SM) { const S = SM[id], vis = seen[id] && S.x > -30 && S.x < W + 30 && S.y > -30 && S.y < H + 30;
       S.op += ((vis ? 1 : 0) - S.op) * ease(.12); if (!seen[id] && (S.op < .03 || teamOf(id) !== t || jump)) delete SM[id]; }
     const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55", live = id => SM[id] && SM[id].op > .05;
     // each line of players joined across the pitch in the order they stand now; an edge that would cross one already drawn is left out
-    const rows = G.map(ids => ids.filter(id => live(id) && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
+    const rows = G.map(ids => ids.filter(id => live(id) && !SM[id].est && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
     const edges = [], P = id => [SM[id].x, SM[id].y], xs = (p, q, r, u) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       return d(p, q, r) * d(p, q, u) < 0 && d(r, u, p) * d(r, u, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
@@ -1987,12 +2183,13 @@ load();
     const ring = id => { const S = SM[id], rx = Math.max(10, Math.min(70, S.w * .9)); return [rx, rx * .34]; };
     for (const id in SM) if (live(id)) { const [rx, ry] = ring(id); boxes.push([SM[id].x - rx, SM[id].y - ry, SM[id].x + rx, SM[id].y + ry]); }
     let labels = "";
-    for (const id in SM) { if (!live(id)) continue; const S = SM[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = S.op.toFixed(3);
-      if (Math.hypot(S.lx - x, S.ly - y) > Math.max(10, S.w * .8)) { const a = Math.atan2(S.ly - y, S.lx - x), sx = x + Math.cos(a) * rx * .9, sy = y + Math.sin(a) * ry * .9;
+    for (const id in SM) { if (!live(id)) continue; const S = SM[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = (S.op * (S.est ? .4 : 1)).toFixed(3);
+      if (!S.est && Math.hypot(S.lx - x, S.ly - y) > Math.max(10, S.w * .8)) { const a = Math.atan2(S.ly - y, S.lx - x), sx = x + Math.cos(a) * rx * .9, sy = y + Math.sin(a) * ry * .9;
         g += `<g opacity="${(S.op * .85).toFixed(3)}"><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${S.lx.toFixed(1)}" y2="${S.ly.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
           <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`; }
       g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#shpRing)" stroke="${COL}" stroke-width="2" opacity="${o}" ${S.est ? 'stroke-dasharray="4 3"' : ""}/>`;
       const spots = [[x - wd / 2, y + ry + 3], [x + rx + 4, y - 8], [x - rx - 4 - wd, y - 8], [x - wd / 2, y + ry + 21], [x + rx + 4, y + 10], [x - rx - 4 - wd, y + 10]];
+      if (S.est) continue;   // a hidden or doubtful box: faint dashed ring only, no name
       let k = free(spots[S.spot][0], spots[S.spot][1], spots[S.spot][0] + wd, spots[S.spot][1] + 17) ? S.spot : spots.findIndex(([sx, sy]) => free(sx, sy, sx + wd, sy + 17));
       if (k < 0) continue; S.spot = k; const [sx, sy] = spots[k];
       boxes.push([sx, sy, sx + wd, sy + 17]); labels += `<text x="${(sx + wd / 2).toFixed(1)}" y="${(sy + 12.5).toFixed(1)}" text-anchor="middle" opacity="${o}">${nm}</text>`; }
