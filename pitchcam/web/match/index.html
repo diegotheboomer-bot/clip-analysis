@@ -1871,7 +1871,7 @@ load();
   const NS = "http://www.w3.org/2000/svg", vb = $("vidbox");
   V.insertAdjacentHTML("afterend", '<svg class="shp" id="shp" aria-hidden="true"></svg><div class="shpchip" id="shpChip" hidden aria-live="off"></div>');
   const svgEl = $("shp"), chip = $("shpChip");
-  let on = false, team = null, groups = {}, form = {};
+  let on = false, team = null, form = {};
   try { form = JSON.parse(localStorage.getItem("hauk.formation") || "{}") || {}; } catch {}
   // the coach knows the formation; players are then put into its lines by how deep they played on average
   const FORMS = ["4-4-2", "4-3-3", "4-2-3-1", "4-5-1", "3-5-2", "3-4-3", "5-3-2", "3-3-2", "3-2-3", "2-3-1", "2-2-2"];
@@ -1879,17 +1879,50 @@ load();
   const LINE_NAMES = ["Back line", "Midfield", "Front"];
   const curTeam = () => VIEW === "both" ? (team || "A") : VIEW;
 
-  // lines from average depth (distance towards the opponent goal), split at the two biggest gaps, >= 2 players per line
-  function lines(t) {
-    if (groups[t]) return groups[t];
-    const acc = {};
-    frames.forEach((f, i) => { const d = attackDir(t, f); for (const id in D.pos[i]) if (teamOf(id) === t && !id.startsWith("GK")) { const a = acc[id] = acc[id] || [0, 0]; a[0] += D.pos[i][id][1] * d; a[1]++; } });
-    const ids = Object.keys(acc).filter(id => acc[id][1] > frames.length / 4).sort((a, b) => acc[a][0] / acc[a][1] - acc[b][0] / acc[b][1]);
-    const dep = ids.map(id => acc[id][0] / acc[id][1]), n = ids.length; let best = null;
+  // Line detection. Depth = how far up the pitch a player is (towards the opponent goal). At each moment the
+  // outfield players are grouped by their average depth over the surrounding WIN seconds (the shape the team is
+  // holding then, not the whole clip), using the best possible split into lines (1D k-means, solved exactly since a
+  // team has at most 10 outfield players). The number of lines (3, or 4 when that is clearly better) is fixed per team
+  // from the whole clip, every line has >= 2 players, and each player's line is a majority vote over +-1 s so the
+  // drawing doesn't flicker when two players are level. A formation picked by the coach replaces the k-means split.
+  const WIN = 4, VOTE = 1;   // seconds
+  const cache = {};
+  function series(t) {   // depth per player per sample, NaN when not tracked
+    if (cache[t]) return cache[t];
+    const ids = [...new Set(frames.flatMap((f, i) => Object.keys(D.pos[i])))].filter(id => teamOf(id) === t && !id.startsWith("GK"));
+    const dep = {}; ids.forEach(id => dep[id] = frames.map((f, i) => D.pos[i][id] ? D.pos[i][id][1] * attackDir(t, f) : NaN));
+    return cache[t] = { ids, dep, at: {}, k: null };
+  }
+  function split(v, k) {   // v sorted ascending -> [cost, cut indices] of the best k groups, each >= 2 long
+    const n = v.length, sse = (a, b) => { const x = v.slice(a, b), m = x.reduce((p, q) => p + q, 0) / x.length; return x.reduce((p, q) => p + (q - m) ** 2, 0); };
+    let best = [Infinity, null];
+    const rec = (start, left, cuts, cost) => { if (cost >= best[0]) return;
+      if (left === 1) { if (n - start >= 2) { const c = cost + sse(start, n); if (c < best[0]) best = [c, cuts]; } return; }
+      for (let e = start + 2; e <= n - 2 * (left - 1); e++) rec(e, left - 1, cuts.concat(e), cost + sse(start, e)); };
+    rec(0, k, [], 0); return best;
+  }
+  function raw(t, i) {   // line index per player at sample i, before the vote
+    const S = series(t); if (S.at[i]) return S.at[i];
+    const w = Math.round(WIN * D.fps / D.step), m = {};
+    for (const id of S.ids) { if (!D.pos[i][id]) continue; let s = 0, n = 0; for (let j = Math.max(0, i - w); j <= Math.min(frames.length - 1, i + w); j++) { const d = S.dep[id][j]; if (d === d) { s += d; n++; } } m[id] = s / n; }
+    const ids = Object.keys(m).sort((a, b) => m[a] - m[b]), v = ids.map(id => m[id]), out = {};
     const fc = (form[t] || "").split("-").map(Number);
-    if (fc.length > 1 && fc.reduce((a, b) => a + b, 0) === n) { let k = 0; return groups[t] = fc.map(c => ids.slice(k, k += c)); }
-    for (let i = 2; i <= n - 4; i++) for (let j = i + 2; j <= n - 2; j++) { const g = dep[i] - dep[i - 1] + dep[j] - dep[j - 1]; if (!best || g > best[0]) best = [g, i, j]; }
-    return groups[t] = best ? [ids.slice(0, best[1]), ids.slice(best[1], best[2]), ids.slice(best[2])] : [ids];
+    let cuts;
+    if (fc.length > 1 && fc.reduce((a, b) => a + b, 0) === ids.length) { cuts = []; fc.slice(0, -1).reduce((a, c) => (cuts.push(a + c), a + c), 0); }
+    else {
+      if (S.k === null) {   // 3 or 4 lines for this team, from whole-clip average depth
+        const avg = S.ids.map(id => { const x = S.dep[id].filter(d => d === d); return x.reduce((p, q) => p + q, 0) / (x.length || 1); }).sort((a, b) => a - b);
+        const c3 = split(avg, 3)[0], c4 = avg.length >= 8 ? split(avg, 4)[0] : Infinity; S.k = c4 < .5 * c3 ? 4 : 3; }
+      cuts = ids.length >= 2 * S.k ? split(v, S.k)[1] : ids.length >= 4 ? split(v, 2)[1] : [];
+    }
+    let k = 0; ids.forEach((id, n) => { while (k < cuts.length && n >= cuts[k]) k++; out[id] = k; });
+    return S.at[i] = out;
+  }
+  function lines(t, f) {   // [[ids of line 0 = deepest], [line 1], ...] at frame f
+    const i = lerpIdx(frames, f)[0], h = Math.round(VOTE * D.fps / D.step), cur = raw(t, i), G = [];
+    for (const id in cur) { const votes = {}; for (let j = Math.max(0, i - h); j <= Math.min(frames.length - 1, i + h); j++) { const r = raw(t, j)[id]; if (r !== undefined) votes[r] = (votes[r] || 0) + 1; }
+      const k = +Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0]; (G[k] = G[k] || []).push(id); }
+    return G.filter(Boolean);
   }
   const posAt = (id, f) => { const [i, j, u] = lerpIdx(frames, f), a = D.pos[i][id], b = D.pos[j][id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
 
@@ -1901,17 +1934,14 @@ load();
     const feet = {}, later = {};
     for (const r of vidMap.boxesAt(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); const fx = (x0 + x1) / 2; if (fx > -4 && fx < vw + 4 && y1 > 0 && y1 < vh + 4) feet[r[0]] = [fx, y1, x1 - x0, r[5]]; }   // on screen only: lines to players out of view would cut across the picture
     for (const r of vidMap.boxesAt(Math.min(D.frames - 1, f + AHEAD))) if (feet[r[0]]) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); later[r[0]] = [(x0 + x1) / 2, y1]; }   // same camera frame, so a pan doesn't look like running
-    const G = lines(t), dir = attackDir(t, f), COL = css("--a2") || "#f39a55";
-    // One connected shape, one colour. Edges: neighbours within each line (in their order across the pitch now), then
-    // every player to the nearest player in the line behind (goalkeeper to the nearest defender). An edge that would
-    // cross one already drawn is left out, so the picture never turns into a knot.
-    const gk = "GK " + t, rows = [feet[gk] && posAt(gk, f) ? [gk] : []].concat(G.map(ids => ids.filter(id => feet[id] && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir))).filter(r => r.length);
+    const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55";
+    // One colour; each line of players joined across the pitch in the order they stand now (goalkeeper: ring only).
+    // An edge that would cross one already drawn is left out.
+    const rows = G.map(ids => ids.filter(id => feet[id] && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
     const edges = [], P = id => feet[id], xs = (p, q, r, s) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       return d(p, q, r) * d(p, q, s) < 0 && d(r, s, p) * d(r, s, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
-    rows.forEach(r => { for (let i = 1; i < r.length; i++) add(r[i - 1], r[i]); });   // lines first: they matter most
-    for (let k = 1; k < rows.length; k++) for (const id of rows[k]) { const p = posAt(id, f);
-      const near = rows[k - 1].map(q => [q, Math.hypot(posAt(q, f)[0] - p[0], posAt(q, f)[1] - p[1])]).sort((x, y) => x[1] - y[1])[0]; if (near) add(near[0], id); }
+    rows.forEach(r => { for (let i = 1; i < r.length; i++) add(r[i - 1], r[i]); });
     let g = edges.map(([a, b]) => `<line x1="${P(a)[0].toFixed(1)}" y1="${P(a)[1].toFixed(1)}" x2="${P(b)[0].toFixed(1)}" y2="${P(b)[1].toFixed(1)}" stroke="${COL}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`).join("");
     // rings and arrows; names placed where they cover no ring and no other name
     const boxes = [], tw = s => 7.2 * s.length + 6;
@@ -1934,11 +1964,11 @@ load();
     if (chip.dataset.key !== key) {   // rebuilt only when something changes, so the dropdown stays open while the video plays
       chip.dataset.key = key;
       const n = G.reduce((a, x) => a + x.length, 0), opts = FORMS.filter(x => x.split("-").reduce((a, b) => a + +b, 0) === n);
-      chip.title = form[t] ? "Players are put into the lines of this formation by how deep they played on average" : "Auto: a rough guess from average depth; pick your formation for clean lines";
+      chip.title = form[t] ? "Players are put into the lines of this formation by how deep they played on average" : "Auto: lines found from where the players are standing over the last and next few seconds";
       chip.innerHTML = `<span><b>${TN[t]}</b> <select id="shpForm" aria-label="Formation" style="font:inherit;color:var(--ink);background:rgba(0,0,0,.4);border:1px solid var(--rule2);border-radius:6px;padding:1px 4px">
-        <option value="">auto: ${form[t] ? "guess" : G.map(x => x.length).join("-")}</option>${opts.map(x => `<option ${form[t] === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+        <option value="">Auto${form[t] ? "" : ": " + G.map(x => x.length).join("-")}</option>${opts.map(x => `<option ${form[t] === x ? "selected" : ""}>${x}</option>`).join("")}</select>
         ${VIEW === "both" ? `<button id="shpTeam" title="Show the other team" style="margin:0 0 0 4px;text-decoration:none">⇄ ${TN[t === "A" ? "B" : "A"]}</button>` : ""}</span><span class="bl" id="shpBL"></span>`;
-      $("shpForm").onchange = e => { form[t] = e.target.value; delete groups[t]; try { localStorage.setItem("hauk.formation", JSON.stringify(form)); } catch {} render(); };
+      $("shpForm").onchange = e => { form[t] = e.target.value; if (cache[t]) cache[t].at = {}; try { localStorage.setItem("hauk.formation", JSON.stringify(form)); } catch {} render(); };
       const tb = $("shpTeam"); if (tb) tb.onclick = () => { team = t === "A" ? "B" : "A"; render(); };
     }
     $("shpBL").textContent = h !== null ? `Back line ${h.toFixed(0)} m from goal${w !== null ? ` · ${w.toFixed(0)} m wide` : ""}` : "";
