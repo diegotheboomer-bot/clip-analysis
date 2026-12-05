@@ -503,11 +503,11 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
         <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom">⟲</button></div></div>
     </section>
     <section class="panel view rise" style="--i:7">
-      <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
+      <div class="vhead"><div class="t">2D map<span id="mapSub">Dashed ring = estimated · line points to pitch position</span></div>
         <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
         <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div></div>
       <div class="mapbox">
-      <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
+      <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Dashed rings show estimated positions. Dots anchor separated labels. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
         <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
     </section>
   </div>
@@ -602,6 +602,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 </main>
 </div>
 
+<script src="map-markers.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1110,6 +1111,7 @@ let MARKBALL = null;   // set by the marking script: ball position from the owne
 function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; return rawBall(f); }
 function rawBall(f) { const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 
+let mapMarkers = [];
 function draw() {
   if (!D) return;
   const c = $("pitch"), g = c.getContext("2d"), { vert, W, H, s, X, Y } = geom(), L = D.length, Wm = D.width, z = view.z * 12.3 / s;   // marker sizes are tied to the pitch scale (a circle is about 2 m wide unzoomed)
@@ -1142,25 +1144,44 @@ function draw() {
   }
   // players, blended between samples
   const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
-  g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  const hid = holderAt(f); let hxy = null;
-  for (const id of Object.keys(A).sort((p, q) => (p === hid) - (q === hid))) {   // holder drawn last, on top
-    if (teamOf(id) === "R") continue;   // referee is not shown on the map
-    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
-    g.globalAlpha = a[3] ? .45 : 1;
-    if (id === hid) { hxy = [x, y, r]; g.beginPath(); g.arc(X(x), Y(y), r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
-    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
-    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
-    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
-    const lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""); g.font = `800 ${(lab.length > 1 ? 19 : 23) / z}px Geist, Inter, system-ui, sans-serif`;
-    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
-    g.globalAlpha = 1;
+  const r = 24 / z, hid = holderAt(f), anchors = [];
+  for (const [id, a] of Object.entries(A)) {
+    if (teamOf(id) === "R") continue;
+    const b = B[id] || a;
+    anchors.push({ id, x: X(a[1] + (b[1] - a[1]) * u), y: Y(a[2] + (b[2] - a[2]) * u),
+      estimated: !!(a[3] || (u > 0 && b[3])) });
+  }
+  mapMarkers = layoutMapMarkers(anchors, r, { left: view.px - W / (2 * view.z), right: view.px + W / (2 * view.z),
+    top: view.py - H / (2 * view.z), bottom: view.py + H / (2 * view.z) });
+  for (const p of mapMarkers) {
+    if (Math.hypot(p.cx - p.x, p.cy - p.y) < r * .15) continue;
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.cx, p.cy);
+    g.strokeStyle = "#ddd"; g.lineWidth = 2 / z; g.stroke();
+    g.beginPath(); g.arc(p.x, p.y, 3 / z, 0, 7); g.fillStyle = "#fff"; g.fill();
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const { id, cx, cy, estimated } of mapMarkers) {
+    const k = KIT[teamOf(id)] || KIT.A;
+    if (id === hid || id === selected) {
+      g.beginPath(); g.arc(cx, cy, r + (id === selected ? 8 : 6) / z, 0, 7);
+      g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke();
+    }
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = k.fill; g.fill();
+    g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
+    if (estimated) {
+      g.save(); g.setLineDash([9 / z, 6 / z]); g.lineWidth = 4 / z; g.strokeStyle = k.ink;
+      g.beginPath(); g.arc(cx, cy, r - 4 / z, 0, 7); g.stroke(); g.restore();
+    }
+    if (id.startsWith("GK")) { g.beginPath(); g.arc(cx, cy, r - 5 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
+    const lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
+    g.font = `800 ${(lab.length > 1 ? 19 : 23) / z}px Geist, Inter, system-ui, sans-serif`;
+    g.fillStyle = k.ink; g.save(); g.translate(cx, cy); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { let [bx, by] = ballAt(f); const pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
     const arm = 16 / z;   // orange plus: easy to see on the dark pitch and over white or black kits
     g.lineCap = "round"; g.beginPath(); g.moveTo(X(bx) - arm, Y(by)); g.lineTo(X(bx) + arm, Y(by)); g.moveTo(X(bx), Y(by) - arm); g.lineTo(X(bx), Y(by) + arm);
-    g.strokeStyle = "#050506"; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = "#f28c28"; g.lineWidth = 5 / z; g.stroke(); void pulse; void hxy; }
+    g.strokeStyle = "#050506"; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = "#f28c28"; g.lineWidth = 5 / z; g.stroke(); void pulse; }
   g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }
@@ -1256,7 +1277,7 @@ function setOrient(o) {
   orient = o;
   view = { z: 1, px: 0, py: 0 }; $("replay").classList.toggle("vert", o === "v"); fitCanvas();
   $("orH").setAttribute("aria-pressed", o === "h"); $("orV").setAttribute("aria-pressed", o === "v");
-  $("mapSub").textContent = o === "v" ? TN.A + " attacking ↑ · scroll to zoom" : "scroll to zoom · drag to move";
+  $("mapSub").textContent = (o === "v" ? TN.A + " attacking ↑ · " : "") + "Dashed ring = estimated · line points to pitch position";
   try { localStorage.setItem("hauk.orient", o); } catch {}
   if (D) draw();
 }
@@ -1282,10 +1303,9 @@ const up = ev => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch0 = null; 
 pm.addEventListener("pointerup", up); pm.addEventListener("pointercancel", up);
 pm.addEventListener("click", ev => {
   if (moved > 6 || !D) return;   // that was a drag, not a click
-  const { X, Y } = geom(), [bx, by] = toBase(ev), { W, H } = geom();
+  const [bx, by] = toBase(ev), { W, H, s } = geom();
   const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;
-  const [i] = lerpIdx(frames, fNow); let best = null, bd = 26 * geom().s / 12.3 / view.z;
-  for (const id in D.pos[i]) { if (id === "REF") continue; const q = D.pos[i][id], d = Math.hypot(X(q[1]) - mx, Y(q[2]) - my); if (d < bd) { bd = d; best = id; } }
+  const best = hitMapMarker(mapMarkers, mx, my, 26 * s / 12.3 / view.z);
   if (best) select(best, true);
 });
 try { if (localStorage.getItem("hauk.orient") === "v") setOrient("v"); } catch {}
@@ -1744,10 +1764,10 @@ load();
   let marks = []; try { marks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
   let useMarks = true; try { useMarks = localStorage.getItem(KEY + ".use") !== "0"; } catch {}
   const saveM = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ".use", useMarks ? "1" : "0"); } catch {} };
-  let BX = null, BK = [], PATH = null, AUTO = null, marking = false, pick = null;
+  let BX = null, PATH = null, AUTO = null, marking = false, pick = null;
   const vb = $("vidbox");
   vb.insertAdjacentHTML("beforeend", `<svg class="ov" id="ov"></svg>
-    <div class="mhud"><span>Marking · pause, click a player's box</span><button id="mBack" title="Back 0.1 s (,)">−0.1 s</button><button id="mFwd" title="Forward 0.1 s (.)">+0.1 s</button></div>
+    <div class="mhud"><span>Pause and tap a box · single-frame gaps use adjacent detections</span><button id="mBack" title="Back 0.1 s (,)">−0.1 s</button><button id="mFwd" title="Forward 0.1 s (.)">+0.1 s</button></div>
     <div class="mpop" id="mpop"><b id="mpopP"></b><button class="got" id="mGot">Received</button><button class="gave" id="mGave">Passed</button><button id="mNo" aria-label="Cancel">✕</button></div>`);
   document.querySelector('[aria-label="Player boxes"]').insertAdjacentHTML("afterend", '<div class="seg" role="group" aria-label="Marking"><span class="ind" aria-hidden="true"></span><button id="markBtn" class="markbtn" aria-pressed="false">Mark</button></div>');
   document.querySelector(".transport").insertAdjacentHTML("afterend", `<section class="panel" id="marksSec" hidden><div class="phead"><h2>Your marks</h2><span id="mCount"></span></div>
@@ -1756,10 +1776,10 @@ load();
   const ov = $("ov"), pop = $("mpop");
 
   Promise.all([fetch("boxes.json").then(r => r.json()), fetch("follow.path.json").then(r => r.json())]).then(([b, p]) => {
-    BX = b; BK = Object.keys(b.frames).map(Number).sort((x, y) => x - y); PATH = p; render(); }).catch(() => { $("markBtn").disabled = true; $("markBtn").title = "Player boxes not available"; });
+    BX = b; PATH = p; render(); }).catch(() => { $("markBtn").disabled = true; $("markBtn").title = "Player boxes not available"; });
 
   // ---- boxes on the video ----
-  function boxesAt(f) { if (!BX || !BK.length) return []; const i = lerpIdx(BK, f)[0]; return BX.frames[BK[i]] || []; }
+  function boxesAt(f) { return BX ? replayBoxesAt(BX.frames, Math.round(f)) : []; }
   function toVid(b, f) {   // panorama px -> displayed video px
     const vw = V.videoWidth || 1280, vh = V.videoHeight || 720;
     if (camFollow && PATH) { const c = PATH[Math.max(0, Math.min(PATH.length - 1, Math.round(f)))], sx = vw / c[2], sy = vh / c[3];
@@ -1772,7 +1792,7 @@ load();
     ov.style.transform = V.style.transform || "";
     ov.innerHTML = boxesAt(f).filter(r => r[0] !== "REF").map(r => { const [x0, y0, x1, y1] = toVid(r.slice(1, 5), f), pad = 4;
       if (x1 < 0 || x0 > vw) return "";
-      return `<g><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
+      return `<g><title>${r[6] === "interpolated" ? "Between two detections" : r[5] ? "Estimated box" : "Recorded box"}</title><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
         <text x="${(x0 + x1) / 2}" y="${y0 - 8}" text-anchor="middle">${shown(r[0])}</text></g>`; }).join("");
   }
   window.vidMap = { boxesAt, toVid, ready: () => !!BX };
