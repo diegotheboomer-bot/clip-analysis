@@ -453,6 +453,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   .stage { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .viewf { bottom: 8px; }
 }
+.ov rect { vector-effect: non-scaling-stroke; }
 .ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
 .marking .ov { display: block; pointer-events: auto; }
 .ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
@@ -1386,7 +1387,9 @@ V.addEventListener("seeked", () => { if (V.paused && D) loop(); });
 let vz = { z: 1, x: 0, y: 0 }, vMoved = 0; const vb = $("vidbox"), vptr = new Map(); let vPinch = null;
 function applyVz() { const r = vb.getBoundingClientRect(); vz.z = Math.max(1, Math.min(6, vz.z));
   vz.x = Math.min(0, Math.max(r.width * (1 - vz.z), vz.x)); vz.y = Math.min(0, Math.max(r.height * (1 - vz.z), vz.y));
-  V.style.transform = `translate(${vz.x}px, ${vz.y}px) scale(${vz.z})`; vb.classList.toggle("zoomed", vz.z > 1); }
+  V.style.transform = `translate(${vz.x}px, ${vz.y}px) scale(${vz.z})`; vb.classList.toggle("zoomed", vz.z > 1);
+  const o = $("ov"); if (o) o.style.transform = V.style.transform;   // mark-mode boxes move with the picture
+  if (window.onZoom) onZoom(); }
 function vZoomAt(px, py, nz) { nz = Math.max(1, Math.min(6, nz)); vz.x = px - (px - vz.x) * nz / vz.z; vz.y = py - (py - vz.y) * nz / vz.z; vz.z = nz; applyVz(); }
 const vPt = ev => { const r = vb.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 vb.addEventListener("wheel", ev => { ev.preventDefault(); const [x, y] = vPt(ev); vZoomAt(x, y, vz.z * Math.exp(-ev.deltaY * .0012)); }, { passive: false });
@@ -2201,31 +2204,33 @@ load();
     const ease = tau => jump ? 1 : 1 - Math.exp(-dt / tau);
     fade += (1 - fade) * ease(.25);
     const seen = {}, fa = Math.min(D.frames - 1, f + AHEAD), later = {};
-    for (const r of vidMap.boxesLerp(fa)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)); later[r[0]] = toScreen((x0 + x1) / 2, y1); }   // same camera frame: a pan doesn't look like running
-    for (const r of vidMap.boxesLerp(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x, y, k] = toScreen((x0 + x1) / 2, y1);
-      seen[r[0]] = 1; const S = SM[r[0]], w = (x1 - x0) * k, l = later[r[0]] || [x, y];
+    for (const r of vidMap.boxesLerp(fa)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)); later[r[0]] = [(x0 + x1) / 2, y1]; }   // same camera frame: a pan doesn't look like running
+    for (const r of vidMap.boxesLerp(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), x = (x0 + x1) / 2, y = y1;   // video px: zoom is applied when drawing
+      seen[r[0]] = 1; const S = SM[r[0]], w = x1 - x0, l = later[r[0]] || [x, y];
       const odd = r[5] || r[6] ? 1 : 0;   // estimated box (player hidden) or shirt of the other team: not trusted for lines or names
       if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: odd, spot: S ? S.spot : 0 };
       else { const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = odd; } }
-    for (const id in SM) { const S = SM[id], vis = seen[id] && S.x > -30 && S.x < W + 30 && S.y > -30 && S.y < H + 30;
-      S.op += ((vis ? 1 : 0) - S.op) * ease(.12); if (!seen[id] && (S.op < .03 || teamOf(id) !== t || jump)) delete SM[id]; }
-    const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55", live = id => SM[id] && SM[id].op > .05;
+    const SS = {};   // screen copy of the smoothed state, so zooming moves everything at once without easing
+    for (const id in SM) { const S = SM[id], [sx, sy, k] = toScreen(S.x, S.y), [lx, ly] = toScreen(S.lx, S.ly), vis = seen[id] && sx > -30 && sx < W + 30 && sy > -30 && sy < H + 30;
+      S.op += ((vis ? 1 : 0) - S.op) * ease(.12); if (!seen[id] && (S.op < .03 || teamOf(id) !== t || jump)) { delete SM[id]; continue; }
+      SS[id] = { x: sx, y: sy, w: S.w * k, lx, ly, op: S.op, est: S.est, get spot() { return S.spot; }, set spot(v) { S.spot = v; } }; }
+    const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55", live = id => SS[id] && SS[id].op > .05;
     // each line of players joined across the pitch in the order they stand now; an edge that would cross one already drawn is left out
-    const rows = G.map(ids => ids.filter(id => live(id) && !SM[id].est && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
-    const edges = [], P = id => [SM[id].x, SM[id].y], xs = (p, q, r, u) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const rows = G.map(ids => ids.filter(id => live(id) && !SS[id].est && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
+    const edges = [], P = id => [SS[id].x, SS[id].y], xs = (p, q, r, u) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       return d(p, q, r) * d(p, q, u) < 0 && d(r, u, p) * d(r, u, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
     rows.forEach(r => { for (let i = 1; i < r.length; i++) add(r[i - 1], r[i]); });
     let g = `<defs><filter id="shpSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000" flood-opacity=".55"/></filter></defs><g opacity="${fade.toFixed(3)}">`;
     // lines: one clean stroke with a soft shadow, like a broadcast telestration
-    for (const [a, b] of edges) { const [x0, y0] = P(a), [x1, y1] = P(b), o = Math.min(SM[a].op, SM[b].op).toFixed(3);
+    for (const [a, b] of edges) { const [x0, y0] = P(a), [x1, y1] = P(b), o = Math.min(SS[a].op, SS[b].op).toFixed(3);
       g += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${COL}" stroke-width="2.2" stroke-linecap="round" opacity="${o}" filter="url(#shpSh)"/>`; }
     // rings, run arrows, names (each name keeps its spot while that spot stays free, so names don't hop around)
     const boxes = [], tw = n => 6.6 * n.length + 14, free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
-    const ring = id => { const S = SM[id], rx = Math.max(10, Math.min(70, S.w * .9)); return [rx, rx * .34]; };
-    for (const id in SM) if (live(id)) { const [rx, ry] = ring(id); boxes.push([SM[id].x - rx, SM[id].y - ry, SM[id].x + rx, SM[id].y + ry]); }
+    const ring = id => { const S = SS[id], rx = Math.max(10, Math.min(70, S.w * .9)); return [rx, rx * .34]; };
+    for (const id in SS) if (live(id)) { const [rx, ry] = ring(id); boxes.push([SS[id].x - rx, SS[id].y - ry, SS[id].x + rx, SS[id].y + ry]); }
     let labels = "";
-    for (const id in SM) { if (!live(id)) continue; const S = SM[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = (S.op * (S.est ? .4 : 1)).toFixed(3);
+    for (const id in SS) { if (!live(id)) continue; const S = SS[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = (S.op * (S.est ? .4 : 1)).toFixed(3);
       if (!S.est && Math.hypot(S.lx - x, S.ly - y) > Math.max(10, S.w * .8)) { const a = Math.atan2(S.ly - y, S.lx - x), sx = x + Math.cos(a) * rx * .9, sy = y + Math.sin(a) * ry * .9;
         g += `<g opacity="${(S.op * .85).toFixed(3)}"><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${S.lx.toFixed(1)}" y2="${S.ly.toFixed(1)}" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 4" stroke-linecap="round" filter="url(#shpSh)"/>
           <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`; }
@@ -2284,6 +2289,7 @@ load();
   if (RVFC) { const onVF = (now, md) => { vfT = md.mediaTime; if (boxes && !on) drawBoxes(); V.requestVideoFrameCallback(onVF); }; V.requestVideoFrameCallback(onVF);
     V.addEventListener("seeked", () => { vfT = null; }); V.addEventListener("loadedmetadata", () => { vfT = null; V.requestVideoFrameCallback(onVF); }); }
   function bxTick() { if (!(RVFC && !V.paused)) drawBoxes(); if (boxes && !on) requestAnimationFrame(bxTick); else bxOn = false; }
+  window.onZoom = () => { drawBoxes(); if (on) render(); };
   window.liveBoxes = () => { if (!bxOn) { bxOn = true; requestAnimationFrame(bxTick); } };
   window.liveBoxes();
   $("shapeBtn").addEventListener("click", () => { if (!on) window.liveBoxes(); });
