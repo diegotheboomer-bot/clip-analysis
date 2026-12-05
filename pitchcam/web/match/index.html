@@ -340,6 +340,11 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .antable td, .antable th { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: right; } .antable th:first-child, .antable td:first-child { text-align: left; }
 /* ── marking mode: click a player's box on the video, say Received / Passed ── */
 .markbtn[aria-pressed="true"] { color: #fff; background: var(--afill) !important; box-shadow: var(--asheen); }
+.shp { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: visible; }
+.shp text { font: 600 12px var(--font); fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.8); stroke-width: 3px; }
+.shpchip { position: absolute; left: 10px; top: 10px; z-index: 3; display: grid; gap: 2px; padding: 8px 11px; border-radius: 11px; background: rgba(10,10,12,.72); backdrop-filter: blur(10px); border: 1px solid var(--rule2); font-size: 12px; color: var(--ink2); max-width: calc(100% - 70px); }
+.shpchip[hidden] { display: none; } .shpchip b { color: var(--ink); font-weight: 600; } .shpchip .bl { color: var(--a2); }
+.shpchip button { justify-self: start; margin-top: 3px; padding: 0; border: 0; background: none; color: var(--a2); font: 500 11.5px var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
 .marking .ov { display: block; pointer-events: auto; }
 .ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
@@ -493,7 +498,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   <div class="stage" id="replay">
     <section class="panel view rise" style="--i:6">
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
-        <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
+        <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Team shape"><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
       <div class="vidbox" id="vidbox"><video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
         <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom">⟲</button></div></div>
     </section>
@@ -1770,6 +1775,7 @@ load();
       return `<g><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
         <text x="${(x0 + x1) / 2}" y="${y0 - 8}" text-anchor="middle">${shown(r[0])}</text></g>`; }).join("");
   }
+  window.vidMap = { boxesAt, toVid, ready: () => !!BX };
   [ov, pop, document.querySelector(".mhud")].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));   // keep the video's drag/zoom handlers from capturing these clicks
   ov.addEventListener("click", e => { const r = e.target.closest(".bx"); if (!r) return; e.stopPropagation(); setPlay(false);
     const vr = vb.getBoundingClientRect(), br = r.getBoundingClientRect(); pick = r.dataset.p; render();   // measure before render() replaces the box
@@ -1851,6 +1857,84 @@ load();
   kpis = function () { _load(); if (first && D) { first = false;
     const go = () => { list(); if (useMarks && marks.length) setTimeout(apply, 0); };
     if (marks.length) go(); else fetch("marks.json").then(r => r.json()).then(m => { if (Array.isArray(m)) marks = m; go(); }).catch(go); } };   // owner's marks are the default
+})();
+</script>
+<script>
+/* Team shape on the video, drawn automatically from the tracking (no hand annotation):
+   - each outfield player of one team gets a ring at their feet and a name;
+   - players are put into lines (back, middle, front) by their average depth over the clip, and each line is joined
+     across the pitch in its current order, so you can see whether the back line moves together;
+   - a dashed arrow shows where each player gets to in the next second;
+   - the chip shows the estimated formation and the back line's height and width right now.
+   Feet come from the player boxes, mapped onto the follow cam or wide video the same way as Mark mode. */
+(() => {
+  const NS = "http://www.w3.org/2000/svg", vb = $("vidbox");
+  V.insertAdjacentHTML("afterend", '<svg class="shp" id="shp" aria-hidden="true"></svg><div class="shpchip" id="shpChip" hidden aria-live="off"></div>');
+  const svgEl = $("shp"), chip = $("shpChip");
+  let on = false, team = null, groups = {}, form = {};
+  try { form = JSON.parse(localStorage.getItem("hauk.formation") || "{}") || {}; } catch {}
+  // the coach knows the formation; players are then put into its lines by how deep they played on average
+  const FORMS = ["4-4-2", "4-3-3", "4-2-3-1", "4-5-1", "3-5-2", "3-4-3", "5-3-2", "3-3-2", "3-2-3", "2-3-1", "2-2-2"];
+  const AHEAD = 30;   // frames: arrows show the next second of movement
+  const LINE_NAMES = ["Back line", "Midfield", "Front"];
+  const curTeam = () => VIEW === "both" ? (team || "A") : VIEW;
+
+  // lines from average depth (distance towards the opponent goal), split at the two biggest gaps, >= 2 players per line
+  function lines(t) {
+    if (groups[t]) return groups[t];
+    const acc = {};
+    frames.forEach((f, i) => { const d = attackDir(t, f); for (const id in D.pos[i]) if (teamOf(id) === t && !id.startsWith("GK")) { const a = acc[id] = acc[id] || [0, 0]; a[0] += D.pos[i][id][1] * d; a[1]++; } });
+    const ids = Object.keys(acc).filter(id => acc[id][1] > frames.length / 4).sort((a, b) => acc[a][0] / acc[a][1] - acc[b][0] / acc[b][1]);
+    const dep = ids.map(id => acc[id][0] / acc[id][1]), n = ids.length; let best = null;
+    const fc = (form[t] || "").split("-").map(Number);
+    if (fc.length > 1 && fc.reduce((a, b) => a + b, 0) === n) { let k = 0; return groups[t] = fc.map(c => ids.slice(k, k += c)); }
+    for (let i = 2; i <= n - 4; i++) for (let j = i + 2; j <= n - 2; j++) { const g = dep[i] - dep[i - 1] + dep[j] - dep[j - 1]; if (!best || g > best[0]) best = [g, i, j]; }
+    return groups[t] = best ? [ids.slice(0, best[1]), ids.slice(best[1], best[2]), ids.slice(best[2])] : [ids];
+  }
+  const posAt = (id, f) => { const [i, j, u] = lerpIdx(frames, f), a = D.pos[i][id], b = D.pos[j][id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
+
+  function render() {
+    if (!on || !D || !window.vidMap || !vidMap.ready()) { svgEl.innerHTML = ""; return; }
+    const t = curTeam(), f = Math.round(fNow), vw = V.videoWidth || 1280, vh = V.videoHeight || 720;
+    svgEl.setAttribute("viewBox", `0 0 ${vw} ${vh}`); svgEl.setAttribute("width", V.clientWidth); svgEl.setAttribute("height", V.clientHeight);
+    svgEl.style.transform = V.style.transform || "";
+    const feet = {}, later = {};
+    for (const r of vidMap.boxesAt(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); feet[r[0]] = [(x0 + x1) / 2, y1, x1 - x0, r[5]]; }
+    for (const r of vidMap.boxesAt(Math.min(D.frames - 1, f + AHEAD))) if (feet[r[0]]) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); later[r[0]] = [(x0 + x1) / 2, y1]; }   // same camera frame, so a pan doesn't look like running
+    const G = lines(t), dir = attackDir(t, f), orange = css("--a2") || "#f39a55";
+    let g = "";
+    G.forEach((ids, k) => {   // join each line across the pitch, in the order the players stand now
+      const pts = ids.map(id => [id, posAt(id, f)]).filter(([id, p]) => p && feet[id]).sort((a, b) => a[1][1] * dir - b[1][1] * dir).map(([id]) => feet[id]);
+      if (pts.length > 1) g += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${k === 0 ? orange : "rgba(255,255,255,.75)"}" stroke-width="${k === 0 ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
+    for (const id in feet) { const [x, y, w, est] = feet[id], back = (G[0] || []).includes(id), rx = Math.max(9, w * .85), l = later[id];
+      if (l && Math.hypot(l[0] - x, l[1] - y) > Math.max(8, w * .7)) { const a = Math.atan2(l[1] - y, l[0] - x), hx = l[0] - Math.cos(a) * 3, hy = l[1] - Math.sin(a) * 3;
+        g += `<line x1="${x}" y1="${y}" x2="${hx}" y2="${hy}" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" opacity=".85"/><path d="M${l[0]},${l[1]} l${(-9 * Math.cos(a - .45)).toFixed(1)},${(-9 * Math.sin(a - .45)).toFixed(1)} M${l[0]},${l[1]} l${(-9 * Math.cos(a + .45)).toFixed(1)},${(-9 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/>`; }
+      g += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .32}" fill="${back ? "rgba(243,154,85,.28)" : "rgba(255,255,255,.16)"}" stroke="${back ? orange : "#fff"}" stroke-width="1.8" ${est ? 'stroke-dasharray="4 3"' : ""}/>`;
+      g += `<text x="${x}" y="${y + rx * .32 + 14}" text-anchor="middle">${shown(id)}</text>`; }
+    svgEl.innerHTML = g;
+    // back line right now: height from own goal line and width, in metres
+    const bp = (G[0] || []).map(id => posAt(id, f)).filter(Boolean);
+    const h = bp.length ? bp.reduce((a, p) => a + p[0] * dir, 0) / bp.length + D.length / 2 : null, w = bp.length > 1 ? Math.max(...bp.map(p => p[1])) - Math.min(...bp.map(p => p[1])) : null;
+    const key = t + "|" + (form[t] || "") + "|" + VIEW + "|" + G.map(x => x.length).join("-");
+    if (chip.dataset.key !== key) {   // rebuilt only when something changes, so the dropdown stays open while the video plays
+      chip.dataset.key = key;
+      const n = G.reduce((a, x) => a + x.length, 0), opts = FORMS.filter(x => x.split("-").reduce((a, b) => a + +b, 0) === n);
+      chip.innerHTML = `<span><b>${TN[t]}</b> · <select id="shpForm" aria-label="Formation" style="font:inherit;color:var(--ink);background:rgba(0,0,0,.4);border:1px solid var(--rule2);border-radius:6px;padding:1px 4px">
+        <option value="">auto: ${form[t] ? "guess" : G.map(x => x.length).join("-")}</option>${opts.map(x => `<option ${form[t] === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+        <span style="color:var(--mute)">${form[t] ? "players put in lines by average depth" : "auto is a rough guess on a short clip"}</span></span><span class="bl" id="shpBL"></span>` +
+        (VIEW === "both" ? `<button id="shpTeam">Show ${TN[t === "A" ? "B" : "A"]}</button>` : "");
+      $("shpForm").onchange = e => { form[t] = e.target.value; delete groups[t]; try { localStorage.setItem("hauk.formation", JSON.stringify(form)); } catch {} render(); };
+      const tb = $("shpTeam"); if (tb) tb.onclick = () => { team = t === "A" ? "B" : "A"; render(); };
+    }
+    $("shpBL").textContent = h !== null ? `Back line ${h.toFixed(0)} m from own goal${w !== null ? ` · ${w.toFixed(0)} m wide` : ""}` : "";
+  }
+  chip.addEventListener("pointerdown", e => e.stopPropagation());   // keep the video's drag handler off the button
+  function setShape(v) { on = v; $("shapeBtn").setAttribute("aria-pressed", v); chip.hidden = !v;
+    if (v && boxes) $("boxBtn").click();   // the clean video, so the drawing isn't on top of the burned-in boxes
+    render(); }
+  $("shapeBtn").onclick = () => setShape(!on);
+  const _draw = draw; draw = function () { _draw(); render(); };
+  addEventListener("resize", () => render());
 })();
 </script>
 
