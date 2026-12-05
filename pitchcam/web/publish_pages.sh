@@ -2,7 +2,8 @@
 # Publish the match dashboard to GitHub Pages (branch gh-pages, served at https://<owner>.github.io/<repo>/).
 # Usage: pitchcam/web/publish_pages.sh DIR_WITH_VIDEOS
 #   DIR_WITH_VIDEOS holds follow.mp4, footage.mp4, follow_clean.mp4, footage_clean.mp4 (not in git on main: too big).
-# The page, match.json and photos come from pitchcam/web/match/. Everything on the site is public.
+# The pages (match page + presentation), match.json, photos and pres/ images come from pitchcam/web/match/.
+# Everything on the site is public, including the presentation (prices, budget, plans).
 set -euo pipefail
 VIDS=${1:?folder with the four videos}
 ROOT=$(git rev-parse --show-toplevel); SRC=$ROOT/pitchcam/web/match
@@ -12,8 +13,8 @@ if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
 else
   git worktree add -q --detach "$WT" && git -C "$WT" checkout -q --orphan gh-pages && git -C "$WT" rm -rqf .
 fi
-rm -rf "$WT"/photos
-cp "$SRC"/index.html "$SRC"/match.json "$SRC"/hauk-wordmark.svg "$SRC"/boxes.json "$SRC"/marks.json "$SRC"/follow.path.json "$WT"/ && cp -r "$SRC"/photos "$WT"/
+rm -rf "$WT"/photos "$WT"/pres
+cp "$SRC"/index.html "$SRC"/pitch.html "$SRC"/match.json "$SRC"/hauk-wordmark.svg "$SRC"/boxes.json "$SRC"/marks.json "$SRC"/follow.path.json "$WT"/ && cp -r "$SRC"/photos "$SRC"/pres "$WT"/
 for v in follow footage follow_clean footage_clean; do cp "$VIDS/$v.mp4" "$WT"/; done
 # Recording app preview: the real phone page with the simulated recorder API injected.
 mkdir -p "$WT"/record && cp "$ROOT"/pitchcam/web/record/mock.js "$WT"/record/
