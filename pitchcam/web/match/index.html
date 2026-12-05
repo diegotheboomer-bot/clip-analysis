@@ -2020,9 +2020,22 @@ load();
       return `<g><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
         <text x="${(x0 + x1) / 2}" y="${y0 - 8}" text-anchor="middle">${shown(r[0])}</text></g>`; }).join("");
   }
-  function boxesLerp(f) {   // boxes are stored every 2nd frame: blend between the two around f so drawings glide instead of stepping
-    if (!BX || !BK.length) return []; const [i, j, u] = lerpIdx(BK, f), A = BX.frames[BK[i]] || [], B = Object.fromEntries((BX.frames[BK[j]] || []).map(r => [r[0], r]));
-    return A.map(r => { const q = B[r[0]]; return q && u ? [r[0], r[1] + (q[1] - r[1]) * u, r[2] + (q[2] - r[2]) * u, r[3] + (q[3] - r[3]) * u, r[4] + (q[4] - r[4]) * u, r[5], r[6] || q[6] || 0] : r; }); }
+  // boxes.json holds every player on even frames and only a few extra (hidden-player) rows on odd ones, so blending
+  // frame-to-frame made boxes blink and slide. Instead each player is blended between their own two nearest samples.
+  let PT = null;
+  function tracks() { PT = {}; for (const k of BK) for (const r of BX.frames[k]) (PT[r[0]] = PT[r[0]] || []).push([k, r]); }
+  function boxesLerp(f) {
+    if (!BX || !BK.length) return []; if (!PT) tracks(); const out = [];
+    for (const id in PT) { const a = PT[id]; let lo = 0, hi = a.length - 1;
+      if (f < a[0][0] - 2 || f > a[hi][0] + 2) continue;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; a[m][0] <= f ? lo = m : hi = m; }
+      const [ka, r] = a[lo], [kb, q] = a[hi];
+      if (f <= ka || kb === ka) { if (ka - f <= 2) out.push(r); continue; }
+      if (f >= kb) { if (f - kb <= 2) out.push(q); continue; }
+      if (kb - ka > 6) { out.push(f - ka < kb - f ? r : q); continue; }   // a gap in the track: don't slide across it
+      const u = (f - ka) / (kb - ka);
+      out.push([id, r[1] + (q[1] - r[1]) * u, r[2] + (q[2] - r[2]) * u, r[3] + (q[3] - r[3]) * u, r[4] + (q[4] - r[4]) * u, u < .5 ? r[5] : q[5], r[6] || q[6] || 0]); }
+    return out; }
   window.vidMap = { boxesAt, boxesLerp, toVid, ready: () => !!BX };
   [ov, pop, document.querySelector(".mhud")].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));   // keep the video's drag/zoom handlers from capturing these clicks
   ov.addEventListener("click", e => { const r = e.target.closest(".bx"); if (!r) return; e.stopPropagation(); setPlay(false);
@@ -2252,21 +2265,25 @@ load();
   vb.appendChild(bxl); let bxOn = false;
   function drawBoxes() {
     if (!boxes || on || !D || !window.vidMap || !vidMap.ready() || vb.classList.contains("marking")) { bxl.innerHTML = ""; return; }   // mark mode draws its own clickable boxes
-    const W = vb.clientWidth, H = vb.clientHeight, f = fNow, cs = getComputedStyle(document.documentElement), col = { A: cs.getPropertyValue("--tA").trim() || "#fff", B: cs.getPropertyValue("--tB").trim() || "#999" };
+    const W = vb.clientWidth, H = vb.clientHeight, f = shownF(), cs = getComputedStyle(document.documentElement), col = { A: cs.getPropertyValue("--tA").trim() || "#fff", B: cs.getPropertyValue("--tB").trim() || "#999" };
     bxl.setAttribute("viewBox", `0 0 ${W} ${H}`); bxl.setAttribute("width", W); bxl.setAttribute("height", H);
-    let g = `<defs><filter id="bxSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+    let g = "";
     for (const r of vidMap.boxesLerp(f)) { const t = teamOf(r[0]); if (r[0] === "REF" || !col[t]) continue;
       const [a0, b0, a1, b1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x0, y0, k] = toScreen(a0, b0), [x1, y1] = toScreen(a1, b1);
       if (x1 < -20 || x0 > W + 20 || y1 < -20 || y0 > H + 20) continue;
-      const c = col[t], est = r[5], L = Math.max(4, Math.min(12, (x1 - x0) * .35)), p = 3, X0 = x0 - p, Y0 = y0 - p, X1 = x1 + p, Y1 = y1 + p;
-      // corner brackets instead of a full rectangle: reads as a box but hides less of the player
-      g += `<g opacity="${est ? .45 : 1}" filter="url(#bxSh)"><path d="M${X0},${Y0 + L}V${Y0}H${X0 + L}M${X1 - L},${Y0}H${X1}V${Y0 + L}M${X1},${Y1 - L}V${Y1}H${X1 - L}M${X0 + L},${Y1}H${X0}V${Y1 - L}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-      if (!est && x1 - x0 > 6) { const nm = shown(r[0]), w = 6.2 * nm.length + 14, lx = (X0 + X1) / 2 - w / 2, ly = Y0 - 19;
+      // a thin box exactly on the detector's box, in the kit colour, with a dark hairline under it so it reads on grass and white shirts
+      const c = col[t], est = r[5], bx = `x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${(y1 - y0).toFixed(1)}" rx="1.5" fill="none"`;
+      g += `<g opacity="${est ? .4 : 1}"><rect ${bx} stroke="rgba(0,0,0,.45)" stroke-width="2.4"/><rect ${bx} stroke="${c}" stroke-width="1.1" ${est ? 'stroke-dasharray="3 2"' : ""}/>`;
+      if (!est && x1 - x0 > 6) { const nm = shown(r[0]), w = 6.2 * nm.length + 14, lx = (x0 + x1) / 2 - w / 2, ly = y0 - 18;
         g += `<rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="15" rx="7.5" fill="rgba(14,15,18,.78)"/><circle cx="${(lx + 7).toFixed(1)}" cy="${(ly + 7.5).toFixed(1)}" r="2.6" fill="${c}"/><text x="${(lx + w / 2 + 3).toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="middle" style="font-size:10px">${nm}</text>`; }
       g += "</g>"; }
     bxl.innerHTML = g;
   }
-  function bxTick() { drawBoxes(); if (boxes && !on) requestAnimationFrame(bxTick); else bxOn = false; }
+  let vfT = null; const RVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+  const shownF = () => (vfT !== null && !V.paused ? vfT : V.currentTime) * D.fps;
+  if (RVFC) { const onVF = (now, md) => { vfT = md.mediaTime; if (boxes && !on) drawBoxes(); V.requestVideoFrameCallback(onVF); }; V.requestVideoFrameCallback(onVF);
+    V.addEventListener("seeked", () => { vfT = null; }); V.addEventListener("loadedmetadata", () => { vfT = null; V.requestVideoFrameCallback(onVF); }); }
+  function bxTick() { if (!(RVFC && !V.paused)) drawBoxes(); if (boxes && !on) requestAnimationFrame(bxTick); else bxOn = false; }
   window.liveBoxes = () => { if (!bxOn) { bxOn = true; requestAnimationFrame(bxTick); } };
   window.liveBoxes();
   $("shapeBtn").addEventListener("click", () => { if (!on) window.liveBoxes(); });
