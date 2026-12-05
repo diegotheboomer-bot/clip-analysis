@@ -341,7 +341,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 /* ── marking mode: click a player's box on the video, say Received / Passed ── */
 .markbtn[aria-pressed="true"] { color: #fff; background: var(--afill) !important; box-shadow: var(--asheen); }
 .shp { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: visible; }
-.shp text { font: 700 13px var(--font); fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.8); stroke-width: 3px; }
+.shp text { font: 600 11px var(--font); fill: #fff; letter-spacing: .02em; }
 .shpchip { position: absolute; left: 10px; top: 10px; z-index: 3; display: grid; gap: 2px; padding: 8px 11px; border-radius: 11px; background: rgba(10,10,12,.72); backdrop-filter: blur(10px); border: 1px solid var(--rule2); font-size: 12px; color: var(--ink2); max-width: calc(100% - 70px); }
 .shpchip[hidden] { display: none; } .shpchip b { color: var(--ink); font-weight: 600; } .shpchip .bl { color: var(--a2); }
 .shpchip button { justify-self: start; margin-top: 3px; padding: 0; border: 0; background: none; color: var(--a2); font: 500 11.5px var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
@@ -582,7 +582,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <section class="panel view rise" style="--i:6">
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
         <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Team shape"><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
-      <div class="vidbox" id="vidbox"><video id="vid" src="follow.mp4" muted playsinline preload="auto"></video>
+      <div class="vidbox" id="vidbox"><video id="vid" src="follow_clean.mp4" muted playsinline preload="auto"></video>
         <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom">⟲</button></div></div>
     </section>
     <section class="panel view rise" style="--i:7">
@@ -1093,7 +1093,7 @@ function highlights(p) {
 }
 // ---------- clip thumbnails and downloads (a second, hidden video so the main player isn't disturbed) ----------
 const HV = document.createElement("video"); HV.muted = true; HV.playsInline = true; HV.preload = "auto";
-const clipSrc = () => ($("boxBtn") && $("boxBtn").getAttribute("aria-pressed") === "false" ? "follow_clean" : "follow") + ".mp4";
+const clipSrc = () => "follow_clean.mp4";   // boxes are drawn live on top (crisp at any zoom), never burned into the video
 const thumbCache = new Map(); let thumbJob = 0, recBusy = false;
 const seekHV = t => new Promise(res => { const done = () => { HV.removeEventListener("seeked", done); res(); }; HV.addEventListener("seeked", done); HV.currentTime = t; });
 const readyHV = src => new Promise(res => { if (HV.getAttribute("src") === src && HV.readyState >= 1) return res(); HV.addEventListener("loadedmetadata", () => res(), { once: true }); HV.src = src; });
@@ -1383,10 +1383,10 @@ function setMapTeam(v) { mapTeam = v; document.querySelectorAll("#mapTeam button
 document.querySelectorAll("#mapTeam button").forEach(b => b.onclick = () => setMapTeam(b.dataset.mt));
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { speed = +b.dataset.s; V.playbackRate = speed; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 let camFollow = true, boxes = true;
-$("boxBtn").onclick = () => { boxes = !boxes; $("boxBtn").setAttribute("aria-pressed", boxes); setCam(camFollow); };
+$("boxBtn").onclick = () => { boxes = !boxes; $("boxBtn").setAttribute("aria-pressed", boxes); if (window.liveBoxes) liveBoxes(); };
 function setCam(follow) {
   camFollow = follow; const t = V.currentTime, was = !V.paused;
-  V.src = (follow ? "follow" : "footage") + (boxes ? "" : "_clean") + ".mp4"; vz = { z: 1, x: 0, y: 0 }; applyVz();
+  V.src = (follow ? "follow" : "footage") + "_clean.mp4"; vz = { z: 1, x: 0, y: 0 }; applyVz();
   $("camTitle").innerHTML = follow ? "Follow cam<span>auto-framed from the panorama</span>" : "Panorama<span>both cameras stitched, player boxes</span>";
   $("camFollow").setAttribute("aria-pressed", follow); $("camWide").setAttribute("aria-pressed", !follow);
   $("replay").classList.toggle("wide", !follow);   // the panorama is ~3.7:1: full width on its own row, map below, no black bars
@@ -2172,27 +2172,25 @@ load();
       return d(p, q, r) * d(p, q, u) < 0 && d(r, u, p) * d(r, u, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
     rows.forEach(r => { for (let i = 1; i < r.length; i++) add(r[i - 1], r[i]); });
-    const pulse = (now / 22) % 100;   // a soft light travelling along each line
-    let g = `<defs><filter id="shpGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="3"/></filter>
-      <radialGradient id="shpRing"><stop offset="0" stop-color="${COL}" stop-opacity=".05"/><stop offset=".75" stop-color="${COL}" stop-opacity=".22"/><stop offset="1" stop-color="${COL}" stop-opacity=".45"/></radialGradient></defs><g opacity="${fade.toFixed(3)}">`;
-    for (const [a, b] of edges) { const [x0, y0] = P(a), [x1, y1] = P(b), o = Math.min(SM[a].op, SM[b].op).toFixed(3), c = `x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"`;
-      g += `<g opacity="${o}"><line ${c} stroke="rgba(0,0,0,.45)" stroke-width="6" stroke-linecap="round"/><line ${c} stroke="${COL}" stroke-width="5" stroke-linecap="round" opacity=".55" filter="url(#shpGlow)"/>
-        <line ${c} stroke="${COL}" stroke-width="2.6" stroke-linecap="round"/><line ${c} pathLength="100" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="9 91" stroke-dashoffset="${(-pulse).toFixed(1)}" opacity=".75"/></g>`; }
+    let g = `<defs><filter id="shpSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000" flood-opacity=".55"/></filter></defs><g opacity="${fade.toFixed(3)}">`;
+    // lines: one clean stroke with a soft shadow, like a broadcast telestration
+    for (const [a, b] of edges) { const [x0, y0] = P(a), [x1, y1] = P(b), o = Math.min(SM[a].op, SM[b].op).toFixed(3);
+      g += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${COL}" stroke-width="2.2" stroke-linecap="round" opacity="${o}" filter="url(#shpSh)"/>`; }
     // rings, run arrows, names (each name keeps its spot while that spot stays free, so names don't hop around)
-    const boxes = [], tw = n => 7 * n.length + 8, free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
+    const boxes = [], tw = n => 6.6 * n.length + 14, free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
     const ring = id => { const S = SM[id], rx = Math.max(10, Math.min(70, S.w * .9)); return [rx, rx * .34]; };
     for (const id in SM) if (live(id)) { const [rx, ry] = ring(id); boxes.push([SM[id].x - rx, SM[id].y - ry, SM[id].x + rx, SM[id].y + ry]); }
     let labels = "";
     for (const id in SM) { if (!live(id)) continue; const S = SM[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = (S.op * (S.est ? .4 : 1)).toFixed(3);
       if (!S.est && Math.hypot(S.lx - x, S.ly - y) > Math.max(10, S.w * .8)) { const a = Math.atan2(S.ly - y, S.lx - x), sx = x + Math.cos(a) * rx * .9, sy = y + Math.sin(a) * ry * .9;
-        g += `<g opacity="${(S.op * .85).toFixed(3)}"><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${S.lx.toFixed(1)}" y2="${S.ly.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
-          <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`; }
-      g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#shpRing)" stroke="${COL}" stroke-width="2" opacity="${o}" ${S.est ? 'stroke-dasharray="4 3"' : ""}/>`;
+        g += `<g opacity="${(S.op * .85).toFixed(3)}"><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${S.lx.toFixed(1)}" y2="${S.ly.toFixed(1)}" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 4" stroke-linecap="round" filter="url(#shpSh)"/>
+          <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`; }
+      g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${COL}" fill-opacity=".14" stroke="${COL}" stroke-width="1.6" opacity="${o}" ${S.est ? 'stroke-dasharray="3 3"' : ""} filter="url(#shpSh)"/>`;
       const spots = [[x - wd / 2, y + ry + 3], [x + rx + 4, y - 8], [x - rx - 4 - wd, y - 8], [x - wd / 2, y + ry + 21], [x + rx + 4, y + 10], [x - rx - 4 - wd, y + 10]];
       if (S.est) continue;   // a hidden or doubtful box: faint dashed ring only, no name
       let k = free(spots[S.spot][0], spots[S.spot][1], spots[S.spot][0] + wd, spots[S.spot][1] + 17) ? S.spot : spots.findIndex(([sx, sy]) => free(sx, sy, sx + wd, sy + 17));
       if (k < 0) continue; S.spot = k; const [sx, sy] = spots[k];
-      boxes.push([sx, sy, sx + wd, sy + 17]); labels += `<text x="${(sx + wd / 2).toFixed(1)}" y="${(sy + 12.5).toFixed(1)}" text-anchor="middle" opacity="${o}">${nm}</text>`; }
+      boxes.push([sx, sy, sx + wd, sy + 17]); labels += `<g opacity="${o}"><rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${wd}" height="17" rx="8.5" fill="rgba(14,15,18,.78)" stroke="rgba(255,255,255,.14)"/><text x="${(sx + wd / 2).toFixed(1)}" y="${(sy + 12.2).toFixed(1)}" text-anchor="middle">${nm}</text></g>`; }
     svgEl.innerHTML = g + labels + "</g>";
     // back line right now: height from own goal line and width, in metres
     const bp = (G[0] || []).map(id => posAt(id, f)).filter(Boolean);
@@ -2217,6 +2215,30 @@ load();
     if (v && !was) { fade = 0; lastF = -99; requestAnimationFrame(tick); } }
   $("shapeBtn").onclick = () => setShape(!on);
   window.teamLines = lines; window.splitDepth = split;
+
+  // ---- player boxes, drawn live over the clean video in each team's measured kit colour (referee not boxed) ----
+  const bxl = document.createElementNS("http://www.w3.org/2000/svg", "svg"); bxl.setAttribute("class", "shp"); bxl.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible";
+  vb.appendChild(bxl); let bxOn = false;
+  function drawBoxes() {
+    if (!boxes || on || !D || !window.vidMap || !vidMap.ready()) { bxl.innerHTML = ""; return; }
+    const W = vb.clientWidth, H = vb.clientHeight, f = fNow, cs = getComputedStyle(document.documentElement), col = { A: cs.getPropertyValue("--tA").trim() || "#fff", B: cs.getPropertyValue("--tB").trim() || "#999" };
+    bxl.setAttribute("viewBox", `0 0 ${W} ${H}`); bxl.setAttribute("width", W); bxl.setAttribute("height", H);
+    let g = `<defs><filter id="bxSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+    for (const r of vidMap.boxesLerp(f)) { const t = teamOf(r[0]); if (r[0] === "REF" || !col[t]) continue;
+      const [a0, b0, a1, b1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x0, y0, k] = toScreen(a0, b0), [x1, y1] = toScreen(a1, b1);
+      if (x1 < -20 || x0 > W + 20 || y1 < -20 || y0 > H + 20) continue;
+      const c = col[t], est = r[5], L = Math.max(4, Math.min(12, (x1 - x0) * .35)), p = 3, X0 = x0 - p, Y0 = y0 - p, X1 = x1 + p, Y1 = y1 + p;
+      // corner brackets instead of a full rectangle: reads as a box but hides less of the player
+      g += `<g opacity="${est ? .45 : 1}" filter="url(#bxSh)"><path d="M${X0},${Y0 + L}V${Y0}H${X0 + L}M${X1 - L},${Y0}H${X1}V${Y0 + L}M${X1},${Y1 - L}V${Y1}H${X1 - L}M${X0 + L},${Y1}H${X0}V${Y1 - L}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (!est && x1 - x0 > 6) { const nm = shown(r[0]), w = 6.2 * nm.length + 14, lx = (X0 + X1) / 2 - w / 2, ly = Y0 - 19;
+        g += `<rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="15" rx="7.5" fill="rgba(14,15,18,.78)"/><circle cx="${(lx + 7).toFixed(1)}" cy="${(ly + 7.5).toFixed(1)}" r="2.6" fill="${c}"/><text x="${(lx + w / 2 + 3).toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="middle" style="font-size:10px">${nm}</text>`; }
+      g += "</g>"; }
+    bxl.innerHTML = g;
+  }
+  function bxTick() { drawBoxes(); if (boxes && !on) requestAnimationFrame(bxTick); else bxOn = false; }
+  window.liveBoxes = () => { if (!bxOn) { bxOn = true; requestAnimationFrame(bxTick); } };
+  window.liveBoxes();
+  $("shapeBtn").addEventListener("click", () => { if (!on) window.liveBoxes(); });
 })();
 </script>
 
