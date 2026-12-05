@@ -200,6 +200,19 @@ table { display: none; }
 .clip .t { font: 12px var(--mono); color: var(--mute); }
 .clip .k { font-size: 13px; display: flex; align-items: center; gap: 7px; }
 .clip .k i { width: 7px; height: 7px; border-radius: 50%; }
+.clip { width: 196px; padding: 8px; position: relative; }
+.clip .th { position: relative; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; background: #0b0c0e center / cover no-repeat; border: 1px solid var(--rule2); }
+.clip .th::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 3.5v9l7-4.5z' fill='white'/%3E%3C/svg%3E") center / 16px no-repeat; backdrop-filter: blur(4px); transition: transform .2s; }
+.clip:hover .th::after { transform: scale(1.12); }
+.clip .meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 2px 0; }
+.clip .pick { position: absolute; top: 14px; left: 14px; z-index: 1; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid rgba(255,255,255,.7); background: rgba(0,0,0,.45); display: grid; place-items: center; }
+.clip .pick.on { background: var(--a); border-color: var(--a); }
+.clip .pick.on::after { content: ""; width: 10px; height: 6px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+.clip .dl { position: absolute; top: 14px; right: 14px; z-index: 1; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.clip .dl:hover { background: var(--a); }
+.hlbtn.ghost { margin-left: 0; background: transparent; box-shadow: none; border: 1px solid var(--rule2); }
+.hlbtn:disabled { opacity: .45; cursor: default; transform: none; }
+#hlProg { font-size: 12px; color: var(--mute); }
 .pcol { padding: 18px; min-width: 0; border-left: 1px solid var(--rule); display: grid; gap: 12px; align-content: start; }
 .pcol:first-child { border-left: 0; }
 @media (max-width: 1150px) { .pcol { border-left: 0; border-top: 1px solid var(--rule); } .pcol:first-child { border-top: 0; } }
@@ -455,11 +468,11 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
           <div class="keyrow"><span>less <b class="ramp"></b> more</span></div></figure>
         <figure><figcaption>Passes<div class="seg" role="group" aria-label="Which passes" id="pSeg"><button data-v="all" aria-pressed="true">All</button><button data-v="gave" aria-pressed="false">Given</button><button data-v="got" aria-pressed="false">Received</button></div></figcaption>
           <canvas class="mini" id="pPass" width="640" height="940" aria-label="Pass map"></canvas>
-          <div class="keyrow"><span><i style="background:var(--a)"></i>given</span><span><i style="background:var(--hot)"></i>lost</span><span><i style="background:#5fb4ff"></i>received</span><span><i style="background:#7ee0a5"></i>won</span><span id="pPassNote"></span></div><div class="keyrow" style="justify-content:center;margin-top:-4px"><span>click a pass to watch it</span></div></figure>
+          <div class="keyrow"><span><i style="background:var(--a)"></i>given</span><span><i style="background:#5fb4ff"></i>received</span><span><i style="background:var(--hot)"></i>lost ✕</span><span><i style="background:#7ee0a5"></i>won</span><span><i style="background:#fff"></i>their touch</span></div><div class="keyrow" style="justify-content:center;margin-top:-4px"><span id="pPassNote"></span><span>· hover for details, click to watch</span></div></figure>
       </div>
     </div>
     <div class="hl">
-      <div class="hlhead">Highlights<span id="hlNote"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button></div>
+      <div class="hlhead">Highlights<span id="hlNote"></span><span id="hlProg" aria-live="polite"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button><button class="hlbtn ghost" id="hlDlSel" disabled>Download selected</button><button class="hlbtn ghost" id="hlDlAll">Download all</button></div>
       <div class="clips" id="clips"></div>
     </div>
   </section>
@@ -722,9 +735,69 @@ function highlights(p) {
   const ms = moments(p); reel = null;
   $("hlNote").textContent = ms.length ? `${ms.length} moments on the ball` : "No moments on the ball in this clip";
   $("hlAll").hidden = !ms.length;
-  $("clips").innerHTML = ms.map((m, i) => `<button class="clip" data-i="${i}"><span class="t">${fmt(m.a)}</span><span class="k"><i style="background:var(${m.c})"></i>${m.k}</span></button>`).join("");
-  $("clips").onclick = e => { const b = e.target.closest(".clip"); if (b) playClip(ms, +b.dataset.i, false); };
+  const DL = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $("clips").innerHTML = ms.map((m, i) => `<div class="clip" data-i="${i}" role="button" tabindex="0" aria-label="Play ${m.k} at ${fmt(m.a)}"><span class="pick" data-pick="${i}" role="checkbox" aria-checked="false" aria-label="Select for download"></span><button class="dl" data-dl="${i}" aria-label="Download this clip">${DL}</button><div class="th" id="th${i}"></div><div class="meta"><span class="k"><i style="background:var(${m.c})"></i>${m.k}</span><span class="t">${fmt(m.a)}</span></div></div>`).join("");
+  const picked = new Set(), upd = () => { $("hlDlSel").disabled = !picked.size; $("hlDlSel").textContent = picked.size ? `Download selected (${picked.size})` : "Download selected"; };
+  $("clips").onclick = e => {
+    const pk = e.target.closest("[data-pick]"), dl = e.target.closest("[data-dl]"), b = e.target.closest(".clip");
+    if (pk) { const i = +pk.dataset.pick; picked.has(i) ? picked.delete(i) : picked.add(i); pk.classList.toggle("on", picked.has(i)); pk.setAttribute("aria-checked", picked.has(i)); upd(); return; }
+    if (dl) { downloadClips([ms[+dl.dataset.dl]], p); return; }
+    if (b) playClip(ms, +b.dataset.i, false); };
+  $("clips").onkeydown = e => { const b = e.target.closest(".clip"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); playClip(ms, +b.dataset.i, false); } };
   $("hlAll").onclick = () => playClip(ms, 0, true);
+  $("hlDlAll").hidden = !ms.length; $("hlDlSel").hidden = !ms.length; upd();
+  $("hlDlAll").onclick = () => downloadClips(ms, p);
+  $("hlDlSel").onclick = () => downloadClips([...picked].sort((a, b) => a - b).map(i => ms[i]), p);
+  thumbs(ms);
+}
+// ---------- clip thumbnails and downloads (a second, hidden video so the main player isn't disturbed) ----------
+const HV = document.createElement("video"); HV.muted = true; HV.playsInline = true; HV.preload = "auto";
+const clipSrc = () => ($("boxBtn") && $("boxBtn").getAttribute("aria-pressed") === "false" ? "follow_clean" : "follow") + ".mp4";
+const thumbCache = new Map(); let thumbJob = 0, recBusy = false;
+const seekHV = t => new Promise(res => { const done = () => { HV.removeEventListener("seeked", done); res(); }; HV.addEventListener("seeked", done); HV.currentTime = t; });
+const readyHV = src => new Promise(res => { if (HV.getAttribute("src") === src && HV.readyState >= 1) return res(); HV.addEventListener("loadedmetadata", () => res(), { once: true }); HV.src = src; });
+async function thumbs(ms) {
+  const job = ++thumbJob, src = clipSrc();
+  try { await readyHV(src); } catch (e) { return; }
+  const cv = document.createElement("canvas"), g = cv.getContext("2d");
+  for (let i = 0; i < ms.length; i++) {
+    if (job !== thumbJob || recBusy) return;
+    const key = src + "@" + ms[i].a; let url = thumbCache.get(key);
+    if (!url) { await seekHV(Math.min(HV.duration - .05, ms[i].a / D.fps));
+      const w = 384, h = Math.round(w * HV.videoHeight / HV.videoWidth) || 216; cv.width = w; cv.height = h; g.drawImage(HV, 0, 0, w, h);
+      try { url = cv.toDataURL("image/jpeg", .75); thumbCache.set(key, url); } catch (e) { return; } }
+    const el = $("th" + i); if (el && job === thumbJob) el.style.backgroundImage = `url(${url})`;
+  }
+}
+// Records the chosen moments (2 s before to 1.5 s after, like the player) back to back into one video file.
+// Runs in real time, so 5 clips take about 25 s; the browser saves WebM (or MP4 where it can record MP4).
+async function downloadClips(list, p) {
+  if (recBusy || !list.length || !window.MediaRecorder) { if (!window.MediaRecorder) $("hlProg").textContent = "This browser can't record clips"; return; }
+  recBusy = true; thumbJob++; const prog = $("hlProg"), btns = ["hlDlAll", "hlDlSel"].map($); btns.forEach(b => b.disabled = true);
+  try {
+    await readyHV(clipSrc());
+    const cv = document.createElement("canvas"), sc = Math.min(1, 1280 / HV.videoWidth); cv.width = Math.round(HV.videoWidth * sc); cv.height = Math.round(HV.videoHeight * sc);
+    const g = cv.getContext("2d"), mime = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {}), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    let drawing = true; const loop = () => { if (!drawing) return; g.drawImage(HV, 0, 0, cv.width, cv.height); requestAnimationFrame(loop); };
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i], t0 = Math.max(0, m.a / D.fps - 2), t1 = Math.min(HV.duration, m.b / D.fps + 1.5);
+      prog.textContent = `Recording clip ${i + 1} of ${list.length}…`;
+      await seekHV(t0); g.drawImage(HV, 0, 0, cv.width, cv.height);
+      if (rec.state === "inactive") { rec.start(250); loop(); } else rec.resume();
+      await HV.play();
+      await new Promise(res => { const chk = () => { if (HV.currentTime >= t1 || HV.ended) { HV.removeEventListener("timeupdate", chk); res(); } }; HV.addEventListener("timeupdate", chk); });
+      HV.pause(); rec.pause();
+    }
+    drawing = false; rec.resume(); const stopped = new Promise(res => rec.onstop = res); rec.stop(); await stopped;
+    const type = (mime || "video/webm").split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type }));
+    a.download = `${shown(p).replace(/[^\w-]+/g, "_")}_${list.length === 1 ? list[0].k.replace(/[^\w-]+/g, "_") + "_" + Math.round(list[0].a / D.fps) + "s" : list.length + "_clips"}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    prog.textContent = `Saved ${list.length === 1 ? "1 clip" : list.length + " clips in one video"}`;
+  } catch (e) { prog.textContent = "Couldn't record the clip: " + e.message; }
+  recBusy = false; btns.forEach(b => b.disabled = false); if (!$("hlDlSel").textContent.includes("(")) $("hlDlSel").disabled = true;
 }
 function playClip(list, i, all) {
   const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
@@ -748,29 +821,76 @@ function segHit(c, ev) { const r = c.getBoundingClientRect(), px = (ev.clientX -
   let best = null, bd = 28;
   for (const sg of c._segs || []) { const [x0, y0, x1, y1] = sg, dx = x1 - x0, dy = y1 - y0, u = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - x0 - u * dx, py - y0 - u * dy); if (d < bd) { bd = d; best = sg[4]; } }
   return best; }
-$("pPass").addEventListener("mousemove", ev => $("pPass").classList.toggle("hov", !!segHit($("pPass"), ev)));
+$("pPass").addEventListener("mousemove", ev => { const e = segHit($("pPass"), ev); $("pPass").classList.toggle("hov", !!e); if (e !== passHover) { passHover = e; if (selected) passes(selected); } });
+$("pPass").addEventListener("mouseleave", () => { if (passHover) { passHover = null; if (selected) passes(selected); } });
 $("pPass").addEventListener("click", ev => { const e = segHit($("pPass"), ev); if (e) playClip([{ a: e.frame, b: e.arrive }], 0, false); });
 document.querySelectorAll("#pSeg button").forEach(b => b.onclick = () => { passView = b.dataset.v; document.querySelectorAll("#pSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (selected) passes(selected); });
+let passHover = null;
+// Pass map: each pass is a gently curved line (so a pass out and a pass back don't sit on top of each other),
+// faint where it starts and bright where it lands. This player's touches are small white dots; the other player
+// is a numbered token at their end. Tokens that would overlap slide back along their line. Hover = details.
 function passes(p) {
-  const c = $("pPass"), g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
+  const c = $("pPass"), g = c.getContext("2d"), t = teamOf(p);
   const gave = D.events.filter(e => e.from_xy && e.from_player === p), got = D.events.filter(e => e.from_xy && e.to_player === p);
+  // zoom in on the area the passes use (at most 2.6x, at least a 30 m wide window) so short passes are readable
+  const P0 = vPitch(c), shownEv = [...(passView !== "got" ? gave : []), ...(passView !== "gave" ? got : [])], uv = [];
+  for (const e of shownEv) { const d = attackDir(t, e.frame); for (const [x, y] of [e.from_xy, e.to_xy]) uv.push([-d * y, d * x]); }
+  let P = P0, zoomed = false;
+  if (uv.length) { const us = uv.map(q => q[0]), vs = uv.map(q => q[1]), du = Math.max(30, Math.max(...us) - Math.min(...us) + 16), dv = Math.max(30 * c.height / c.width, Math.max(...vs) - Math.min(...vs) + 16);
+    const z = Math.min(2.6, c.width / (du * P0.s), c.height / (dv * P0.s));
+    if (z > 1.2) { zoomed = true; const S = P0.s * z, uc = (Math.max(...us) + Math.min(...us)) / 2, vc = (Math.max(...vs) + Math.min(...vs)) / 2, W = c.width, H = c.height;
+      const q = (u, v) => [W / 2 + (u - uc) * S, H / 2 - (v - vc) * S]; P = { s: S, q, pt: (x, y, d) => q(-d * y, d * x) }; } }
+  vBase(g, c, P);
+  if (zoomed) { g.save(); g.fillStyle = "rgba(10,11,13,.85)"; g.font = `600 ${20 * c.width / 640}px Geist, Inter, sans-serif`; const tx = "Zoomed to the passes", w = g.measureText(tx).width + 28;
+    g.beginPath(); g.roundRect(c.width - w - 14, c.height - 52, w, 38, 19); g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tx, c.width - w / 2 - 14, c.height - 32); g.restore(); }
+  const list = [];
+  if (passView !== "got") for (const e of gave) list.push({ e, col: css(e.type === "pass" ? "--a" : "--hot"), other: e.to_player, mineAtStart: true, lost: e.type !== "pass" });
+  if (passView !== "gave") for (const e of got) list.push({ e, col: e.type === "pass" ? "#5fb4ff" : "#7ee0a5", other: e.from_player, mineAtStart: false, lost: false });
   c._segs = [];
-  const draw1 = (e, col, other, atEnd) => {
-    const d = attackDir(t, e.frame), [x0, y0] = P.pt(e.from_xy[0], e.from_xy[1], d), [x1, y1] = P.pt(e.to_xy[0], e.to_xy[1], d);
-    c._segs.push([x0, y0, x1, y1, e]);
-    arrow(g, x0, y0, x1, y1, col, 1, 5);
-    g.beginPath(); g.arc(atEnd ? x0 : x1, atEnd ? y0 : y1, 7, 0, 7); g.fillStyle = col; g.fill();   // this player's end
-    const [lx, ly] = atEnd ? [x1, y1] : [x0, y0], s = shown(other);   // the other player's ID at their end
-    g.font = "600 22px Geist, Inter, sans-serif"; const w = g.measureText(s).width + 16;
-    g.fillStyle = "rgba(5,5,6,.88)"; g.beginPath(); g.roundRect(lx - w / 2, ly - 44, w, 30, 8); g.fill();
-    g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
-    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, lx, ly - 29);
-  };
-  if (passView !== "got") for (const e of gave) draw1(e, css(e.type === "pass" ? "--a" : "--hot"), e.to_player, true);
-  if (passView !== "gave") for (const e of got) draw1(e, e.type === "pass" ? "#5fb4ff" : "#7ee0a5", e.from_player, false);
+  const K = c.width / 640;
+  const geo = it => { const d = attackDir(t, it.e.frame), [x0, y0] = P.pt(it.e.from_xy[0], it.e.from_xy[1], d), [x1, y1] = P.pt(it.e.to_xy[0], it.e.to_xy[1], d);
+    const L = Math.hypot(x1 - x0, y1 - y0) || 1, bend = Math.min(.18 * L, 60 * K), mx = (x0 + x1) / 2 - (y1 - y0) / L * bend, my = (y0 + y1) / 2 + (x1 - x0) / L * bend;
+    return { x0, y0, x1, y1, mx, my }; };
+  const bez = (G, u) => { const v = 1 - u; return [v * v * G.x0 + 2 * v * u * G.mx + u * u * G.x1, v * v * G.y0 + 2 * v * u * G.my + u * u * G.y1]; };
+  for (const it of list) { it.G = geo(it); const pts = []; for (let i = 0; i <= 8; i++) pts.push(bez(it.G, i / 8));
+    for (let i = 0; i < 8; i++) c._segs.push([...pts[i], ...pts[i + 1], it.e]); }
+  const dim = passHover ? (it => it.e !== passHover) : (() => false);
+  // lines
+  for (const it of list) { const G = it.G, faded = dim(it);
+    const gr = g.createLinearGradient(G.x0, G.y0, G.x1, G.y1); gr.addColorStop(0, it.col + "33"); gr.addColorStop(1, it.col);
+    g.save(); g.globalAlpha = faded ? .18 : 1; g.lineCap = "round"; g.lineWidth = (faded ? 3 : 5) * K;
+    if (!faded) { g.shadowColor = it.col; g.shadowBlur = 14 * K; }
+    if (it.lost) g.setLineDash([12 * K, 9 * K]);
+    g.strokeStyle = gr; g.beginPath(); g.moveTo(G.x0, G.y0); g.quadraticCurveTo(G.mx, G.my, G.x1, G.y1); g.stroke();
+    const ex = G.mx, ey = G.my;   // arrow follows the curve's direction where it lands
+    g.setLineDash([]); g.shadowBlur = 0;
+    const ang = Math.atan2(G.y1 - ey, G.x1 - ex), h = 16 * K;   // arrow head, or an X where the ball was lost
+    g.fillStyle = it.col; g.strokeStyle = it.col;
+    if (it.lost) { g.lineWidth = 4 * K; g.beginPath(); g.moveTo(G.x1 - 9 * K, G.y1 - 9 * K); g.lineTo(G.x1 + 9 * K, G.y1 + 9 * K); g.moveTo(G.x1 + 9 * K, G.y1 - 9 * K); g.lineTo(G.x1 - 9 * K, G.y1 + 9 * K); g.stroke(); }
+    else { g.beginPath(); g.moveTo(G.x1, G.y1); g.lineTo(G.x1 - h * Math.cos(ang - .45), G.y1 - h * Math.sin(ang - .45)); g.lineTo(G.x1 - h * Math.cos(ang + .45), G.y1 - h * Math.sin(ang + .45)); g.closePath(); g.fill(); }
+    g.restore(); }
+  // this player's touches: one white dot per spot
+  const mine = [];
+  for (const it of list) { const [x, y] = it.mineAtStart ? [it.G.x0, it.G.y0] : [it.G.x1, it.G.y1]; if (!mine.some(m => Math.hypot(m[0] - x, m[1] - y) < 10 * K)) mine.push([x, y]); }
+  for (const [x, y] of mine) { g.beginPath(); g.arc(x, y, 8 * K, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 * K; g.strokeStyle = "rgba(5,5,6,.9)"; g.stroke(); }
+  // the other player's token, nudged back along its line if it would overlap another token or a touch dot
+  const R = 19 * K, placed = mine.map(([x, y]) => [x, y, 12 * K]);
+  for (const it of list) { const G = it.G; let u = it.mineAtStart ? 1 : 0, pos = bez(G, u);
+    for (let k = 0; k < 6 && placed.some(([x, y, r]) => Math.hypot(x - pos[0], y - pos[1]) < r + R + 3 * K); k++) { u += it.mineAtStart ? -.12 : .12; pos = bez(G, Math.max(0, Math.min(1, u))); }
+    placed.push([pos[0], pos[1], R]);
+    const id = it.other || "?", label = nameOf(id) ? nameOf(id).slice(0, 3) : (teamOf(id) === t ? id.replace(/^[AB]/, "") : id);   // opponents keep their team letter
+    g.save(); g.globalAlpha = dim(it) ? .25 : 1;
+    g.beginPath(); g.arc(pos[0], pos[1], R, 0, 7); g.fillStyle = "rgba(10,11,13,.92)"; g.fill(); g.lineWidth = 3 * K; g.strokeStyle = it.col; g.stroke();
+    g.fillStyle = "#fff"; g.font = `700 ${(label.length > 2 ? 15 : 19) * K}px Geist, Inter, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, pos[0], pos[1] + 1);
+    g.restore(); }
+  // hovered pass: details in a pill at the top
+  if (passHover) { const e = passHover, kind = e.type === "pass" ? "Pass" : (e.to_player === p ? "Won" : "Lost"),
+      txt = `${shown(e.from_player)} → ${shown(e.to_player)}  ·  ${kind}  ·  ${fmt(e.frame)}${e.metres ? `  ·  ${e.metres.toFixed(1)} m` : ""}`;
+    g.font = `600 ${22 * K}px Geist, Inter, sans-serif`; const w = g.measureText(txt).width + 36 * K, x = (c.width - w) / 2, y = 18 * K;
+    g.fillStyle = "rgba(10,11,13,.92)"; g.beginPath(); g.roundRect(x, y, w, 44 * K, 22 * K); g.fill(); g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 1.5 * K; g.stroke();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, c.width / 2, y + 22 * K + 1); }
   $("pPassNote").textContent = `${gave.length} given · ${got.length} received`;
-  const n = (passView !== "got" ? gave.length : 0) + (passView !== "gave" ? got.length : 0);
-  if (!n) { g.fillStyle = css("--mute"); g.font = "500 28px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2 + 60); }
+  if (!list.length) { g.fillStyle = css("--mute"); g.font = "500 28px Geist, Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("No passes", c.width / 2, c.height / 2 + 60); }
 }
 
 // value at fractional frame f, linearly between the two neighbouring samples
