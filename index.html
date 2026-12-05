@@ -454,6 +454,44 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   .viewf { bottom: 8px; }
 }
 .ov rect { vector-effect: non-scaling-stroke; }
+.cmpbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule2); background: rgba(255,255,255,.06); color: var(--ink); font: 600 12.5px var(--font); cursor: pointer; margin-left: auto; align-self: flex-start; }
+.cmpbtn:hover { background: rgba(255,255,255,.12); }
+#vsSec { max-width: 1100px; margin: 0 auto; width: 100%; }
+#vsSec .vshead { padding: 26px 28px 10px; }
+.vsp .photo.big { width: 84px; height: 84px; flex: none; border-radius: 50%; background: var(--s2) center/cover; border: 1px solid var(--rule2); }
+.vsn b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -.01em; } .vsn .plink { margin-top: 6px; font-size: 12px; }
+#vsSec .vsheat { grid-template-columns: minmax(0, 300px) auto minmax(0, 300px); gap: 40px; padding: 6px 28px 10px; } #vsSec .vsheat figure { margin: 0; }
+#vsSec .vsrows { max-width: 900px; padding: 0 28px 10px; }
+#vsSec .vsrow { grid-template-columns: 96px minmax(0, 1fr) minmax(150px, 230px) minmax(0, 1fr) 96px; padding: 9px 0; }
+#vsSec .vsrow .k { font-size: 14px; } #vsSec .vsrow .v { font-size: 18px; } #vsSec .vsrow .b { height: 8px; border-radius: 4px; }
+#vsSec .sgrp { font-size: 11.5px; margin-top: 26px; }
+.pickgrid { padding: 4px 4px 8px; max-height: 70vh; overflow: auto; }
+.pickrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.pickrow button { display: grid; justify-items: center; gap: 4px; padding: 14px 8px; border-radius: 14px; border: 1px solid var(--rule); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; font: inherit; }
+.pickrow button:hover { background: rgba(255,255,255,.1); border-color: var(--rule2); }
+.pickrow .ph { width: 56px; height: 56px; border-radius: 50%; background: var(--s2) center/cover; } .pickrow b { font-size: 14px; } .pickrow small { color: var(--mute); font-size: 11px; }
+@media (max-width: 640px) { .vsn b { font-size: 18px; } .vsp .photo.big { width: 56px; height: 56px; }
+  #vsSec .vsheat { grid-template-columns: 1fr 1fr; gap: 12px; } #vsSec .vsrow { grid-template-columns: 62px minmax(0, 1fr) minmax(96px, 1.5fr) minmax(0, 1fr) 62px; gap: 6px; } #vsSec .vsrow .v { font-size: 15px; } #vsSec .vsrow .k { font-size: 12px; } }
+.evgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.evside { position: sticky; top: 16px; padding: 16px; display: grid; gap: 12px; }
+.evpitch svg { display: block; width: 100%; height: auto; } .evm:hover { opacity: 1 !important; }
+.evkey { display: flex; gap: 16px; font-size: 11.5px; color: var(--ink2); flex-wrap: wrap; } .evkey .ln { display: inline-block; width: 16px; height: 2px; background: var(--ink2); vertical-align: 3px; margin-right: 6px; }
+.evkey .ln.lost { background: repeating-linear-gradient(90deg, #ff4d5e 0 4px, transparent 4px 7px); } .evkey i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #9aa0a8; margin-right: 6px; vertical-align: -1px; }
+.evclip video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; }
+.evbar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; } #evInfo { flex: 1 1 200px; font-size: 13px; color: var(--ink2); } #evInfo .m { font-family: var(--mono); color: var(--mute); margin-right: 6px; }
+.evbar .watch { height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; } .evbar button:disabled { opacity: .4; cursor: default; }
+.evprog { font-size: 11.5px; color: var(--mute); min-height: 14px; }
+.events button.on { background: rgba(255,255,255,.08); box-shadow: inset 2px 0 0 #f39a55; }
+@media (max-width: 1000px) { .evgrid { grid-template-columns: 1fr; } .evside { position: static; order: -1; } }
+.ntiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ntiles b small { color: var(--mute); font-weight: 400; font-size: 11.5px; margin-left: 2px; }
+.zrows { padding: 0 20px; display: grid; gap: 4px; }
+.zrow { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.zl b { display: block; font-size: 13.5px; font-weight: 600; } .zl small { color: var(--mute); font-size: 11px; font-family: var(--mono); }
+.zb { display: grid; gap: 5px; } .zbar { display: flex; align-items: center; gap: 8px; } .zbar i { display: block; height: 10px; border-radius: 5px; min-width: 2px; transition: width .8s var(--ease); }
+.zrow.hard .zbar i { background: #f39a55; } .zrow.hard .zbar + .zbar i { background: #c96f2b; }
+.zbar span { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zkey { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink2); padding: 8px 0 0; flex-wrap: wrap; } .zkey i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; } .zkey .m { color: var(--mute); }
+@media (max-width: 640px) { .ntiles.three { grid-template-columns: 1fr; } .zrow { grid-template-columns: 78px minmax(0, 1fr); } }
 .ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
 .marking .ov { display: block; pointer-events: auto; }
 .ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
@@ -652,10 +690,10 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
         <div class="chart" id="cNet"></div></section>
       <section class="panel lift rise pair" style="--i:11"><div class="chd"><div><h3>Where the ball was</h3><p>Glow = where the ball spent time. Numbers = share per zone; bars below = share per third. Same orientation as the 2D map.</p></div><div class="seg" role="group" aria-label="Who had it"><button data-z="all" aria-pressed="true">All</button><button data-z="A" aria-pressed="false" data-tn="A">A had it</button><button data-z="B" aria-pressed="false" data-tn="B">B had it</button></div></div>
         <div class="chart" id="cZone"></div></section>
-      <section class="panel lift rise wide" style="--i:12" id="intSec"><div class="chd"><div><h3>Intensity</h3><p>How far each team ran and how hard. Speed is measured over 1-second windows of the tracking.</p></div></div>
-        <div class="ntiles" id="intTiles"></div>
-        <div class="int2"><div><div class="legend" id="lgInt"></div><div class="chart" id="cInt"></div><table class="ztab" id="intZones"></table></div><div class="tops" id="intTop"></div></div>
-        <p class="cnote">Zones: walk &lt; 7.2, jog 7.2–14.4, run 14.4–19.8, high speed 19.8–25.2, sprint &gt; 25.2 km/h. These are common professional-football zones; studies don't agree on one set, and amateur players may need lower ones. A sprint or high-speed run counts when the player stays above the line for at least 1 s. Jumps above 36 km/h are treated as tracking errors.</p></section>
+      <section class="panel lift rise wide" style="--i:12" id="intSec"><div class="chd"><div><h3>Intensity</h3><p>How far each team ran, split by how fast. Orange = hard running.</p></div></div>
+        <div class="ntiles three" id="intTiles"></div>
+        <div class="int2"><div class="zrows" id="cInt"></div><div class="tops" id="intTop"></div></div>
+        <p class="cnote">Speeds are measured over 1-second windows. The zones are the usual professional ones; there is no agreed set for amateur football.</p></section>
       <section class="panel lift rise wide" style="--i:13" id="passSec"><div class="chd"><div><h3>Passing</h3><p>Every pass on the pitch (same direction as the 2D map) and the numbers behind it. Forward = within 45° of straight at goal, back = within 45° of straight back, the rest sideways. Click a pass to watch it.</p></div></div>
         <div class="pgrid" id="passNums"></div><p class="cnote" id="passNote"></p></section>
       <section class="panel lift rise wide" style="--i:14" id="shapeSec"><div class="chd"><div><h3>Team shape</h3><p id="shapeDesc">Where the outfield players stood on average when their team had the ball and when it didn't, joined into lines (back, middle, front). Attacking left to right.</p></div><div class="seg" role="group" aria-label="Team"><button data-s="A" aria-pressed="true" data-tn="A">Team A</button><button data-s="B" aria-pressed="false" data-tn="B">Team B</button></div></div>
@@ -667,15 +705,11 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   <div class="page" data-page="players">
   <div class="ptitle"><h1>Players</h1><p>Open a player for their heatmap, passes, stats and clips. Everyone is compared on one scale below.</p></div>
   <section class="panel rise" style="--i:10" id="squadSec">
-    <div class="phead"><h2>Squad</h2><span>Click a card to open the player. Click a name to edit it.</span><button class="allbtn" id="sqAll">See all</button></div>
+    <div class="phead"><h2>Squad</h2><span>Click a card to open the player. Click a name to edit it.</span><button class="allbtn" id="sqAll">See all</button><button class="allbtn" id="sqCmp">Compare two players</button></div>
     <div class="squad" id="squad"></div>
   </section>
   <section class="panel lift rise" style="--i:12" id="cmpSec"><div class="chd"><div><h3>Player comparison</h3><p>Every tracked player on one scale, sorted.</p></div><div class="seg" role="group" aria-label="Measure"><button data-m="km" aria-pressed="true">Distance</button><button data-m="touches" aria-pressed="false">Touches</button><button data-m="poss_s" aria-pressed="false">On ball</button><button data-m="passes" aria-pressed="false">Passes</button><button data-m="top" aria-pressed="false">Top speed</button><button data-m="hsr" aria-pressed="false">High speed</button></div></div>
         <div class="legend" id="lgBars"></div><div class="chart" id="cBars"></div></section>
-  <section class="panel lift rise" style="--i:13" id="vsSec"><div class="chd"><div><h3>Compare two players</h3><p>Pick any two players (same team or not). The higher number of each pair is in orange; for "Lost the ball" lower is better.</p></div></div>
-    <div class="vshead"><div class="vsp" data-side="0"></div><span class="vsx">vs</span><div class="vsp r" data-side="1"></div></div>
-    <div class="vsheat"><canvas id="vsH0" width="400" height="590" aria-label="Heatmap of the first player"></canvas><div class="vsmid">Where they played<small>attacking ↑</small></div><canvas id="vsH1" width="400" height="590" aria-label="Heatmap of the second player"></canvas></div>
-    <div class="vsrows" id="vsRows"></div></section>
   </div>
 
   <div class="page" data-page="player">
@@ -689,6 +723,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
           <div class="pteam" id="pTeam"><i></i><span></span></div>
           <button class="plink" id="pPhotoBtn">Change photo</button><input type="file" id="pPhotoFile" accept="image/*" hidden>
         </div>
+        <button class="cmpbtn" id="pCmp"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 3v10M11 3v10M2 6h6M8 10h6"/></svg>Compare</button>
         <button class="close" id="pClose" aria-label="Close player profile"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
       <div class="pstats" id="pStats"></div>
@@ -713,13 +748,30 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 
   </div>
 
+  <div class="page" data-page="compare">
+  <button class="backbtn" id="vsBack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span>Back</span></button>
+  <section class="panel rise" id="vsSec">
+    <div class="vshead"><div class="vsp" data-side="0"></div><span class="vsx">vs</span><div class="vsp r" data-side="1"></div></div>
+    <div class="vsheat"><figure><canvas id="vsH0" width="520" height="770" aria-label="Heatmap of the first player"></canvas></figure><div class="vsmid">Where they played<small>attacking ↑</small></div><figure><canvas id="vsH1" width="520" height="770" aria-label="Heatmap of the second player"></canvas></figure></div>
+    <div class="vsrows" id="vsRows"></div>
+    <p class="snote" style="text-align:center;padding:0 20px 20px">The better number of each pair is in orange (for "Lost the ball", lower is better).</p></section>
+  </div>
+
   <div class="page" data-page="events">
   <div class="ptitle"><h1>Events</h1><p>Every pass, interception and challenge the software found, in match order. Click one to watch it.</p></div>
+    <div class="evgrid">
     <section class="panel rise" style="--i:11" id="eventsSec">
       <div class="phead"><h2 style="color:var(--ink2);font-weight:500">In match order</h2><span id="evCount"></span></div>
       <ul class="events" id="events"><li class="loading">Loading match…</li></ul>
     </section>
+    <section class="panel rise evside" style="--i:12">
+      <div class="evpitch" id="evPitch"></div>
+      <div class="evkey"><span><b class="ln"></b>pass</span><span><b class="ln lost"></b>lost / intercepted</span><span><i></i>challenge</span></div>
+      <div class="evclip"><video id="evVid" muted playsinline preload="metadata" src="follow_clean.mp4"></video>
+        <div class="evbar"><div id="evInfo">Pick an event on the list or the pitch</div><button class="watch" id="evPlay" disabled>Replay</button><button class="allbtn" id="evDl" disabled>Download clip</button><button class="allbtn" id="evMap" disabled>Open with 2D map</button></div><div class="evprog" id="evProg"></div></div>
+    </section></div>
   </div>
+  <dialog class="sq" id="pickDlg" aria-label="Pick a player to compare"><div class="dh"><h2 id="pickT">Compare with…</h2><button class="close" id="pickClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="pickgrid" id="pickGrid"></div></dialog>
   <dialog class="sq" id="sqDlg" aria-label="Whole squad"><div class="dh"><h2>Whole squad</h2><span style="color:var(--mute);font-size:12px" id="sqN"></span><button class="close" id="sqClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="squad" id="squadAll"></div></dialog>
   <p class="foot" id="foot"></p>
 </main>
@@ -743,6 +795,8 @@ const evFrame = e => e.frame ?? e.start;
 // names and custom photos are kept in this browser only
 const store = (() => { try { return JSON.parse(localStorage.getItem("hauk.players") || "{}"); } catch { return {}; } })();
 const save = () => { try { localStorage.setItem("hauk.players", JSON.stringify(store)); } catch {} };
+// the owner asked (5 Dec) to drop the test names typed in earlier: cleared once per browser, photos kept
+try { if (!localStorage.getItem("hauk.namesReset1")) { for (const k in store) delete store[k].name; localStorage.setItem("hauk.players", JSON.stringify(store)); localStorage.setItem("hauk.namesReset1", "1"); } } catch {}
 const nameOf = p => (store[p] && store[p].name) || "";
 const photoOf = p => (store[p] && store[p].photo) || ((D.photos || {})[p] || {}).file || "";
 const setP = (p, k, v) => { (store[p] = store[p] || {})[k] = v; save(); };
@@ -759,6 +813,7 @@ function squad() {
 ["squad", "squadAll"].forEach(id => $(id).addEventListener("click", e => { if (e.target.tagName === "INPUT") return; const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; if (id === "squadAll") $("sqDlg").close(); select(p, true); } }));
 $("sqAll").onclick = () => { $("sqN").textContent = $("squadAll").querySelectorAll(".pl").length + " players"; $("sqDlg").showModal(); };
 $("sqClose").onclick = () => $("sqDlg").close();
+$("sqCmp").onclick = () => go("compare");
 $("sqDlg").addEventListener("click", e => { if (e.target === $("sqDlg")) $("sqDlg").close(); });
 $("squadAll").addEventListener("change", e => { const el = e.target.closest(".pl"); if (el && e.target.tagName === "INPUT") { setP(el.dataset.p, "name", e.target.value.trim()); table(); squad(); } });
 $("squad").addEventListener("change", e => { const el = e.target.closest(".pl"); if (el && e.target.tagName === "INPUT") { setP(el.dataset.p, "name", e.target.value.trim()); table(); if (selected === el.dataset.p) profile(selected); } });
@@ -924,8 +979,43 @@ function events() {
   $("evCount").textContent = VIEW === "both" ? `${D.events.length} detected` : `${n0} involving ${TN[VIEW]} · ${D.events.length} in the match`;
   $("events").innerHTML = D.events.map((e, i) => { if (!keep(e)) return ""; let [n, c] = TYPE[e.type] || [e.type, "--mute"]; if (e.kind) n = KINDNAME[e.kind] || n;
     return `<li><button data-i="${i}"><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("");
-  $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) { seek(Math.max(0, evFrame(D.events[+b.dataset.i]) - 15)); goWatch(); } };
+  $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) pickEvent(+b.dataset.i); };
+  evPitch(keep);
 }
+// ---------- events on a pitch + the clip right next to it ----------
+let evSel = null;
+const evWhere = e => { if (e.from_xy) return e.from_xy; const p = e.player, f = evFrame(e), i = lerpIdx(frames, f)[0], r = p && D.pos[i][p]; return r ? [r[1], r[2]] : null; };
+const evClip = e => ({ a: evFrame(e), b: e.arrive || e.end || evFrame(e) + 20, k: (TYPE[e.type] || [e.type])[0] });
+function evPitch(keep = () => true) {
+  const L = D.length / 2, Wd = D.width / 2, pad = 3, cs = getComputedStyle(document.documentElement), tc = { A: cs.getPropertyValue("--tA").trim() || "#eef0f2", B: cs.getPropertyValue("--tB").trim() || "#8b9099" },
+    col = e => e.type === "intercepted" ? "#ff4d5e" : tc[e.team || teamOf(e.from_player || e.player || "")] || "#9aa0a8", mk = c => "evA" + c.replace(/\W/g, "");
+  let g = `<svg viewBox="${-L - pad} ${-Wd - pad} ${D.length + 2 * pad} ${D.width + 2 * pad}" role="img" aria-label="Events on the pitch"><defs>
+${[tc.A, tc.B, "#ff4d5e", "#f39a55"].map(c => `<marker id="${mk(c)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,1 L10,5 L0,9z" fill="${c}"/></marker>`).join("")}</defs>
+    <rect x="${-L - pad}" y="${-Wd - pad}" width="${D.length + 2 * pad}" height="${D.width + 2 * pad}" rx="3" fill="#0c0c0e"/>
+    <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".3"><rect x="${-L}" y="${-Wd}" width="${D.length}" height="${D.width}" rx="1"/><line x1="0" y1="${-Wd}" x2="0" y2="${Wd}"/><circle r="9.15"/>
+    <path d="M${-L},-20.16 H${-L + 16.5} V20.16 H${-L}"/><path d="M${L},-20.16 H${L - 16.5} V20.16 H${L}"/></g>`;
+  D.events.forEach((e, i) => { if (!keep(e)) return; const on = evSel === i, dim = evSel !== null && !on ? .3 : 1, c = on ? "#f39a55" : col(e);
+    if (e.from_xy && e.to_xy) { const [x1, y1] = [e.from_xy[0], -e.from_xy[1]], [x2, y2] = [e.to_xy[0], -e.to_xy[1]];
+      g += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="4"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${on ? .9 : .55}" stroke-linecap="round" marker-end="url(#${mk(c)})" ${e.type === "intercepted" ? 'stroke-dasharray="1.4 1"' : ""}/><circle cx="${x1}" cy="${y1}" r="${on ? 1.1 : .8}" fill="${c}"/></g>`; }
+    else { const w = evWhere(e); if (!w) return;
+      g += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><circle cx="${w[0]}" cy="${-w[1]}" r="3" fill="transparent"/><circle cx="${w[0]}" cy="${-w[1]}" r="${on ? 1.9 : 1.4}" fill="none" stroke="${on ? "#f39a55" : "#9aa0a8"}" stroke-width=".5"/></g>`; } });
+  $("evPitch").innerHTML = g + "</svg>";
+  $("evPitch").onclick = ev => { const m = ev.target.closest(".evm"); if (m) pickEvent(+m.dataset.i); };
+}
+const EV = $("evVid"); let evEnd = 0;
+function pickEvent(i) {
+  evSel = i; const e = D.events[i], c = evClip(e);
+  document.querySelectorAll("#events button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  const li = document.querySelector(`#events button[data-i="${i}"]`); if (li) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  evPitch(); $("evInfo").innerHTML = `<span class="m">${fmt(evFrame(e))}</span> ${evText(e)}`;
+  ["evPlay", "evDl", "evMap"].forEach(id => $(id).disabled = false); $("evProg").textContent = "";
+  playEv();
+}
+function playEv() { const c = evClip(D.events[evSel]); evEnd = c.b / D.fps + 1.5; EV.currentTime = Math.max(0, c.a / D.fps - 2); EV.play().catch(() => {}); }
+EV.addEventListener("timeupdate", () => { if (evSel !== null && EV.currentTime >= evEnd) EV.pause(); });
+$("evPlay").onclick = playEv;
+$("evDl").onclick = () => { if (evSel !== null) downloadClips([evClip(D.events[evSel])], null, $("evProg")); };
+$("evMap").onclick = () => { if (evSel !== null) { EV.pause(); seek(Math.max(0, evFrame(D.events[evSel]) - 15)); goWatch(); } };
 // possession band along the timeline: one strip per spell, in the team's kit colour; gaps = nobody in control
 function pband() { const k = D.pk, out = []; let i = 0;
   while (i < k.length) { const v = D.possession[k[i]]; let j = i; while (j + 1 < k.length && D.possession[k[j + 1]] === v) j++;
@@ -1050,14 +1140,23 @@ function profile(p) {
 }
 // ---------- two-player comparison ----------
 let VS = null;
+// pick a player from a grid of cards (photo, name, team); cb(id)
+function pickPlayer(except, cb, title = "Compare with…") {
+  $("pickT").textContent = title;
+  const ids = Object.keys(D.stats).filter(id => id !== "REF" && id !== except).sort((a, b) => teamOf(a).localeCompare(teamOf(b)) || a.localeCompare(b, undefined, { numeric: true }));
+  $("pickGrid").innerHTML = ["A", "B"].map(t => `<h5 class="sgrp">${TF[t]}</h5><div class="pickrow">` + ids.filter(id => teamOf(id) === t).map(id => `<button data-p="${id}"><span class="ph" style="background-image:${photoOf(id) ? `url('${photoOf(id)}')` : "none"}"></span><b>${shown(id)}</b><small>${Math.round(D.stats[id].km * 1000)} m · ${D.stats[id].touches} touches</small></button>`).join("") + "</div>").join("");
+  $("pickGrid").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { $("pickDlg").close(); cb(b.dataset.p); } };
+  $("pickDlg").showModal(); }
+$("pickClose").onclick = () => $("pickDlg").close();
+$("pickDlg").addEventListener("click", e => { if (e.target === $("pickDlg")) $("pickDlg").close(); });
+$("pCmp").onclick = () => pickPlayer(selected, q => go("compare/" + [selected, q].map(encodeURIComponent).join("~")), `Compare ${shown(selected)} with…`);
+$("vsBack").onclick = () => back("players");
 function versus() {
   const ids = Object.keys(D.stats).filter(id => id !== "REF").sort((a, b) => teamOf(a).localeCompare(teamOf(b)) || (+a.replace(/\D/g, "") || 99) - (+b.replace(/\D/g, "") || 99));
-  if (!VS) { try { VS = JSON.parse(localStorage.getItem("hauk.vs")); } catch {} }
   if (!VS || !ids.includes(VS[0]) || !ids.includes(VS[1])) { const by = t => ids.filter(id => teamOf(id) === t).sort((a, b) => D.stats[b].km - D.stats[a].km)[0]; VS = [by("A") || ids[0], by("B") || ids[1]]; }
-  const opt = sel => ["A", "B"].map(t => `<optgroup label="${TF[t]}">` + ids.filter(id => teamOf(id) === t).map(id => `<option value="${id}"${id === sel ? " selected" : ""}>${shown(id)}</option>`).join("") + "</optgroup>").join("");
   document.querySelectorAll("#vsSec .vsp").forEach(el => { const k = +el.dataset.side, p = VS[k], t = teamOf(p);
-    el.innerHTML = `<div class="photo sm" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></div><div><select aria-label="Player ${k + 1}">${opt(p)}</select><div class="pteam"><i style="background:var(--t${t})"></i><span>${TF[t]}</span></div></div>`;
-    el.querySelector("select").onchange = e => { VS[k] = e.target.value; try { localStorage.setItem("hauk.vs", JSON.stringify(VS)); } catch {} versus(); }; });
+    el.innerHTML = `<div class="photo big" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></div><div class="vsn"><b>${shown(p)}</b><div class="pteam"><i style="background:var(--t${t})"></i><span>${TF[t]}</span></div><button class="plink" data-swap="${k}">Change player</button></div>`;
+    el.querySelector("[data-swap]").onclick = () => pickPlayer(VS[1 - k], q => { VS[k] = q; go("compare/" + VS.map(encodeURIComponent).join("~")); }, `Change ${shown(p)} for…`); });
   const [a, b] = VS.map(pstats);
   $("vsRows").innerHTML = PGROUPS.map(([g, rows]) => `<h5 class="sgrp">${g}</h5>` + rows.map(([k, key, f, unit, low]) => {
     const va = a[key], vb = b[key], mx = Math.max(va || 0, vb || 0) || 1, win = va == null || vb == null || va === vb ? -1 : (low ? va < vb : va > vb) ? 0 : 1;
@@ -1142,9 +1241,10 @@ async function thumbs(ms) {
 }
 // Records the chosen moments (2 s before to 1.5 s after, like the player) back to back into one video file.
 // Runs in real time, so 5 clips take about 25 s; the browser saves WebM (or MP4 where it can record MP4).
-async function downloadClips(list, p) {
-  if (recBusy || !list.length || !window.MediaRecorder) { if (!window.MediaRecorder) $("hlProg").textContent = "This browser can't record clips"; return; }
-  recBusy = true; thumbJob++; const prog = $("hlProg"), btns = ["hlDlAll", "hlDlSel"].map($); btns.forEach(b => b.disabled = true);
+async function downloadClips(list, p, progEl) {
+  const prog = progEl || $("hlProg");
+  if (recBusy || !list.length || !window.MediaRecorder) { if (!window.MediaRecorder) prog.textContent = "This browser can't record clips"; return; }
+  recBusy = true; thumbJob++; const btns = (progEl ? ["evDl"] : ["hlDlAll", "hlDlSel"]).map($); btns.forEach(b => b.disabled = true);
   try {
     await readyHV(clipSrc());
     const cv = document.createElement("canvas"), sc = Math.min(1, 1280 / HV.videoWidth); cv.width = Math.round(HV.videoWidth * sc); cv.height = Math.round(HV.videoHeight * sc);
@@ -1164,11 +1264,11 @@ async function downloadClips(list, p) {
     drawing = false; rec.resume(); const stopped = new Promise(res => rec.onstop = res); rec.stop(); await stopped;
     const type = (mime || "video/webm").split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts, { type }));
-    a.download = `${shown(p).replace(/[^\w-]+/g, "_")}_${list.length === 1 ? list[0].k.replace(/[^\w-]+/g, "_") + "_" + Math.round(list[0].a / D.fps) + "s" : list.length + "_clips"}.${ext}`;
+    a.download = `${(p ? shown(p) : "Hauk").replace(/[^\w-]+/g, "_")}_${list.length === 1 ? list[0].k.replace(/[^\w-]+/g, "_") + "_" + Math.round(list[0].a / D.fps) + "s" : list.length + "_clips"}.${ext}`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     prog.textContent = `Saved ${list.length === 1 ? "1 clip" : list.length + " clips in one video"}`;
   } catch (e) { prog.textContent = "Couldn't record the clip: " + e.message; }
-  recBusy = false; btns.forEach(b => b.disabled = false); if (!$("hlDlSel").textContent.includes("(")) $("hlDlSel").disabled = true;
+  recBusy = false; btns.forEach(b => b.disabled = false); if (!progEl && !$("hlDlSel").textContent.includes("(")) $("hlDlSel").disabled = true;
 }
 function playClip(list, i, all) {
   const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
@@ -1497,10 +1597,10 @@ document.addEventListener("keydown", e => {
 
 // ---------- pages: #match, #analysis, #players, #player/<id>, #events ----------
 // Each page is its own view with a history entry, so the browser Back button (and the Back buttons) return to it.
-const PAGES = ["match", "analysis", "players", "player", "events"], scrollMem = {};
+const PAGES = ["match", "analysis", "players", "player", "events", "compare"], scrollMem = {};
 let page = null, watchFrom = null;
 const parseHash = () => { const [p, a] = location.hash.slice(1).split("/"); return PAGES.includes(p) ? [p, a ? decodeURIComponent(a) : null] : ["match", null]; };
-const PAGE_NAME = { match: "Overview", analysis: "Team analysis", players: "Players", events: "Events" };
+const PAGE_NAME = { match: "Overview", analysis: "Team analysis", players: "Players", events: "Events", compare: "Compare" };
 function showPage(name, arg) {
   if (name === "player" && D && !D.stats[arg]) name = "players";
   const prev = page; page = name;
@@ -1516,6 +1616,7 @@ function showPage(name, arg) {
   if (name === "match") { fitCanvas(); draw(); }
   if (name === "analysis" && window.redrawAnalysis) redrawAnalysis();
   if (name === "players" && window.redrawBars) redrawBars();
+  if (name === "compare") { const [a, b] = (arg || "").split("~"); if (D.stats[a] && D.stats[b]) VS = [a, b]; versus(); }
   if (window.repill) requestAnimationFrame(repill);
   document.title = (name === "player" && arg ? shown(arg) + " · " : PAGE_NAME[name] ? PAGE_NAME[name] + " · " : "") + "Hauk match";
 }
@@ -1679,7 +1780,7 @@ load();
     const el = $("cNet"), col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", bad = "#ff4d5e", Lh = D.length / 2, Wh = D.width / 2;
     let g = `<svg viewBox="${-Lh - 4} ${-Wh - 4} ${D.length + 8} ${D.width + 14}" role="img" aria-label="Pass network for ${TN[team]}">${pitchSvg().turf}${pitchSvg().lines}`;
     const keyText = t => `<text x="${-Lh + 1}" y="${Wh + 7}" font-size="2.3" fill="#9aa0a8" font-family="Geist, sans-serif">${t}</text>`;
-    const num = id => id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""), lbl = id => nameOf(id) ? nameOf(id).slice(0, 3) : num(id);
+    const num = id => id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""), lbl = num;   // shirt-slot number only: typed names made the circles crowded
     $("netMin").hidden = mode !== "top"; $("netWho").hidden = true;
     if (mode === "top") {
       $("netDesc").textContent = "Each player at the average spot where they passed or received the ball; bigger circle = more passes. Lines join players who passed to each other, thicker = more passes. Pairs with few passes are hidden so the shape stays readable. Hover a player to see only their links.";
@@ -1703,7 +1804,7 @@ load();
         g += `<g class="lk" data-k="${k}" style="cursor:pointer;transition:opacity .2s"><line class="draw" x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="${col}" stroke-opacity="${.3 + .6 * w}" stroke-width="${.3 + 1.7 * w}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/>
           <line x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="transparent" stroke-width="3"/></g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = rad(id), [x, y] = avg[id], l = lbl(id);
-        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><g style="transition:opacity .2s"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .3}" stroke="#0c0c0e" stroke-width=".3"/><text x="${x}" y="${y + r * .34}" text-anchor="middle" fill="${v ? ink : "#e7e9ec"}" fill-opacity="${v ? 1 : .6}" font-size="${Math.max(1.7, r * (l.length > 2 ? .7 : .95))}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g></g>`; });
+        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><g style="transition:opacity .2s"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .3}"/><text x="${x}" y="${y + r * .34}" text-anchor="middle" fill="${v ? ink : "#e7e9ec"}" fill-opacity="${v ? 1 : .6}" font-size="${Math.max(1.7, r * (l.length > 2 ? .7 : .95))}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g></g>`; });
       g += keyText(`Bigger circle = more passes · thicker line = more between the two · faint = no completed pass`);
       el.innerHTML = g + "</svg>";
       const hidden = all.length - lk.length;
@@ -1752,8 +1853,8 @@ load();
           <g class="fade">${head}</g><path d="${p}" fill="none" stroke="transparent" stroke-width="${many ? 2 : 4}"/></g>`; });
       g += `<defs>${defs}</defs>${lines}`;
       tok.forEach((t, i) => { const l = lbl(t.id);
-        g += many ? `<circle class="tk" data-id="${t.id}" cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}" stroke="#0c0c0e" stroke-width=".25" style="cursor:pointer"/>`
-          : `<g class="pop tk" data-id="${t.id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}" stroke="#0c0c0e" stroke-width=".35"/>
+        g += many ? `<circle class="tk" data-id="${t.id}" cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}" style="cursor:pointer"/>`
+          : `<g class="pop tk" data-id="${t.id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}"/>
           <text x="${t.x}" y="${t.y + .72}" text-anchor="middle" fill="${ink}" font-size="${l.length > 2 ? 1.5 : 2}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g>`; });
       g += `<g font-size="2.3" fill="#9aa0a8" font-family="Geist, sans-serif"><path d="M${-Lh + 1},${Wh + 6.2} h5" stroke="${col}" stroke-width=".6"/><text x="${-Lh + 7.5}" y="${Wh + 7}">completed</text>
         <path d="M${-Lh + 22},${Wh + 6.2} h5" stroke="${bad}" stroke-width=".6" stroke-dasharray="1.2 .9"/><text x="${-Lh + 28.5}" y="${Wh + 7}">lost</text>
@@ -1843,40 +1944,22 @@ load();
   // ── 5. intensity: distance per speed zone, fastest players ─────────
   const shownTeams = () => ["A", "B"].filter(inView);
   function intensity() {
-    const teams = shownTeams(), tot = {}, T = {}; teams.forEach(t => { tot[t] = [0, 0, 0, 0, 0]; T[t] = { km: 0, mins: 0, n: 0, spr: 0, hsrR: 0, top: 0, who: null }; });
-    for (const [id, s] of Object.entries(D.stats)) { const t = teamOf(id); if (!tot[t] || !s.bands) continue; s.bands.forEach((m, k) => tot[t][k] += m);
-      const a = T[t]; a.km += s.km || 0; a.mins += s.mins || 0; a.n++; a.spr += s.sprints || 0; a.hsrR += s.hsrRuns || 0; if ((s.top || 0) > a.top) { a.top = s.top; a.who = id; } }
-    const shade = k => ["#34373d", "#5b606a", "#9298a2", "#f39a55", "#e06d1b"][k];   // easy running in greys, hard running in orange
-    const sum = t => tot[t].reduce((a, b) => a + b, 0);
-    // head-to-head tiles: the higher value of the pair is the one in orange
-    const tiles = [["Distance", t => sum(t), v => (v / 1000).toFixed(2) + " km"],
-      ["Per player per minute", t => T[t].mins ? T[t].km * 1000 / T[t].mins : 0, v => Math.round(v) + " m"],
-      ["High speed + sprint", t => tot[t][3] + tot[t][4], v => Math.round(v) + " m"],
-      ["High-speed runs", t => T[t].hsrR, v => v], ["Sprints", t => T[t].spr, v => v], ["Top speed", t => T[t].top, v => v.toFixed(1) + " km/h"]];
-    $("intTiles").innerHTML = tiles.map(([lab, f, fmt]) => { const vs = teams.map(f), hi = Math.max(...vs);
-      return `<div><span>${lab}</span>${teams.map((t, i) => `<b class="${teams.length > 1 && vs[i] === hi && hi > 0 ? "hi" : ""}"><i style="background:var(--t${t})"></i>${fmt(vs[i])}</b>`).join("")}</div>`; }).join("");
-    const W = cw("cInt", 700), L = 92, R = 64, rh = 34, H = teams.length * rh + 4, mx = Math.max(1, ...teams.map(sum));
-    let g = svg(W, H);
-    teams.forEach((t, r) => { const y = 4 + r * rh; let x = L;
-      g += `<text x="${L - 10}" y="${y + 17}" text-anchor="end" fill="#e7e9ec" font-size="12" font-family="Geist, sans-serif">${TN[t]}</text>`;
-      tot[t].forEach((m, k) => { const w = (W - L - R) * m / mx; if (w <= 0) return;
-        g += `<rect class="grow mk ib" data-t="${t}" data-k="${k}" style="transition-delay:${k * 60}ms" x="${x}" y="${y + 4}" width="${Math.max(0, w - 1.5)}" height="${rh - 12}" rx="4" fill="${shade(k)}"/>`;
-        if (w > 34) g += `<text class="fade" x="${x + w / 2}" y="${y + 18}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${k > 1 ? "#141416" : "#e7e9ec"}" font-family="Geist, sans-serif" pointer-events="none">${Math.round(100 * m / sum(t))}%</text>`;
-        x += w; });
-      g += `<text class="fade" x="${x + 6}" y="${y + 17}" fill="#e7e9ec" font-size="12" font-family="Geist, sans-serif">${Math.round(sum(t))} m</text>`; });
-    const el = $("cInt"); el.innerHTML = g + "</svg>";
-    el.querySelectorAll(".ib").forEach(b => { const t = b.dataset.t, k = +b.dataset.k, m = tot[t][k];
-      b.onmousemove = ev => showTip(ev, `<b>${TN[t]}</b> · ${ZONE_NAMES[k]}<div>${Math.round(m)} m · ${Math.round(100 * m / sum(t))}% of their distance</div><div class="m">${k ? ZONES[k - 1] : 0}${k < 4 ? "–" + ZONES[k] : "+"} km/h</div>`);
-      b.onmouseleave = hideTip; });
-    legend("lgInt", ZONE_NAMES.map((n, k) => [shade(k), n]));
-    $("intZones").innerHTML = `<thead><tr><th>Zone</th><th>km/h</th>${teams.map(t => `<th><i style="background:var(--t${t})"></i>${TN[t]}</th>`).join("")}</tr></thead><tbody>` +
-      ZONE_NAMES.map((n, k) => `<tr><td><i style="background:${shade(k)}"></i>${n}</td><td class="m">${k ? ZONES[k - 1] : 0}${k < 4 ? "–" + ZONES[k] : "+"}</td>${teams.map(t => `<td>${Math.round(tot[t][k])} m <small>${Math.round(100 * tot[t][k] / (sum(t) || 1))}%</small></td>`).join("")}</tr>`).join("") + "</tbody>";
-    const ids = Object.keys(D.stats).filter(id => id !== "REF" && inView(teamOf(id))).sort((a, b) => (D.stats[b].top || 0) - (D.stats[a].top || 0)).slice(0, 8);
-    const top = Math.max(1, ...ids.map(id => D.stats[id].top || 0));
-    $("intTop").innerHTML = `<h4>Fastest players</h4>` + ids.map((id, i) => { const s = D.stats[id];
-      return `<button data-id="${id}"><span class="n">${i + 1}</span><span class="nm"><i style="background:${tcol(teamOf(id))}"></i>${shown(id)}<em>${s.sprints || 0} sprint${s.sprints === 1 ? "" : "s"} · ${Math.round(s.hsr || 0)} m high speed</em></span><span class="bar"><u style="width:${100 * s.top / top}%"></u></span><span class="v">${s.top.toFixed(1)}<small>km/h</small></span></button>`; }).join("");
+    const teams = shownTeams(), tot = {}, top = {}; teams.forEach(t => { tot[t] = [0, 0, 0, 0, 0]; top[t] = [0, null]; });
+    for (const [id, s] of Object.entries(D.stats)) { const t = teamOf(id); if (!tot[t] || !s.bands) continue; s.bands.forEach((m, k) => tot[t][k] += m); if ((s.top || 0) > top[t][0]) top[t] = [s.top, id]; }
+    const sum = t => tot[t].reduce((a, b) => a + b, 0), hard = t => tot[t][3] + tot[t][4];
+    const tile = (lab, f, fmt, sub) => { const vs = teams.map(f), hi = Math.max(...vs);
+      return `<div><span>${lab}</span>${teams.map((t, i) => `<b class="${teams.length > 1 && vs[i] === hi && hi > 0 ? "hi" : ""}"><i style="background:var(--t${t})"></i>${fmt(vs[i])}${sub ? `<small>${sub(t)}</small>` : ""}</b>`).join("")}</div>`; };
+    $("intTiles").innerHTML = tile("Total distance", sum, v => (v / 1000).toFixed(2) + " km") + tile("Hard running (over 19.8 km/h)", hard, v => Math.round(v) + " m")
+      + tile("Top speed", t => top[t][0], v => v.toFixed(1) + " km/h", t => top[t][1] ? shown(top[t][1]) : "");
+    // one row per speed zone: each team's metres as a bar, so "who ran more at this speed" reads straight across
+    const ZR = ["0–7", "7–14", "14–20", "20–25", "25+"], mx = Math.max(1, ...teams.flatMap(t => tot[t]));
+    $("cInt").innerHTML = ZONE_NAMES.map((n, k) => `<div class="zrow${k > 2 ? " hard" : ""}"><div class="zl"><b>${n}</b><small>${ZR[k]} km/h</small></div><div class="zb">` +
+      teams.map(t => `<div class="zbar"><i style="width:${(100 * tot[t][k] / mx).toFixed(1)}%;${k > 2 ? "" : `background:var(--t${t});opacity:.55`}"></i><span>${Math.round(tot[t][k])} m</span></div>`).join("") + "</div></div>").join("")
+      + (teams.length > 1 ? `<div class="zkey">${teams.map(t => `<span><i style="background:var(--t${t})"></i>${TN[t]}</span>`).join("")}<span class="m">top bar = ${TN[teams[0]]}</span></div>` : "");
+    const ids = Object.keys(D.stats).filter(id => id !== "REF" && inView(teamOf(id))).sort((a, b) => (D.stats[b].top || 0) - (D.stats[a].top || 0)).slice(0, 5);
+    const tmax = Math.max(1, ...ids.map(id => D.stats[id].top || 0));
+    $("intTop").innerHTML = `<h4>Fastest players</h4>` + ids.map((id, i) => `<button data-id="${id}"><span class="n">${i + 1}</span><span class="nm"><i style="background:${tcol(teamOf(id))}"></i>${shown(id)}</span><span class="bar"><u style="width:${100 * D.stats[id].top / tmax}%"></u></span><span class="v">${D.stats[id].top.toFixed(1)}<small>km/h</small></span></button>`).join("");
     $("intTop").onclick = e => { const b = e.target.closest("button"); if (b) select(b.dataset.id, true); };
-    watch(el);
   }
 
   // ── 6. team shape: average positions with and without the ball, joined into lines ──
@@ -1900,8 +1983,8 @@ load();
       const S = pitchSvg(); let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[team]} average shape, ${title.toLowerCase()}">${S.turf}${S.lines}`;
       rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => P[id].map(v => sx(v).toFixed(2)).join(","));
         if (pts.length > 1) g += `<polyline class="fade" points="${pts.join(" ")}" fill="none" stroke="${LC}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
-      ids.forEach(id => { const [x, y] = P[id].map(sx), lab = nameOf(id) ? nameOf(id).slice(0, 3) : id.replace(/\D/g, "");
-        g += `<g class="pop"><circle cx="${x}" cy="${y}" r="2.1" fill="${col}" stroke="#0c0c0e" stroke-width=".4"/><text x="${x}" y="${y + .75}" text-anchor="middle" font-size="2" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
+      ids.forEach(id => { const [x, y] = P[id].map(sx), lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
+        g += `<g class="pop"><circle cx="${x}" cy="${y}" r="2.1" fill="${col}"/><text x="${x}" y="${y + .75}" text-anchor="middle" font-size="2" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
       g += `<text x="${d0 > 0 ? D.length / 2 - 1 : -D.length / 2 + 1}" y="${D.width / 2 + 3.2}" text-anchor="${d0 > 0 ? "end" : "start"}" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">${d0 > 0 ? "attacking →" : "← attacking"}</text></svg>`;
       const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
       return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back line from goal</div></div></div>`; };
@@ -2149,7 +2232,7 @@ load();
   // team has at most 10 outfield players). The number of lines (3, or 4 when that is clearly better) is fixed per team
   // from the whole clip, every line has >= 2 players, and each player's line is a majority vote over +-1 s so the
   // drawing doesn't flicker when two players are level. A formation picked by the coach replaces the k-means split.
-  const WIN = 4, VOTE = 1;   // seconds
+  const WIN = 4, VOTE = 1, HOLD = 6;   // seconds (HOLD: how long a player without a box keeps their last spot)
   const cache = {};
   function series(t) {   // depth per player per sample, NaN when not tracked
     if (cache[t]) return cache[t];
@@ -2207,16 +2290,20 @@ load();
     for (const r of vidMap.boxesLerp(fa)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)); later[r[0]] = [(x0 + x1) / 2, y1]; }   // same camera frame: a pan doesn't look like running
     for (const r of vidMap.boxesLerp(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), x = (x0 + x1) / 2, y = y1;   // video px: zoom is applied when drawing
       seen[r[0]] = 1; const S = SM[r[0]], w = x1 - x0, l = later[r[0]] || [x, y];
-      const odd = r[5] || r[6] ? 1 : 0;   // estimated box (player hidden) or shirt of the other team: not trusted for lines or names
-      if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: odd, spot: S ? S.spot : 0 };
-      else { const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = odd; } }
+      const odd = r[5] ? 1 : 0, bad = r[6] ? 1 : 0, pb = [(r[1] + r[3]) / 2, r[4]];   // hidden (estimated) box: dashed ring; shirt of the other team: left out of the lines
+      if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: odd, bad, pb, last: f, spot: S ? S.spot : 0 };
+      else { S.pb = pb; S.last = f; S.bad = bad; const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = odd; } }
+    // players never vanish: one without a box this frame stays where they were last seen on the pitch (moved with the
+    // camera), drawn dashed and still joined into their line, for up to HOLD seconds
+    for (const id in SM) { const S = SM[id]; if (seen[id] || jump || teamOf(id) !== t || Math.abs(f - S.last) > HOLD * D.fps) continue;
+      const v = vidMap.toVid([S.pb[0], S.pb[1], S.pb[0], S.pb[1]], Math.round(f)); S.x = S.lx = v[0]; S.y = S.ly = v[1]; S.est = 1; seen[id] = 1; }
     const SS = {};   // screen copy of the smoothed state, so zooming moves everything at once without easing
-    for (const id in SM) { const S = SM[id], [sx, sy, k] = toScreen(S.x, S.y), [lx, ly] = toScreen(S.lx, S.ly), vis = seen[id] && sx > -30 && sx < W + 30 && sy > -30 && sy < H + 30;
+    for (const id in SM) { const S = SM[id], [sx, sy, k] = toScreen(S.x, S.y), [lx, ly] = toScreen(S.lx, S.ly), vis = seen[id];   // off-screen players stay in their line (the line runs off the edge)
       S.op += ((vis ? 1 : 0) - S.op) * ease(.12); if (!seen[id] && (S.op < .03 || teamOf(id) !== t || jump)) { delete SM[id]; continue; }
-      SS[id] = { x: sx, y: sy, w: S.w * k, lx, ly, op: S.op, est: S.est, get spot() { return S.spot; }, set spot(v) { S.spot = v; } }; }
+      SS[id] = { x: sx, y: sy, w: S.w * k, lx, ly, op: S.op, est: S.est, bad: S.bad, get spot() { return S.spot; }, set spot(v) { S.spot = v; } }; }
     const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55", live = id => SS[id] && SS[id].op > .05;
     // each line of players joined across the pitch in the order they stand now; an edge that would cross one already drawn is left out
-    const rows = G.map(ids => ids.filter(id => live(id) && !SS[id].est && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
+    const rows = G.map(ids => ids.filter(id => live(id) && !SS[id].bad && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
     const edges = [], P = id => [SS[id].x, SS[id].y], xs = (p, q, r, u) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       return d(p, q, r) * d(p, q, u) < 0 && d(r, u, p) * d(r, u, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
@@ -2236,7 +2323,7 @@ load();
           <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>`; }
       g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${COL}" fill-opacity=".14" stroke="${COL}" stroke-width="1.6" opacity="${o}" ${S.est ? 'stroke-dasharray="3 3"' : ""} filter="url(#shpSh)"/>`;
       const spots = [[x - wd / 2, y + ry + 3], [x + rx + 4, y - 8], [x - rx - 4 - wd, y - 8], [x - wd / 2, y + ry + 21], [x + rx + 4, y + 10], [x - rx - 4 - wd, y + 10]];
-      if (S.est) continue;   // a hidden or doubtful box: faint dashed ring only, no name
+      if (S.bad) continue;   // shirt doesn't match the team: faint ring only, no name
       let k = free(spots[S.spot][0], spots[S.spot][1], spots[S.spot][0] + wd, spots[S.spot][1] + 17) ? S.spot : spots.findIndex(([sx, sy]) => free(sx, sy, sx + wd, sy + 17));
       if (k < 0) continue; S.spot = k; const [sx, sy] = spots[k];
       boxes.push([sx, sy, sx + wd, sy + 17]); labels += `<g opacity="${o}"><rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${wd}" height="17" rx="8.5" fill="rgba(14,15,18,.78)" stroke="rgba(255,255,255,.14)"/><text x="${(sx + wd / 2).toFixed(1)}" y="${(sy + 12.2).toFixed(1)}" text-anchor="middle">${nm}</text></g>`; }
