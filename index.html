@@ -427,6 +427,13 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .seg.tf button { display: inline-flex; align-items: center; gap: 7px; } .seg.tf i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .seg.tf i.dots { width: auto; height: auto; display: inline-flex; } .seg.tf i.dots b { width: 8px; height: 8px; border-radius: 50%; } .seg.tf i.dots b + b { margin-left: -3px; box-shadow: 0 0 0 1.5px #1a1b1f; }
 .vhead .tools .seg button svg { display: block; }
+.vhead .tools { align-items: center; }
+.vhead .tools .tl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-left: 6px; }
+.vhead .tools .tl:first-child { margin-left: 0; }
+#clipDlg { width: min(960px, calc(100vw - 32px)); }
+#clipDlg video { display: block; width: 100%; background: #000; }
+#clipDlg .cb { display: flex; gap: 8px; align-items: center; padding: 12px 18px; }
+#clipDlg .cb span { flex: 1; color: var(--mute); font-size: 13px; }
 @media (max-width: 700px) {
   /* the team filter floats at the bottom, in thumb reach, on every page */
   .viewf { position: fixed; z-index: 30; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 5px; border-radius: 16px;
@@ -650,7 +657,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   <div class="stage" id="replay">
     <section class="panel view rise" style="--i:6">
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
-        <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Team shape"><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
+        <div class="tools"><span class="tl">Draw</span><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><span class="tl">View</span><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
       <div class="vidbox" id="vidbox"><video id="vid" src="follow_clean.mp4" muted playsinline preload="auto"></video>
         <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg></button></div></div>
     </section>
@@ -771,6 +778,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
         <div class="evbar"><div id="evInfo">Pick an event on the list or the pitch</div><button class="watch" id="evPlay" disabled>Replay</button><button class="allbtn" id="evDl" disabled>Download clip</button><button class="allbtn" id="evMap" disabled>Open with 2D map</button></div><div class="evprog" id="evProg"></div></div>
     </section></div>
   </div>
+  <dialog class="sq" id="clipDlg" aria-label="Clip"><div class="dh"><h2 id="clipT">Clip</h2><button class="close" id="clipClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><video id="clipV" src="follow_clean.mp4" muted playsinline preload="metadata"></video><div class="cb"><span id="clipInfo"></span><button class="allbtn" id="clipRe">Replay</button><button class="allbtn" id="clipOpen">Open with 2D map</button></div></dialog>
   <dialog class="sq" id="pickDlg" aria-label="Pick a player to compare"><div class="dh"><h2 id="pickT">Compare with…</h2><button class="close" id="pickClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="pickgrid" id="pickGrid"></div></dialog>
   <dialog class="sq" id="sqDlg" aria-label="Whole squad"><div class="dh"><h2>Whole squad</h2><span style="color:var(--mute);font-size:12px" id="sqN"></span><button class="close" id="sqClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="squad" id="squadAll"></div></dialog>
   <p class="foot" id="foot"></p>
@@ -1262,7 +1270,22 @@ async function downloadClips(list, p, progEl) {
   } catch (e) { prog.textContent = "Couldn't record the clip: " + e.message; }
   recBusy = false; btns.forEach(b => b.disabled = false); if (!progEl && !$("hlDlSel").textContent.includes("(")) $("hlDlSel").disabled = true;
 }
-function playClip(list, i, all) {
+let CL = null;   // clip playing in the pop-up (pages other than Overview stay where they are)
+function dlgClip(list, i) {
+  const CV = $("clipV"), m = list[i]; CL = { list, i, end: (m.b + 1.5 * D.fps) / D.fps };
+  $("clipT").textContent = list.length > 1 ? `Clip ${i + 1} of ${list.length}` : "Clip"; $("clipInfo").textContent = fmt(m.a);
+  const go = () => { CV.currentTime = Math.max(0, m.a / D.fps - 2); CV.play().catch(() => {}); };
+  if (CV.readyState >= 1) go(); else CV.addEventListener("loadedmetadata", go, { once: true });
+  if (!$("clipDlg").open) $("clipDlg").showModal();
+}
+$("clipV").addEventListener("timeupdate", () => { if (!CL || $("clipV").currentTime < CL.end) return; $("clipV").pause(); if (CL.i + 1 < CL.list.length) dlgClip(CL.list, CL.i + 1); });
+$("clipRe").onclick = () => CL && dlgClip(CL.list, CL.i);
+$("clipClose").onclick = () => $("clipDlg").close();
+$("clipDlg").addEventListener("click", e => { if (e.target === $("clipDlg")) $("clipDlg").close(); });
+$("clipDlg").addEventListener("close", () => $("clipV").pause());
+$("clipOpen").onclick = () => { if (!CL) return; const m = CL.list[CL.i]; $("clipDlg").close(); playClip([m], 0, false, true); };
+function playClip(list, i, all, here) {
+  if (!here && page !== "match") { dlgClip(list, i); return; }
   const m = list[i]; reel = { list, i, all, end: m.b + 1.5 * D.fps };   // 2 s before, 1.5 s after
   document.querySelectorAll(".clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
   const go = () => { seek(Math.max(0, m.a - 2 * D.fps)); setPlay(true); };
@@ -2072,7 +2095,7 @@ load();
   vb.insertAdjacentHTML("beforeend", `<svg class="ov" id="ov"></svg>
     <div class="mhud"><span>Marking · pause, click a player's box</span><button id="mBack" title="Back 0.1 s (,)">−0.1 s</button><button id="mFwd" title="Forward 0.1 s (.)">+0.1 s</button></div>
     <div class="mpop" id="mpop"><b id="mpopP"></b><button class="got" id="mGot">Received</button><button class="gave" id="mGave">Passed</button><button id="mNo" aria-label="Cancel">✕</button></div>`);
-  document.querySelector('[aria-label="Player boxes"]').insertAdjacentHTML("afterend", '<div class="seg" role="group" aria-label="Marking"><span class="ind" aria-hidden="true"></span><button id="markBtn" class="markbtn" aria-pressed="false">Mark</button></div>');
+  document.querySelector('[aria-label="Player boxes"]').insertAdjacentHTML("afterend", '<div class="seg" role="group" aria-label="Marking" style="display:none"><span class="ind" aria-hidden="true"></span><button id="markBtn" class="markbtn" aria-pressed="false">Mark</button></div>');
   document.querySelector(".transport").insertAdjacentHTML("afterend", `<section class="panel" id="marksSec" hidden><div class="phead"><h2>Your marks</h2><span id="mCount"></span></div>
     <div class="marks"><div class="bar2"><label class="switch"><input type="checkbox" id="mUse">Use my marks for possession, passes and stats</label>
       <span style="flex:1"></span><button id="mExport">Export</button><button id="mClear">Clear all</button></div><div class="mlist" id="mList"></div></div></section>`);
