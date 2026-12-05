@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Pitch Points</title>
+<style>
+:root{--bg:#f6f6f4;--ink:#16171a;--mute:#6b6f76;--rule:rgba(0,0,0,.1);--a:#e06d1b;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--ink:#f1f2f4;--mute:#8a9099;--rule:rgba(255,255,255,.1);--card:#151517}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--ink:#f1f2f4;--mute:#8a9099;--rule:rgba(255,255,255,.1);--card:#151517}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:300px 1fr;height:100vh}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 60vh;height:auto}}
+aside{padding:16px;overflow:auto;border-right:1px solid var(--rule)}
+h1{font-size:18px;margin:0 0 4px}p{color:var(--mute);margin:0 0 12px;font-size:13px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+li button{width:100%;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;display:flex;gap:8px;align-items:center}
+li button.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+li button i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);flex:none}
+li button.done i{background:var(--a);border-color:var(--a)}
+.bar{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.bar button{padding:7px 12px;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+#st{font-size:12.5px;color:var(--mute)}
+.view{overflow:auto;position:relative;background:#000;cursor:crosshair}
+.view img{display:block;width:calc(var(--z)*100%);max-width:none;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;background:var(--a);pointer-events:none;box-shadow:0 0 0 1px #000}
+.pin b{position:absolute;left:16px;top:-4px;font:600 11px system-ui;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap}
+</style>
+<div class="wrap"><aside><h1>Pitch points</h1><p><a href="./" style="color:inherit">Back to Hauk Vision</a></p><p>Pick a point in the list, then click exactly on it in the picture. Zoom in for precision. Skip any you can't see. Saved automatically.</p>
+<div class="bar"><button id="zi">Zoom +</button><button id="zo">Zoom −</button><button id="del">Remove selected</button></div><div class="bar"><button id="cp">Copy points</button><button id="dlp">Download</button><label style="cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid var(--rule)">Use my own video<input type="file" id="own" accept="video/*,image/*" hidden></label></div><ol id="list"></ol><p id="st" style="margin-top:12px">Connecting…</p></aside>
+<div class="view" id="view" style="--z:1"><img id="img" alt="Still frame of the pitch to tap landmarks on" src="demo-frame.jpg"><div id="pins"></div></div></div>
+<script>
+const L=[["centre_spot", "Centre spot"], ["halfway_far", "Halfway line meets far touchline"], ["halfway_near", "Any point on the halfway line, near side"], ["far_left_corner", "Far left corner"], ["far_right_corner", "Far right corner"], ["near_left_corner", "Near left corner"], ["near_right_corner", "Near right corner"], ["left_box_far_goal", "Left penalty box: far corner on the goal line"], ["left_box_far_front", "Left penalty box: far front corner"], ["left_box_near_front", "Left penalty box: near front corner"], ["left_box_near_goal", "Left penalty box: near corner on the goal line"], ["left_penalty_spot", "Left penalty spot"], ["right_box_far_goal", "Right penalty box: far corner on the goal line"], ["right_box_far_front", "Right penalty box: far front corner"], ["right_box_near_front", "Right penalty box: near front corner"], ["right_box_near_goal", "Right penalty box: near corner on the goal line"], ["right_penalty_spot", "Right penalty spot"]], FULL=[7500,2500],SRC={name:"actionstitch full-demo.mp4 at 10:05"}, $=id=>document.getElementById(id);let P={},cur=L[0][0],z=1;
+function render(){ $("list").innerHTML=""; for(const [k,t] of L){const li=document.createElement("li"),b=document.createElement("button");b.className=(k===cur?"on ":"")+(P[k]?"done":"");b.innerHTML="<i></i>";b.append(t);b.onclick=()=>{cur=k;render()};li.append(b);$("list").append(li)}
+  const im=$("img"),s=im.clientWidth/FULL[0];$("pins").innerHTML="";for(const k in P){const d=document.createElement("div");d.className="pin";d.style.left=P[k][0]*s+"px";d.style.top=P[k][1]*s+"px";const b=document.createElement("b");b.textContent=(L.find(l=>l[0]===k)||[,k])[1];d.append(b);$("pins").append(d)}
+  $("st").textContent=Object.keys(P).length+" of "+L.length+" points"+" · kept in this browser"}
+$("img").onclick=e=>{const r=$("img").getBoundingClientRect(),s=FULL[0]/r.width;P[cur]=[Math.round((e.clientX-r.left)*s),Math.round((e.clientY-r.top)*s)];
+  const i=L.findIndex(l=>l[0]===cur);for(let j=1;j<=L.length;j++){const n=L[(i+j)%L.length][0];if(!P[n]){cur=n;break}}save();render()};
+$("zi").onclick=()=>{z=Math.min(6,z*1.5);$("view").style.setProperty("--z",z);setTimeout(render)};$("zo").onclick=()=>{z=Math.max(1,z/1.5);$("view").style.setProperty("--z",z);setTimeout(render)};
+$("del").onclick=()=>{delete P[cur];save();render()};
+addEventListener("resize",render);$("img").onload=render;
+function save(){try{localStorage.setItem("hauk.pts."+SRC.name,JSON.stringify(P))}catch{}}
+const out=()=>JSON.stringify({picture:SRC.name,size:FULL,points:P});
+function load(){try{P=JSON.parse(localStorage.getItem("hauk.pts."+SRC.name)||"{}")}catch{P={}}render()}
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(out());$("st").textContent="Copied. Paste it to Claude."}catch{prompt("Copy this:",out())}};
+$("dlp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out()],{type:"application/json"}));a.download="pitch_points.json";a.click()};
+$("own").onchange=e=>{const f=e.target.files[0];if(!f)return;SRC={name:f.name};const im=$("img");
+  if(f.type.startsWith("image")){im.onload=()=>{FULL=[im.naturalWidth,im.naturalHeight];load()};im.src=URL.createObjectURL(f);return}
+  const v=document.createElement("video");v.muted=true;v.src=URL.createObjectURL(f);v.onloadedmetadata=()=>{v.currentTime=Math.min(5,v.duration/2)};
+  v.onseeked=()=>{const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);FULL=[c.width,c.height];im.onload=load;im.src=c.toDataURL("image/jpeg",.9)}};
+load();
+</script></body></html>
