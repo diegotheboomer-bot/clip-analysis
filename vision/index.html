@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hauk Vision</title>
+<style>
+:root { color-scheme: dark; --bg: #050506; --s1: rgba(255,255,255,.045); --ink: #f1f2f4; --ink2: #b3b8c0; --mute: #767c86;
+  --rule: rgba(255,255,255,.08); --rule2: rgba(255,255,255,.14); --a: #e06d1b; --a2: #f39a55;
+  --font: "Geist", "Inter", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+main { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; }
+a { color: var(--ink2); }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; } h1 span { color: var(--a2); }
+.sub { color: var(--mute); margin: 0 0 22px; max-width: 760px; }
+.panel { background: var(--s1); border: 1px solid var(--rule); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.drop { border: 1.5px dashed var(--rule2); border-radius: 14px; padding: 28px; text-align: center; color: var(--ink2); cursor: pointer; }
+.drop.over { border-color: var(--a2); background: rgba(224,109,27,.08); }
+button, select { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule2); background: rgba(255,255,255,.06); color: var(--ink); font: 600 13px var(--font); cursor: pointer; }
+button.go { background: linear-gradient(180deg, #ef8a3e, #e06d1b 55%, #c95d12); border-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+label { color: var(--ink2); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+.stage video { display: block; width: 100%; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; flex: 1; min-width: 160px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--a2); transition: width .2s; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.stat { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; }
+.stat small { color: var(--mute); display: block; font-size: 12px; } .stat b { font-size: 18px; }
+.note { color: var(--mute); font-size: 12.5px; }
+#msg { color: var(--ink2); font-family: var(--mono); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hauk Vision <span>F2</span></h1>
+  <p class="sub">Upload a football clip and our player model (F2-P) finds every player, right here in your browser. The video never leaves your computer. Step 1 of 3: player boxes. Pitch map, tracking, ball and stats come next. <a href="../">Back to the match dashboard</a></p>
+
+  <section class="panel">
+    <div class="drop" id="drop">Drop a video here or <u>choose a file</u> (MP4 / MOV / WebM)<input type="file" id="file" accept="video/*" hidden></div>
+    <div class="row" style="margin-top:14px">
+      <label>Detail <select id="size"><option value="1920">Fast (1920 px)</option><option value="3584" selected>Standard (3584 px)</option><option value="5024">High (5024 px, slow)</option></select></label>
+      <label>Every <select id="step"><option value="0.2">0.2 s</option><option value="0.5" selected>0.5 s</option><option value="1">1 s</option></select></label>
+      <label>From <input id="t0" type="number" value="0" min="0" step="1" style="width:70px;height:36px;border-radius:10px;border:1px solid var(--rule2);background:transparent;color:var(--ink);padding:0 8px"> s, for <select id="len"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="120">2 min</option><option value="0">whole clip</option></select></label>
+      <button class="go" id="run" disabled>Find players</button><button id="stop" disabled>Stop</button>
+    </div>
+    <div class="row" style="margin-top:12px"><div class="bar"><i id="prog"></i></div><span id="msg">Loading the model…</span></div>
+  </section>
+
+  <section class="panel" id="out" hidden>
+    <div class="stage"><video id="v" controls muted playsinline></video><canvas id="ov"></canvas></div>
+    <div class="stats">
+      <div class="stat"><small>Frames checked</small><b id="sN">0</b></div>
+      <div class="stat"><small>Players per frame (median)</small><b id="sP">–</b></div>
+      <div class="stat"><small>Time per frame</small><b id="sT">–</b></div>
+      <div class="stat"><small>Runs on</small><b id="sE">–</b></div>
+    </div>
+    <p class="note">Boxes show the nearest checked frame while the video plays. The model was trained to skip referees. Nothing here is checked against an answer key yet, so treat it as a preview.</p>
+    <div class="row"><button id="dl" disabled>Download boxes (JSON)</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = "hauk-vision-f2-p.onnx", CONF = 0.25, NMS = 0.5;
+let sess = null, ep = "", busy = false, stopReq = false, RES = { frames: [] }, fileName = "";
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+
+(async () => {   // WebGPU when the browser has it (much faster), otherwise WebAssembly on the CPU
+  for (const p of ["webgpu", "wasm"]) {
+    try { if (p === "webgpu" && !navigator.gpu) continue;
+      sess = await ort.InferenceSession.create(MODEL, { executionProviders: [p] }); ep = p === "webgpu" ? "Graphics card (WebGPU)" : "Processor (WebAssembly)"; break; }
+    catch (e) { console.warn(p, e); }
+  }
+  $("msg").textContent = sess ? "Model ready. Choose a clip." : "Couldn't load the model in this browser.";
+  $("run").disabled = !sess || !$("v").src;
+})();
+
+const V = $("v");
+function pick(f) { if (!f) return; fileName = f.name; V.src = URL.createObjectURL(f); $("out").hidden = false; RES = { frames: [] }; draw();
+  V.onloadedmetadata = () => { $("msg").textContent = `${f.name}: ${V.videoWidth}×${V.videoHeight}, ${Math.round(V.duration)} s`; $("run").disabled = !sess; }; }
+$("drop").onclick = () => $("file").click(); $("file").onchange = e => pick(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); }; $("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); pick(e.dataTransfer.files[0]); };
+
+const seekTo = t => new Promise(r => { V.addEventListener("seeked", r, { once: true }); V.currentTime = t; });
+async function detect(W) {   // one frame -> boxes in video pixels. Resize so the width is W (a multiple of 32), pad the height.
+  const k = W / V.videoWidth, h = Math.round(V.videoHeight * k), H = Math.ceil(h / 32) * 32;
+  const c = detect.c || (detect.c = document.createElement("canvas")); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.fillStyle = "rgb(114,114,114)"; g.fillRect(0, 0, W, H); g.drawImage(V, 0, 0, W, h);
+  const px = g.getImageData(0, 0, W, H).data, n = W * H, x = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) { x[i] = px[4 * i] / 255; x[n + i] = px[4 * i + 1] / 255; x[2 * n + i] = px[4 * i + 2] / 255; }
+  const out = (await sess.run({ images: new ort.Tensor("float32", x, [1, 3, H, W]) })).output0, d = out.data, A = out.dims[2], cand = [];
+  for (let i = 0; i < A; i++) { const s = d[4 * A + i]; if (s < CONF) continue; const cx = d[i], cy = d[A + i], w = d[2 * A + i], hh = d[3 * A + i];
+    cand.push([(cx - w / 2) / k, (cy - hh / 2) / k, (cx + w / 2) / k, (cy + hh / 2) / k, s]); }
+  cand.sort((a, b) => b[4] - a[4]); const keep = [];
+  for (const b of cand) if (keep.every(q => iou(b, q) < NMS)) keep.push(b);
+  return keep.map(b => b.map((v, j) => j < 4 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000));
+}
+function iou(a, b) { const iw = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), ih = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), i = iw * ih;
+  return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i + 1e-9); }
+
+$("run").onclick = async () => {
+  if (busy) return; busy = true; stopReq = false; $("run").disabled = true; $("stop").disabled = false; $("dl").disabled = true; V.pause();
+  const W = +$("size").value, step = +$("step").value, t0 = Math.min(+$("t0").value || 0, V.duration), len = +$("len").value, t1 = len ? Math.min(V.duration, t0 + len) : V.duration;
+  RES = { video: fileName, width: V.videoWidth, height: V.videoHeight, model: "Hauk Vision F2-P", detail: W, frames: [] }; const times = [];
+  for (let t = t0; t < t1 && !stopReq; t += step) {
+    await seekTo(t); const a = performance.now(), boxes = await detect(W); times.push(performance.now() - a);
+    RES.frames.push({ t: Math.round(t * 1000) / 1000, boxes }); draw(); stats(times);
+    $("prog").style.width = `${100 * (t - t0 + step) / (t1 - t0)}%`; $("msg").textContent = `${fmt(t)} · ${boxes.length} players`;
+  }
+  $("msg").textContent = stopReq ? "Stopped." : `Done: ${RES.frames.length} frames.`; busy = false; $("run").disabled = false; $("stop").disabled = true; $("dl").disabled = !RES.frames.length;
+  await seekTo(t0); V.play().catch(() => {});
+};
+$("stop").onclick = () => stopReq = true;
+function stats(times) { const ns = RES.frames.map(f => f.boxes.length).sort((a, b) => a - b), ts = [...times].sort((a, b) => a - b);
+  $("sN").textContent = RES.frames.length; $("sP").textContent = ns[ns.length >> 1]; $("sT").textContent = (ts[ts.length >> 1] / 1000).toFixed(2) + " s"; $("sE").textContent = ep; }
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+
+function draw() {   // boxes of the checked frame nearest to what is on screen
+  const c = $("ov"), r = V.getBoundingClientRect(), dpr = devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); if (!RES.frames.length || !V.videoWidth) return;
+  const k = Math.min(c.width / V.videoWidth, c.height / V.videoHeight), ox = (c.width - V.videoWidth * k) / 2, oy = (c.height - V.videoHeight * k) / 2;
+  const now = V.paused ? V.currentTime : shownT; let best = RES.frames[0]; for (const f of RES.frames) if (Math.abs(f.t - now) < Math.abs(best.t - now)) best = f;
+  if (Math.abs(best.t - now) > 1) return;
+  g.lineWidth = 1.5 * dpr;
+  for (const b of best.boxes) { const x = ox + b[0] * k, y = oy + b[1] * k, w = (b[2] - b[0]) * k, h = (b[3] - b[1]) * k;
+    g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 3 * dpr; g.strokeRect(x, y, w, h); g.strokeStyle = "#f39a55"; g.lineWidth = 1.4 * dpr; g.strokeRect(x, y, w, h); }
+}
+let shownT = 0;   // time of the frame actually on screen (falls back to currentTime)
+if (V.requestVideoFrameCallback) { const cb = (_, m) => { shownT = m.mediaTime; V.requestVideoFrameCallback(cb); }; V.requestVideoFrameCallback(cb); }
+V.addEventListener("seeked", () => shownT = V.currentTime);
+(function loop() { draw(); requestAnimationFrame(loop); })();
+
+$("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(RES)], { type: "application/json" }));
+  a.download = (fileName.replace(/\.[^.]+$/, "") || "clip") + ".hauk-vision.json"; a.click(); };
+</script>
+</body>
+</html>
