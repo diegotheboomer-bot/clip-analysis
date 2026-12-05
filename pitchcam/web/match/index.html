@@ -442,7 +442,13 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .mtile .k { color: var(--ink2); font-size: 12px; } .mtile b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .mtile small { color: var(--mute); font-size: 11.5px; }
 @media (max-width: 760px) { .mtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mtile:nth-child(4n) { border-right: 1px solid var(--rule); } .mtile:nth-child(2n) { border-right: 0; } .mtile:nth-last-child(-n+4) { border-bottom: 1px solid var(--rule); } .mtile:nth-last-child(-n+2) { border-bottom: 0; } .mtile { padding: 14px 16px; } .mrow, .mhead { padding-inline: 16px; } }
-#intSec > .chart { margin-top: 0; }
+#intSec > .chart, #passSec > .pgrid { margin-top: 0; } #intSec, #passSec { justify-content: flex-start; }
+.shp2grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 10px 20px 0; }
+@media (max-width: 760px) { .shp2grid { grid-template-columns: minmax(0, 1fr); } }
+.shp2 { border: 1px solid var(--rule); border-radius: 14px; background: rgba(0,0,0,.2); padding: 12px 14px 14px; display: grid; gap: 10px; }
+.shp2 h4 { margin: 0; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; } .shp2 h4 span { color: var(--mute); font-weight: 400; font-size: 12px; }
+.shp2 svg { display: block; width: 100%; height: auto; } .shp2 .nodata { display: grid; place-items: center; aspect-ratio: 107 / 67; color: var(--mute); font-size: 12.5px; text-align: center; padding: 0 20px; border-radius: 10px; background: #0c0c0e; }
+.shp2 .nums3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .shp2 .nums3 div { font-size: 11.5px; color: var(--mute); } .shp2 .nums3 b { display: block; color: var(--ink); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cnote { margin: 10px 20px 0; color: var(--mute); font-size: 11.5px; line-height: 1.45; }
 /* intensity, shape, passing */
 .tops { display: grid; gap: 2px; padding: 10px 20px 0; }
@@ -505,7 +511,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <section class="panel view rise" style="--i:7">
       <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
         <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
-        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div></div></div>
+        <div class="seg" role="group" aria-label="Map layers"><button id="lyPasses" aria-pressed="false">Passes</button><button id="lyTrail" aria-pressed="true">Trail</button></div><div class="seg" role="group" aria-label="Team lines"><button id="lyLines" aria-pressed="false" title="Join each team's lines (back, middle, front)">Lines</button></div><div class="seg" role="group" aria-label="Teams on the map" id="mapTeam"><button data-mt="all" aria-pressed="true">All</button><button data-mt="A" aria-pressed="false" data-tn="A">A</button><button data-mt="B" aria-pressed="false" data-tn="B">B</button></div></div></div>
       <div class="mapbox">
       <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
         <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
@@ -538,11 +544,11 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
       <section class="panel lift rise pair" style="--i:12" id="intSec"><div class="chd"><div><h3>Intensity</h3><p>Distance each team covered at each speed. Speed is measured over 1-second windows of the tracking.</p></div></div>
         <div class="legend" id="lgInt"></div><div class="chart" id="cInt"></div><div class="tops" id="intTop"></div>
         <p class="cnote">Zones: walk &lt; 7.2, jog 7.2–14.4, run 14.4–19.8, high speed 19.8–25.2, sprint &gt; 25.2 km/h. These are common professional-football zones; studies don't agree on one set, and amateur players may need lower ones. Jumps above 36 km/h are treated as tracking errors.</p></section>
-      <section class="panel lift rise pair" style="--i:13" id="shapeSec"><div class="chd"><div><h3>Team shape</h3><p>How spread out the outfield players were, with and without the ball. Box = average area they covered, dots = average positions. Attacking left to right.</p></div><div class="seg" role="group" aria-label="Team"><button data-s="A" aria-pressed="true" data-tn="A">Team A</button><button data-s="B" aria-pressed="false" data-tn="B">Team B</button></div></div>
-        <div class="legend" id="lgShape"></div><div class="chart" id="cShape"></div><table class="stbl" id="shapeNums"></table>
-        <p class="cnote">Width = widest gap across the pitch between two outfield players, length = deepest to most advanced, defensive line = deepest outfield player's distance from their own goal line.</p></section>
-      <section class="panel lift rise wide" style="--i:14" id="passSec"><div class="chd"><div><h3>Passing</h3><p>Completed passes by direction, measured against the way the team attacks: forward = within 45° of straight at goal, back = within 45° of straight back, the rest sideways.</p></div></div>
+      <section class="panel lift rise pair" style="--i:13" id="passSec"><div class="chd"><div><h3>Passing</h3><p>Completed passes by direction, measured against the way the team attacks: forward = within 45° of straight at goal, back = within 45° of straight back, the rest sideways.</p></div></div>
         <div class="pgrid" id="passNums"></div><p class="cnote" id="passNote"></p></section>
+      <section class="panel lift rise wide" style="--i:14" id="shapeSec"><div class="chd"><div><h3>Team shape</h3><p id="shapeDesc">Where the outfield players stood on average when their team had the ball and when it didn't, joined into lines (back, middle, front). Attacking left to right.</p></div><div class="seg" role="group" aria-label="Team"><button data-s="A" aria-pressed="true" data-tn="A">Team A</button><button data-s="B" aria-pressed="false" data-tn="B">Team B</button></div></div>
+        <div class="shp2grid" id="shapeNums"></div>
+        <p class="cnote">Width = widest gap across the pitch between two outfield players. Length = deepest to most advanced. Back line = how far the deepest outfield player was from their own goal line. Averages over every moment in that phase.</p></section>
     </div>
   </div>
 
@@ -606,7 +612,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const V = $("vid");
-let D, frames = [], fNow = 0, showPasses = false, showTrail = true, selected = null, speed = 1;
+let D, frames = [], fNow = 0, showPasses = false, showTrail = true, showLines = false, mapTeam = "all", selected = null, speed = 1;
 // Demo names: the clip has no real team names, so the dashboard shows made-up ones (ids stay A / B).
 const TN = { A: "Northvale", B: "Brookfield" }, TF = { A: "Northvale FC", B: "Brookfield Athletic" };
 const KINDNAME = { shielding: "Shielding", tackle: "Tackle", loose: "Loose ball" };
@@ -719,6 +725,7 @@ const inView = t => VIEW === "both" || t === VIEW;
 function setView(v) {
   VIEW = v; try { localStorage.setItem("hauk.view", v); } catch {}
   document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  if (typeof setMapTeam === "function") setMapTeam(v === "both" ? "all" : v);
   if (D) { kpis(); events(); squad(); }
 }
 document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -1132,6 +1139,7 @@ function draw() {
     if (!e.from_xy) continue;
     const live = f >= e.frame && f <= e.arrive + 24;
     if (!(showPasses || live || (selected && (e.from_player === selected || e.to_player === selected)))) continue;
+    if (mapTeam !== "all" && teamOf(e.from_player) !== mapTeam && teamOf(e.to_player) !== mapTeam) continue;
     const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--a") : css("--b")) : css("--hot");
     arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z);
   }
@@ -1142,10 +1150,19 @@ function draw() {
   }
   // players, blended between samples
   const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
+  if (showLines && window.teamLines) for (const t of ["A", "B"]) {   // each line of players joined across the pitch, under the players
+    if (mapTeam !== "all" && t !== mapTeam) continue;
+    const at = id => { const a = A[id], b = B[id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
+    g.strokeStyle = (KIT[t] || KIT.A).fill; g.globalAlpha = .75; g.lineWidth = 3.5 / z; g.lineJoin = "round"; g.lineCap = "round";
+    for (const ids of teamLines(t, f)) { const pts = ids.map(at).filter(Boolean).sort((p, q) => p[1] - q[1]); if (pts.length < 2) continue;
+      g.beginPath(); pts.forEach((p, n) => n ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
+    g.globalAlpha = 1;
+  }
   g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   const hid = holderAt(f); let hxy = null;
   for (const id of Object.keys(A).sort((p, q) => (p === hid) - (q === hid))) {   // holder drawn last, on top
     if (teamOf(id) === "R") continue;   // referee is not shown on the map
+    if (mapTeam !== "all" && teamOf(id) !== mapTeam) continue;
     const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
     g.globalAlpha = a[3] ? .45 : 1;
     if (id === hid) { hxy = [x, y, r]; g.beginPath(); g.arc(X(x), Y(y), r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
@@ -1216,6 +1233,9 @@ $("play").onclick = () => { reel = null; setPlay(V.paused); };
 $("t").oninput = e => seek(+e.target.value);
 $("lyPasses").onclick = e => { showPasses = !showPasses; e.currentTarget.setAttribute("aria-pressed", showPasses); draw(); };
 $("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribute("aria-pressed", showTrail); draw(); };
+$("lyLines").onclick = e => { showLines = !showLines; e.currentTarget.setAttribute("aria-pressed", showLines); draw(); };
+function setMapTeam(v) { mapTeam = v; document.querySelectorAll("#mapTeam button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mt === v)); if (D) draw(); }
+document.querySelectorAll("#mapTeam button").forEach(b => b.onclick = () => setMapTeam(b.dataset.mt));
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { speed = +b.dataset.s; V.playbackRate = speed; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 let camFollow = true, boxes = true;
 $("boxBtn").onclick = () => { boxes = !boxes; $("boxBtn").setAttribute("aria-pressed", boxes); setCam(camFollow); };
@@ -1645,7 +1665,7 @@ load();
   function intensity() {
     const teams = shownTeams(), tot = {}; teams.forEach(t => tot[t] = [0, 0, 0, 0, 0]);
     for (const [id, s] of Object.entries(D.stats)) { const t = teamOf(id); if (tot[t] && s.bands) s.bands.forEach((m, k) => tot[t][k] += m); }
-    const shade = k => `rgba(242,140,40,${[.22, .4, .6, .8, 1][k]})`;
+    const shade = k => ["#34373d", "#5b606a", "#9298a2", "#f39a55", "#e06d1b"][k];   // easy running in greys, hard running in orange
     const W = cw("cInt", 520), L = 92, R = 58, rh = 34, H = teams.length * rh + 4, mx = Math.max(1, ...teams.map(t => tot[t].reduce((a, b) => a + b, 0)));
     let g = svg(W, H);
     teams.forEach((t, r) => { const y = 4 + r * rh, sum = tot[t].reduce((a, b) => a + b, 0); let x = L;
@@ -1665,32 +1685,31 @@ load();
     watch(el);
   }
 
-  // ── 6. team shape: width, length and line height, with and without the ball ──
+  // ── 6. team shape: average positions with and without the ball, joined into lines ──
   function shape(team = "A") {
-    const Lh = D.length / 2, Wh = D.width / 2, opp = team === "A" ? "B" : "A";
-    const acc = { w: { n: 0, wd: 0, ln: 0, dl: 0, x0: 0, x1: 0, y0: 0, y1: 0 }, o: { n: 0, wd: 0, ln: 0, dl: 0, x0: 0, x1: 0, y0: 0, y1: 0 } }, avg = {};
-    frames.forEach((f, i) => { const dir = attackDir(team, f), P = [];
-      for (const id in D.pos[i]) if (teamOf(id) === team && !id.startsWith("GK")) { const r = D.pos[i][id], x = r[1] * dir, y = -r[2] * dir; P.push([x, y]);
-        const a = avg[id] = avg[id] || [0, 0, 0]; a[0] += x; a[1] += y; a[2]++; }
-      if (P.length < 5) return;
-      const st = D.possession[D.pk[lerpIdx(D.pk, f)[0]]], k = st === team ? "w" : st === opp ? "o" : null; if (!k) return;
-      const xs = P.map(p => p[0]), ys = P.map(p => p[1]), A = acc[k], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      A.n++; A.wd += y1 - y0; A.ln += x1 - x0; A.dl += x0 + Lh; A.x0 += x0; A.x1 += x1; A.y0 += y0; A.y1 += y1; });
-    const M = k => { const A = acc[k]; return A.n ? { n: A.n, wd: A.wd / A.n, ln: A.ln / A.n, dl: A.dl / A.n, x0: A.x0 / A.n, x1: A.x1 / A.n, y0: A.y0 / A.n, y1: A.y1 / A.n } : null; };
-    const w = M("w"), o = M("o"), col = tcol(team), P = pitchSvg();
-    let g = `<svg viewBox="${P.vb}" role="img" aria-label="Average shape of ${TN[team]}">${P.turf}${P.lines}`;
-    if (o) g += `<rect class="fade" x="${o.x0}" y="${o.y0}" width="${o.x1 - o.x0}" height="${o.y1 - o.y0}" rx="1.5" fill="none" stroke="#9aa0a8" stroke-width=".45" stroke-dasharray="1.6 1.2"/>`;
-    if (w) g += `<rect class="fade" x="${w.x0}" y="${w.y0}" width="${w.x1 - w.x0}" height="${w.y1 - w.y0}" rx="1.5" fill="${col}" fill-opacity=".07" stroke="${col}" stroke-width=".5"/>`;
-    for (const id in avg) { const [x, y, n] = avg[id]; if (n < frames.length / 4) continue;
-      g += `<circle class="pop" cx="${x / n}" cy="${y / n}" r="1.5" fill="${col}" stroke="#0c0c0e" stroke-width=".35"><title>${shown(id)}</title></circle>`; }
-    g += `<text x="${Lh - 1}" y="${Wh + 3.2}" text-anchor="end" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">attacking →</text></svg>`;
-    const el = $("cShape"); el.innerHTML = g;
-    legend("lgShape", [[col, "With the ball"], ["#9aa0a8", "Without (dashed)"]]);
-    const sec = A => A ? `${(A.n * D.step / D.fps).toFixed(0)} s of data` : "no data", c = (A, key) => A ? `<b>${A[key].toFixed(0)}</b> m` : "–";
-    $("shapeNums").innerHTML = `<tr><th></th><th>With the ball</th><th>Without</th></tr>` +
-      [["Width", "wd"], ["Length", "ln"], ["Defensive line", "dl"]].map(([k, key]) => `<tr><td>${k}</td><td>${c(w, key)}</td><td>${c(o, key)}</td></tr>`).join("") +
-      `<tr><td style="color:var(--mute)">Based on</td><td style="color:var(--mute)">${sec(w)}</td><td style="color:var(--mute)">${sec(o)}</td></tr>`;
-    watch(el);
+    const opp = team === "A" ? "B" : "A", col = tcol(team), LC = "#f39a55";
+    const ph = { w: {}, o: {} }, n = { w: 0, o: 0 }, acc = { w: [0, 0, 0], o: [0, 0, 0] };
+    frames.forEach((f, i) => { const st = D.possession[D.pk[lerpIdx(D.pk, f)[0]]], k = st === team ? "w" : st === opp ? "o" : null; if (!k) return;
+      const dir = attackDir(team, f), xs = [], ys = [];
+      for (const id in D.pos[i]) if (teamOf(id) === team && !id.startsWith("GK")) { const r = D.pos[i][id], x = r[1] * dir, y = -r[2] * dir, a = ph[k][id] = ph[k][id] || [0, 0, 0]; a[0] += x; a[1] += y; a[2]++; xs.push(x); ys.push(y); }
+      if (xs.length < 5) return; n[k]++; acc[k][0] += Math.max(...ys) - Math.min(...ys); acc[k][1] += Math.max(...xs) - Math.min(...xs); acc[k][2] += Math.min(...xs) + D.length / 2; });
+    $("shapeDesc").textContent = `Where ${TN[team]}'s outfield players stood on average when they had the ball and when they didn't, joined into lines (back, middle, front). Attacking left to right.`;
+    const card = (k, title) => { const secs = n[k] * D.step / D.fps, head = `<h4>${title}<span>${secs.toFixed(0)} s of play</span></h4>`;
+      const ids = Object.keys(ph[k]).filter(id => ph[k][id][2] >= n[k] * .3);
+      if (secs < 2 || ids.length < 4) return `<div class="shp2">${head}<div class="nodata">Not enough time ${k === "w" ? "with" : "without"} the ball in this clip to show a shape.</div></div>`;
+      const P = {}; ids.forEach(id => P[id] = [ph[k][id][0] / ph[k][id][2], ph[k][id][1] / ph[k][id][2]]); ids.sort((a, b) => P[a][0] - P[b][0]);
+      const kk = ids.length >= 6 ? 3 : 2, cuts = window.splitDepth ? (splitDepth(ids.map(id => P[id][0]), kk)[1] || []) : [], rows = [];
+      let c = 0; ids.forEach((id, m) => { while (c < cuts.length && m >= cuts[c]) c++; (rows[c] = rows[c] || []).push(id); });
+      const S = pitchSvg(); let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[team]} average shape, ${title.toLowerCase()}">${S.turf}${S.lines}`;
+      rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => P[id].map(v => v.toFixed(2)).join(","));
+        if (pts.length > 1) g += `<polyline class="fade" points="${pts.join(" ")}" fill="none" stroke="${LC}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
+      ids.forEach(id => { const [x, y] = P[id], lab = nameOf(id) ? nameOf(id).slice(0, 3) : id.replace(/\D/g, "");
+        g += `<g class="pop"><circle cx="${x}" cy="${y}" r="2.1" fill="${col}" stroke="#0c0c0e" stroke-width=".4"/><text x="${x}" y="${y + .75}" text-anchor="middle" font-size="2" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
+      g += `<text x="${D.length / 2 - 1}" y="${D.width / 2 + 3.2}" text-anchor="end" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">attacking →</text></svg>`;
+      const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
+      return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div><div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back line from goal</div></div></div>`; };
+    const el = $("shapeNums"); el.innerHTML = card("w", "With the ball") + card("o", "Without the ball");
+    el.querySelectorAll(".chart").forEach(watch);
   }
 
   // ── 7. passing: direction against the attack, length, final third ──
@@ -1775,7 +1794,10 @@ load();
       return `<g><rect class="bx ${r[5] ? "est" : ""} ${pick === r[0] ? "on" : ""}" data-p="${r[0]}" x="${x0 - pad}" y="${y0 - pad}" width="${x1 - x0 + 2 * pad}" height="${y1 - y0 + 2 * pad}" rx="4"/>
         <text x="${(x0 + x1) / 2}" y="${y0 - 8}" text-anchor="middle">${shown(r[0])}</text></g>`; }).join("");
   }
-  window.vidMap = { boxesAt, toVid, ready: () => !!BX };
+  function boxesLerp(f) {   // boxes are stored every 2nd frame: blend between the two around f so drawings glide instead of stepping
+    if (!BX || !BK.length) return []; const [i, j, u] = lerpIdx(BK, f), A = BX.frames[BK[i]] || [], B = Object.fromEntries((BX.frames[BK[j]] || []).map(r => [r[0], r]));
+    return A.map(r => { const q = B[r[0]]; return q && u ? [r[0], r[1] + (q[1] - r[1]) * u, r[2] + (q[2] - r[2]) * u, r[3] + (q[3] - r[3]) * u, r[4] + (q[4] - r[4]) * u, r[5]] : r; }); }
+  window.vidMap = { boxesAt, boxesLerp, toVid, ready: () => !!BX };
   [ov, pop, document.querySelector(".mhud")].forEach(el => el.addEventListener("pointerdown", e => e.stopPropagation()));   // keep the video's drag/zoom handlers from capturing these clicks
   ov.addEventListener("click", e => { const r = e.target.closest(".bx"); if (!r) return; e.stopPropagation(); setPlay(false);
     const vr = vb.getBoundingClientRect(), br = r.getBoundingClientRect(); pick = r.dataset.p; render();   // measure before render() replaces the box
@@ -1926,37 +1948,55 @@ load();
   }
   const posAt = (id, f) => { const [i, j, u] = lerpIdx(frames, f), a = D.pos[i][id], b = D.pos[j][id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
 
+  // Drawn in screen pixels (not scaled with the video), so lines and names keep their size when you zoom in.
+  // Positions glide: boxes are blended between stored frames, then eased a little on screen; players fade in and out.
+  const SM = {}; let lastT = 0, lastF = -1, fade = 0;
+  function toScreen(x, y) {   // video px -> px inside the video box, after object-fit and the user's zoom
+    const vw = V.videoWidth || 1280, vh = V.videoHeight || 720, cw = V.clientWidth, ch = V.clientHeight, k = Math.min(cw / vw, ch / vh);
+    return [vz.x + vz.z * ((cw - vw * k) / 2 + k * x), vz.y + vz.z * ((ch - vh * k) / 2 + k * y), vz.z * k]; }
   function render() {
     if (!on || !D || !window.vidMap || !vidMap.ready()) { svgEl.innerHTML = ""; return; }
-    const t = curTeam(), f = Math.round(fNow), vw = V.videoWidth || 1280, vh = V.videoHeight || 720;
-    svgEl.setAttribute("viewBox", `0 0 ${vw} ${vh}`); svgEl.setAttribute("width", V.clientWidth); svgEl.setAttribute("height", V.clientHeight);
-    svgEl.style.transform = V.style.transform || "";
-    const feet = {}, later = {};
-    for (const r of vidMap.boxesAt(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); const fx = (x0 + x1) / 2; if (fx > -4 && fx < vw + 4 && y1 > 0 && y1 < vh + 4) feet[r[0]] = [fx, y1, x1 - x0, r[5]]; }   // on screen only: lines to players out of view would cut across the picture
-    for (const r of vidMap.boxesAt(Math.min(D.frames - 1, f + AHEAD))) if (feet[r[0]]) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), f); later[r[0]] = [(x0 + x1) / 2, y1]; }   // same camera frame, so a pan doesn't look like running
-    const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55";
-    // One colour; each line of players joined across the pitch in the order they stand now (goalkeeper: ring only).
-    // An edge that would cross one already drawn is left out.
-    const rows = G.map(ids => ids.filter(id => feet[id] && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
-    const edges = [], P = id => feet[id], xs = (p, q, r, s) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-      return d(p, q, r) * d(p, q, s) < 0 && d(r, s, p) * d(r, s, q) < 0; };
+    const t = curTeam(), f = fNow, W = vb.clientWidth, H = vb.clientHeight, now = performance.now();
+    svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`); svgEl.setAttribute("width", W); svgEl.setAttribute("height", H); svgEl.style.transform = "";
+    const dt = Math.min(.2, (now - lastT) / 1000), jump = Math.abs(f - lastF) > 8 || dt > .15; lastT = now; lastF = f;
+    const ease = tau => jump ? 1 : 1 - Math.exp(-dt / tau);
+    fade += (1 - fade) * ease(.25);
+    const seen = {}, fa = Math.min(D.frames - 1, f + AHEAD), later = {};
+    for (const r of vidMap.boxesLerp(fa)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)); later[r[0]] = toScreen((x0 + x1) / 2, y1); }   // same camera frame: a pan doesn't look like running
+    for (const r of vidMap.boxesLerp(f)) if (teamOf(r[0]) === t) { const [x0, , x1, y1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x, y, k] = toScreen((x0 + x1) / 2, y1);
+      seen[r[0]] = 1; const S = SM[r[0]], w = (x1 - x0) * k, l = later[r[0]] || [x, y];
+      if (!S || jump) SM[r[0]] = { x, y, w, lx: l[0], ly: l[1], op: S && !jump ? S.op : jump ? 1 : 0, est: r[5], spot: S ? S.spot : 0 };
+      else { const e = ease(.06), e2 = ease(.18); S.x += (x - S.x) * e; S.y += (y - S.y) * e; S.w += (w - S.w) * e; S.lx += (l[0] - S.lx) * e2; S.ly += (l[1] - S.ly) * e2; S.est = r[5]; } }
+    for (const id in SM) { const S = SM[id], vis = seen[id] && S.x > -30 && S.x < W + 30 && S.y > -30 && S.y < H + 30;
+      S.op += ((vis ? 1 : 0) - S.op) * ease(.12); if (!seen[id] && (S.op < .03 || teamOf(id) !== t || jump)) delete SM[id]; }
+    const G = lines(t, f), dir = attackDir(t, f), COL = css("--a2") || "#f39a55", live = id => SM[id] && SM[id].op > .05;
+    // each line of players joined across the pitch in the order they stand now; an edge that would cross one already drawn is left out
+    const rows = G.map(ids => ids.filter(id => live(id) && posAt(id, f)).sort((a, b) => posAt(a, f)[1] * dir - posAt(b, f)[1] * dir));
+    const edges = [], P = id => [SM[id].x, SM[id].y], xs = (p, q, r, u) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      return d(p, q, r) * d(p, q, u) < 0 && d(r, u, p) * d(r, u, q) < 0; };
     const add = (a, b) => { if (edges.some(([c, d]) => c !== a && c !== b && d !== a && d !== b && xs(P(a), P(b), P(c), P(d)))) return; edges.push([a, b]); };
     rows.forEach(r => { for (let i = 1; i < r.length; i++) add(r[i - 1], r[i]); });
-    let g = edges.map(([a, b]) => `<line x1="${P(a)[0].toFixed(1)}" y1="${P(a)[1].toFixed(1)}" x2="${P(b)[0].toFixed(1)}" y2="${P(b)[1].toFixed(1)}" stroke="${COL}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`).join("");
-    // rings and arrows; names placed where they cover no ring and no other name
-    const boxes = [], tw = s => 7.2 * s.length + 6;
-    const free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
-    for (const id in feet) { const [x, y, w] = feet[id], rx = Math.max(10, w * .9); boxes.push([x - rx, y - rx * .35, x + rx, y + rx * .35]); }
+    const pulse = (now / 22) % 100;   // a soft light travelling along each line
+    let g = `<defs><filter id="shpGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="3"/></filter>
+      <radialGradient id="shpRing"><stop offset="0" stop-color="${COL}" stop-opacity=".05"/><stop offset=".75" stop-color="${COL}" stop-opacity=".22"/><stop offset="1" stop-color="${COL}" stop-opacity=".45"/></radialGradient></defs><g opacity="${fade.toFixed(3)}">`;
+    for (const [a, b] of edges) { const [x0, y0] = P(a), [x1, y1] = P(b), o = Math.min(SM[a].op, SM[b].op).toFixed(3), c = `x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"`;
+      g += `<g opacity="${o}"><line ${c} stroke="rgba(0,0,0,.45)" stroke-width="6" stroke-linecap="round"/><line ${c} stroke="${COL}" stroke-width="5" stroke-linecap="round" opacity=".55" filter="url(#shpGlow)"/>
+        <line ${c} stroke="${COL}" stroke-width="2.6" stroke-linecap="round"/><line ${c} pathLength="100" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="9 91" stroke-dashoffset="${(-pulse).toFixed(1)}" opacity=".75"/></g>`; }
+    // rings, run arrows, names (each name keeps its spot while that spot stays free, so names don't hop around)
+    const boxes = [], tw = n => 7 * n.length + 8, free = (x0, y0, x1, y1) => !boxes.some(b => x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]);
+    const ring = id => { const S = SM[id], rx = Math.max(10, Math.min(70, S.w * .9)); return [rx, rx * .34]; };
+    for (const id in SM) if (live(id)) { const [rx, ry] = ring(id); boxes.push([SM[id].x - rx, SM[id].y - ry, SM[id].x + rx, SM[id].y + ry]); }
     let labels = "";
-    for (const id in feet) { const [x, y, w, est] = feet[id], rx = Math.max(10, w * .9), ry = rx * .35, l = later[id], nm = shown(id), wd = tw(nm);
-      if (l && Math.hypot(l[0] - x, l[1] - y) > Math.max(8, w * .7)) { const a = Math.atan2(l[1] - y, l[0] - x), hx = l[0] - Math.cos(a) * 3, hy = l[1] - Math.sin(a) * 3;
-        g += `<line x1="${x}" y1="${y}" x2="${hx}" y2="${hy}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/><path d="M${l[0]},${l[1]} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${l[0]},${l[1]} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>`; }
-      g += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${COL}" fill-opacity=".22" stroke="${COL}" stroke-width="2" ${est ? 'stroke-dasharray="4 3"' : ""}/>`;
+    for (const id in SM) { if (!live(id)) continue; const S = SM[id], [rx, ry] = ring(id), x = S.x, y = S.y, nm = shown(id), wd = tw(nm), o = S.op.toFixed(3);
+      if (Math.hypot(S.lx - x, S.ly - y) > Math.max(10, S.w * .8)) { const a = Math.atan2(S.ly - y, S.lx - x), sx = x + Math.cos(a) * rx * .9, sy = y + Math.sin(a) * ry * .9;
+        g += `<g opacity="${(S.op * .85).toFixed(3)}"><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${S.lx.toFixed(1)}" y2="${S.ly.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <path d="M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a - .45)).toFixed(1)},${(-8 * Math.sin(a - .45)).toFixed(1)} M${S.lx.toFixed(1)},${S.ly.toFixed(1)} l${(-8 * Math.cos(a + .45)).toFixed(1)},${(-8 * Math.sin(a + .45)).toFixed(1)}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`; }
+      g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#shpRing)" stroke="${COL}" stroke-width="2" opacity="${o}" ${S.est ? 'stroke-dasharray="4 3"' : ""}/>`;
       const spots = [[x - wd / 2, y + ry + 3], [x + rx + 4, y - 8], [x - rx - 4 - wd, y - 8], [x - wd / 2, y + ry + 21], [x + rx + 4, y + 10], [x - rx - 4 - wd, y + 10]];
-      const s = spots.find(([sx, sy]) => free(sx, sy, sx + wd, sy + 16)); if (!s) continue;   // no clean spot: the ring alone is clearer than a pile of names
-      boxes.push([s[0], s[1], s[0] + wd, s[1] + 16]); labels += `<text x="${s[0] + wd / 2}" y="${s[1] + 12}" text-anchor="middle">${nm}</text>`; }
-    g += labels;
-    svgEl.innerHTML = g;
+      let k = free(spots[S.spot][0], spots[S.spot][1], spots[S.spot][0] + wd, spots[S.spot][1] + 17) ? S.spot : spots.findIndex(([sx, sy]) => free(sx, sy, sx + wd, sy + 17));
+      if (k < 0) continue; S.spot = k; const [sx, sy] = spots[k];
+      boxes.push([sx, sy, sx + wd, sy + 17]); labels += `<text x="${(sx + wd / 2).toFixed(1)}" y="${(sy + 12.5).toFixed(1)}" text-anchor="middle" opacity="${o}">${nm}</text>`; }
+    svgEl.innerHTML = g + labels + "</g>";
     // back line right now: height from own goal line and width, in metres
     const bp = (G[0] || []).map(id => posAt(id, f)).filter(Boolean);
     const h = bp.length ? bp.reduce((a, p) => a + p[0] * dir, 0) / bp.length + D.length / 2 : null, w = bp.length > 1 ? Math.max(...bp.map(p => p[1])) - Math.min(...bp.map(p => p[1])) : null;
@@ -1974,12 +2014,12 @@ load();
     $("shpBL").textContent = h !== null ? `Back line ${h.toFixed(0)} m from goal${w !== null ? ` · ${w.toFixed(0)} m wide` : ""}` : "";
   }
   chip.addEventListener("pointerdown", e => e.stopPropagation());   // keep the video's drag handler off the button
-  function setShape(v) { on = v; $("shapeBtn").setAttribute("aria-pressed", v); chip.hidden = !v;
+  function tick() { if (!on) { svgEl.innerHTML = ""; return; } render(); requestAnimationFrame(tick); }   // own loop: the light along the lines moves even when paused
+  function setShape(v) { const was = on; on = v; $("shapeBtn").setAttribute("aria-pressed", v); chip.hidden = !v;
     if (v && boxes) $("boxBtn").click();   // the clean video, so the drawing isn't on top of the burned-in boxes
-    render(); }
+    if (v && !was) { fade = 0; lastF = -99; requestAnimationFrame(tick); } }
   $("shapeBtn").onclick = () => setShape(!on);
-  const _draw = draw; draw = function () { _draw(); render(); };
-  addEventListener("resize", () => render());
+  window.teamLines = lines; window.splitDepth = split;
 })();
 </script>
 
