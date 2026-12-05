@@ -423,6 +423,36 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   .vsheat { grid-template-columns: 1fr 1fr; gap: 10px; } .vsmid { display: none; } }
 @media (max-width: 640px) { .menupop { right: auto; left: 0; } }
 .tops .nm em { white-space: normal; }
+/* team filter: kit-colour dots so it's clear which team is which */
+.seg.tf button { display: inline-flex; align-items: center; gap: 7px; } .seg.tf i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.seg.tf i.dots { width: auto; height: auto; display: inline-flex; } .seg.tf i.dots b { width: 8px; height: 8px; border-radius: 50%; } .seg.tf i.dots b + b { margin-left: -3px; box-shadow: 0 0 0 1.5px #1a1b1f; }
+.vhead .tools .seg button svg { display: block; }
+@media (max-width: 700px) {
+  /* the team filter floats at the bottom, in thumb reach, on every page */
+  .viewf { position: fixed; z-index: 30; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 5px; border-radius: 16px;
+    background: rgba(20,21,24,.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--rule2); box-shadow: 0 14px 34px -10px rgba(0,0,0,.8); }
+  .viewf .seg { border: 0; background: transparent; } .viewf .seg button { height: 36px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  .wrap { padding-bottom: 96px; }
+  /* video and map headers: title on one line, controls in one scrollable row */
+  .vhead { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 8px; }
+  .vhead .t span { display: none; }
+  .vhead .tools { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px 2px; }
+  .vhead .tools::-webkit-scrollbar { display: none; }
+  .vhead .tools .seg button, .vhead .tools .markbtn, .menubtn { height: 32px; padding: 0 11px; font-size: 12.5px; white-space: nowrap; }
+  .vhead .tools > * { flex: none; }
+  .vidbox .zoom { display: none; }   /* pinch to zoom on phones; the buttons covered players */
+  .zoom button { width: 32px; height: 32px; font-size: 15px; }
+  .mhud { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; padding: 5px 8px !important; font-size: 11px !important; justify-content: space-between; }
+  .mhud button { white-space: nowrap; padding: 4px 8px; font-size: 11px; }
+  .tip { max-width: 70vw; }
+}
+/* phone turned sideways: the video should fill the screen height, not be cut off under the nav */
+@media (orientation: landscape) and (max-height: 520px) {
+  .side { position: static; }
+  .stage video, #vid { max-height: 78vh; }
+  .stage { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .viewf { bottom: 8px; }
+}
 .ov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: none; }
 .marking .ov { display: block; pointer-events: auto; }
 .ov .bx { fill: transparent; stroke: rgba(255,255,255,.55); stroke-width: 1.5; cursor: pointer; transition: stroke .15s, fill .15s; vector-effect: non-scaling-stroke; }
@@ -564,7 +594,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 </aside>
 <main class="wrap" id="top">
   <div class="topbar"><div class="crumb">Matches <span style="opacity:.5">/</span> <b>Sunday League · Matchday 7</b></div>
-    <div class="hbtns"><div class="viewf"><span>Show stats for</span><div class="seg" role="group" aria-label="Show stats for" id="viewSeg"><button data-view="both" aria-pressed="true">Both teams</button><button data-view="A" aria-pressed="false" data-tn="A">Team A</button><button data-view="B" aria-pressed="false" data-tn="B">Team B</button></div></div><span class="chip"><i></i>Prototype</span>
+    <div class="hbtns"><div class="viewf"><span>Showing</span><div class="seg tf" role="group" aria-label="Which team to show" id="viewSeg"><button data-view="both" aria-pressed="true"><i class="dots"><b style="background:var(--tA)"></b><b style="background:var(--tB)"></b></i>Both</button><button data-view="A" aria-pressed="false"><i style="background:var(--tA)"></i><span data-tn="A">Team A</span></button><button data-view="B" aria-pressed="false"><i style="background:var(--tB)"></i><span data-tn="B">Team B</span></button></div></div><span class="chip"><i></i>Prototype</span>
         <a class="recbtn" href="http://10.42.0.1:8080" target="_blank" rel="noopener" title="Join the HaukCam Wi-Fi on your phone first, then tap"><i></i>Record<small>on HaukCam Wi-Fi</small></a></div></div>
 
   <div class="page on" data-page="match">
@@ -583,14 +613,13 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
         <div class="tools"><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button></div><div class="seg" role="group" aria-label="Team shape"><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
       <div class="vidbox" id="vidbox"><video id="vid" src="follow_clean.mp4" muted playsinline preload="auto"></video>
-        <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom">⟲</button></div></div>
+        <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg></button></div></div>
     </section>
     <section class="panel view rise" style="--i:7">
       <div class="vhead"><div class="t">2D map<span id="mapSub">scroll to zoom · drag to move</span></div>
-        <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch">↔</button><button id="orV" aria-pressed="false" aria-label="Vertical pitch">↕</button></div>
-        <div class="menu"><button class="menubtn" id="mapMenuBtn" aria-expanded="false" aria-controls="mapMenu">Show<span id="mapMenuSum"></span><svg viewBox="0 0 16 16" width="11" height="11"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div class="menupop" id="mapMenu" hidden><div class="mlab">Teams</div><div class="seg" role="group" aria-label="Teams on the map" id="mapTeam"><button data-mt="all" aria-pressed="true">Both</button><button data-mt="A" aria-pressed="false" data-tn="A">A</button><button data-mt="B" aria-pressed="false" data-tn="B">B</button></div>
-            <div class="mlab">On the map</div><button class="chk" id="lyTrail" aria-pressed="true">Ball trail</button><button class="chk" id="lyPasses" aria-pressed="false">All passes</button><button class="chk" id="lyLines" aria-pressed="false">Team lines<small>back, middle, front joined</small></button></div></div></div></div>
+        <div class="tools"><div class="seg" role="group" aria-label="Map direction"><button id="orH" aria-pressed="true" aria-label="Horizontal pitch"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M8 4v8"/></svg></button><button id="orV" aria-pressed="false" aria-label="Vertical pitch"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="1.5" width="8" height="13" rx="1.5"/><path d="M4 8h8"/></svg></button></div>
+        <div class="menu"><button class="menubtn" id="mapMenuBtn" aria-expanded="false" aria-controls="mapMenu">Layers<span id="mapMenuSum"></span><svg viewBox="0 0 16 16" width="11" height="11"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="menupop" id="mapMenu" hidden><div class="seg" id="mapTeam" hidden><button data-mt="all"></button><button data-mt="A"></button><button data-mt="B"></button></div><div class="mlab">On the map</div><button class="chk" id="lyTrail" aria-pressed="true">Ball trail</button><button class="chk" id="lyPasses" aria-pressed="false">All passes</button><button class="chk" id="lyLines" aria-pressed="false">Team lines<small>back, middle, front joined</small></button></div></div></div></div>
       <div class="mapbox">
       <canvas id="pitch" width="1280" height="760" aria-label="2D pitch replay. Scroll or pinch to zoom, drag to move, double-click to reset."></canvas>
         <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset zoom">⟲</button></div></div>
@@ -611,7 +640,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   </div>
 
   <div class="page" data-page="analysis" id="anSec" aria-label="Team analysis">
-  <div class="ptitle"><h1>Team analysis</h1><p>How each team played. Hover any chart for details, click to watch the moment. Everything comes from the tracking data (test version).</p></div>
+  <div class="ptitle"><h1>Team analysis</h1><p>How each team played. Hover or tap a chart for details; click to watch the moment. Everything comes from the tracking data (test version).</p></div>
     <div class="angrid">
       <section class="panel lift rise wide" style="--i:9"><div class="chd"><div><h3>Possession flow</h3><p>Share of the ball over a rolling 3-second window. Above the line <span data-tn="A">Team A</span> has it, below <span data-tn="B">Team B</span>. Event ticks along the bottom.</p></div><div class="seg" role="group" aria-label="Window"><button data-w="1.5" aria-pressed="false">1.5 s</button><button data-w="3" aria-pressed="true">3 s</button><button data-w="6" aria-pressed="false">6 s</button></div></div>
         <div class="flowtop"><div class="fvid"><video id="flowVid" muted playsinline preload="metadata"></video><button class="iconbtn" id="flowPlay" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
@@ -861,7 +890,7 @@ const MROWS = [
   ["High-speed running", t => t.hsr, v => Math.round(v) + " m", () => "over 19.8 km/h"],
   ["Top speed", t => t.top, v => v.toFixed(1) + " km/h", t => t.topWho ? shown(t.topWho) : ""]];
 function kpis() {
-  const T = teamNums(), dot = t => `<i style="background:${(KIT[t] || {}).fill || css(t === "A" ? "--a" : "--b")}"></i>`;
+  const T = teamNums(), dot = t => `<i style="background:var(--t${t})"></i>`;
   const note = `<p class="cnote">From the tracking of this clip. Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.</p>`;
   if (VIEW === "both") {
     $("mstats").innerHTML = `<div class="mhead"><span class="tl">${dot("A")}${TF.A}</span><span class="tt">Match stats</span><span class="tr">${TF.B}${dot("B")}</span></div>` +
@@ -1378,7 +1407,7 @@ $("lyTrail").onclick = e => { showTrail = !showTrail; e.currentTarget.setAttribu
 $("lyLines").onclick = e => { showLines = !showLines; e.currentTarget.setAttribute("aria-pressed", showLines); mapSum(); draw(); };
 $("mapMenuBtn").onclick = e => { e.stopPropagation(); const m = $("mapMenu"), open = m.hidden; m.hidden = !open; $("mapMenuBtn").setAttribute("aria-expanded", open); if (open && window.repill) repill(); };
 document.addEventListener("click", e => { if (!e.target.closest(".menu")) { $("mapMenu").hidden = true; $("mapMenuBtn").setAttribute("aria-expanded", false); } });
-function mapSum() { const n = [showTrail, showPasses, showLines].filter(Boolean).length; $("mapMenuSum").textContent = (mapTeam === "all" ? "" : " · " + TN[mapTeam]) + (n ? ` · ${n} layer${n > 1 ? "s" : ""}` : ""); }
+function mapSum() { const n = [showTrail, showPasses, showLines].filter(Boolean).length; $("mapMenuSum").textContent = n ? ` · ${n}` : ""; }
 function setMapTeam(v) { mapTeam = v; document.querySelectorAll("#mapTeam button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mt === v)); mapSum(); if (D) draw(); }
 document.querySelectorAll("#mapTeam button").forEach(b => b.onclick = () => setMapTeam(b.dataset.mt));
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { speed = +b.dataset.s; V.playbackRate = speed; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
@@ -1569,6 +1598,8 @@ load();
     if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
     tip.style.left = x + "px"; tip.style.top = y + "px"; };
   const hideTip = () => tip.classList.remove("show");
+  let tipT = 0; addEventListener("scroll", hideTip, { passive: true });
+  addEventListener("touchend", () => { clearTimeout(tipT); tipT = setTimeout(hideTip, 1800); }, { passive: true });
   const svg = (w, h) => `<svg viewBox="0 0 ${w} ${h}" role="img">`;
   const sec = f => (f / D.fps);
   const cw = (id, fb) => Math.max(320, Math.round(($(id).clientWidth || fb + 28) - 28));   // draw at the real width: text stays 11-12 px on phones
@@ -2220,7 +2251,7 @@ load();
   const bxl = document.createElementNS("http://www.w3.org/2000/svg", "svg"); bxl.setAttribute("class", "shp"); bxl.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible";
   vb.appendChild(bxl); let bxOn = false;
   function drawBoxes() {
-    if (!boxes || on || !D || !window.vidMap || !vidMap.ready()) { bxl.innerHTML = ""; return; }
+    if (!boxes || on || !D || !window.vidMap || !vidMap.ready() || vb.classList.contains("marking")) { bxl.innerHTML = ""; return; }   // mark mode draws its own clickable boxes
     const W = vb.clientWidth, H = vb.clientHeight, f = fNow, cs = getComputedStyle(document.documentElement), col = { A: cs.getPropertyValue("--tA").trim() || "#fff", B: cs.getPropertyValue("--tB").trim() || "#999" };
     bxl.setAttribute("viewBox", `0 0 ${W} ${H}`); bxl.setAttribute("width", W); bxl.setAttribute("height", H);
     let g = `<defs><filter id="bxSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
