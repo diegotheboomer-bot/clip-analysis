@@ -182,7 +182,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 table { display: none; }
 
 /* player profile */
-.profile { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
+.profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; animation: pop .55s var(--ease) both; overflow: hidden; }
 
 @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.985); } }
 @media (max-width: 1000px) { .profile { grid-template-columns: minmax(0, 1fr); } }
@@ -400,7 +400,9 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 @media (max-width: 900px) { .ntiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .int2 { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .ntiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sgrp { margin: 16px 0 2px; font: 500 10.5px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--mute); } .sgrp:first-child { margin-top: 4px; }
-.pstats2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 18px; } .pstats2 .snote { grid-column: 1 / -1; }
+.pstats2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 28px; margin-top: 18px; }
+.ptop { border-bottom: 1px solid var(--rule); } .ptop .pid { max-width: 640px; } .ptop .pid > div:not(.photo) { flex: 1; min-width: 0; } .ptop .pid { flex-wrap: wrap; } @media (max-width: 640px) { .ptop .cmpbtn { margin-left: 0; width: 100%; justify-content: center; } } .ptop .pname { display: block; }
+.profile > .pcol { border-left: 0; } .pstats2 .snote { grid-column: 1 / -1; }
 @media (max-width: 1200px) { .pstats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .pstats2 { grid-template-columns: 1fr; } }
 .snote { font-size: 11px; color: var(--mute); margin: 12px 2px 0; line-height: 1.45; }
 .vshead { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 4px 20px 10px; }
@@ -722,7 +724,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   <div class="page" data-page="player">
   <button class="backbtn" id="pBack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span>Players</span></button>
   <section class="panel profile" id="profile" hidden aria-live="polite">
-    <div class="pcol">
+    <div class="pcol ptop">
       <div class="pid">
         <div class="photo" id="pPhoto" role="img" aria-label="Player photo"></div>
         <div style="min-width:0">
@@ -731,9 +733,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
           <button class="plink" id="pPhotoBtn">Change photo</button><input type="file" id="pPhotoFile" accept="image/*" hidden>
         </div>
         <button class="cmpbtn" id="pCmp"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 3v10M11 3v10M2 6h6M8 10h6"/></svg>Compare</button>
-        <button class="close" id="pClose" aria-label="Close player profile"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       </div>
-      <div class="pstats" id="pStats"></div>
     </div>
     <div class="pcol">
       <div class="ctitle">On the pitch<span class="att">Attacking ↑ · halves flipped so the player always attacks up</span></div>
@@ -745,7 +745,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
           <canvas class="mini" id="pPass" width="640" height="940" aria-label="Pass map"></canvas>
           <div class="keyrow pkey"><span><b class="ln give"></b>made</span><span><b class="ln got"></b>received</span><span><b class="ln lost"></b>lost ✕</span><span><b class="dot"></b>where they had it</span><span>B3 = opponent</span></div><div class="keyrow" style="justify-content:center;margin-top:-4px"><span id="pPassNote"></span><span>· hover for details, click to watch</span></div></figure>
       </div>
-      <div class="pstats2" id="pStats2"></div>
+      <div class="pstats2" id="pStats"></div><div id="pStats2" hidden></div>
     </div>
     <div class="hl">
       <div class="hlhead">Highlights<span id="hlNote"></span><span id="hlProg" aria-live="polite"></span><button class="hlbtn" id="hlAll"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Play all</button><button class="hlbtn ghost" id="hlDlSel" disabled>Download selected</button><button class="hlbtn ghost" id="hlDlAll">Download all</button></div>
@@ -1046,7 +1046,7 @@ function setSel(p) {
   if (!p) { $("profile").hidden = true; return; }
   profile(p); $("profile").hidden = false;
 }
-$("pClose").onclick = $("pBack").onclick = () => back("players");
+$("pBack").onclick = () => back("players");
 function track(p) { const out = []; frames.forEach((f, i) => { const r = D.pos[i][p]; if (r) out.push([f, r[1], r[2], r[3]]); }); return out; }
 // Player views use a vertical pitch turned so the player's team always attacks upward. Teams swap ends at half time,
 // so the direction is worked out per half from where that team's goalkeeper (or, failing that, the team) stands.
@@ -1089,10 +1089,9 @@ const fx0 = v => Math.round(v), fx1 = v => (+v).toFixed(1);
 const PGROUPS = [
   ["Physical", [["Distance", "km", v => Math.round(v * 1000), "m"], ["Distance per minute", "mpm", fx0, "m"], ["High-speed running", "hsr", fx0, "m"],
     ["High-speed runs", "hsrRuns", fx0, ""], ["Sprints", "sprints", fx0, ""], ["Top speed", "top", fx1, "km/h"]]],
-  ["On the ball", [["Touches", "touches", fx0, ""], ["Time on ball", "poss_s", fx1, "s"], ["Passes received", "received", fx0, ""]]],
-  ["Passing", [["Passes completed", "completed", fx0, ""], ["Pass accuracy", "acc", fx0, "%"], ["Forward passes", "fwd", fx0, ""], ["Average pass length", "plen", fx0, "m"],
+  ["On the ball", [["Touches", "touches", fx0, ""], ["Time on ball", "poss_s", fx1, "s"], ["Won the ball", "won", fx0, ""], ["Kept it under a challenge", "kept", fx0, ""], ["Lost the ball", "lost", fx0, "", true]]],
+  ["Passing", [["Passes received", "received", fx0, ""], ["Passes completed", "completed", fx0, ""], ["Pass accuracy", "acc", fx0, "%"], ["Forward passes", "fwd", fx0, ""], ["Average pass length", "plen", fx0, "m"],
     ["Into the final third", "p3", fx0, ""], ["Gained towards goal", "gain", fx0, "m"]]],
-  ["Winning the ball", [["Won the ball", "won", fx0, ""], ["Kept it under a challenge", "kept", fx0, ""], ["Lost the ball", "lost", fx0, "", true]]],
   ["Position", [["Average distance from own goal", "depth", fx0, "m"], ["Time in own third", "t1", fx0, "%"], ["Time in middle third", "t2", fx0, "%"], ["Time in final third", "t3", fx0, "%"]]]];
 function pstats(p) {
   D._ps = D._ps || {}; if (D._ps[p]) return D._ps[p];
@@ -1129,10 +1128,9 @@ function profile(p) {
     return `<div class="srow2" style="animation-delay:${i++ * 30}ms"><span class="k">${k}</span><span class="v">${f(v)}<small>${unit}</small>${extra}</span>
       <span class="bar"><i data-w="${100 * v / mx}"></i><u style="left:calc(${100 * avg / mx}% - 1px)" title="team average"></u></span>
       <span class="rk">${v || low ? `${rank}${["st", "nd", "rd"][rank - 1] || "th"} of ${raw.length} in ${TN[t] || "team"}` : "none"} · team avg ${f(avg)}${unit ? " " + unit : ""}${watch}</span></div>`; };
-  // physical + on the ball under the name; passing, winning the ball and position in three columns under the pitches
+  // all groups side by side under the pitches: physical, on the ball, passing, position
   const grp = ([g, rows]) => `<div class="sgbox"><h5 class="sgrp">${g}</h5>` + rows.map(row).join("") + "</div>";
-  $("pStats").innerHTML = PGROUPS.slice(0, 2).map(grp).join("");
-  $("pStats2").innerHTML = PGROUPS.slice(2).map(grp).join("") +
+  $("pStats").innerHTML = PGROUPS.map(grp).join("") +
     `<p class="snote">Bars compare with the best on ${TN[t] || "the team"}; the white tick is the team average. Sprints and high-speed runs = at least 1 s above 25.2 / 19.8 km/h.</p>`;
   if (topAt) $("topWatch").onclick = () => playClip([{ a: topAt[0], b: topAt[1] }], 0, false);
   requestAnimationFrame(() => requestAnimationFrame(() => $("profile").querySelectorAll(".srow2 .bar i").forEach(b => b.style.width = b.dataset.w + "%")));
