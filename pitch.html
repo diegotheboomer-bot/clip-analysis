@@ -366,6 +366,19 @@ section{scroll-margin-top:12px}
     </div>
   </div>
 
+  <div id="annotate" style="margin-top:44px">
+    <div class="head"><h3 class="h3big">Annotation: the AI only knows what people have shown it</h3><p class="lead">Annotation means drawing a box around every player and the ball and naming it. The AI learns from thousands of these pictures: it guesses, gets checked against the person's boxes, and adjusts, over and over. Many people think AI works this out by itself. It doesn't: every model that finds players was taught with footage people marked by hand.</p></div>
+    <div class="g card" style="display:grid;gap:18px">
+      <div class="pair"><figure><img class="pic zoom" src="pres/l_raw.jpg" alt="A moment from our test match, no markings"><figcaption>WHAT THE CAMERA RECORDS</figcaption></figure><figure><img class="pic zoom" src="pres/l_model.jpg" alt="The same moment with a box labelled player around each player"><figcaption>ANNOTATED: ONE BOX PER PLAYER</figcaption></figure></div>
+      <div class="two">
+        <div><div class="pair"><figure><img class="pic zoom" src="pres/l_ball_raw.jpg" alt="Zoomed view of a player with the ball"><figcaption>THE BALL, 3× ZOOM</figcaption></figure><figure><img class="pic zoom" src="pres/l_ball_lab.jpg" alt="Same view with a small box labelled ball"><figcaption>LABELLED "BALL"</figcaption></figure></div><p class="cap">In the full picture the ball is about 8 pixels across, which is why it needs its own labelled examples.</p></div>
+        <div><figure style="margin:0"><img class="pic zoom" src="pres/l_missed.jpg" alt="Players boxed; one white player behind a dark player has a red dashed box because the model missed him"></figure><p class="cap">Where our model struggles: the red dashed box is a player it missed, hidden behind another (drawn by us to show it). On a match it never trained on it finds 92% of players: 95% when alone, 86% when another player is close.</p></div>
+      </div>
+      <div class="chips"><span>~20 players per picture = ~20 boxes</span><span>plan: 1,000–1,500 pictures</span><span>≈ 20,000–30,000 boxes</span><span>~400 pictures done ourselves so far</span></div>
+      <p class="cap" style="margin-top:0">Paying for it: Roboflow's labelling team starts at $0.10 a box (about $2,000–3,000 for our plan), and their pricing page lists that service under the Enterprise plan, which has no public price. The alternative is what we do now: our model draws the boxes first and we correct them on our own labelling page, which costs time instead of money. Prices from roboflow.com, checked 5 Dec 2026; Roboflow quotes each project separately.</p>
+    </div>
+  </div>
+
   <div id="site" style="margin-top:44px">
     <div class="head"><h3 class="h3big">What a coach sees</h3><p class="lead">Our match page, live today, on the same clip. <a class="or" href="index.html">Open it</a> and click around.</p></div>
     <div class="dash g">
