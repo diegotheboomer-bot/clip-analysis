@@ -260,7 +260,7 @@ section{scroll-margin-top:12px}
   <div>
     <span class="kicker">Hauk Cam · for amateur football</span>
     <h1>The match camera local clubs can afford.</h1>
-    <p class="lead">Hauk Cam films the whole pitch with two wide cameras. Our software follows every player and the ball, and turns the game into video, a 2D map and stats. The club keeps its own footage.</p>
+    <p class="lead">One camera films the whole pitch. Our AI tracks every player and the ball, and turns the match into video, a map and stats. The club keeps the footage.</p>
     <div class="kpis">
       <div class="kpi g"><div class="badge"><svg class="ico"><use href="#i-euro"/></svg></div><div><div class="num or">€20k</div><small>asking</small></div></div>
       <div class="kpi g"><div class="badge"><svg class="ico"><use href="#i-cam"/></svg></div><div><div class="num">5</div><small>beta cameras for clubs</small></div></div>
@@ -271,7 +271,7 @@ section{scroll-margin-top:12px}
 </section>
 
 <section id="problem">
-  <div class="head"><span class="eyebrow">01 · The problem</span><h2>Clubs want match video and stats. Today it costs <span class="or">€4,817</span> in year one.</h2><p class="lead">Coaches use video to show players what happened. Most amateur clubs either have a parent filming on a phone, or nothing. Veo, the market leader, sells a camera that films the whole pitch, but the price is out of reach for most local clubs.</p></div>
+  <div class="head"><span class="eyebrow">01 · The problem</span><h2>Match video and stats cost a club <span class="or">€4,817</span> in year one.</h2><p class="lead">Coaches want to show players what happened. Most amateur clubs have a parent with a phone, or nothing. Veo films the whole pitch, but it costs too much for a local club.</p></div>
   <div class="split">
     <div class="veo g"><img class="zoom" src="pres/veo_checkout.png" alt="Veo checkout: Veo Cam 3 + 5G €1,599, Analytics 2 Club €799, Live Club €359, Club €1,159, IVA €900.68, due today €4,816.68"><p class="note" style="margin-top:10px">Veo checkout for the camera with club plans, billed yearly, Dec 2026 (cropped). The stand is extra.</p></div>
     <div class="list">
@@ -284,7 +284,7 @@ section{scroll-margin-top:12px}
 </section>
 
 <section id="sides">
-  <div class="head"><span class="eyebrow">02 · Our answer</span><h2>Two sides: a camera, and the software behind it.</h2><p class="lead">The camera only records. Everything a coach sees comes from the software. They are different kinds of work, with different costs and risks, so we plan them separately.</p></div>
+  <div class="head"><span class="eyebrow">02 · Our answer</span><h2>Two sides: a camera, and the software behind it.</h2><p class="lead">The camera records. The software does everything else. Different work, different costs, so we plan them separately.</p></div>
   <div class="sides">
     <article class="side-card g">
       <div class="sc-top"><div class="badge big"><svg class="ico"><use href="#i-cam"/></svg></div><div><span class="tag">Hardware</span><h3>The camera</h3><p>A box on a pole beside the pitch that films everything.</p></div></div>
@@ -334,25 +334,25 @@ section{scroll-margin-top:12px}
     </div>
     <div class="slide g" id="s2">
       <img class="pic zoom" src="pres/s_pano.jpg" alt="Stitched panorama">
-      <div class="txt"><div><div class="n">02 / STITCH</div><h3>One view of the whole pitch</h3><p>The software lines the two videos up in time, straightens the wide-lens bend and joins them. The seam moves around players so nobody is cut in half.</p></div><div class="chips"><span>sync by sound: 1.035 s</span><span>lens correction</span><span>3584 × 964 px</span></div></div>
+      <div class="txt"><div><div class="n">02 / STITCH</div><h3>One view of the whole pitch</h3><p>Line the two videos up in time, straighten the lens bend, join them. The seam steers around players so nobody gets cut in half.</p></div><div class="chips"><span>sync by sound: 1.035 s</span><span>lens correction</span><span>3584 × 964 px</span></div></div>
     </div>
     <div class="slide g" id="s3">
       <img class="pic zoom" src="pres/s_boxes.jpg" alt="Players boxed with team labels">
-      <div class="txt"><div><div class="n">03 / DETECT</div><h3>Every player and the ball</h3><p>Our own trained detector boxes every person. A tracker gives each one a fixed slot (11 per team + referee) so nobody vanishes or swaps, and follows the ball even when it is briefly hidden.</p></div><div class="chips"><span>own model</span><span>team from kit colour</span><span>ball tracker</span></div></div>
+      <div class="txt"><div><div class="n">03 / DETECT</div><h3>Every player and the ball</h3><p>Our own AI boxes every person. The tracker gives each player a fixed slot so nobody vanishes or swaps, and keeps the ball even when it's hidden for a moment.</p></div><div class="chips"><span>own model</span><span>team from kit colour</span><span>ball tracker</span></div></div>
     </div>
     <div class="slide g" id="s4">
       <img class="pic zoom" src="pres/s_lines.jpg" alt="Panorama with fitted pitch lines">
-      <div class="txt"><div><div class="n">04 / READ THE PITCH</div><h3>Pitch lines turn pixels into metres</h3><p>A few landmarks are marked once (white rings). The software then finds the painted white lines and fits the whole pitch to them (orange). Every spot on the grass now has a position in metres.</p></div><div><div class="chips"><span>16 landmarks</span><span>white-line tracing</span><span>pitch measured 99 × 59 m</span></div><p class="note">Marking the landmarks is manual today; making it automatic is on the list.</p></div></div>
+      <div class="txt"><div><div class="n">04 / READ THE PITCH</div><h3>Pitch lines turn pixels into metres</h3><p>Mark a few landmarks once (white rings). The software finds the painted lines and fits the pitch to them (orange). Now every spot on the grass is in metres.</p></div><div><div class="chips"><span>16 landmarks</span><span>white-line tracing</span><span>pitch measured 99 × 59 m</span></div><p class="note">Marking the landmarks is manual today; making it automatic is on the list.</p></div></div>
     </div>
     <div class="slide g" id="s5">
       <div class="flow"><figure><img class="pic zoom" src="pres/s_boxes.jpg" alt="Boxes"><figcaption>CAMERA</figcaption></figure><svg class="ico arrow"><use href="#i-arrow"/></svg><figure><img class="pic zoom" src="pres/s_map.jpg" alt="2D map from the dashboard"><figcaption>2D MAP</figcaption></figure></div>
-      <div class="txt"><div><div class="n">05 / 2D MAP</div><h3>Boxes become dots</h3><p>The point between each player's feet goes through the pitch fit and lands on a top-down map. Distance, heatmaps, passes and possession are all worked out from these dots.</p></div><div class="chips"><span>feet point → metres</span><span>smoothed paths</span><span>same moment</span></div></div>
+      <div class="txt"><div><div class="n">05 / 2D MAP</div><h3>Boxes become dots</h3><p>Each player's feet land on a top-down map. Distance, heatmaps, passes and possession all come from these dots.</p></div><div class="chips"><span>feet point → metres</span><span>smoothed paths</span><span>same moment</span></div></div>
     </div>
   </div>
   <div class="ctrl"><button id="prev" aria-label="Previous step"><svg class="ico" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg></button><span class="count" id="count">1 / 5</span><span class="hint">Tap any image for full screen</span><button id="next" aria-label="Next step"><svg class="ico"><use href="#i-arrow"/></svg></button></div>
 
   <div id="train" style="margin-top:44px">
-    <div class="head"><h3 class="h3big">How the AI learns</h3><p class="lead">From examples: thousands of frames where people have drawn a box around every player and the ball. It trains on cloud GPUs, then the finished model runs on the camera's chip or in the cloud.</p></div>
+    <div class="head"><h3 class="h3big">How the AI learns</h3><p class="lead">We show it thousands of frames where people boxed every player and the ball. It trains on rented GPUs, then runs on the camera or in the cloud.</p></div>
     <div class="g card" style="display:grid;gap:18px">
       <div class="train">
         <div class="tstep"><div class="badge"><svg class="ico"><use href="#i-cam"/></svg></div><b>1. Record</b><p>Film 15–20 local matches with the prototype: different pitches, kits, weather.</p></div>
@@ -362,7 +362,7 @@ section{scroll-margin-top:12px}
         <div class="tstep"><div class="badge"><svg class="ico"><use href="#i-chip"/></svg></div><b>5. Ship</b><p>Exported as one model file that runs on the AI chip or a cloud server.</p></div>
       </div>
       <div class="chips"><span>public data: SoccerTrack v2, TeamTrack</span><span>+ our own frames</span><span>1280 px images</span><span>ONNX export</span></div>
-      <div class="risk" style="padding:0;grid-template-columns:44px minmax(0,1fr)"><div class="badge"><svg class="ico"><use href="#i-shield"/></svg></div><div><h3 style="font-size:17px">Before selling: a new detector, trained from zero</h3><p>Today we train with Ultralytics YOLO, which needs a paid licence in a closed product. We will switch to RF-DETR (Nano to Large sizes are Apache-2.0, free for commercial use). The model trains again from scratch, but all our labelled frames are reused, so the cost is GPU time, not new labels.</p></div></div>
+      <div class="risk" style="padding:0;grid-template-columns:44px minmax(0,1fr)"><div class="badge"><svg class="ico"><use href="#i-shield"/></svg></div><div><h3 style="font-size:17px">Before selling: a new detector, trained from zero</h3><p>Today's detector (Ultralytics YOLO) needs a paid licence in a closed product. We switch to RF-DETR (Apache-2.0, free to sell). Same labelled frames, retrained: it costs GPU time, not new labels.</p></div></div>
     </div>
   </div>
 
@@ -376,12 +376,12 @@ section{scroll-margin-top:12px}
         <figure class="full" style="margin:0"><img class="pic zoom" src="pres/d_player.jpg" alt="Player profile"><p class="cap">A page per player: stats ranked in the team, heatmap, passes and clips to download.</p></figure>
       </div>
     </div>
-    <p class="note">One 29-second test clip. Tracking, map and distances are automatic. Possession and passes shown use the coach's own marks (the site lets a coach confirm who had the ball); fully automatic passes are still being improved. Team names and score on the match page are made up for the demo.</p>
+    <p class="note">One 29-second test clip, all automatic: tracking, map, distances, possession and passes. Passes still miss some (7 of 10 found on this clip). Team names and score are made up for the demo.</p>
   </div>
 </section>
 
 <section id="hardware">
-  <div class="head"><span class="eyebrow">04 · Hardware</span><h2>The camera</h2><p class="lead">Raspberry Pi 5, two wide cameras 90° apart, a power bank and a sealed lid. Designed by us, being printed now. A test rig for the software and AI, not the product we sell; the beta camera moves to a chip built for video.</p></div>
+  <div class="head"><span class="eyebrow">04 · Hardware</span><h2>The camera</h2><p class="lead">A Raspberry Pi 5, two wide cameras and a power bank in a sealed case we designed. It's a test rig for the AI, not the product: the beta camera moves to a chip built for video.</p></div>
   <div class="renders">
     <div class="g"><img class="zoom" src="pres/hc_front.png" alt="Front view"><span>Front: lens window, rain brow</span></div>
     <div class="g"><img class="zoom" src="pres/hc_back.png" alt="Back view"><span>Back: logo, vents, tripod mount</span></div>
@@ -421,7 +421,7 @@ section{scroll-margin-top:12px}
 </section>
 
 <section id="money">
-  <div class="head"><span class="eyebrow">05 · Making money</span><h2>Sell the camera with a subscription now. Sell the software on its own later.</h2><p class="lead">The camera gets us onto the pitch. The subscription pays for processing each match and is the income that keeps coming after the camera is sold. Later the same software can be sold without our camera.</p></div>
+  <div class="head"><span class="eyebrow">05 · Making money</span><h2>Sell the camera with a subscription now. Sell the software on its own later.</h2><p class="lead">The camera gets us onto the pitch. The subscription pays for processing every match and keeps money coming in. Later we sell the software on its own.</p></div>
   <div class="streams">
     <article class="stream g now">
       <div class="st-top"><span class="tag">Now · beta</span><span class="when">Months 7–12 (target)</span></div>
@@ -433,12 +433,12 @@ section{scroll-margin-top:12px}
       <div class="versus"><div class="vs"><div class="num or">€1,060</div><small>Hauk Cam, year one</small></div><div class="vs"><div class="num">€4,817</div><small>Veo, year one</small></div></div>
       <div class="prow"><span>Our cost per beta camera</span><b>~€600–800</b></div>
       <div class="prow"><span>5 clubs, year one</span><b>~€5,300</b></div>
-      <p class="note">Proposed prices, to test with clubs. The beta is priced at about what the camera costs us: it proves clubs will pay, not profit. The monthly price must cover cloud cost per match, which we will measure. VAT still to decide.</p>
+      <p class="note">Proposed prices to test with clubs. The beta sells at about cost: the goal is proving clubs will pay. The monthly fee must cover the cloud cost per match (to be measured). VAT not decided.</p>
     </article>
     <article class="stream g">
       <div class="st-top"><span class="tag ghost">Later · idea</span><span class="when">after the AI is proven</span></div>
       <h3>Software only: bring your own camera</h3>
-      <p class="sp">Some clubs already film, or want to build their own rig. They upload their footage, our AI processes it, and they get the same match page. They pay per match or monthly.</p>
+      <p class="sp">Clubs that already film upload their video and get the same match page. Pay per match or monthly.</p>
       <ul class="checks">
         <li><svg class="ico"><use href="#i-test"/></svg>No camera to build, stock or certify for these customers</li>
         <li><svg class="ico"><use href="#i-test"/></svg>Reaches clubs that already own a camera</li>
@@ -451,7 +451,7 @@ section{scroll-margin-top:12px}
 </section>
 
 <section id="plan">
-  <div class="head"><span class="eyebrow">06 · Plan and budget</span><h2>The plan</h2><p class="lead">All amounts and dates are estimates. Learn on the prototype, sell a proper beta camera, then mass-produce once clubs are paying.</p></div>
+  <div class="head"><span class="eyebrow">06 · Plan and budget</span><h2>The plan</h2><p class="lead">Learn on the prototype. Sell a proper beta camera. Mass-produce once clubs pay. Amounts and dates are estimates.</p></div>
   <div class="stages">
     <div class="stage g"><div class="top"><div class="badge"><svg class="ico"><use href="#i-gpu"/></svg></div><span class="when">Months 0–4 (target)</span></div><h3>Prototype</h3><div class="num">€3,550</div><ul><li>finish recording and stitching</li><li>film 15–20 local matches</li><li>train and measure the AI</li><li>not for sale</li></ul></div>
     <div class="stage g on"><div class="top"><div class="badge"><svg class="ico"><use href="#i-box"/></svg></div><span class="when">Months 3–12 (target)</span></div><h3>Beta camera</h3><div class="num">€16,450</div><ul><li>new chip that records video and runs AI</li><li>build 1, pre-test for CE, then 5 more</li><li>sold to 5 local clubs, 1 spare</li><li>stand sold separately</li></ul></div>
@@ -459,7 +459,7 @@ section{scroll-margin-top:12px}
   </div>
   <div class="head" style="margin-top:40px"><h3 class="h3big">Where the €20,000 goes <span class="est">estimates</span></h3><p class="lead">Each line is tagged with the side of the business it pays for. "Quote" marks the ones we still need a supplier price for; we get the three big quotes (designer, CE lab, labelling) before spending.</p></div>
   <div class="bars g" id="bars"></div>
-  <div class="head" style="margin-top:40px"><h3 class="h3big">After the beta</h3><p class="lead">Rough estimates. Each step needs proof from the one before it: no mould before clubs pay, no batch of 100 before the beta cameras survive a season.</p></div>
+  <div class="head" style="margin-top:40px"><h3 class="h3big">After the beta</h3><p class="lead">Each step needs proof from the last: no mould before clubs pay, no batch of 100 before the betas survive a season. Rough estimates.</p></div>
   <div class="g card" style="display:grid;gap:18px">
     <div class="train four">
       <div class="tstep"><div class="badge"><svg class="ico"><use href="#i-chart"/></svg></div><b>1. Learn</b><p>Around months 12–15. Accuracy on the clubs' matches, weekly use, what breaks. Fix it in version 2.</p></div>
