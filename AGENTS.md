@@ -263,6 +263,7 @@ xvfb-run -a openscad -D 'part="body"' -o hardware/camera_case_v4_body.stl hardwa
 - Budget: the owner has about 500 EUR for prototypes. Funding path: prototype -> one commercial-grade unit -> raise. Do not propose spending that needs more than that without saying so.
 - Commercial version cost, certification and chip options were researched in conversation only; nothing is committed. Chips to compare on dev boards later: Rockchip RK3588S, NXP i.MX 8M Plus (need hardware video encoder, two camera inputs, built-in AI engine). AI add-on boards (Hailo) are not needed now.
 - Licensing reminder: replace Ultralytics (AGPL) before selling; datasets are CC BY / MIT.
+- Final-product feature plan (owner, 6 Dec; own board + better chip, not the Pi): swappable battery packs and a clip-on solar panel (panel size unchecked), replaceable lens cover, removable storage, offline halftime replay on the chip, synced second camera later. Software: plain MP4 export always (no lock-in), dead-time auto-cut, drill tagging in the phone app, follow-one-player view, event icons on the timeline, parent highlights only with consent (later). Listed as plans in `web/match/pitch.html` (Hardware section).
 
 ## Style
 
