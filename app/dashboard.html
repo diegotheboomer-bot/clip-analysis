@@ -113,15 +113,15 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
 .ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(224,109,27,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:40px; flex:none; color:var(--mute); font-size:12px }
 /* insights sheet: slides up over the bottom of the screen */
 .sheet { position:fixed; left:50%; bottom:0; width:min(920px,calc(100% - 24px)); transform:translate(-50%,calc(100% + 20px)); z-index:30; border-radius:24px 24px 0 0; padding:10px 20px 22px; max-height:88vh; overflow-y:auto;
-  background:linear-gradient(180deg,rgba(32,33,38,.72),rgba(16,17,20,.88)); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%); border:1px solid rgba(255,255,255,.12); border-bottom:0;
+  background:rgba(5,5,6,.95); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%); border:1px solid rgba(255,255,255,.12); border-bottom:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -30px 60px -20px rgba(0,0,0,.8); transition:transform .5s cubic-bezier(.2,.9,.25,1); visibility:hidden }
 .sheet.on { transform:translate(-50%,0); visibility:visible }
 .grab { width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); margin:0 auto 12px; cursor:pointer }
 .sh { display:flex; align-items:center; gap:12px; margin-bottom:14px } .sh .seg { background:rgba(0,0,0,.25) } .sh .x { margin-left:auto }
 .sgrid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; align-items:center }
-.sgrid canvas { width:100%; aspect-ratio:105/68; border-radius:14px; display:block }
+.sgrid canvas { width:100%; aspect-ratio:105/68; display:block }
 .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px }
-.kpi { border-radius:12px; padding:12px; height:72px; display:flex; flex-direction:column; justify-content:space-between; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07) } .kpi b { font-size:19px; font-weight:600 }
+.kpi { border-radius:14px; padding:12px; height:72px; display:flex; flex-direction:column; justify-content:space-between; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06) } .kpi b { font-size:19px; font-weight:600 }
 .share { height:8px; border-radius:5px; overflow:hidden; display:flex; margin:8px 0 4px } .share i { display:block; height:100% }
 .fab { position:fixed; right:24px; bottom:24px; z-index:25; display:flex; gap:8px; transition:opacity .3s, transform .3s var(--ease) } .fab.hide { opacity:0; transform:translateY(16px); pointer-events:none }
 .fab .btn { height:44px; border-radius:22px; padding:0 18px; backdrop-filter:blur(16px); box-shadow:0 10px 30px -10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.15) }
@@ -328,7 +328,7 @@ function game(T) {
   const ppIcon = () => $("pp").innerHTML = V.paused ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M7 4v16l13-8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   ppIcon(); $("pp").onclick = () => V.paused ? V.play().catch(() => {}) : V.pause(); V.onclick = () => $("pp").click();
   V.onplay = V.onpause = ppIcon;
-  const upd = () => { const d = V.duration || 1, p = V.currentTime / d * 100; $("fill").style.width = p + "%"; $("ph").style.left = p + "%"; $("tm").textContent = `${mmss(V.currentTime)} / ${mmss(V.duration || 0)}`; if (SH.on && SH.tab === "live") drawSheet(); };
+  const upd = () => { const d = V.duration || 1, p = V.currentTime / d * 100; $("fill").style.width = p + "%"; $("ph").style.left = p + "%"; $("tm").textContent = `${mmss(V.currentTime)} / ${mmss(V.duration || 0)}`; };
   V.ontimeupdate = upd; V.onloadedmetadata = () => { upd(); marks(); };
   const trk = $("trk"), seekAt = e => { const r = trk.getBoundingClientRect(); if (V.duration) V.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * V.duration; };
   trk.onpointerdown = e => { if (e.target.closest(".mk")) return; trk.setPointerCapture(e.pointerId); seekAt(e); trk.onpointermove = seekAt; };
@@ -352,56 +352,95 @@ function game(T) {
 const SH = { on: false, tab: "live" };
 function sheet(on) {
   SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("fab")?.classList.toggle("hide", on);
-  if (on) loadD().then(drawSheet);
+  if (on) loadD().then(() => { drawSheet(); liveLoop(); }); else cancelAnimationFrame(raf);
 }
-$("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = b.dataset.v; $("shTab").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSheet(); });
-function pitch(g, W, H) {
-  g.fillStyle = "#11251a"; g.fillRect(0, 0, W, H);
-  for (let i = 1; i < 10; i += 2) { g.fillStyle = "rgba(255,255,255,.025)"; g.fillRect(i * W / 10, 0, W / 10, H); }
-  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; const s = (W - 20) / 105;
-  g.strokeRect(10, 10, W - 20, H - 20); g.beginPath(); g.moveTo(W / 2, 10); g.lineTo(W / 2, H - 10); g.stroke();
-  g.beginPath(); g.arc(W / 2, H / 2, 9.15 * s, 0, 7); g.stroke();
-  for (const [x, d] of [[10, 1], [W - 10, -1]]) { g.strokeRect(d > 0 ? x : x - 16.5 * s, H / 2 - 20.16 * s, 16.5 * s, 40.32 * s); g.strokeRect(d > 0 ? x : x - 5.5 * s, H / 2 - 9.16 * s, 5.5 * s, 18.32 * s); }
+$("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = b.dataset.v; $("shTab").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSheet(); liveLoop(); });
+// Same look as the analysis page: near-black rounded pitch, thin chalk lines, blue -> red heat ramp.
+function pitch(g, W, H, P, alpha = .22) {
+  g.clearRect(0, 0, W, H);
+  const L = D.length, Wd = D.width, m = 3.2 * P.s, [x0, y0] = P.q(-L / 2, -Wd / 2);
+  g.beginPath(); g.roundRect(x0 - m, y0 - m, L * P.s + 2 * m, Wd * P.s + 2 * m, W / 30); g.fillStyle = "#09090a"; g.fill();
+  lines(g, W, P, alpha);
 }
-function drawSheet() {
+function lines(g, W, P, alpha) {
+  const L = D.length, Wd = D.width, { q, s } = P;
+  g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = W / 500;
+  { const [x0, y0] = q(-L / 2, -Wd / 2); g.beginPath(); g.roundRect(x0, y0, L * s, Wd * s, 1.2 * s); g.stroke(); }
+  g.beginPath(); g.moveTo(...q(0, -Wd / 2)); g.lineTo(...q(0, Wd / 2)); g.stroke();
+  g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
+  for (const e of [-1, 1]) {
+    for (const [dd, hw] of [[16.5, 20.16], [5.5, 9.16]]) { g.beginPath(); g.moveTo(...q(e * L / 2, -hw)); g.lineTo(...q(e * (L / 2 - dd), -hw)); g.lineTo(...q(e * (L / 2 - dd), hw)); g.lineTo(...q(e * L / 2, hw)); g.stroke(); }
+    const [cx, cy] = q(e * (L / 2 - 11), 0), a0 = Math.acos(5.5 / 9.15); g.beginPath(); g.arc(cx, cy, 9.15 * s, e > 0 ? Math.PI - a0 : -a0, e > 0 ? Math.PI + a0 : a0); g.stroke();
+  }
+}
+const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
+function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
+function curve(g, pts) {   // Catmull-Rom through every player, so the line bends but still touches each dot
+  g.beginPath(); g.moveTo(...pts[0]);
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    g.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
+  g.stroke(); }
+let KEYS = null;
+// positions at any time: each player blended between the two stored samples around it (stored every 3 frames)
+function posAt(f) {
+  if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
+  let i = KEYS.findIndex(k => k > f); if (i <= 0) i = i === 0 ? 1 : KEYS.length - 1;
+  const k0 = KEYS[i - 1], k1 = KEYS[i], t = Math.max(0, Math.min(1, (f - k0) / (k1 - k0)));
+  const B = Object.fromEntries(D.positions[k1].map(p => [p[0], p]));
+  const pl = D.positions[k0].map(p => { const q = B[p[0]]; return q ? [p[0], p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t] : p; });
+  const b0 = D.ball[k0], b1 = D.ball[k1], ball = b0 && b1 ? [b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t] : b0 || b1;
+  return { pl, ball };
+}
+let raf = 0;
+function liveLoop() { cancelAnimationFrame(raf); if (!SH.on || SH.tab !== "live") return; drawSheet(true); raf = requestAnimationFrame(liveLoop); }
+function drawSheet(frameOnly) {
   if (!D || !SH.kit) return;
   const c = $("pc"), g = c.getContext("2d"), W = c.width, H = c.height;
-  const X = x => W / 2 + x / D.length * (W - 20), Y = y => H / 2 + y / D.width * (H - 20);
-  pitch(g, W, H);
-  const keys = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
-  const f = SH.V ? SH.V.currentTime * D.fps : 0, near = keys.reduce((b, k) => Math.abs(k - f) < Math.abs(b - f) ? k : b, keys[0]);
+  const pad = W * .04, sc = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
+  const P = { s: sc, q: (x, y) => [W / 2 + x * sc, H / 2 + y * sc] };
+  const X = x => W / 2 + x * sc, Y = y => H / 2 + y * sc;
+  if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
   const team = id => id.startsWith("GK ") ? id[3] : id[0];
-  const dotc = (x, y, t, r = 11) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SH.kit[t]; g.fill(); g.lineWidth = 2.5; g.strokeStyle = HK.lum(SH.kit[t]) > .5 ? "#0b0c0e" : "#fff"; g.stroke(); };
+  const dotc = (x, y, t, r = 10, a = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SH.kit[t]; g.fill(); g.lineWidth = 2; g.strokeStyle = HK.lum(SH.kit[t]) > .5 ? "rgba(0,0,0,.85)" : "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1; };
+  pitch(g, W, H, P);
   if (SH.tab === "live") {
-    for (const p of D.positions[near]) if (p[0] !== "REF") dotc(X(p[1]), Y(p[2]), team(p[0]));
-    const b = D.ball[near]; if (b) { g.strokeStyle = "#f28c28"; g.lineWidth = 4; const x = X(b[0]), y = Y(b[1]); g.beginPath(); g.moveTo(x - 10, y); g.lineTo(x + 10, y); g.moveTo(x, y - 10); g.lineTo(x, y + 10); g.stroke(); }
+    const { pl, ball } = posAt(SH.V ? SH.V.currentTime * D.fps : 0);
+    for (const p of pl) if (p[0] !== "REF") dotc(X(p[1]), Y(p[2]), team(p[0]));
+    if (ball) { const x = X(ball[0]), y = Y(ball[1]); g.strokeStyle = "#f28c28"; g.lineWidth = 3.5; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.moveTo(x, y - 9); g.lineTo(x, y + 9); g.stroke(); }
+    if (frameOnly) return;
   } else if (SH.tab === "heat") {
-    // our team's positions over the clip, blurred into a density map
-    const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d");
-    o.globalCompositeOperation = "lighter";
-    for (const k of keys) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === "A") { const x = X(p[1]), y = Y(p[2]), gr = o.createRadialGradient(x, y, 0, x, y, 46); gr.addColorStop(0, "rgba(255,255,255,.05)"); gr.addColorStop(1, "rgba(255,255,255,0)"); o.fillStyle = gr; o.fillRect(x - 46, y - 46, 92, 92); }
-    const img = o.getImageData(0, 0, W, H), px = img.data; let mx = 1; for (let i = 0; i < px.length; i += 4) mx = Math.max(mx, px[i]);
-    for (let i = 0; i < px.length; i += 4) { const v = px[i] / mx; px[i] = 255; px[i + 1] = 90 + 150 * v; px[i + 2] = 30 + 60 * v * v; px[i + 3] = v < .04 ? 0 : 60 + 170 * v; }
-    o.putImageData(img, 0, 0); g.drawImage(off, 0, 0);
+    // our team's time on each square metre, Gaussian-smoothed, same colour ramp as the analysis page
+    const L = D.length, Wd = D.width, nu = Math.ceil(L), nv = Math.ceil(Wd), grid = new Float32Array(nu * nv), sig = 2.2;
+    for (const k of KEYS) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === "A") {
+      const u = p[1] + L / 2, v = p[2] + Wd / 2;
+      for (let gu = Math.max(0, Math.floor(u - 3 * sig)); gu < Math.min(nu, u + 3 * sig); gu++)
+        for (let gv = Math.max(0, Math.floor(v - 3 * sig)); gv < Math.min(nv, v + 3 * sig); gv++) { const du = gu + .5 - u, dv = gv + .5 - v; grid[gv * nu + gu] += Math.exp(-(du * du + dv * dv) / (2 * sig * sig)); } }
+    let mx = 0; for (const v of grid) mx = Math.max(mx, v);
+    const off = document.createElement("canvas"); off.width = nu; off.height = nv; const og = off.getContext("2d"), img = og.createImageData(nu, nv);
+    for (let i = 0; i < grid.length; i++) { const [r, gg, bb, al] = ramp(mx ? Math.pow(grid[i] / mx, .75) : 0); img.data.set([r, gg, bb, al * 255], i * 4); }
+    og.putImageData(img, 0, 0);
+    const [x0, y0] = P.q(-L / 2, -Wd / 2);
+    g.save(); g.beginPath(); g.roundRect(x0, y0, L * sc, Wd * sc, 1.2 * sc); g.clip(); g.filter = `blur(${Math.round(W / 60)}px)`; g.drawImage(off, x0, y0, L * sc, Wd * sc); g.filter = "none"; g.restore();
+    lines(g, W, P, .3);
   } else {
     // average spot per player over the clip. Our outfield players are split into 3 lines at the two biggest
     // depth gaps (a simple read of a 29 s clip, not a formation detector); the opponent is shown as faint dots.
     for (const t of ["B", "A"]) {
-      const acc = {}; for (const k of keys) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === t) { const a = acc[p[0]] = acc[p[0]] || [0, 0, 0]; a[0] += p[1]; a[1] += p[2]; a[2]++; }
+      const acc = {}; for (const k of KEYS) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === t) { const a = acc[p[0]] = acc[p[0]] || [0, 0, 0]; a[0] += p[1]; a[1] += p[2]; a[2]++; }
       const pts = Object.entries(acc).map(([id, a]) => ({ id, x: a[0] / a[2], y: a[1] / a[2] }));
-      if (t === "B") { g.globalAlpha = .35; pts.forEach(p => dotc(X(p.x), Y(p.y), t, 8)); g.globalAlpha = 1; continue; }
+      if (t === "B") { pts.forEach(p => dotc(X(p.x), Y(p.y), t, 7, .3)); continue; }
       const out = pts.filter(p => !p.id.startsWith("GK")).sort((a, b) => a.x - b.x);
       const gaps = out.slice(1).map((p, i) => [p.x - out[i].x, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(v => v[1]).sort((a, b) => a - b);
-      const lines = [out.slice(0, gaps[0]), out.slice(gaps[0], gaps[1]), out.slice(gaps[1])];
-      g.lineWidth = 4; g.strokeStyle = SH.kit[t]; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6;
-      for (const ln of lines) if (ln.length > 1) { g.beginPath(); ln.sort((a, b) => a.y - b.y).forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))); g.stroke(); }
-      g.shadowBlur = 0; pts.forEach(p => dotc(X(p.x), Y(p.y), t, 11));
-      SH.form = lines.map(l => l.length).join("-");
+      const lns = [out.slice(0, gaps[0]), out.slice(gaps[0], gaps[1]), out.slice(gaps[1])];
+      g.lineWidth = 3; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "rgba(255,255,255,.55)"; g.shadowColor = "rgba(255,255,255,.35)"; g.shadowBlur = 10;
+      for (const ln of lns) if (ln.length > 1) curve(g, ln.sort((a, b) => a.y - b.y).map(p => [X(p.x), Y(p.y)]));
+      g.shadowBlur = 0; pts.forEach(p => dotc(X(p.x), Y(p.y), t, 10));
+      SH.form = lns.map(l => l.length).join("-");
     }
   }
   const sh = D.share, tot = sh.A + sh.B + sh.contested, pc = v => Math.round(v / tot * 100);
   const n = (type, t) => D.events.filter(e => e.type === type && e.team === t).length;
-  const note = { live: "Where everyone is at this moment of the video. Orange plus = ball.", heat: `Where ${E(SH.us)} players spent the clip.`, shape: `${E(SH.us)} average positions over the clip, read as ${SH.form}. Faint dots = opponent.` }[SH.tab];
+  const note = { live: "Where everyone is at this moment of the video. Orange plus = ball.", heat: `Where ${E(SH.us)} players spent the clip: blue = little time, red = most.`, shape: `${E(SH.us)} average positions over the clip, read as ${SH.form}. Faint dots = opponent.` }[SH.tab];
   const small = v => `<span class="mute" style="font-size:13px;font-weight:500">vs ${v}</span>`;
   // interceptions: team = the side that lost the ball, so "won" by A = intercepted events with team B
   $("shSide").innerHTML = `<p class="sm mute" style="margin:0 0 12px">${note}</p>
