@@ -117,13 +117,26 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
 .gwrap .sheet { position:static; transform:none; width:auto; max-height:none; border-radius:20px; border:1px solid var(--rule); padding:14px 16px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); display:none; visibility:visible; transition:none }
 .gwrap .sheet.on { display:block; transform:none; animation:slidein .45s cubic-bezier(.2,.9,.25,1) } @keyframes slidein { from { opacity:0; transform:translateX(24px) } }
 .gwrap .grab { display:none } .gwrap .sgrid { grid-template-columns:1fr; gap:14px }
+.gwrap { position:relative }
+.gwrap .sheet.on { display:flex; flex-direction:column; height:var(--ph,auto); overflow:hidden }
+.gwrap .sheet .sh { margin-bottom:10px; gap:8px } .gwrap .sh .seg button { white-space:nowrap; padding:7px 10px } .gwrap .kpi .lab { letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .gwrap .sgrid { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px }
+.gwrap .sgrid canvas { flex:1 1 auto; min-height:0; width:100%; height:auto; aspect-ratio:auto; object-fit:contain }
+.gwrap #shSide p { margin:0 0 8px !important; font-size:12px } .gwrap .kpis { grid-template-columns:repeat(3,1fr) } .gwrap .kpi { height:56px; padding:9px 10px } .gwrap .kpi b { font-size:16px }
+.gwrap .kpi:nth-child(4), .gwrap #shSide > .btn { display:none }
+.gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:560px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
+@keyframes grow { from { width:340px } }
+.gwrap.ins.wide #shSide p { display:block }
+.ico { width:32px; height:32px; border-radius:50%; border:1px solid var(--rule); background:rgba(255,255,255,.04); color:var(--ink2); display:grid; place-items:center; cursor:pointer; transition:background .2s, color .2s, transform .35s var(--ease) }
+.ico:hover { background:rgba(255,255,255,.1); color:var(--ink) } .ico svg { width:15px; height:15px }
+.gwrap.wide #shExp { transform:rotate(180deg) }
+@media (max-width:1100px) { #shExp { display:none } .gwrap.ins.wide .sheet { position:static; width:auto } .gwrap .sheet.on { height:auto } .gwrap .sgrid canvas { aspect-ratio:105/68 } }
 @media (max-width:1100px) { .gwrap.ins { grid-template-columns:minmax(0,1fr) } }
 .sheet { position:fixed; left:50%; bottom:0; width:min(920px,calc(100% - 24px)); transform:translate(-50%,calc(100% + 20px)); z-index:30; border-radius:24px 24px 0 0; padding:10px 20px 22px; max-height:88vh; overflow-y:auto;
   background:rgba(5,5,6,.95); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%); border:1px solid rgba(255,255,255,.12); border-bottom:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -30px 60px -20px rgba(0,0,0,.8); transition:transform .5s cubic-bezier(.2,.9,.25,1); visibility:hidden }
 .sheet.on { transform:translate(-50%,0); visibility:visible }
 .grab { width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); margin:0 auto 12px; cursor:pointer }
-.sh { display:flex; align-items:center; gap:12px; margin-bottom:14px } .sh .seg { background:rgba(0,0,0,.25) } .sh .x { margin-left:auto }
+.sh { display:flex; align-items:center; gap:12px; margin-bottom:14px } .sh .seg { background:rgba(0,0,0,.25) } .sh .x { margin-left:auto } .sh .ico + .ico { margin-left:-4px }
 .sgrid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; align-items:center }
 .sgrid canvas { width:100%; aspect-ratio:105/68; display:block }
 .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px }
@@ -177,7 +190,8 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
 
 <div class="sheet" id="sheet" aria-hidden="true"><div class="grab" onclick="sheet(false)"></div>
   <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Live map</button><button data-v="heat" aria-pressed="false">Heatmap</button><button data-v="shape" aria-pressed="false">Shape</button></div>
-    <button class="btn sm ghost x" onclick="sheet(false)">Close</button></div>
+    <button class="ico x" id="shExp" onclick="expand()" aria-label="Expand" title="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ico" onclick="sheet(false)" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -351,14 +365,17 @@ function game(T) {
       if (b.classList.contains("mk")) { b.onmouseenter = () => { const tp = $("tip"); tp.textContent = `${mmss(evs[+b.dataset.i].t)} · ${b.getAttribute("aria-label")}`; tp.style.left = b.style.left; tp.style.opacity = 1; }; b.onmouseleave = () => $("tip").style.opacity = 0; } });
   }
   $("gwrap").append($("sheet"));
+  const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px");
+  new ResizeObserver(fit).observe(document.querySelector(".player")); fit();
   SH.kit = kit; SH.us = club().name; SH.V = V;
   loadD().then(() => { marks(); if (SH.on) drawSheet(); }).catch(() => toast("Could not load the match data"));
 }
 
 // Insights sheet: a small pitch (live positions, heatmap or average shape) next to a few numbers for the clip.
 const SH = { on: false, tab: "live" };
+function expand() { $("gwrap").classList.toggle("wide"); requestAnimationFrame(() => { drawSheet(); liveLoop(); }); }
 function sheet(on) {
-  SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("fab")?.classList.toggle("hide", on); $("gwrap")?.classList.toggle("ins", on);
+  SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("fab")?.classList.toggle("hide", on); $("gwrap")?.classList.toggle("ins", on); if (!on) $("gwrap")?.classList.remove("wide");
   if (on) loadD().then(() => { drawSheet(); liveLoop(); }); else cancelAnimationFrame(raf);
 }
 $("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = b.dataset.v; $("shTab").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSheet(); liveLoop(); });
@@ -450,8 +467,8 @@ function drawSheet(frameOnly) {
     <span class="lab">Possession</span><div class="share"><i style="width:${pc(sh.A)}%;background:${SH.kit.A}"></i><i style="width:${pc(sh.contested)}%;background:rgba(255,255,255,.18)"></i><i style="width:${pc(sh.B)}%;background:${SH.kit.B};box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);border-radius:0 5px 5px 0"></i></div>
     <div class="sm" style="display:flex;justify-content:space-between;margin-bottom:12px"><span>${pc(sh.A)}%</span><span class="mute">contested ${pc(sh.contested)}%</span><span>${pc(sh.B)}%</span></div>
     <div class="kpis"><div class="kpi"><span class="lab">Passes</span><b>${n("pass", "A")} ${small(n("pass", "B"))}</b></div>
-      <div class="kpi"><span class="lab">Interceptions</span><b>${n("intercepted", "B")} ${small(n("intercepted", "A"))}</b></div>
-      <div class="kpi"><span class="lab">Challenges</span><b>${D.events.filter(e => e.type === "contested").length}</b></div>
+      <div class="kpi"><span class="lab">Intercepts</span><b>${n("intercepted", "B")} ${small(n("intercepted", "A"))}</b></div>
+      <div class="kpi"><span class="lab">Duels</span><b>${D.events.filter(e => e.type === "contested").length}</b></div>
       <div class="kpi"><span class="lab">Clip length</span><b>${Math.round(D.frames / D.fps)} s</b></div></div>
     <a class="btn main full" style="margin-top:12px" href="../index.html#analysis">Full analysis</a>`;
 }
