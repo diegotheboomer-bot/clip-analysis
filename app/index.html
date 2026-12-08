@@ -21,6 +21,29 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .phone { width:390px; height:min(844px, calc(100vh - 48px)); border-radius:48px; border:1px solid rgba(255,255,255,.14); background:var(--bg);
   box-shadow:0 0 0 10px #101012, 0 0 0 11px rgba(255,255,255,.08), 0 40px 90px rgba(0,0,0,.7); overflow:hidden; position:relative; display:flex; flex-direction:column }
 .phone .toast { position:absolute }
+/* camera pairing card: slides up like a nearby-device card, camera turns gently, Connect -> spinner -> tick */
+.pair { position:absolute; left:8px; right:8px; bottom:8px; z-index:20; border-radius:40px; padding:22px 22px 24px; text-align:center;
+  background:linear-gradient(180deg,rgba(38,39,44,.82),rgba(18,19,22,.94)); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -20px 60px rgba(0,0,0,.6);
+  transform:translateY(110%); transition:transform .6s cubic-bezier(.2,.95,.25,1.05) }
+.pair.on { transform:none } .pairdim { position:absolute; inset:0; z-index:19; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .4s } .pairdim.on { opacity:1; pointer-events:auto }
+.pair h3 { margin:6px 0 2px; font-size:24px; font-weight:700; letter-spacing:-.02em } .pair .sub2 { color:var(--mute); font-size:13px }
+.pair .x { position:absolute; right:18px; top:18px; width:32px; height:32px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:var(--ink2); font-size:16px; cursor:pointer }
+.stage { position:relative; height:200px; perspective:700px; display:grid; place-items:center; margin:8px 0 4px }
+.stage img { width:190px; transform-style:preserve-3d; animation:turn 6s ease-in-out infinite, bob 3s ease-in-out infinite; filter:drop-shadow(0 18px 18px rgba(0,0,0,.55)); transition:opacity .4s, transform .4s }
+@keyframes turn { 0%,100% { transform:rotateY(-28deg) rotateX(6deg) } 50% { transform:rotateY(28deg) rotateX(6deg) } }
+@keyframes bob { 50% { translate:0 -6px } }
+.stage .shadow { position:absolute; bottom:18px; width:130px; height:14px; border-radius:50%; background:radial-gradient(rgba(0,0,0,.6),transparent 70%) }
+.stage svg.ok { position:absolute; width:120px; height:120px; opacity:0; transform:scale(.6); transition:opacity .35s, transform .5s cubic-bezier(.2,1.4,.4,1) }
+.pair.done .stage img { opacity:0; transform:scale(.7) } .pair.done .stage svg.ok { opacity:1; transform:none }
+.stage svg.ok circle { fill:none; stroke:#34c759; stroke-width:5; stroke-dasharray:340; stroke-dashoffset:340 } .stage svg.ok path { fill:none; stroke:#34c759; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:80; stroke-dashoffset:80 }
+.pair.done svg.ok circle { animation:draw .6s .05s ease-out forwards } .pair.done svg.ok path { animation:draw .4s .5s ease-out forwards } @keyframes draw { to { stroke-dashoffset:0 } }
+.pstats { display:flex; justify-content:center; gap:36px; margin:2px 0 18px; transition:opacity .3s } .pair.busy .pstats, .pair.done .pstats { opacity:.35 }
+.pst { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:15px; font-weight:500 }
+.pst svg { width:44px; height:44px } .pst circle { fill:none; stroke-width:4 }
+.pbtn { position:relative; width:100%; height:52px; border-radius:26px; border:0; background:#fff; color:#000; font:600 16px var(--font); cursor:pointer; transition:transform .15s, background .3s, color .3s }
+.pbtn:active { transform:scale(.98) } .pair.busy .pbtn { background:rgba(255,255,255,.12); color:var(--ink2) } .pair.done .pbtn { background:#34c759; color:#04170a }
+.spin { display:inline-block; width:16px; height:16px; margin-right:8px; vertical-align:-3px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color:#fff; animation:sp .8s linear infinite } @keyframes sp { to { transform:rotate(360deg) } }
 @media (max-width:1050px) { body { display:block; padding:0 } .side,.flow { display:none } .phone { width:100%; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none } }
 .top { display:flex; align-items:center; gap:10px; padding:20px 18px 10px; padding-top:max(20px, env(safe-area-inset-top)) }
 .top h2 { flex:1; margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em } .top .sub { display:block; font-size:12px; color:var(--mute); font-weight:400 }
@@ -161,6 +184,7 @@ const V = {
 };
 
 function go(v) {
+  document.querySelectorAll(".pair,.pairdim").forEach(e => e.remove());
   if (cur === "record" && R.on && v !== "record") { toast("Recording continues on the camera"); }
   cur = v; app.innerHTML = V[v](); history.replaceState(null, "", "#" + v);
   document.querySelectorAll("#flow li").forEach(li => li.classList.toggle("on", li.dataset.go === v));
@@ -173,10 +197,30 @@ const W = {
     pick("k1", k => { if (k === m.oppKit) { toast("Same colour as the opponent"); return false; } m.myKit = k; return true; });
     $("autoHt").onclick = e => { R.auto = !R.auto; e.currentTarget.setAttribute("aria-pressed", R.auto); };
     pick("k2", k => { if (k === (m.myKit || T().kit)) { toast("Same colour as your team"); return false; } m.oppKit = k; return true; }); },
-  connect() { $("cgo").onclick = () => { $("cgo").disabled = true; const d = app.querySelectorAll(".dot");
-    const step = i => { if (i > 2) { $("cgo").disabled = false; $("cgo").textContent = "Next: check the picture"; $("cgo").onclick = () => go("preview"); return; }
-      d[i].classList.add("run"); setTimeout(() => { d[i].classList.remove("run"); d[i].classList.add("ok"); d[i].textContent = "✓"; if (i === 2) $("camInfo").textContent = "Hauk Cam 7KQ2 · 86% · 212 GB free"; step(i + 1); }, 750); };
-    step(0); }; },
+  connect() {
+    // the camera "appears" a moment after the page opens, like a nearby device; Connect -> spinner -> tick -> picture check
+    const ph = document.querySelector(".phone");
+    ph.querySelectorAll(".pair,.pairdim").forEach(e => e.remove());
+    const ring = (p, col, icon) => `<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" stroke="rgba(255,255,255,.12)"/><circle cx="22" cy="22" r="19" stroke="${col}" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="${119.4 * (1 - p)}" transform="rotate(-90 22 22)"/>${icon}</svg>`;
+    ph.insertAdjacentHTML("beforeend", `<div class="pairdim" id="pdim"></div><div class="pair" id="pair" role="dialog" aria-label="Hauk Cam found">
+      <button class="x" id="px" aria-label="Close">✕</button><h3>Hauk Cam</h3><div class="sub2" id="psub">Northvale pitch cam · 7KQ2</div>
+      <div class="stage"><span class="shadow"></span><img src="camera.png" alt="Hauk Cam"><svg class="ok" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M38 62 l15 15 l30 -32"/></svg></div>
+      <div class="pstats"><div class="pst">${ring(.86, "#34c759", '<path d="M23.5 15 18 23h4l-1.5 6 5.5-8h-4z" fill="#34c759"/>')}86%</div><div class="pst">${ring(.83, "#e8e8ea", "")}212 GB</div></div>
+      <button class="pbtn" id="pgo">Connect</button></div>`);
+    const P = $("pair"), close = () => { P.classList.remove("on"); $("pdim").classList.remove("on"); };
+    setTimeout(() => { P.classList.add("on"); $("pdim").classList.add("on"); }, 500);
+    $("px").onclick = close; $("pdim").onclick = close;
+    $("cgo").onclick = () => { P.classList.add("on"); $("pdim").classList.add("on"); };
+    $("pgo").onclick = () => {
+      if (P.classList.contains("done")) return;
+      P.classList.add("busy"); $("pgo").innerHTML = '<span class="spin"></span>Connecting…';
+      setTimeout(() => {
+        P.classList.remove("busy"); P.classList.add("done"); $("pgo").textContent = "Connected"; $("psub").textContent = "Ready to record";
+        app.querySelectorAll(".dot").forEach(d => { d.classList.add("ok"); d.textContent = "✓"; }); $("camInfo").textContent = "Hauk Cam 7KQ2 · 86% · 212 GB free";
+        setTimeout(() => { close(); setTimeout(() => { ph.querySelectorAll(".pair,.pairdim").forEach(e => e.remove()); go("preview"); }, 500); }, 1400);
+      }, 1600);
+    };
+  },
   preview() { $("lv").onclick = e => { R.live = !R.live; e.currentTarget.setAttribute("aria-pressed", R.live); toast(R.live ? "Live on: members get a notification" : "Live off"); }; },
   record() { const b = $("recb");
     if (!R.on) { b.onclick = () => { R.on = true; if (!R.marks.length) R.marks.push([0, "Kick-off"]); else R.marks.push([minute(), "2nd half started"]); R.t = 0; tick(); go("record"); }; return; }
