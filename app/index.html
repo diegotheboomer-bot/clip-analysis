@@ -26,7 +26,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .wh { display:flex; align-items:center; gap:8px; font:500 15px "Inter",var(--font); margin:18px 2px 10px } .wh:first-child { margin-top:4px }
 .ld { width:8px; height:8px; border-radius:50%; background:var(--rec); box-shadow:0 0 0 4px rgba(240,86,75,.2); animation:pulse2 1.4s infinite }
 .lg { display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; font:inherit }
-.lv2 { position:relative; border-radius:0; overflow:hidden; aspect-ratio:16/9; background:#111 } .lv2 video { width:100%; height:100%; object-fit:cover; display:block }
+.lv2 { position:relative; border-radius:12px; overflow:hidden; aspect-ratio:16/9; background:#111 } .lv2 video { width:100%; height:100%; object-fit:cover; display:block }
 .lv2::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(0,0,0,.55)) }
 .lp2 { display:inline-flex; align-items:center; gap:6px; font:500 10px "Inter",var(--font); letter-spacing:.06em; color:#fff; padding:5px 9px; border-radius:20px; background:rgba(240,86,75,.9) }
 .lp2 i { width:6px; height:6px; border-radius:50%; background:#fff; animation:pulse2 1.4s infinite } .lv2 .lp2 { position:absolute; left:10px; top:10px; z-index:1 }
@@ -37,9 +37,13 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .wi:first-child { border-top:0 } .wi img { width:62px; height:38px; object-fit:cover; border-radius:3px; flex:none } .tm2 { font-size:11px; color:var(--mute); text-align:right }
 .lp3 { display:inline !important; font:600 9.5px "Inter",var(--font) !important; color:var(--rec) !important; letter-spacing:.04em; margin-left:4px }
 /* broadcast score bug over the video */
-.vid.lvp { border-radius:0 } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:12px; background:rgba(8,8,10,.55); backdrop-filter:blur(14px) saturate(160%); color:#fff }
+.vid.lvp { border-radius:12px 12px 0 0 }
+.vbase { display:flex; align-items:center; gap:10px; height:38px; padding:0 8px 0 12px; border-radius:0 0 12px 12px; background:#121214; border-top:1px solid rgba(255,255,255,.05); font-size:11.5px; color:var(--ink2) }
+.vbase .ldt { display:flex; align-items:center; gap:6px; color:#ff8a80; font-weight:500; letter-spacing:.04em } .vbase .ldt i { width:6px; height:6px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
+.vbase .sp2 { flex:1 } .vbase button { width:30px; height:30px; border:0; background:none; color:var(--ink2); cursor:pointer; display:grid; place-items:center; border-radius:8px } .vbase button:hover { background:rgba(255,255,255,.06); color:var(--ink) } .vbase svg { width:16px; height:16px }
+.lvp:fullscreen { border-radius:0 } .lvp:fullscreen video { object-fit:contain; background:#000 } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:12px; background:rgba(8,8,10,.55); backdrop-filter:blur(14px) saturate(160%); color:#fff }
 .bug b { font:500 13px "Inter",var(--font); min-width:9px; text-align:center } .bug .dv { width:1px; height:12px; background:rgba(255,255,255,.25) }
-.bt2 { display:flex; align-items:center; gap:5px; font:500 10.5px "Inter",var(--font); letter-spacing:.08em; padding:3px 4px } .bt2::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--k); box-shadow:0 0 0 1px rgba(255,255,255,.3) }
+.bt2 { display:flex; align-items:center; gap:5px; font:500 10.5px "Inter",var(--font); letter-spacing:.08em; padding:3px 4px } .tbadge { flex:none; display:block } .sbt .tbadge { margin-bottom:8px }
 .bmin { display:flex; align-items:center; gap:5px; margin-left:4px; padding-left:9px; border-left:1px solid rgba(255,255,255,.18); font:500 11px "Inter",var(--font) } .bmin i { width:5px; height:5px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
 /* big scoreboard */
 .sb { display:grid; grid-template-columns:1fr auto 1fr; align-items:start; margin:22px 0 0 }
@@ -52,7 +56,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .gl svg { width:14px; height:14px; color:var(--mute); margin-top:1px }
 .mo > div { display:flex; align-items:center; gap:12px; padding:11px 2px; border-top:1px solid var(--rule); font-size:13px } .mo > div:first-child { border-top:0 }
 .mo b { width:32px; font:400 12px "Inter",var(--font); color:var(--mute) } .mo span { flex:1; color:var(--ink2) } .mo span.g { color:var(--ink) }
-.kd2 { width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.25); flex:none; margin:0 14px 0 4px }
+.kd2 { display:flex; width:22px; flex:none; margin:0 14px 0 4px }
 .mo button { width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--ink2); font-size:9px; cursor:pointer }
 /* picture check */
 .pv { font-family:"Inter",var(--font) }
@@ -259,20 +263,22 @@ const V = {
       <div class="wh"><span class="ld"></span>Live now</div>
       <button class="lg" onclick="go('parent')"><div class="lv2"><video src="${VID}" muted loop playsinline autoplay></video>
         <span class="lp2"><i></i>LIVE · ${live[0].min}'</span><span class="ey">${live[0].w} watching</span></div>
-        <div class="lgi"><div><b>${E(live[0].t.name)}</b><span>vs ${E(live[0].m.opp)}</span></div>${mini("", live[0].a, live[0].b, "")}</div></button>
+        <div class="lgi"><div><b>${E(live[0].t.name)}</b><span>vs ${E(live[0].m.opp)}</span></div>${mini(HK.badge(HK.S.club.name, live[0].t.kit, 18), live[0].a, live[0].b, HK.badge(live[0].m.opp, live[0].m.oppKit, 18))}</div></button>
       <div class="wl"><button class="wi" onclick="go('parent')"><img src="${HK.thumb(live[1].m)}" alt=""><div class="grow"><b>${E(live[1].t.name)} <span class="lp3">LIVE ${live[1].min}'</span></b><span>vs ${E(live[1].m.opp)}</span></div>${mini("", live[1].a, live[1].b, "")}</button></div>
-      ${later.length ? `<div class="wh">Coming up</div><div class="wl">${later.map(({ t, m }) => `<div class="wi"><span class="kd2" style="background:${m.oppKit}"></span><div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)}</span></div><span class="tm2">${HK.fmtDate(m.at)}<br>${HK.fmtTime(m.at)}</span></div>`).join("")}</div>` : ""}
+      ${later.length ? `<div class="wh">Coming up</div><div class="wl">${later.map(({ t, m }) => `<div class="wi"><span class="kd2">${HK.badge(m.opp, m.oppKit, 22)}</span><div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)}</span></div><span class="tm2">${HK.fmtDate(m.at)}<br>${HK.fmtTime(m.at)}</span></div>`).join("")}</div>` : ""}
       <div class="wh">Replays</div><div class="wl">${done.map(({ t, m }) => `<div class="wi"><img src="${HK.thumb(m)}" alt=""><div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)} · ${HK.fmtDate(m.at)}</span></div>${mini("", m.score[0], m.score[1], "")}</div>`).join("")}</div>
       <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Scores and viewers are made up.</p></div>`; },
   parent: () => { const t = T(), m = M(), us = HK.S.club, a = Math.max(R.a, 2), b = Math.max(R.b, 1), min = 52, tot = t.halves * 2;
     const sh = n => String(n).replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 3).toUpperCase();
     return `${hdr("Live", `${E(us.name)} · members only`, "watch")}<div class="body wv">
-    <div class="vid lvp"><video src="${VID}" muted loop playsinline autoplay></video>
-      <div class="bug"><span class="bt2" style="--k:${t.kit}">${sh(us.name)}</span><b>${a}</b><span class="dv"></span><b>${b}</b><span class="bt2" style="--k:${m.oppKit}">${sh(m.opp)}</span><span class="bmin"><i></i>${min}'</span></div></div>
+    <div class="vid lvp" id="lvp"><video src="${VID}" muted loop playsinline autoplay></video>
+      <div class="bug"><span class="bt2">${HK.badge(us.name, t.kit, 12)}${sh(us.name)}</span><b>${a}</b><span class="dv"></span><b>${b}</b><span class="bt2">${HK.badge(m.opp, m.oppKit, 12)}${sh(m.opp)}</span><span class="bmin"><i></i>${min}'</span></div></div>
+    <div class="vbase"><span class="ldt"><i></i>LIVE</span><span>${E(t.name)} · 14 watching</span><span class="sp2"></span><span>HD</span>
+      <button onclick="fs()" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="sb">
-      <div class="sbt"><span class="kd" style="background:${t.kit}"></span><b>${E(t.name)}</b><span>${E(us.name)}</span></div>
+      <div class="sbt">${HK.badge(us.name, t.kit, 30)}<b>${E(t.name)}</b><span>${E(us.name)}</span></div>
       <div class="sbm"><div class="sbs">${a}<i>:</i>${b}</div><span class="lp2 st"><i></i>2nd half · ${min}'</span></div>
-      <div class="sbt"><span class="kd" style="background:${m.oppKit}"></span><b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
+      <div class="sbt">${HK.badge(m.opp, m.oppKit, 30)}<b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
     <div class="prog"><i style="width:${min / tot * 100}%"></i><span style="left:50%"></span></div>
     <div class="gl"><div><span>11' Moreno</span><span>48' Weber</span></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="currentColor"/></svg><div><span>23' #9</span></div></div>
     <div class="wh">Moments</div>
@@ -280,6 +286,11 @@ const V = {
     <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Only approved members can watch. Score, scorers and minute are made up.</p></div>`; },
 };
 
+// full screen for the live video; iPhone Safari only allows it on the <video> element itself
+function fs() { const box = $("lvp"), v = box.querySelector("video");
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (box.requestFullscreen) box.requestFullscreen().catch(() => v.webkitEnterFullscreen && v.webkitEnterFullscreen());
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
 function go(v) {
   document.querySelectorAll(".pair,.pairdim").forEach(e => e.remove());
   if (cur === "record" && R.on && v !== "record") { toast("Recording continues on the camera"); }
