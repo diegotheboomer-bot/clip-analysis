@@ -113,12 +113,13 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(224,109,27,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:30px; flex:none; color:var(--mute); font-size:11.5px; font-variant-numeric:tabular-nums } .ev em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .ev b { font-weight:500; color:var(--ink) }
 .eic { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; flex:none; background:rgba(255,255,255,.06) } .eic svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
 .leg .eic { width:16px; height:16px; border-radius:5px; margin-right:6px } .leg .eic svg { width:10px; height:10px } .leg > span { display:flex; align-items:center }
-.gwrap.ins.wide .sheet { background:rgba(18,18,20,.5) !important; backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); border-color:rgba(255,255,255,.12) } .gwrap.ins.wide .sgrid canvas { opacity:.92 }
+.gwrap.ins .sheet.on { position:absolute; left:auto; right:0; top:0; width:340px; height:var(--vh,auto); z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1) }
+.gwrap.ins .sheet { background:rgba(18,18,20,.5) !important; backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); border-color:rgba(255,255,255,.12) } 
 .stab { display:flex; gap:16px; border-bottom:1px solid var(--rule); margin:0 0 10px } .stab button { border:0; background:none; padding:6px 0 8px; color:var(--mute); font:500 12px var(--font); cursor:pointer; border-bottom:1.5px solid transparent; margin-bottom:-1px } .stab button[aria-pressed=true] { color:var(--ink); border-color:var(--ink) }
 .prow { display:grid; grid-template-columns:1fr 44px 44px 44px; align-items:center; height:34px; border-top:1px solid var(--rule); font-size:12.5px } .prow span { text-align:right; color:var(--ink2); font-variant-numeric:tabular-nums } .prow.h { border-top:0; height:24px; font-size:10.5px; color:var(--mute); letter-spacing:.04em; text-transform:uppercase } .prow.h span { color:var(--mute) } .prow b { font-weight:500; display:flex; align-items:center; gap:7px }
 /* insights: a panel beside the video (below it on narrow screens), never over it */
 .gwrap { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start }
-.gwrap.ins { grid-template-columns:minmax(0,1fr) 340px }
+.gwrap.ins { grid-template-columns:minmax(0,1fr) }
 .gwrap .sheet { position:static; transform:none; width:auto; max-height:none; border-radius:20px; border:1px solid var(--rule); padding:14px 16px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); display:none; visibility:visible; transition:none }
 .gwrap .sheet.on { display:block; transform:none; animation:slidein .45s cubic-bezier(.2,.9,.25,1) } @keyframes slidein { from { opacity:0; transform:translateX(24px) } }
 .gwrap .grab { display:none } .gwrap .sgrid { grid-template-columns:1fr; gap:14px }
@@ -145,7 +146,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .ico:hover { background:rgba(255,255,255,.1); color:var(--ink) } .ico svg { width:15px; height:15px }
 .gwrap.wide #shExp { transform:rotate(180deg) }
 @media (max-width:1100px) { #shExp { display:none } .gwrap.ins.wide .sheet { position:static; width:auto } .gwrap .sheet.on { height:auto } .gwrap .sgrid canvas { aspect-ratio:105/68 } }
-@media (max-width:1100px) { .gwrap.ins { grid-template-columns:minmax(0,1fr) } }
+@media (max-width:1100px) { .gwrap.ins .sheet.on { position:static; width:auto } }
 .sheet { position:fixed; left:50%; bottom:0; width:min(920px,calc(100% - 24px)); transform:translate(-50%,calc(100% + 20px)); z-index:30; border-radius:24px 24px 0 0; padding:10px 20px 22px; max-height:88vh; overflow-y:auto;
   background:rgba(5,5,6,.95); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%); border:1px solid rgba(255,255,255,.12); border-bottom:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -30px 60px -20px rgba(0,0,0,.8); transition:transform .5s cubic-bezier(.2,.9,.25,1); visibility:hidden }
@@ -380,7 +381,7 @@ function game(T) {
       if (b.classList.contains("mk")) { b.onmouseenter = () => { const tp = $("tip"); tp.textContent = `${mmss(evs[+b.dataset.i].t)} · ${b.getAttribute("aria-label")}`; tp.style.left = b.style.left; tp.style.opacity = 1; }; b.onmouseleave = () => $("tip").style.opacity = 0; } });
   }
   $("gwrap").append($("sheet"));
-  const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px");
+  const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px") || $("gwrap")?.style.setProperty("--vh", $("gv").offsetHeight + "px");
   new ResizeObserver(fit).observe(document.querySelector(".player")); fit();
   SH.kit = kit; SH.opp = m.opp; SH.us = club().name; SH.V = V;
   loadD().then(() => { marks(); if (SH.on) drawSheet(); }).catch(() => toast("Could not load the match data"));
@@ -401,7 +402,7 @@ $("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = 
 function pitch(g, W, H, P, alpha = .22) {
   g.clearRect(0, 0, W, H);
   const L = D.length, Wd = D.width, m = 3.2 * P.s, [x0, y0] = P.q(-L / 2, -Wd / 2);
-  g.beginPath(); g.roundRect(x0 - m, y0 - m, L * P.s + 2 * m, Wd * P.s + 2 * m, W / 30); g.fillStyle = "#09090a"; g.fill();
+  g.beginPath(); g.roundRect(x0 - m, y0 - m, L * P.s + 2 * m, Wd * P.s + 2 * m, W / 30); g.fillStyle = "rgba(8,8,10,.35)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = W / 600; g.stroke();
   lines(g, W, P, alpha);
 }
 function lines(g, W, P, alpha) {
