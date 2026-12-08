@@ -22,6 +22,8 @@ sed -e '0,/^<script>/s//<script src="mock.js"><\/script>\n<script>/' \
     -e "s|next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();|next.src = mockFrame(i);|" \
     "$ROOT"/pitchcam/static/index.html > "$WT"/record/index.html
 grep -q 'mockFrame(i)' "$WT"/record/index.html || { echo "record preview: preview line not found"; exit 1; }
+# App workflow demo (simulated: team, invites, match, camera connect, record, parent live view)
+mkdir -p "$WT"/app && cp "$ROOT"/pitchcam/web/app/index.html "$WT"/app/
 # Hauk Vision upload page; the model file is not in git: pass its path in HAUK_MODEL (player_v2.onnx)
 mkdir -p "$WT"/vision && cp "$ROOT"/pitchcam/web/vision/index.html "$ROOT"/pitchcam/web/vision/points.html "$WT"/vision/
 # demo still for the tap page (not in git): HAUK_FRAME=<jpg>
