@@ -66,11 +66,15 @@ const HK = (() => {
       <g clip-path="url(#${id})"><rect width="100" height="100" fill="${kit}"/>${fill}</g><path d="${P}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5"/>
       <text x="50" y="${shape === "shield" || shape === "badge" ? 50 : 52}" text-anchor="middle" dominant-baseline="central" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="-1.5" fill="${ink}" ${pat !== "solid" ? `stroke="${lum(kit) > .6 ? "#fff" : "#0f1115"}" stroke-width="3" paint-order="stroke"` : ""}>${esc(txt)}</text></svg>`;
   };
+  // Plain team mark: one shape (shield or circle, picked from the name) in the kit colour, outlined in a shade of the same colour.
+  const shade = (h, f) => { const v = parseInt(h.slice(1), 16), c = [v >> 16, v >> 8 & 255, v & 255].map(x => Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f)); return "#" + c.map(x => x.toString(16).padStart(2, "0")).join(""); };
+  const badge = (name, kit, size = 20) => { const P = hash(name) % 2 ? SHAPES.shield : SHAPES.circle, edge = lum(kit) > .55 ? shade(kit, -.28) : lum(kit) < .12 ? shade(kit, .35) : shade(kit, -.35);
+    return `<svg class="tbadge" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="${P}" fill="${kit}" stroke="${edge}" stroke-width="7" stroke-linejoin="round"/></svg>`; };
   const fmtDate = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const fmtTime = iso => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const inviteUrl = t => new URL(`join.html?club=${encodeURIComponent(slug(S.club.name))}&team=${encodeURIComponent(t.id)}`, location.href).href;
   const result = m => m.score ? (m.score[0] > m.score[1] ? "W" : m.score[0] < m.score[1] ? "L" : "D") : "";
   const thumb = m => `thumbs/g${hash(m.id) % 6 + 1}.jpg`;
-  return { thumb, get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
+  return { badge, thumb, get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
 })();
