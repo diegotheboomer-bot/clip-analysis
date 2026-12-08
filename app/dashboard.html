@@ -26,7 +26,7 @@ body { display:grid; grid-template-columns:252px minmax(0,1fr); min-height:100vh
 .nav .badge { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--a); color:#160a02; font-size:10.5px; font-weight:600; display:grid; place-items:center }
 .dot { width:8px; height:8px; border-radius:50%; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.3) }
 .side .foot { margin-top:auto; padding:0 6px }
-main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; animation:in .35s var(--ease) }
+main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
 .head { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:26px }
 .head h1 { margin:0; font-size:26px; letter-spacing:-.025em; font-weight:600 } .head .sub { color:var(--mute); margin-top:3px; font-size:13px }
@@ -131,7 +131,10 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
 .sbar { display:flex; gap:4px; margin-top:5px } .sbar i { height:3px; border-radius:2px; opacity:.85 } .sbar i[style*="flex:0;"] { display:none }
 .gwrap #shSide { overflow-y:auto; min-height:0 }
 .gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:560px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
-@keyframes grow { from { width:340px } }
+@keyframes grow { from { width:340px } } .gwrap.ins.wide.shr .sheet { animation:shrink .32s cubic-bezier(.4,0,.2,1) forwards } @keyframes shrink { to { width:340px; box-shadow:none } }
+.vlink { display:flex; gap:6px; margin-left:auto } .vlink .btn { height:30px; padding:0 12px; font-size:12.5px; border-radius:15px } .leg { align-items:center }
+.spick { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px } .spick button { height:26px; padding:0 10px; border-radius:13px; border:1px solid var(--rule); background:none; color:var(--mute); font:500 11.5px var(--font); cursor:pointer } .spick button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
+.fa { display:flex; justify-content:center; height:36px; align-items:center; margin-top:10px; border-radius:12px; background:rgba(255,255,255,.06); color:var(--ink); font-size:12.5px; font-weight:500; text-decoration:none; flex:none } .fa:hover { background:rgba(255,255,255,.1) }
 .gwrap.ins.wide #shSide p { display:block }
 .ico { width:32px; height:32px; border-radius:50%; border:1px solid var(--rule); background:rgba(255,255,255,.04); color:var(--ink2); display:grid; place-items:center; cursor:pointer; transition:background .2s, color .2s, transform .35s var(--ease) }
 .ico:hover { background:rgba(255,255,255,.1); color:var(--ink) } .ico svg { width:15px; height:15px }
@@ -199,7 +202,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
   <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Live</button><button data-v="stats" aria-pressed="false">Stats</button></div>
     <button class="ico x" id="shExp" onclick="expand()" aria-label="Expand" title="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="ico" onclick="sheet(false)" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div></div>
+  <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div><a class="fa" href="../index.html#analysis">Open full analysis ›</a></div>
 <div class="toast" id="toast"></div>
 
 <script src="store.js"></script>
@@ -308,7 +311,7 @@ const PAGES = {
       <div class="gwrap" id="gwrap"><div class="player"><video id="gv" src="../follow_clean.mp4" playsinline preload="auto"></video>
         <div class="ctl"><div class="row1"><button class="pp" id="pp" aria-label="Play or pause"></button><span class="tm" id="tm">0:00 / 0:00</span>
           <div class="track" id="trk"><div class="rail"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head2" id="ph"></div><div class="tip" id="tip"></div></div></div>
-          <div class="leg"><span><i style="background:${T.kit}"></i>${E(club().name)} pass</span><span><i style="background:${m.oppKit}"></i>${E(m.opp)} pass</span><span><i class="int"></i>Interception</span><span><i class="duel"></i>Challenge</span><span class="sp">Click a mark to jump there</span></div></div></div></div>
+          <div class="leg"><span><i style="background:${T.kit}"></i>${E(club().name)} pass</span><span><i style="background:${m.oppKit}"></i>${E(m.opp)} pass</span><span><i class="int"></i>Interception</span><span><i class="duel"></i>Challenge</span><span class="vlink"><button class="btn" id="insB" onclick="sheet(!SH.on)">Insights</button><a class="btn main" href="../index.html#analysis">Full analysis</a></span></div></div></div></div>
       <div class="evl" id="evl"></div>
       <p class="demo-note" style="margin-top:18px">Demo: our 29-second test clip with events from the current event detector (test version, not fully checked). A real match would show the whole game.</p>`;
   },
@@ -349,9 +352,6 @@ const evLabel = e => e.type === "contested" ? `${KIND[e.kind] || "Challenge"}${e
 function game(T) {
   const m = T.matches.find(x => x.id === R.id); if (!m) return;
   const V = $("gv"), kit = { A: T.kit, B: m.oppKit };
-  const fab = document.createElement("div"); fab.className = "fab"; fab.id = "fab";
-  fab.innerHTML = `<button class="btn" id="insB">Insights ▴</button><a class="btn main" href="../index.html#analysis">Full analysis</a>`; document.body.append(fab);
-  $("insB").onclick = () => sheet(true);
   const ppIcon = () => $("pp").innerHTML = V.paused ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M7 4v16l13-8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   ppIcon(); $("pp").onclick = () => V.paused ? V.play().catch(() => {}) : V.pause(); V.onclick = () => $("pp").click();
   V.onplay = V.onpause = ppIcon;
@@ -381,9 +381,11 @@ function game(T) {
 // Insights sheet: a small pitch (live positions, heatmap or average shape) next to a few numbers for the clip.
 const SH = { on: false, tab: "live" };
 const TC = { A: "#c9c6bf", B: "#5f6b7a" };   // calm neutral pair for split bars: warm light grey vs slate
-function expand() { $("gwrap").classList.toggle("wide"); requestAnimationFrame(() => { drawSheet(); liveLoop(); }); }
+function expand() { const g = $("gwrap"), done = () => requestAnimationFrame(() => { drawSheet(); liveLoop(); });
+  if (!g.classList.contains("wide")) { g.classList.add("wide"); return done(); }
+  g.classList.add("shr"); $("sheet").addEventListener("animationend", () => { g.classList.remove("wide", "shr"); done(); }, { once: true }); }
 function sheet(on) {
-  SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("fab")?.classList.toggle("hide", on); $("gwrap")?.classList.toggle("ins", on); if (!on) $("gwrap")?.classList.remove("wide");
+  SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("insB")?.setAttribute("aria-pressed", on); $("gwrap")?.classList.toggle("ins", on); if (!on) $("gwrap")?.classList.remove("wide");
   if (on) loadD().then(() => { drawSheet(); liveLoop(); }); else cancelAnimationFrame(raf);
 }
 $("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = b.dataset.v; $("shTab").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSheet(); liveLoop(); });
@@ -455,17 +457,20 @@ function drawSheet(frameOnly) {
   const duelsWon = t => D.events.filter(e => e.type === "contested" && e.kind === "tackle" && ((e.won && e.team === t) || (!e.won && e.team && e.team !== t))).length;
   const sh = D.share, ps = sh.A + sh.B;
   // interceptions: the event's team is the side that lost the ball, so team A's interceptions = events with team B
-  const rows = [
-    ["Possession", Math.round(sh.A / ps * 100), Math.round(sh.B / ps * 100), "%"],
-    ["Shots", n("shot", "A"), n("shot", "B")],
-    ["Passes", n("pass", "A"), n("pass", "B")],
-    ["Pass accuracy", S.A.passes ? Math.round(S.A.completed / S.A.passes * 100) : null, S.B.passes ? Math.round(S.B.completed / S.B.passes * 100) : null, "%"],
-    ["Interceptions", n("intercepted", "B"), n("intercepted", "A")],
-    ["Tackles won", duelsWon("A"), duelsWon("B")],
-    ["Touches", S.A.touches || 0, S.B.touches || 0],
-    ["Distance", +(S.A.km || 0).toFixed(1), +(S.B.km || 0).toFixed(1), " km"],
-  ];
-  $("shSide").innerHTML = `<div class="sthead"><span><i class="tdot" style="background:${TC.A}"></i>${E(SH.us)}</span><span>${E(SH.opp)}<i class="tdot" style="background:${TC.B}"></i></span></div>` +
+  const cnt = (f, t) => D.events.filter(e => e.type === "contested" && f(e) && e.team === t).length;
+  const pl = t => D.events.filter(e => e.type === "pass" && e.team === t && e.metres), avgL = t => { const p = pl(t); return p.length ? Math.round(p.reduce((x, e) => x + e.metres, 0) / p.length) : null; };
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+  const G = {
+    Overview: [["Possession", Math.round(sh.A / ps * 100), Math.round(sh.B / ps * 100), "%"], ["Shots", n("shot", "A"), n("shot", "B")], ["Passes", n("pass", "A"), n("pass", "B")], ["Interceptions", n("intercepted", "B"), n("intercepted", "A")]],
+    Passing: [["Pass accuracy", pct(S.A.completed, S.A.passes), pct(S.B.completed, S.B.passes), "%"], ["Avg pass length", avgL("A"), avgL("B"), " m"], ["Long passes 25 m+", pl("A").filter(e => e.metres >= 25).length, pl("B").filter(e => e.metres >= 25).length], ["Passes received", S.A.received || 0, S.B.received || 0], ["Balls lost", S.A.lost || 0, S.B.lost || 0]],
+    Defending: [["Tackles won", duelsWon("A"), duelsWon("B")], ["Tackles tried", cnt(e => e.kind === "tackle", "A"), cnt(e => e.kind === "tackle", "B")], ["Shielding", cnt(e => e.kind === "shielding", "A"), cnt(e => e.kind === "shielding", "B")], ["Balls won", S.A.won || 0, S.B.won || 0]],
+    Physical: [["Distance", +(S.A.km || 0).toFixed(1), +(S.B.km || 0).toFixed(1), " km"], ["Touches", S.A.touches || 0, S.B.touches || 0], ["Time on ball", Math.round(S.A.poss_s || 0), Math.round(S.B.poss_s || 0), " s"]],
+  };
+  let pick; try { pick = JSON.parse(localStorage.getItem("hauk.statPick")) } catch { } if (!Array.isArray(pick) || !pick.length) pick = ["Overview", "Passing"];
+  const rows = Object.keys(G).filter(k => pick.includes(k)).flatMap(k => G[k]);
+  SH.pick = k => { const p = pick.includes(k) ? pick.filter(x => x !== k) : [...pick, k]; if (!p.length) return; try { localStorage.setItem("hauk.statPick", JSON.stringify(p)) } catch { } drawSheet(); };
+  const chips = `<div class="spick">${Object.keys(G).map(k => `<button aria-pressed="${pick.includes(k)}" onclick="SH.pick('${k}')">${k}</button>`).join("")}</div>`;
+  $("shSide").innerHTML = chips + `<div class="sthead"><span><i class="tdot" style="background:${TC.A}"></i>${E(SH.us)}</span><span>${E(SH.opp)}<i class="tdot" style="background:${TC.B}"></i></span></div>` +
     rows.map(([k, a, b, u = ""]) => { const tot = (a || 0) + (b || 0), v = x => x == null ? "–" : x + u;
       const bar = tot ? `<i style="flex:${a / tot};background:${TC.A}"></i><i style="flex:${b / tot};background:${TC.B}"></i>` : `<i style="flex:1;background:rgba(255,255,255,.08)"></i>`;
       return `<div class="srow"><div class="sv"><b>${v(a)}</b><span>${k}</span><b>${v(b)}</b></div><div class="sbar">${bar}</div></div>`; }).join("") +
