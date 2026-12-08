@@ -41,7 +41,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .vbase { display:flex; align-items:center; gap:10px; height:38px; padding:0 8px 0 12px; border-radius:0 0 12px 12px; background:#121214; border-top:1px solid rgba(255,255,255,.05); font-size:11.5px; color:var(--ink2) }
 .vbase .ldt { display:flex; align-items:center; gap:6px; color:#ff8a80; font-weight:500; letter-spacing:.04em } .vbase .ldt i { width:6px; height:6px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
 .vbase .sp2 { flex:1 } .vbase button { width:30px; height:30px; border:0; background:none; color:var(--ink2); cursor:pointer; display:grid; place-items:center; border-radius:8px } .vbase button:hover { background:rgba(255,255,255,.06); color:var(--ink) } .vbase svg { width:16px; height:16px }
-.lvp:fullscreen { border-radius:0 } .lvp:fullscreen video { object-fit:contain; background:#000 } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:12px; background:rgba(8,8,10,.55); backdrop-filter:blur(14px) saturate(160%); color:#fff }
+.lvp:fullscreen { border-radius:0 } .lvp:fullscreen video { object-fit:contain; background:#000 } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:4px; background:rgba(8,8,10,.72); backdrop-filter:blur(14px) saturate(160%); color:#fff }
 .bug b { font:500 13px "Inter",var(--font); min-width:9px; text-align:center } .bug .dv { width:1px; height:12px; background:rgba(255,255,255,.25) }
 .bt2 { display:flex; align-items:center; gap:5px; font:500 10.5px "Inter",var(--font); letter-spacing:.08em; padding:3px 4px } .tbadge { flex:none; display:block } .sbt .tbadge { margin-bottom:8px }
 .bmin { display:flex; align-items:center; gap:5px; margin-left:4px; padding-left:9px; border-left:1px solid rgba(255,255,255,.18); font:500 11px "Inter",var(--font) } .bmin i { width:5px; height:5px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
@@ -57,6 +57,14 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .mo > div { display:flex; align-items:center; gap:12px; padding:11px 2px; border-top:1px solid var(--rule); font-size:13px } .mo > div:first-child { border-top:0 }
 .mo b { width:32px; font:400 12px "Inter",var(--font); color:var(--mute) } .mo span { flex:1; color:var(--ink2) } .mo span.g { color:var(--ink) }
 .kd2 { display:flex; width:22px; flex:none; margin:0 14px 0 4px }
+.sbx { margin-top:14px; background:#111113; border:1px solid rgba(255,255,255,.06); border-radius:6px; overflow:hidden }
+.sbx .sb { margin:0; padding:18px 12px 14px; align-items:center }
+.sbx .sbs { font:500 34px/1 "Inter",var(--font); gap:4px } .sbx .sbs span { display:grid; place-items:center; width:52px; height:56px; background:#1c1c1f; border-radius:4px; letter-spacing:-.02em }
+.sbx .sbs span:first-child { border-radius:4px 0 0 4px } .sbx .sbs span:last-child { border-radius:0 4px 4px 0 }
+.st2 { display:flex; align-items:center; gap:6px; font-size:11px; color:#ff8a80; letter-spacing:.02em } .st2 i { width:6px; height:6px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
+.sbx .sbt b { font-size:13.5px } .sbx .sbt .tbadge { margin-bottom:6px }
+.sbx .gl { margin:0; padding:10px 14px; border-top:1px solid rgba(255,255,255,.06); align-items:center } .glab { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute) }
+.sbx .prog { margin:0; border-radius:0; height:3px } .sbx .prog i { border-radius:0; background:var(--a) } .sbx .prog span { top:0; height:3px; background:#111113; width:2px }
 .mo button { width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--ink2); font-size:9px; cursor:pointer }
 /* picture check */
 .pv { font-family:"Inter",var(--font) }
@@ -275,12 +283,13 @@ const V = {
       <div class="bug"><span class="bt2">${HK.badge(us.name, t.kit, 12)}${sh(us.name)}</span><b>${a}</b><span class="dv"></span><b>${b}</b><span class="bt2">${HK.badge(m.opp, m.oppKit, 12)}${sh(m.opp)}</span><span class="bmin"><i></i>${min}'</span></div></div>
     <div class="vbase"><span class="ldt"><i></i>LIVE</span><span>${E(t.name)} · 14 watching</span><span class="sp2"></span><span>HD</span>
       <button onclick="fs()" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-    <div class="sb">
-      <div class="sbt">${HK.badge(us.name, t.kit, 30)}<b>${E(t.name)}</b><span>${E(us.name)}</span></div>
-      <div class="sbm"><div class="sbs">${a}<i>:</i>${b}</div><span class="lp2 st"><i></i>2nd half · ${min}'</span></div>
-      <div class="sbt">${HK.badge(m.opp, m.oppKit, 30)}<b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
-    <div class="prog"><i style="width:${min / tot * 100}%"></i><span style="left:50%"></span></div>
-    <div class="gl"><div><span>11' Moreno</span><span>48' Weber</span></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="currentColor"/></svg><div><span>23' #9</span></div></div>
+    <div class="sbx">
+      <div class="sb">
+        <div class="sbt">${HK.badge(us.name, t.kit, 30)}<b>${E(t.name)}</b><span>${E(us.name)}</span></div>
+        <div class="sbm"><div class="sbs"><span>${a}</span><span>${b}</span></div><span class="st2"><i></i>2nd half · ${min}'</span></div>
+        <div class="sbt">${HK.badge(m.opp, m.oppKit, 30)}<b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
+      <div class="gl"><div><span>11' Moreno</span><span>48' Weber</span></div><span class="glab">Goals</span><div><span>23' #9</span></div></div>
+      <div class="prog"><i style="width:${min / tot * 100}%"></i><span style="left:50%"></span></div></div>
     <div class="wh">Moments</div>
     <div class="mo">${[["48'", `Goal · ${E(t.name)}`, 1], ["30'", "Half time"], ["23'", `Goal · ${E(m.opp)}`, 1], ["11'", `Goal · ${E(t.name)}`, 1], ["0'", "Kick-off"]].map(([tm, x, g]) => `<div><b>${tm}</b><span class="${g ? "g" : ""}">${x}</span><button aria-label="Watch">▶</button></div>`).join("")}</div>
     <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Only approved members can watch. Score, scorers and minute are made up.</p></div>`; },
