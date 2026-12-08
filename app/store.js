@@ -42,11 +42,35 @@ const HK = (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ini = n => String(n || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const lum = h => { const v = parseInt(h.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255; };
-  const crest = (name, kit, size = 40) => `<span class="crest" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .36)}px;background:${kit};color:${lum(kit) > .6 ? "#111" : "#fff"}">${esc(ini(name))}</span>`;
+  // Crest for a club without a logo: a shape + pattern template picked from the name, in its kit colour plus a second colour,
+  // with the initials set in a modern typeface. Same name always gives the same crest.
+  const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const ACCENTS = ["#0f1115", "#e06d1b", "#1f5fbf", "#d7263d", "#f2c230", "#2e9e5b", "#7b3fa0", "#f4f4f2", "#7fb3e6"];
+  const SHAPES = {
+    shield: "M50 4 L92 16 V50 C92 76 72 92 50 98 C28 92 8 76 8 50 V16 Z",
+    circle: "M50 4 A46 46 0 1 1 49.9 4 Z",
+    hex: "M50 3 L93 27 V73 L50 97 L7 73 V27 Z",
+    badge: "M14 6 H86 Q94 6 94 14 V62 Q94 80 50 96 Q6 80 6 62 V14 Q6 6 14 6 Z",
+    round: "M22 6 H78 Q94 6 94 22 V78 Q94 94 78 94 H22 Q6 94 6 78 V22 Q6 6 22 6 Z",
+  };
+  const PATTERNS = ["solid", "half", "band", "chevron", "hoop"];
+  const crest = (name, kit, size = 40) => {
+    const h = hash(name), shape = Object.keys(SHAPES)[h % 5], pat = PATTERNS[(h >> 3) % 5];
+    let acc = ACCENTS[(h >> 6) % ACCENTS.length]; if (acc === kit) acc = ACCENTS[((h >> 6) + 1) % ACCENTS.length];
+    const id = "c" + h.toString(36) + size, P = SHAPES[shape];
+    const fill = { solid: "", half: `<rect x="50" y="0" width="50" height="100" fill="${acc}"/>`, band: `<rect x="0" y="58" width="100" height="16" fill="${acc}"/>`,
+      chevron: `<path d="M0 54 L50 74 L100 54 V70 L50 90 L0 70 Z" fill="${acc}"/>`, hoop: `<rect x="0" y="0" width="100" height="22" fill="${acc}"/>` }[pat];
+    const ink = lum(kit) > .6 ? "#0f1115" : "#fff";
+    const txt = ini(name), fs = txt.length > 1 ? 34 : 42;
+    return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} crest"><defs><clipPath id="${id}"><path d="${P}"/></clipPath></defs>
+      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${kit}"/>${fill}</g><path d="${P}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5"/>
+      <text x="50" y="${shape === "shield" || shape === "badge" ? 50 : 52}" text-anchor="middle" dominant-baseline="central" font-family="Geist, Inter, system-ui, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="-1.5" fill="${ink}" ${pat !== "solid" ? `stroke="${lum(kit) > .6 ? "#fff" : "#0f1115"}" stroke-width="3" paint-order="stroke"` : ""}>${esc(txt)}</text></svg>`;
+  };
   const fmtDate = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const fmtTime = iso => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const inviteUrl = t => new URL(`join.html?club=${encodeURIComponent(slug(S.club.name))}&team=${encodeURIComponent(t.id)}`, location.href).href;
   const result = m => m.score ? (m.score[0] > m.score[1] ? "W" : m.score[0] < m.score[1] ? "L" : "D") : "";
-  return { get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
+  const thumb = m => `thumbs/g${hash(m.id) % 6 + 1}.jpg`;
+  return { thumb, get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
 })();
