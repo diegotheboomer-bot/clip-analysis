@@ -4,235 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hauk app demo</title>
+<link rel="icon" href="hauk-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
 <style>
-/* Hauk app workflow demo. Everything is simulated in the browser: no camera, no accounts, nothing is sent anywhere.
-   Colour rule as on the match page: neutral glass for controls, orange only for the main action / live / selection, red only for recording. */
-:root { --bg:#050506; --s1:rgba(255,255,255,.045); --s2:rgba(255,255,255,.07); --s3:rgba(255,255,255,.12);
-  --ink:#f1f2f4; --ink2:#b3b8c0; --mute:#767c86; --rule:rgba(255,255,255,.08); --a:#e06d1b; --a2:#f39a55; --asoft:rgba(224,109,27,.15);
-  --afill:linear-gradient(180deg,#ef8a3e 0%,#e06d1b 55%,#c95d12 100%); --rec:#f0564b; --ok:#7ee0a5;
-  --font:"Geist",Inter,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace; --ease:cubic-bezier(.2,.8,.2,1); }
-* { box-sizing:border-box; min-width:0 }
-html,body { margin:0; height:100%; background:#000; color:var(--ink); font:14px/1.45 var(--font); -webkit-font-smoothing:antialiased }
-body { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:40px; padding:24px;
-  background:radial-gradient(1200px 600px at 50% -10%, rgba(224,109,27,.12), transparent 60%), #000 }
-.side { max-width:300px; justify-self:end; color:var(--ink2) } .side h1 { font-size:22px; color:var(--ink); margin:0 0 8px; letter-spacing:-.02em }
-.side p { margin:0 0 10px; font-size:13.5px } .side .tag { display:inline-block; font:500 11px var(--mono); color:var(--a2); border:1px solid rgba(224,109,27,.4); border-radius:20px; padding:3px 9px; margin-bottom:12px }
+/* Phone app demo. Simulated: no camera, no accounts. Shares its data with dashboard.html and join.html (store.js). */
+html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:44px; padding:24px;
+  background:radial-gradient(1100px 600px at 50% -10%, rgba(224,109,27,.13), transparent 60%), #000 }
+.side { max-width:310px; justify-self:end } .side img { height:22px; margin-bottom:22px } .side h1 { font-size:23px; letter-spacing:-.02em; margin:0 0 10px; font-weight:600 }
+.side p { margin:0 0 12px; color:var(--ink2); font-size:13.5px } .side .links { display:flex; flex-direction:column; gap:8px; margin-top:18px }
 .flow { justify-self:start; max-width:280px; list-style:none; padding:0; margin:0; counter-reset:s }
-.flow li { counter-increment:s; display:flex; gap:10px; padding:8px 10px; border-radius:10px; color:var(--mute); font-size:13px; cursor:pointer }
+.flow li { counter-increment:s; display:flex; gap:10px; align-items:center; padding:8px 10px; border-radius:10px; color:var(--mute); font-size:13px; cursor:pointer }
 .flow li::before { content:counter(s); flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font:600 11px var(--mono); background:var(--s2); color:var(--ink2) }
 .flow li.on { color:var(--ink); background:var(--s1) } .flow li.on::before { background:var(--a); color:#111 } .flow li:hover { color:var(--ink) }
-.phone { width:390px; height:min(844px, calc(100vh - 48px)); border-radius:46px; border:1px solid rgba(255,255,255,.14); background:var(--bg);
-  box-shadow:0 0 0 10px #111, 0 30px 80px rgba(0,0,0,.6); overflow:hidden; position:relative; display:flex; flex-direction:column }
-@media (max-width:1000px) { body { display:block; padding:0 } .side,.flow { display:none } .phone { width:100%; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none } }
-.top { display:flex; align-items:center; gap:10px; padding:18px 18px 10px; padding-top:max(18px, env(safe-area-inset-top)) }
+.phone { width:390px; height:min(844px, calc(100vh - 48px)); border-radius:48px; border:1px solid rgba(255,255,255,.14); background:var(--bg);
+  box-shadow:0 0 0 10px #101012, 0 0 0 11px rgba(255,255,255,.08), 0 40px 90px rgba(0,0,0,.7); overflow:hidden; position:relative; display:flex; flex-direction:column }
+.phone .toast { position:absolute }
+@media (max-width:1050px) { body { display:block; padding:0 } .side,.flow { display:none } .phone { width:100%; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none } }
+.top { display:flex; align-items:center; gap:10px; padding:20px 18px 10px; padding-top:max(20px, env(safe-area-inset-top)) }
 .top h2 { flex:1; margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em } .top .sub { display:block; font-size:12px; color:var(--mute); font-weight:400 }
-.back { width:34px; height:34px; border-radius:50%; border:1px solid var(--rule); background:var(--s1); color:var(--ink); display:grid; place-items:center; cursor:pointer }
-.body { flex:1; overflow-y:auto; padding:4px 18px 24px; -webkit-overflow-scrolling:touch }
-.card { background:var(--s1); border:1px solid var(--rule); border-radius:18px; padding:14px; margin-bottom:12px }
-.lab { font:500 11px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:16px 2px 8px }
-input,select { width:100%; background:var(--s2); border:1px solid var(--rule); border-radius:12px; color:var(--ink); font:15px var(--font); padding:12px 13px; outline:none }
-input:focus,select:focus { border-color:rgba(224,109,27,.6) }
-.btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:1px solid var(--rule); background:var(--s2); color:var(--ink); border-radius:14px; padding:13px; font:600 15px var(--font); cursor:pointer; transition:transform .15s var(--ease) }
-.btn:active { transform:scale(.98) } .btn.main { background:var(--afill); border-color:transparent; color:#160a02; box-shadow:inset 0 1px 0 rgba(255,255,255,.28) }
-.btn.small { width:auto; padding:8px 12px; font-size:13px; border-radius:11px } .btn[disabled] { opacity:.4; pointer-events:none }
-.row { display:flex; align-items:center; gap:10px } .grow { flex:1 } .mute { color:var(--mute) } .small { font-size:12.5px }
-.kits { display:flex; gap:8px; flex-wrap:wrap } .kit { width:36px; height:36px; border-radius:50%; border:2px solid transparent; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25) }
-.kit[aria-pressed=true] { border-color:var(--a) }
-.crest { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:700; font-size:16px; flex:none }
-.tabs { display:flex; background:var(--s1); border:1px solid var(--rule); border-radius:13px; padding:3px; margin:6px 0 4px }
-.tabs button { flex:1; border:0; background:none; color:var(--ink2); font:500 13.5px var(--font); padding:8px; border-radius:10px; cursor:pointer }
-.tabs button[aria-pressed=true] { background:var(--s3); color:var(--ink) }
-.match { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--rule); cursor:pointer } .match:first-child { border-top:0 }
-.match b { font-weight:600 } .pill { font:500 11px var(--mono); padding:3px 8px; border-radius:20px; background:var(--s2); color:var(--ink2); white-space:nowrap }
-.pill.live { background:var(--rec); color:#fff } .pill.or { background:var(--asoft); color:var(--a2) }
+.top .logo { height:17px } .back { width:34px; height:34px; border-radius:50%; border:1px solid var(--rule); background:var(--s1); color:var(--ink); display:grid; place-items:center; cursor:pointer; font-size:18px }
+.body { flex:1; overflow-y:auto; padding:4px 18px 26px } .body > .card { margin-bottom:12px }
+.sl { margin:18px 2px 8px }
+.teamsw { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin:2px 0 14px; scrollbar-width:none }
+.teamsw button { flex:none; border:1px solid var(--rule2); background:var(--s1); color:var(--ink2); font:500 13px var(--font); padding:7px 12px; border-radius:20px; cursor:pointer }
+.teamsw button[aria-pressed=true] { background:var(--ink); color:#111; border-color:var(--ink) }
+.hero { background:linear-gradient(160deg, rgba(224,109,27,.18), rgba(255,255,255,.03) 55%); border-color:rgba(224,109,27,.25) }
+.vs { display:flex; align-items:center; gap:10px; margin:12px 0 14px } .vs b { flex:1; font-size:16px }
+.row { display:flex; align-items:center; gap:10px } .grow { flex:1 }
+.mrow { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--rule); cursor:pointer } .mrow:first-child { border-top:0 }
+.mrow b { font-weight:600 } .mrow .sc { font:600 15px var(--mono) }
 .person { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--rule) } .person:first-child { border-top:0 }
-.av { width:34px; height:34px; border-radius:50%; background:var(--s3); display:grid; place-items:center; font-weight:600; font-size:13px; flex:none }
-.qr { width:132px; height:132px; border-radius:12px; background:#fff; padding:8px; flex:none }
-.link { font:500 12.5px var(--mono); background:var(--s2); border-radius:10px; padding:9px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.link { font:500 12px var(--mono); background:var(--s2); border-radius:10px; padding:9px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .steps { list-style:none; padding:0; margin:0 } .steps li { display:flex; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--rule) } .steps li:first-child { border-top:0 }
 .dot { width:24px; height:24px; border-radius:50%; flex:none; display:grid; place-items:center; background:var(--s2); color:var(--mute); font-size:12px }
-.dot.ok { background:rgba(126,224,165,.15); color:var(--ok) } .dot.run { border:2px solid var(--s3); border-top-color:var(--a); background:none; animation:sp 0.9s linear infinite }
+.dot.ok { background:rgba(126,224,165,.15); color:var(--ok) } .dot.run { border:2px solid var(--s3); border-top-color:var(--a); background:none; animation:sp .9s linear infinite }
 @keyframes sp { to { transform:rotate(360deg) } }
 .vid { position:relative; border-radius:16px; overflow:hidden; background:#111; aspect-ratio:16/9 } .vid video { width:100%; height:100%; object-fit:cover; display:block }
-.vid .ov { position:absolute; inset:0; pointer-events:none } .vid .badge { position:absolute; left:10px; top:10px; display:flex; gap:6px }
-.grid3 { position:absolute; inset:0; background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.25) 33.2%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.25) 66.7%,transparent 67%), linear-gradient(transparent 49.7%,rgba(255,255,255,.35) 50%,transparent 50.3%) }
-.check { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px } .check span { font-size:12px; padding:5px 9px; border-radius:20px; background:var(--s1); border:1px solid var(--rule); color:var(--ink2) }
+.vid .pill:not(.live) { background:rgba(0,0,0,.6); color:#fff; backdrop-filter:blur(6px) }
+.vid .badge { position:absolute; left:10px; top:10px; display:flex; gap:6px } .vid .wm { position:absolute; right:10px; bottom:9px; height:11px; opacity:.75 }
+.grid3 { position:absolute; inset:0; background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.22) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.22) 66.7%,transparent 66.9%) }
+.check { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px } .check span { font-size:12px; padding:5px 9px; border-radius:20px; background:var(--s1); border:1px solid var(--rule); color:var(--ink2) }
 .check span.ok::before { content:"● "; color:var(--ok) } .check span.warn::before { content:"● "; color:var(--a2) }
-.score { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; gap:8px }
-.score .n { font:600 40px var(--mono); letter-spacing:-.04em } .score .t { font-size:13px; color:var(--ink2) }
-.rec { font:600 15px var(--mono); color:var(--rec); display:flex; align-items:center; gap:7px; justify-content:center }
-.rec::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--rec); animation:bl 1.2s infinite } @keyframes bl { 50% { opacity:.25 } }
-.big { width:76px; height:76px; border-radius:50%; border:4px solid rgba(255,255,255,.85); background:none; display:grid; place-items:center; cursor:pointer; margin:0 auto }
+.kv { display:flex; justify-content:space-between; padding:7px 0; border-top:1px solid var(--rule); font-size:13.5px } .kv:first-child { border-top:0 } .kv span { color:var(--ink2) }
+.score { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; gap:6px }
+.score .n { font:600 40px var(--mono); letter-spacing:-.04em; line-height:1.1 } .score .t { font-size:12.5px; color:var(--ink2) }
+.clock { display:flex; justify-content:center; align-items:center; gap:10px; font:600 15px var(--mono); margin:14px 0 6px }
+.clock .r { color:var(--rec); display:flex; align-items:center; gap:7px } .clock .r::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--rec); animation:bl 1.2s infinite }
+@keyframes bl { 50% { opacity:.25 } }
+.big { width:76px; height:76px; border-radius:50%; border:4px solid rgba(255,255,255,.85); background:none; display:grid; place-items:center; cursor:pointer; margin:6px auto 4px; position:relative }
 .big i { width:56px; height:56px; border-radius:50%; background:var(--rec); transition:all .25s var(--ease) } .big.on i { width:28px; height:28px; border-radius:7px }
+.big svg { position:absolute; inset:-4px; width:76px; height:76px; transform:rotate(-90deg) } .big svg circle { fill:none; stroke:var(--a); stroke-width:4; stroke-dasharray:226; stroke-dashoffset:226 }
+.big.hold svg circle { transition:stroke-dashoffset 1s linear; stroke-dashoffset:0 }
 .toggle { width:46px; height:28px; border-radius:20px; background:var(--s3); border:0; position:relative; cursor:pointer; flex:none }
 .toggle::after { content:""; position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:left .2s var(--ease) }
 .toggle[aria-pressed=true] { background:var(--a) } .toggle[aria-pressed=true]::after { left:21px }
-.feed div { display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--rule); font-size:13.5px } .feed div:first-child { border-top:0 } .feed b { font:600 12.5px var(--mono); color:var(--a2); width:34px; flex:none }
-.toast { position:absolute; left:50%; bottom:28px; transform:translate(-50%,20px); opacity:0; background:#1b1c1f; border:1px solid var(--rule); padding:10px 14px; border-radius:12px; font-size:13px; transition:all .3s var(--ease); white-space:nowrap; pointer-events:none }
-.toast.on { opacity:1; transform:translate(-50%,0) }
-.note { font-size:12px; color:var(--mute); margin-top:10px }
-.parent .top { background:linear-gradient(180deg,rgba(224,109,27,.12),transparent) }
+.feed div { display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--rule); font-size:13.5px } .feed div:first-child { border-top:0 } .feed b { font:600 12.5px var(--mono); color:var(--a2); width:38px; flex:none }
+.acts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.half { display:flex; gap:4px; justify-content:center; margin-top:2px } .half i { width:40px; height:4px; border-radius:3px; background:var(--s3) } .half i.on { background:var(--a) }
+.kitrow { display:flex; align-items:center; gap:10px; padding:8px 0 } .kitrow .kits { flex:none }
 </style>
 </head>
 <body>
 <div class="side">
-  <span class="tag">DEMO · SIMULATED</span>
-  <h1>How Hauk works, start to finish</h1>
-  <p>Make a team, invite people with one link, add a match, connect the camera, check the picture, record. Parents can follow live from a link (planned).</p>
-  <p class="small mute">Nothing here is real: no camera, no accounts, nothing leaves your browser. The video is our 29-second test clip.</p>
+  <img src="hauk-wordmark.svg" alt="Hauk">
+  <span class="pill or" style="margin-bottom:14px">DEMO · SIMULATED</span>
+  <h1>From kick-off to analysis</h1>
+  <p>The coach's phone app: pick the team, start the match, connect the camera, check the picture, record. Parents join with a link and can follow live (planned).</p>
+  <p class="sm mute">Made-up club and people. No camera, no accounts, nothing leaves your browser. The video is our 29-second test clip.</p>
+  <div class="links"><a class="btn" href="dashboard.html">Club dashboard (web) →</a><a class="btn" href="join.html?team=u13" target="_blank" rel="noopener">Join page a parent sees →</a></div>
 </div>
-<div class="phone" id="phone"><div id="app" style="display:contents"></div><div class="toast" id="toast"></div></div>
+<div class="phone"><div id="app" style="display:contents"></div><div class="toast" id="toast"></div></div>
 <ol class="flow" id="flow">
-  <li data-go="welcome">Create your team</li><li data-go="team">Team home and matches</li><li data-go="members">Invite and accept members</li>
-  <li data-go="newmatch">Add a match</li><li data-go="connect">Connect the camera</li><li data-go="preview">Check the picture</li>
-  <li data-go="record">Record (and go live)</li><li data-go="parent">What parents see (planned)</li>
+  <li data-go="home">Club and teams</li><li data-go="members">Invite and approve</li><li data-go="setup">Match setup and kits</li>
+  <li data-go="connect">Connect the camera</li><li data-go="preview">Check the picture</li><li data-go="record">Record, halves, goals</li>
+  <li data-go="done">After the match</li><li data-go="parent">Parents watch live (planned)</li>
 </ol>
+<script src="store.js"></script>
 <script>
 const VID = "../follow_clean.mp4";   // our own test clip, already on the public site
-const KITS = ["#f4f4f2", "#111214", "#d7263d", "#1f5fbf", "#f2c230", "#2e9e5b", "#e06d1b", "#7b3fa0"];
-const S = (() => { try { return JSON.parse(localStorage.getItem("hauk.appdemo") || "null"); } catch { return null; } })() || {
-  team: { name: "", kit: "#f4f4f2", age: "U13" },
-  members: [{ n: "You", r: "Coach", me: 1 }, { n: "Sam Ortiz", r: "Assistant coach" }],
-  requests: [{ n: "Maya Lindqvist", r: "Parent of #7" }, { n: "Leo Brandt", r: "Player" }, { n: "Ines Duarte", r: "Parent of #11" }],
-  matches: [{ id: 1, opp: "Brookfield Athletic", when: "Sat 14 Dec · 10:30", home: 1, kit: "#111214", state: "done", score: "2–1" }],
-};
-const save = () => { try { localStorage.setItem("hauk.appdemo", JSON.stringify(S)); } catch {} };
-const $ = id => document.getElementById(id), app = $("app");
-let cur = null, timer = null, live = { on: false, t: 0, a: 0, b: 0, marks: [], rec: false, stream: false };
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ini = n => n.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-const lum = h => { const v = parseInt(h.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255; };
-const crest = (name, kit, size = 44) => `<div class="crest" style="width:${size}px;height:${size}px;background:${kit};color:${lum(kit) > .6 ? "#111" : "#fff"};box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">${esc(ini(name || "?"))}</div>`;
+const $ = id => document.getElementById(id), E = HK.esc, app = $("app");
+let cur = null, timer = null, holdT = null;
+const R = { on: false, t: 0, half: 1, a: 0, b: 0, marks: [], live: false, mid: null };
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 1900); }
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 1800); }
-const hdr = (title, sub, back) => `<div class="top">${back ? `<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>` : ""}<h2>${title}${sub ? `<span class="sub">${sub}</span>` : ""}</h2></div>`;
-const tname = () => esc(S.team.name || "Your team");
-const nextMatch = () => S.matches.find(m => m.state !== "done");
+const T = () => HK.team();
+const M = () => { const t = T(); return t.matches.find(m => m.id === R.mid) || t.matches.filter(m => m.state === "next").sort((a, b) => a.at.localeCompare(b.at))[0] || t.matches[0]; };
+const hdr = (title, sub, back, logo) => `<div class="top">${back ? `<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>` : ""}${logo ? `<img class="logo" src="hauk-wordmark.svg" alt="Hauk"><span class="grow"></span>` : `<h2>${title}${sub ? `<span class="sub">${sub}</span>` : ""}</h2>`}${logo ? HK.crest(HK.S.club.name, HK.S.club.kit, 30) : ""}</div>`;
+const minute = () => Math.floor(R.t / 60) + (R.half === 2 ? T().halves : 0);
 
 const V = {
-  welcome: () => `${hdr("Create your team", "Takes about a minute")}<div class="body">
-    <div class="lab">Team name</div><input id="tn" placeholder="e.g. Northvale FC U13" value="${esc(S.team.name)}" maxlength="40">
-    <div class="lab">Age group</div><select id="ta">${["U9", "U11", "U13", "U15", "U17", "Adults"].map(a => `<option ${a === S.team.age ? "selected" : ""}>${a}</option>`).join("")}</select>
-    <div class="lab">Home kit</div><div class="kits">${KITS.map(k => `<button class="kit" style="background:${k}" aria-pressed="${k === S.team.kit}" data-k="${k}" aria-label="Kit colour"></button>`).join("")}</div>
-    <p class="note">The kit colour helps the AI split the two teams. You can change it per match (away kit).</p>
-    <div style="height:14px"></div><button class="btn main" id="mk">Create team</button></div>`,
-  team: () => { const nm = nextMatch(); return `${hdr(tname(), `${esc(S.team.age)} · ${S.members.length} members`)}<div class="body">
-    <div class="card row">${crest(S.team.name, S.team.kit)}<div class="grow"><b>${tname()}</b><div class="small mute">Camera: Hauk Cam · not connected</div></div></div>
-    ${nm ? `<div class="card"><div class="row"><span class="pill or">NEXT</span><span class="small mute">${esc(nm.when)}</span></div>
-      <div class="row" style="margin:12px 0">${crest(S.team.name, S.team.kit, 36)}<b class="grow">${nm.home ? "vs" : "at"} ${esc(nm.opp)}</b>${crest(nm.opp, nm.kit, 36)}</div>
-      <button class="btn main" onclick="go('connect')">Start match</button></div>` : ""}
-    <div class="tabs"><button aria-pressed="true">Matches</button><button aria-pressed="false" onclick="go('members')">Members${S.requests.length ? ` · ${S.requests.length} new` : ""}</button></div>
-    <div class="card">${S.matches.map(m => `<div class="match" onclick="${m.state === "done" ? "openPast()" : "go('connect')"}">${crest(m.opp, m.kit, 36)}<div class="grow"><b>${m.home ? "vs" : "at"} ${esc(m.opp)}</b><div class="small mute">${esc(m.when)}</div></div>${m.state === "done" ? `<span class="pill">${esc(m.score)} · ready</span>` : `<span class="pill or">upcoming</span>`}</div>`).join("")}</div>
-    <button class="btn" onclick="go('newmatch')">+ Add a match</button></div>`; },
-  members: () => `${hdr("Members", tname(), "team")}<div class="body">
-    <div class="card"><div class="row" style="align-items:flex-start"><div class="grow"><b>Invite with one link</b><p class="small mute" style="margin:4px 0 10px">Send it in the team chat or show the QR at training. People ask to join; you approve.</p>
-      <div class="link" id="inv">hauk.app/join/${(S.team.name || "team").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 18)}-7kq2</div></div></div>
-      <div class="row" style="margin-top:12px"><svg class="qr" viewBox="0 0 21 21" id="qr"></svg><div class="grow" style="display:grid;gap:8px">
-      <button class="btn small" onclick="copyInv()">Copy link</button><button class="btn small" onclick="toast('Share sheet opens here')">Share…</button>
-      <select id="role" style="padding:8px 10px;font-size:13px"><option>Joins as: player or parent</option><option>Joins as: coach</option></select></div></div></div>
-    ${S.requests.length ? `<div class="lab">Waiting for you · ${S.requests.length}</div><div class="card">${S.requests.map((p, i) => `<div class="person"><div class="av">${ini(p.n)}</div><div class="grow"><b>${esc(p.n)}</b><div class="small mute">${esc(p.r)}</div></div><button class="btn small" onclick="decide(${i},0)">Decline</button><button class="btn small main" onclick="decide(${i},1)">Accept</button></div>`).join("")}</div>` : ""}
-    <div class="lab">In the team · ${S.members.length}</div><div class="card">${S.members.map(p => `<div class="person"><div class="av">${ini(p.n)}</div><div class="grow"><b>${esc(p.n)}${p.me ? " (you)" : ""}</b><div class="small mute">${esc(p.r)}</div></div></div>`).join("")}</div>
-    <p class="note">Coaches can record and edit. Players and parents can watch their team's matches. Nobody outside the team sees anything unless you share a match link.</p></div>`,
-  newmatch: () => `${hdr("Add a match", tname(), "team")}<div class="body">
-    <div class="lab">Opponent</div><input id="mo" placeholder="e.g. Brookfield Athletic" maxlength="40">
-    <div class="lab">When</div><input id="mw" value="Sun 15 Dec · 11:00">
-    <div class="lab">Where</div><div class="tabs" id="mh"><button aria-pressed="true" data-h="1">Home</button><button aria-pressed="false" data-h="0">Away</button></div>
-    <div class="lab">Their kit</div><div class="kits" id="mk2">${KITS.map((k, i) => `<button class="kit" style="background:${k}" aria-pressed="${i === 2}" data-k="${k}" aria-label="Kit colour"></button>`).join("")}</div>
-    <div class="lab">Your kit today</div><div class="kits" id="mk1">${KITS.map(k => `<button class="kit" style="background:${k}" aria-pressed="${k === S.team.kit}" data-k="${k}" aria-label="Kit colour"></button>`).join("")}</div>
-    <p class="note">The match name is filled in for you, so a recording never sits waiting for a title before it can upload.</p>
-    <div style="height:12px"></div><button class="btn main" id="addm">Save match</button></div>`,
-  connect: () => { const m = nextMatch() || S.matches[0]; return `${hdr("Connect the camera", `${m.home ? "vs" : "at"} ${esc(m.opp)}`, "team")}<div class="body">
-    <div class="card"><ul class="steps" id="cs">
-      <li><span class="dot" data-s="0"></span><div class="grow"><b>Turn the camera on</b><div class="small mute">Hold the button for 2 s. The light turns white.</div></div></li>
-      <li><span class="dot" data-s="1"></span><div class="grow"><b>Join its Wi-Fi</b><div class="small mute">“HaukCam-7KQ2”. No internet or phone signal needed at the pitch.</div></div></li>
-      <li><span class="dot" data-s="2"></span><div class="grow"><b>Camera found</b><div class="small mute" id="camInfo">Looking…</div></div></li>
-    </ul></div>
-    <button class="btn main" id="cgo">Connect</button>
-    <p class="note">The camera records to its own card. Signal at the pitch doesn't matter; going live needs a phone hotspot or 4G.</p></div>`; },
-  preview: () => `${hdr("Check the picture", "Point it at the halfway line", "connect")}<div class="body">
-    <div class="vid"><video id="pv" src="${VID}" muted loop playsinline autoplay></video><div class="grid3"></div><div class="badge"><span class="pill">PREVIEW</span></div></div>
-    <div class="check"><span class="ok">Whole pitch in view</span><span class="ok">Level</span><span class="ok">Light good</span><span class="warn">Move 1 m higher if you can</span></div>
-    <div class="card" style="margin-top:12px"><div class="row"><span class="grow">Battery</span><b>86% · about 3 h 40 min</b></div><div class="row" style="margin-top:8px"><span class="grow">Storage</span><b>212 GB free · about 9 matches</b></div><div class="row" style="margin-top:8px"><span class="grow">Quality</span><b>High</b></div></div>
-    <div class="card row"><div class="grow"><b>Go live for the team</b><div class="small mute">Members watch from their phones. Needs a phone hotspot.</div></div><button class="toggle" id="lv" aria-pressed="${live.stream}"></button></div>
-    <button class="btn main" onclick="go('record')">Looks good, start</button>
-    <p class="note">Checks are simulated in this demo. The real camera would check the pitch lines it can see.</p></div>`,
-  record: () => { const m = nextMatch() || S.matches[0]; return `${hdr(live.rec ? "Recording" : "Ready to record", `${tname()} ${m.home ? "vs" : "at"} ${esc(m.opp)}`, live.rec ? "" : "preview")}<div class="body">
-    <div class="vid"><video id="rv" src="${VID}" muted loop playsinline autoplay></video><div class="badge">${live.rec ? `<span class="pill live">● REC ${mmss(live.t)}</span>` : ""}${live.stream && live.rec ? `<span class="pill or">LIVE · 14 watching</span>` : ""}</div></div>
-    <div class="card" style="margin-top:12px"><div class="score"><div><div class="n" id="sa">${live.a}</div><div class="t">${tname()}</div></div><div class="mute">–</div><div><div class="n" id="sb">${live.b}</div><div class="t">${esc(m.opp)}</div></div></div>
-      <div class="row" style="margin-top:12px;gap:8px"><button class="btn small grow" onclick="goal('a')">+ Goal us</button><button class="btn small grow" onclick="goal('b')">+ Goal them</button></div></div>
-    ${live.rec ? `<div class="rec" id="rt">${mmss(live.t)}</div>` : `<p class="small mute" style="text-align:center">Tap to start. The camera keeps recording even if your phone locks or you walk away.</p>`}
-    <div style="margin:14px 0"><button class="big ${live.rec ? "on" : ""}" id="recb" aria-label="${live.rec ? "Stop" : "Record"}"><i></i></button></div>
-    ${live.rec ? `<div class="row" style="gap:8px"><button class="btn small grow" onclick="mark('Moment')">★ Mark moment</button><button class="btn small grow" onclick="mark('Half time')">Half time</button></div>
-      ${live.marks.length ? `<div class="card feed" style="margin-top:12px">${live.marks.slice().reverse().map(x => `<div><b>${x[0]}'</b><span>${esc(x[1])}</span></div>`).join("")}</div>` : ""}` : ""}</div>`; },
-  done: () => `${hdr("Saved", "", "team")}<div class="body">
-    <div class="card" style="text-align:center;padding:24px"><div style="font-size:34px">✓</div><b style="font-size:17px">Match saved on the camera</b><p class="small mute">${mmss(live.t)} recorded · ${live.marks.length} marked moments</p></div>
-    <ul class="steps card"><li><span class="dot ok">✓</span><div class="grow"><b>Uploads when the camera is on any Wi-Fi</b><div class="small mute">Club, home or phone hotspot. If it stops, it carries on where it left off.</div></div></li>
-      <li><span class="dot ok">✓</span><div class="grow"><b>Analysis ready in about 1–2 h</b><div class="small mute">Estimate. Members get a notification.</div></div></li>
-      <li><span class="dot ok">✓</span><div class="grow"><b>Always yours as a plain MP4</b><div class="small mute">Copy it straight off the card, no plan needed.</div></div></li></ul>
-    <button class="btn main" onclick="openPast()">See an analysed match</button></div>`,
-  parent: () => { const m = nextMatch() || S.matches[0]; return `<div class="parent" style="display:contents">${hdr("Live", "Shared by the coach · team members only", "")}<div class="body">
-    <div class="vid"><video id="pl" src="${VID}" muted loop playsinline autoplay></video><div class="badge"><span class="pill live">● LIVE</span><span class="pill">${mmss(Math.max(live.t, 1394))}</span></div></div>
-    <div class="card" style="margin-top:12px"><div class="score"><div>${crest(S.team.name, S.team.kit, 40)}<div class="t" style="margin-top:6px">${tname()}</div></div><div class="n">${live.a || 1} – ${live.b}</div><div>${crest(m.opp, m.kit, 40)}<div class="t" style="margin-top:6px">${esc(m.opp)}</div></div></div></div>
-    <div class="lab">Moments</div><div class="card feed"><div><b>23'</b><span>Goal · ${tname()}</span></div><div><b>17'</b><span>Chance · ${esc(m.opp)}</span></div><div><b>0'</b><span>Kick-off</span></div></div>
-    <div class="card row"><div class="grow"><b>Follow my child</b><div class="small mute">After the match: a reel of every moment with #7 (planned).</div></div><span class="pill">soon</span></div>
-    <p class="note">Planned, not built: live viewing needs the final camera's hardware video encoder and a mobile connection at the pitch. Only accepted team members can open the link, and the club decides who is filmed and shared.</p></div></div>`; },
+  home: () => { const t = T(), nm = t.matches.filter(m => m.state === "next").sort((a, b) => a.at.localeCompare(b.at))[0];
+    const past = t.matches.filter(m => m.score).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);
+    return `${hdr("", "", "", 1)}<div class="body">
+    <div class="lab" style="margin:6px 2px 8px">${E(HK.S.club.name)}</div>
+    <div class="teamsw">${HK.S.teams.map(x => `<button aria-pressed="${x.id === t.id}" data-t="${x.id}">${E(x.name)}</button>`).join("")}</div>
+    ${nm ? `<div class="card hero"><div class="row"><span class="pill or">NEXT · ${HK.fmtDate(nm.at)} · ${HK.fmtTime(nm.at)}</span><span class="pill">${nm.comp}</span></div>
+      <div class="vs">${HK.crest(HK.S.club.name, t.kit, 38)}<b>${nm.home ? "vs" : "at"} ${E(nm.opp)}</b>${HK.crest(nm.opp, nm.oppKit, 38)}</div>
+      <button class="btn main full" onclick="R.mid='${nm.id}';go('setup')">Start match</button></div>` : `<div class="card"><b>No upcoming match</b><p class="sm mute" style="margin:4px 0 10px">Add fixtures on the club dashboard.</p><a class="btn full" href="dashboard.html">Open dashboard</a></div>`}
+    <div class="row sl"><span class="lab grow">Recent</span><a class="sm mute" href="dashboard.html">All matches ›</a></div>
+    <div class="card">${past.length ? past.map(m => `<div class="mrow" onclick="openGame('${m.state}')">${HK.crest(m.opp, m.oppKit, 34)}<div class="grow"><b>${m.home ? "vs" : "at"} ${E(m.opp)}</b><div class="sm mute">${HK.fmtDate(m.at)} · ${m.state === "processing" ? "processing" : "analysed"}</div></div><span class="sc">${m.score[0]}–${m.score[1]}</span><span class="res ${HK.result(m)}">${HK.result(m)}</span></div>`).join("") : `<p class="sm mute" style="margin:0">No matches played yet.</p>`}</div>
+    <div class="card row" onclick="go('members')" style="cursor:pointer"><div class="grow"><b>Members</b><div class="sm mute">${t.members.length} in ${E(t.name)}${t.requests.length ? ` · <span style="color:var(--a2)">${t.requests.length} waiting</span>` : ""}</div></div><span class="mute">›</span></div></div>`; },
+  members: () => { const t = T(), url = HK.inviteUrl(t); return `${hdr("Members", `${E(HK.S.club.name)} · ${E(t.name)}`, "home")}<div class="body">
+    <div class="card"><b>Invite with one link</b><p class="sm mute" style="margin:4px 0 10px">Post it in the team chat. People say who they are; you approve.</p>
+      <div class="link" id="inv">${E(url)}</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm grow" onclick="copyInv()">Copy</button><a class="btn sm grow" href="${E(url)}" target="_blank" rel="noopener">Open join page</a></div></div>
+    ${t.requests.length ? `<div class="lab sl">Waiting for you · ${t.requests.length}</div><div class="card">${t.requests.map((p, i) => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}</b><div class="sm mute">${E(p.r)}</div></div><button class="btn sm ghost" onclick="decide(${i},0)">✕</button><button class="btn sm main" onclick="decide(${i},1)">Accept</button></div>`).join("")}</div>` : ""}
+    <div class="lab sl">In the team · ${t.members.length}</div><div class="card">${t.members.map(p => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}${p.me ? " (you)" : ""}</b><div class="sm mute">${E(p.r)}</div></div></div>`).join("")}</div></div>`; },
+  setup: () => { const t = T(), m = M(); return `${hdr("Match setup", `${E(t.name)} ${m.home ? "vs" : "at"} ${E(m.opp)}`, "home")}<div class="body">
+    <div class="card"><div class="kv"><span>Competition</span><b>${m.comp}</b></div><div class="kv"><span>Kick-off</span><b>${HK.fmtDate(m.at)} · ${HK.fmtTime(m.at)}</b></div><div class="kv"><span>Length</span><b>2 × ${t.halves} min</b></div></div>
+    <div class="lab sl">Kits today</div>
+    <div class="card"><div class="kitrow"><b class="grow">${E(t.name)}</b><div class="kits" id="k1">${HK.KITS.slice(0, 5).map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === (m.myKit || t.kit)}" aria-label="Kit"></button>`).join("")}</div></div>
+      <div class="kitrow"><b class="grow">${E(m.opp)}</b><div class="kits" id="k2">${[m.oppKit, ...HK.KITS.filter(k => k !== m.oppKit)].slice(0, 5).map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === m.oppKit}" aria-label="Kit"></button>`).join("")}</div></div>
+      <p class="demo-note" style="margin:6px 0 0">The AI uses both colours to split the teams. Away kit or bibs? Change them here, just for this match.</p></div>
+    <button class="btn main full" onclick="go('connect')">Next: connect the camera</button></div>`; },
+  connect: () => `${hdr("Connect the camera", `${E(T().name)} ${M().home ? "vs" : "at"} ${E(M().opp)}`, "setup")}<div class="body">
+    <div class="card"><ul class="steps">
+      <li><span class="dot"></span><div class="grow"><b>Turn the camera on</b><div class="sm mute">Hold the button for 2 s until the light is white.</div></div></li>
+      <li><span class="dot"></span><div class="grow"><b>Join its Wi-Fi</b><div class="sm mute">“HaukCam-7KQ2”. No internet or signal needed at the pitch.</div></div></li>
+      <li><span class="dot"></span><div class="grow"><b>Camera found</b><div class="sm mute" id="camInfo">Waiting…</div></div></li></ul></div>
+    <button class="btn main full" id="cgo">Connect</button>
+    <p class="demo-note">The camera records to its own card, so a bad signal at the pitch doesn't matter. Going live needs a phone hotspot or 4G.</p></div>`,
+  preview: () => `${hdr("Check the picture", "Aim at the halfway line", "connect")}<div class="body">
+    <div class="vid"><video src="${VID}" muted loop playsinline autoplay></video><div class="grid3"></div><div class="badge"><span class="pill">PREVIEW</span></div></div>
+    <div class="check"><span class="ok">Whole pitch in view</span><span class="ok">Level</span><span class="ok">Light good</span><span class="warn">1 m higher would help</span></div>
+    <div class="card" style="margin-top:12px"><div class="kv"><span>Battery</span><b>86% · about 3 h 40 min</b></div><div class="kv"><span>Storage</span><b>212 GB · about 9 matches</b></div><div class="kv"><span>Quality</span><b>High</b></div></div>
+    <div class="card row"><div class="grow"><b>Live for team members</b><div class="sm mute">Parents watch on their phones. Needs a hotspot.</div></div><button class="toggle" id="lv" aria-pressed="${R.live}"></button></div>
+    <button class="btn main full" onclick="go('record')">Looks good</button>
+    <p class="demo-note">Checks are simulated. The real camera checks the pitch lines it can see.</p></div>`,
+  record: () => { const t = T(), m = M(), st = R.on ? (R.half === 1 ? "1st half" : "2nd half") : R.half === 2 ? "Half time" : "Ready";
+    return `${hdr(R.on ? "Recording" : st === "Half time" ? "Half time" : "Ready to record", `${E(t.name)} ${m.home ? "vs" : "at"} ${E(m.opp)}`, R.on || R.half === 2 ? "" : "preview")}<div class="body">
+    <div class="vid"><video src="${VID}" muted loop playsinline autoplay></video><div class="badge">${R.on ? `<span class="pill live" id="recp">● REC</span>` : ""}${R.on && R.live ? `<span class="pill or">LIVE · 14 watching</span>` : ""}</div><img class="wm" src="hauk-wordmark.svg" alt=""></div>
+    <div class="card" style="margin-top:12px"><div class="score"><div>${HK.crest(HK.S.club.name, m.myKit || t.kit, 30)}<div class="n">${R.a}</div><div class="t">${E(t.name)}</div></div><div class="mute">–</div><div>${HK.crest(m.opp, m.oppKit, 30)}<div class="n">${R.b}</div><div class="t">${E(m.opp)}</div></div></div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn sm grow" onclick="goal('a')">+ Goal ${E(t.name)}</button><button class="btn sm grow" onclick="goal('b')">+ Goal them</button></div></div>
+    <div class="clock">${R.on ? `<span class="r" id="clk">${mmss(R.t)}</span>` : `<span class="mute">${R.half === 2 ? "Paused for half time" : "Not recording"}</span>`}<span class="pill">${st}</span></div>
+    <div class="half"><i class="on"></i><i class="${R.half === 2 ? "on" : ""}"></i></div>
+    <button class="big ${R.on ? "on" : ""}" id="recb" aria-label="${R.on ? "Hold to stop" : "Record"}"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="36"/></svg><i></i></button>
+    <p class="sm mute" style="text-align:center;margin:0 0 12px">${R.on ? "Hold to stop · the camera keeps going if your phone locks" : R.half === 2 ? "Tap to start the 2nd half" : "Tap to start the 1st half"}</p>
+    ${R.on ? `<div class="acts"><button class="btn sm" onclick="mark('Moment')">★ Moment</button><button class="btn sm" onclick="mark('Chance')">Chance</button>${R.half === 1 ? `<button class="btn sm" onclick="halftime()">Half time</button>` : `<button class="btn sm" onclick="fulltime()">Full time</button>`}</div>` : ""}
+    ${R.marks.length ? `<div class="card feed" style="margin-top:12px">${R.marks.slice().reverse().map(x => `<div><b>${x[0]}'</b><span>${E(x[1])}</span></div>`).join("")}</div>` : ""}</div>`; },
+  done: () => `${hdr("Match saved", `${E(T().name)} ${R.a}–${R.b} ${E(M().opp)}`, "home")}<div class="body">
+    <div class="card" style="text-align:center;padding:24px"><div style="width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:rgba(126,224,165,.14);color:var(--ok);font-size:22px">✓</div>
+      <b style="font-size:17px">Saved on the camera</b><p class="sm mute" style="margin:6px 0 0">${R.marks.length} marked moments · both halves</p></div>
+    <div class="card"><ul class="steps"><li><span class="dot ok">✓</span><div class="grow"><b>Uploads on any Wi-Fi</b><div class="sm mute">Club, home or hotspot. Picks up where it stopped.</div></div></li>
+      <li><span class="dot ok">✓</span><div class="grow"><b>Analysis in about 1–2 h</b><div class="sm mute">Estimate. Members get a notification.</div></div></li>
+      <li><span class="dot ok">✓</span><div class="grow"><b>Always yours as a plain MP4</b><div class="sm mute">Copy it off the card. No plan needed.</div></div></li></ul></div>
+    <button class="btn main full" onclick="openGame('done')">See an analysed match</button><div style="height:8px"></div><a class="btn full" href="dashboard.html">Club dashboard</a></div>`,
+  parent: () => { const t = T(), m = M(); return `${hdr("Live", `${E(HK.S.club.name)} · members only`, "home")}<div class="body">
+    <div class="vid"><video src="${VID}" muted loop playsinline autoplay></video><div class="badge"><span class="pill live">● LIVE</span><span class="pill">2nd half · 52'</span></div><img class="wm" src="hauk-wordmark.svg" alt=""></div>
+    <div class="card" style="margin-top:12px"><div class="score"><div>${HK.crest(HK.S.club.name, t.kit, 38)}<div class="t" style="margin-top:6px">${E(t.name)}</div></div><div class="n">${Math.max(R.a, 2)} – ${Math.max(R.b, 1)}</div><div>${HK.crest(m.opp, m.oppKit, 38)}<div class="t" style="margin-top:6px">${E(m.opp)}</div></div></div></div>
+    <div class="lab sl">Moments</div><div class="card feed"><div><b>48'</b><span>Goal · ${E(t.name)}</span></div><div><b>30'</b><span>Half time</span></div><div><b>23'</b><span>Goal · ${E(m.opp)}</span></div><div><b>11'</b><span>Goal · ${E(t.name)}</span></div><div><b>0'</b><span>Kick-off</span></div></div>
+    <div class="card row"><div class="grow"><b>My child's moments</b><div class="sm mute">A reel of every moment with #7 after the match.</div></div><span class="pill">later</span></div>
+    <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Only approved members can watch, and the club decides who is filmed and shared.</p></div>`; },
 };
 
 function go(v) {
-  if (cur === "record" && v !== "record" && v !== "done") stopRec(false);
-  cur = v; app.innerHTML = V[v](); location.hash = v;
-  document.querySelectorAll("#flow li").forEach(li => li.classList.toggle("on", li.dataset.go === v || (v === "done" && li.dataset.go === "record")));
-  wire[v] && wire[v]();
+  if (cur === "record" && R.on && v !== "record") { toast("Recording continues on the camera"); }
+  cur = v; app.innerHTML = V[v](); history.replaceState(null, "", "#" + v);
+  document.querySelectorAll("#flow li").forEach(li => li.classList.toggle("on", li.dataset.go === v));
+  (W[v] || (() => {}))();
 }
-const wire = {
-  welcome() {
-    app.querySelectorAll(".kit").forEach(b => b.onclick = () => { S.team.kit = b.dataset.k; app.querySelectorAll(".kit").forEach(x => x.setAttribute("aria-pressed", x === b)); });
-    $("mk").onclick = () => { S.team.name = $("tn").value.trim() || "Northvale FC U13"; S.team.age = $("ta").value; save(); go("team"); toast("Team created"); };
-  },
-  members() { qr(); },
-  newmatch() {
-    let home = 1, opk = KITS[2], myk = S.team.kit;
-    $("mh").querySelectorAll("button").forEach(b => b.onclick = () => { home = +b.dataset.h; $("mh").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
-    const pick = (id, f) => $(id).querySelectorAll(".kit").forEach(b => b.onclick = () => { f(b.dataset.k); $(id).querySelectorAll(".kit").forEach(x => x.setAttribute("aria-pressed", x === b)); });
-    pick("mk2", k => opk = k); pick("mk1", k => myk = k);
-    $("addm").onclick = () => { const o = $("mo").value.trim(); if (!o) { toast("Add the opponent's name"); return; }
-      if (opk === myk) { toast("Pick two different kit colours"); return; }
-      S.matches = S.matches.filter(m => m.state === "done"); S.matches.unshift({ id: Date.now(), opp: o, when: $("mw").value, home, kit: opk, state: "next" }); save(); go("team"); toast("Match added"); };
-  },
-  connect() {
-    $("cgo").onclick = () => { $("cgo").disabled = true; const d = app.querySelectorAll(".dot");
-      const step = (i) => { if (i > 2) { $("cgo").disabled = false; $("cgo").textContent = "Next: check the picture"; $("cgo").onclick = () => go("preview"); return; }
-        d[i].classList.add("run"); setTimeout(() => { d[i].classList.remove("run"); d[i].classList.add("ok"); d[i].textContent = "✓";
-          if (i === 2) $("camInfo").textContent = "Hauk Cam 7KQ2 · battery 86% · 212 GB free"; step(i + 1); }, 800); };
-      step(0); };
-  },
-  preview() { $("lv").onclick = e => { live.stream = !live.stream; e.currentTarget.setAttribute("aria-pressed", live.stream); toast(live.stream ? "Live on: team members get a link" : "Live off"); }; },
-  record() {
-    $("recb").onclick = () => { if (!live.rec) { live.rec = true; live.t = 0; live.marks = [[0, "Kick-off"]]; go("record"); timer = setInterval(() => { live.t += 1; const r = $("rt"); if (r) r.textContent = mmss(live.t); const b = app.querySelector(".pill.live"); if (b) b.textContent = "● REC " + mmss(live.t); }, 1000); }
-      else if (confirm("Stop recording? Hold-to-stop on the real app, so it can't happen by accident.")) stopRec(true); };
-  },
+const W = {
+  home() { app.querySelectorAll(".teamsw button").forEach(b => b.onclick = () => { HK.S.cur = b.dataset.t; HK.save(); go("home"); }); },
+  setup() { const m = M();
+    const pick = (id, f) => $(id).querySelectorAll(".kit").forEach(b => b.onclick = () => { if (!f(b.dataset.k)) return; $(id).querySelectorAll(".kit").forEach(x => x.setAttribute("aria-pressed", x === b)); HK.save(); });
+    pick("k1", k => { if (k === m.oppKit) { toast("Same colour as the opponent"); return false; } m.myKit = k; return true; });
+    pick("k2", k => { if (k === (m.myKit || T().kit)) { toast("Same colour as your team"); return false; } m.oppKit = k; return true; }); },
+  connect() { $("cgo").onclick = () => { $("cgo").disabled = true; const d = app.querySelectorAll(".dot");
+    const step = i => { if (i > 2) { $("cgo").disabled = false; $("cgo").textContent = "Next: check the picture"; $("cgo").onclick = () => go("preview"); return; }
+      d[i].classList.add("run"); setTimeout(() => { d[i].classList.remove("run"); d[i].classList.add("ok"); d[i].textContent = "✓"; if (i === 2) $("camInfo").textContent = "Hauk Cam 7KQ2 · 86% · 212 GB free"; step(i + 1); }, 750); };
+    step(0); }; },
+  preview() { $("lv").onclick = e => { R.live = !R.live; e.currentTarget.setAttribute("aria-pressed", R.live); toast(R.live ? "Live on: members get a notification" : "Live off"); }; },
+  record() { const b = $("recb");
+    if (!R.on) { b.onclick = () => { R.on = true; if (!R.marks.length) R.marks.push([0, "Kick-off"]); else R.marks.push([minute(), "2nd half started"]); R.t = 0; tick(); go("record"); }; return; }
+    const start = () => { b.classList.add("hold"); holdT = setTimeout(() => { b.classList.remove("hold"); fulltime(); }, 1000); };
+    const cancel = () => { if (holdT) { clearTimeout(holdT); holdT = null; } b.classList.remove("hold"); };
+    b.onpointerdown = start; b.onpointerup = b.onpointerleave = cancel; b.onclick = () => toast("Hold to stop"); },
 };
-function stopRec(show) { clearInterval(timer); timer = null; if (!live.rec) return; live.rec = false;
-  const m = nextMatch(); if (m) { m.state = "done"; m.score = `${live.a}–${live.b}`; save(); } if (show) go("done"); }
-function goal(s) { live[s]++; const m = Math.floor(live.t / 60); if (live.rec) live.marks.push([m, `Goal · ${s === "a" ? tname() : esc((nextMatch() || S.matches[0]).opp)}`]); go("record"); toast("Goal added. It's marked on the video too."); }
-function mark(t) { live.marks.push([Math.floor(live.t / 60), t]); go("record"); toast(t + " marked"); }
-function decide(i, ok) { const p = S.requests.splice(i, 1)[0]; if (ok) S.members.push({ n: p.n, r: p.r }); save(); go("members"); toast(ok ? `${p.n} joined` : "Request declined"); }
-function copyInv() { const t = "https://" + $("inv").textContent; navigator.clipboard?.writeText(t).then(() => toast("Link copied (demo link, it doesn't open anything)"), () => toast("Copy not allowed here")); }
-function openPast() { window.open("../index.html", "_blank", "noopener"); }
-function qr() {   // decorative pattern, not a scannable code: the demo invite link isn't real
-  const e = $("qr"); if (!e) return; let h = 7, s = "";
-  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const f = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7;
-    const fin = f(0, 0) || f(14, 0) || f(0, 14); let on;
-    if (fin) { const lx = x % 14 % 7, ly = y % 14 % 7; on = lx === 0 || ly === 0 || lx === 6 || ly === 6 || (lx > 1 && lx < 5 && ly > 1 && ly < 5); }
-    else { h = (h * 1103515245 + 12345) & 0x7fffffff; on = h % 3 === 0; }
-    if (on) s += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
-  e.innerHTML = s;
-}
+function tick() { clearInterval(timer); timer = setInterval(() => { R.t += 1; const c = $("clk"); if (c) c.textContent = mmss(R.t); }, 1000); }
+function goal(s) { if (s === "a") R.a++; else R.b++; R.marks.push([minute(), `Goal · ${s === "a" ? T().name : M().opp}`]); go("record"); toast("Goal added and marked on the video"); }
+function mark(t) { R.marks.push([minute(), t]); go("record"); toast(t + " marked"); }
+function halftime() { R.marks.push([minute(), "Half time"]); R.on = false; R.half = 2; clearInterval(timer); go("record"); toast("Half time: camera paused, the video is split into halves"); }
+function fulltime() { clearInterval(timer); R.on = false; R.marks.push([minute(), "Full time"]);
+  const m = M(); if (m && m.state === "next") { m.state = "processing"; m.score = [R.a, R.b]; m.len = `2 × ${T().halves} min`; HK.save(); } go("done"); }
+function decide(i, ok) { const t = T(), p = t.requests.splice(i, 1)[0]; if (ok) t.members.push({ n: p.n, r: p.r }); HK.save(); go("members"); toast(ok ? `${p.n} joined` : "Request declined"); }
+function copyInv() { navigator.clipboard?.writeText($("inv").textContent).then(() => toast("Invite link copied"), () => toast("Copy not allowed here")); }
+function openGame(state) { if (state === "processing") { toast("Still processing. You'll get a notification."); return; } window.open("../index.html#match", "_blank", "noopener"); }
 document.querySelectorAll("#flow li").forEach(li => li.onclick = () => go(li.dataset.go));
-const start = location.hash.slice(1);
-go(V[start] ? start : (S.team.name ? "team" : "welcome"));
+window.addEventListener("storage", () => { if (cur === "members" || cur === "home") go(cur); });
+const h = location.hash.slice(1); go(V[h] ? h : "home");
 </script>
 </body>
 </html>
