@@ -108,7 +108,14 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .leg { display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:12px; color:var(--mute); align-items:center }
 .leg i, .ev i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.3) } .leg i.int, .ev i.int { border-radius:1px; transform:rotate(45deg); background:var(--a) } .leg i.duel, .ev i.duel { width:14px; height:5px; border-radius:3px; background:rgba(255,255,255,.35); box-shadow:none }
 .leg .sp { margin-left:auto }
-.evl { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:6px; margin-top:14px }
+.evl { margin-top:16px; border:1px solid var(--rule); border-radius:16px; background:var(--s1); overflow:hidden }
+.mvh { display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; border-bottom:1px solid var(--rule); font-size:12.5px } .mvh b { font-weight:600; font-size:13.5px }
+.mvf { margin-left:auto; display:flex; gap:2px; background:rgba(255,255,255,.04); border-radius:10px; padding:2px } .mvf button { border:0; background:none; color:var(--mute); font:500 12px var(--font); padding:5px 10px; border-radius:8px; cursor:pointer } .mvf button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
+.mvl { max-height:360px; overflow-y:auto; scrollbar-width:thin }
+.mv { display:flex; align-items:center; gap:12px; width:100%; height:42px; padding:0 16px; border:0; border-top:1px solid var(--rule); background:none; color:var(--ink2); font:13px var(--font); text-align:left; cursor:pointer } .mv:first-child { border-top:0 } .mv:hover { background:rgba(255,255,255,.03) } .mv.on { background:var(--asoft) }
+.mv .t { width:34px; flex:none; color:var(--mute); font-size:12px; font-variant-numeric:tabular-nums } .mv .bar { width:3px; height:18px; border-radius:2px; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.25) }
+.mv .w { display:flex; gap:10px; min-width:0; flex:1; align-items:baseline } .mv .w b { font-weight:500; color:var(--ink); white-space:nowrap } .mv .w em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tags { display:flex; gap:6px; flex:none } .tg { font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(255,255,255,.06); color:var(--ink2) } .tg.lo { color:var(--a); background:var(--asoft) }
 .ev { display:flex; align-items:center; gap:9px; height:40px; padding:0 10px; border-radius:12px; cursor:pointer; border:1px solid var(--rule); background:var(--s1); color:var(--ink2); font:13px var(--font); text-align:left; transition:background .2s, border-color .2s }
 .ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(224,109,27,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:30px; flex:none; color:var(--mute); font-size:11.5px; font-variant-numeric:tabular-nums } .ev em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .ev b { font-weight:500; color:var(--ink) }
 .eic { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; flex:none; background:rgba(255,255,255,.06) } .eic svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
@@ -136,7 +143,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .srow { padding:5px 0 } .sv { display:grid; grid-template-columns:52px 1fr 52px; align-items:baseline; font-size:12.5px } .sv span { text-align:center; color:var(--mute) } .sv b { font-weight:600 } .sv b:last-child { text-align:right }
 .sbar { display:flex; gap:4px; margin-top:5px } .sbar i { height:3px; border-radius:2px; opacity:.85 } .sbar i[style*="flex:0;"] { display:none }
 .gwrap #shSide { overflow-y:auto; min-height:0 }
-.gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:560px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
+.gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:480px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
 @keyframes grow { from { width:340px } } .gwrap.ins.wide.shr .sheet { animation:shrink .32s cubic-bezier(.4,0,.2,1) forwards } @keyframes shrink { to { width:340px; box-shadow:none } }
 .vlink { display:flex; gap:6px; margin-left:auto } .vlink .btn { height:30px; padding:0 12px; font-size:12.5px; border-radius:15px } .leg { align-items:center }
 .spick { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px } .spick button { height:26px; padding:0 10px; border-radius:13px; border:1px solid var(--rule); background:none; color:var(--mute); font:500 11.5px var(--font); cursor:pointer } .spick button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
@@ -375,11 +382,36 @@ function game(T) {
     $("mks").innerHTML = evs.map(({ e, i, t }) => e.type === "contested"
       ? `<button class="mk duel" data-i="${i}" style="left:${t / dur * 100}%;width:max(6px,${(e.end - e.start) / D.fps / dur * 100}%)" aria-label="${E(evLabel(e))}"></button>`
       : `<button class="mk ${e.type === "intercepted" ? "int" : ""}" data-i="${i}" style="left:${t / dur * 100}%;background:${e.type === "intercepted" ? "var(--a)" : kit[e.team]};box-shadow:0 0 0 1.5px rgba(0,0,0,.75), 0 0 0 2.5px rgba(255,255,255,.25)" aria-label="${E(evLabel(e))}"></button>`).join("");
-    $("evl").innerHTML = evs.map(({ e, i, t }) => `<button class="ev" data-i="${i}"><span class="t">${mmss(t)}</span>${eic(e.type, e.type === "contested" ? "var(--ink2)" : e.type === "intercepted" ? "var(--a)" : kit[e.team])}${evRich(e)}</button>`).join("");
+    moves(evs);
     const go = i => { V.currentTime = Math.max(0, evs[i].t - 1.5); V.play().catch(() => {}); document.querySelectorAll(".ev").forEach(b => b.classList.toggle("on", +b.dataset.i === i)); };
-    document.querySelectorAll(".mk, .ev").forEach(b => { b.onclick = e => { e.stopPropagation(); go(+b.dataset.i); };
+    document.querySelectorAll(".mk").forEach(b => { b.onclick = e => { e.stopPropagation(); go(+b.dataset.i); };
       if (b.classList.contains("mk")) { b.onmouseenter = () => { const tp = $("tip"); tp.textContent = `${mmss(evs[+b.dataset.i].t)} · ${b.getAttribute("aria-label")}`; tp.style.left = b.style.left; tp.style.opacity = 1; }; b.onmouseleave = () => $("tip").style.opacity = 0; } });
   }
+  // Moments grouped by relation: a "move" = one team's passes in a row (new move after a turnover or 8 s without a pass);
+  // challenges inside a move are attached to it, so a 90-minute match reads as a few hundred rows instead of thousands.
+  function moves(evs) {
+    const out = []; let cur = null;
+    for (const x of evs) { const e = x.e;
+      if (e.type === "pass") { if (!cur || cur.done || cur.team !== e.team || x.t - cur.end > 8) out.push(cur = { team: e.team, start: x.t, end: x.t, chain: [e.from_player], n: 0, ch: 0 });
+        cur.n++; if (cur.chain[cur.chain.length - 1] !== e.from_player) cur.chain.push(e.from_player); cur.chain.push(e.to_player); cur.end = x.t; }
+      else if (e.type === "intercepted") { if (cur && !cur.done && cur.team === e.team) { cur.lost = e.to_player; cur.end = x.t; cur.done = 1; }
+        else out.push({ team: e.team, start: x.t, end: x.t, chain: [e.from_player], n: 0, ch: 0, lost: e.to_player, done: 1 });
+        out.push(cur = { team: e.team === "A" ? "B" : "A", start: x.t, end: x.t, chain: [e.to_player], n: 0, ch: 0, won: 1 }); }
+      else { const t2 = (e.end ?? e.start) / D.fps; if (cur && x.t <= cur.end + 3) { cur.ch++; cur.end = Math.max(cur.end, t2); } else out.push({ team: e.team, start: x.t, end: t2, chain: e.player ? [e.player] : [], n: 0, ch: 1, solo: KIND[e.kind] || "Challenge" }); }
+    }
+    const name = t => t === "A" ? club().name : SH.opp, F = SH.mf || "all";
+    const show = out.filter(m => F === "all" || (F === "lost" ? m.lost : m.team === F && !m.solo));
+    const cnt = { mv: out.filter(m => m.n).length, lost: out.filter(m => m.lost).length, ch: out.reduce((a, m) => a + m.ch, 0) };
+    const chainTxt = c => (c.length > 6 ? [...c.slice(0, 3), "…", ...c.slice(-2)] : c).join(" → ");
+    $("evl").innerHTML = `<div class="mvh"><b>Moments</b><span class="mute">${cnt.mv} moves · ${cnt.lost} turnovers · ${cnt.ch} challenges</span>
+      <div class="mvf">${[["all", "All"], ["A", name("A")], ["B", name("B")], ["lost", "Turnovers"]].map(([k, l]) => `<button aria-pressed="${k === F}" data-f="${k}">${E(l)}</button>`).join("")}</div></div>
+      <div class="mvl">${show.map(m => `<button class="mv" data-s="${m.start}" data-e="${m.end}"><span class="t">${mmss(m.start)}</span><i class="bar" style="background:${kit[m.team]}"></i>
+        <span class="w">${m.solo ? `<b>${m.solo}</b>` : `<b>${m.n ? `${m.n} pass${m.n > 1 ? "es" : ""}` : m.won ? "Won the ball" : "On the ball"}</b>`}<em>${E(chainTxt(m.chain))}</em></span>
+        <span class="tags">${m.ch && !m.solo ? `<span class="tg">${m.ch} challenge${m.ch > 1 ? "s" : ""}</span>` : ""}${m.lost ? `<span class="tg lo">Lost · ${m.lost}</span>` : ""}</span></button>`).join("") || `<p class="mute" style="padding:14px 4px;margin:0">Nothing here.</p>`}</div>`;
+    $("evl").querySelectorAll(".mvf button").forEach(b => b.onclick = () => { SH.mf = b.dataset.f; moves(evs); });
+    $("evl").querySelectorAll(".mv").forEach(b => b.onclick = () => { V.currentTime = Math.max(0, +b.dataset.s - 1.5); V.play().catch(() => {}); });
+  }
+  V.addEventListener("timeupdate", () => document.querySelectorAll(".mv").forEach(b => b.classList.toggle("on", V.currentTime >= +b.dataset.s - 1.5 && V.currentTime <= +b.dataset.e + 1)));
   $("gwrap").append($("sheet"));
   const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px") || $("gwrap")?.style.setProperty("--vh", $("gv").offsetHeight + "px");
   new ResizeObserver(fit).observe(document.querySelector(".player")); fit();
@@ -401,14 +433,14 @@ $("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = 
 // Same look as the analysis page: near-black rounded pitch, thin chalk lines, blue -> red heat ramp.
 function pitch(g, W, H, P, alpha = .22) {
   g.clearRect(0, 0, W, H);
-  const L = D.length, Wd = D.width, m = 3.2 * P.s, [x0, y0] = P.q(-L / 2, -Wd / 2);
+  const L = D.length, Wd = D.width, m = 3.2 * P.s, [x0, y0] = P.q(-L / 2, Wd / 2);
   g.beginPath(); g.roundRect(x0 - m, y0 - m, L * P.s + 2 * m, Wd * P.s + 2 * m, W / 30); g.fillStyle = "rgba(8,8,10,.35)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = W / 600; g.stroke();
   lines(g, W, P, alpha);
 }
 function lines(g, W, P, alpha) {
   const L = D.length, Wd = D.width, { q, s } = P;
   g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = W / 500;
-  { const [x0, y0] = q(-L / 2, -Wd / 2); g.beginPath(); g.roundRect(x0, y0, L * s, Wd * s, 1.2 * s); g.stroke(); }
+  { const [x0, y0] = q(-L / 2, Wd / 2); g.beginPath(); g.roundRect(x0, y0, L * s, Wd * s, 1.2 * s); g.stroke(); }
   g.beginPath(); g.moveTo(...q(0, -Wd / 2)); g.lineTo(...q(0, Wd / 2)); g.stroke();
   g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
   for (const e of [-1, 1]) {
@@ -436,8 +468,9 @@ function drawSheet(frameOnly) {
   if (!D || !SH.kit) return;
   const c = $("pc"), g = c.getContext("2d"), W = c.width, H = c.height;
   const pad = W * .04, sc = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
-  const P = { s: sc, q: (x, y) => [W / 2 + x * sc, H / 2 + y * sc] };
-  const X = x => W / 2 + x * sc, Y = y => H / 2 + y * sc;
+  // same orientation as the match page map (y up = far side of the video)
+  const P = { s: sc, q: (x, y) => [W / 2 + x * sc, H / 2 - y * sc] };
+  const X = x => W / 2 + x * sc, Y = y => H / 2 - y * sc;
   if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
   const team = id => id.startsWith("GK ") ? id[3] : id[0];
   const dotc = (x, y, t, r = 10, a = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SH.kit[t]; g.fill(); g.lineWidth = 2; g.strokeStyle = HK.lum(SH.kit[t]) > .5 ? "rgba(0,0,0,.85)" : "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1; };
