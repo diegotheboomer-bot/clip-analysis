@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join your team · Hauk</title>
+<link rel="icon" href="hauk-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+body { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 40px;
+  background:radial-gradient(900px 500px at 50% -10%, rgba(224,109,27,.16), transparent 60%), var(--bg) }
+.logo { height:22px; margin:6px 0 28px } .wrap { width:min(440px,100%) }
+.inv { text-align:center; margin-bottom:22px } .inv .crest { margin:0 auto 14px }
+.inv h1 { font-size:24px; letter-spacing:-.02em; margin:0 0 6px; font-weight:600 } .inv p { margin:0; color:var(--ink2) }
+.roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.role { border:1px solid var(--rule2); background:var(--s1); border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer; color:var(--ink2); font:500 13px var(--font) }
+.role b { display:block; color:var(--ink); font-size:14px; margin-bottom:2px } .role[aria-pressed=true] { border-color:var(--a); background:var(--asoft) }
+.fld { margin-top:16px } .fld .lab { display:block; margin-bottom:7px }
+.ok { text-align:center; padding:28px 18px } .ok .tick { width:54px; height:54px; border-radius:50%; margin:0 auto 14px; display:grid; place-items:center; background:rgba(126,224,165,.14); color:var(--ok); font-size:24px }
+.stores { display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap }
+.priv { margin-top:16px; font-size:12px; color:var(--mute); text-align:center }
+</style>
+</head>
+<body>
+<img class="logo" src="hauk-wordmark.svg" alt="Hauk">
+<div class="wrap" id="w"></div>
+<div class="toast" id="toast"></div>
+<script src="store.js"></script>
+<script>
+const $ = id => document.getElementById(id), E = HK.esc, q = new URLSearchParams(location.search);
+const T = HK.team(q.get("team")), C = HK.S.club;
+let role = "Parent";
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2200); }
+function form() {
+  $("w").innerHTML = `<div class="inv">${HK.crest(C.name, C.kit, 64)}<h1>Join ${E(T.name)}</h1><p>${E(C.name)} invited you to follow their matches on Hauk.</p></div>
+    <div class="card">
+      <span class="lab">I am a</span>
+      <div class="roles" style="margin-top:8px">${[["Parent", "of a player"], ["Player", "in the team"], ["Coach", "or staff"]].map(([r, s]) => `<button class="role" data-r="${r}" aria-pressed="${r === role}"><b>${r}</b>${s}</button>`).join("")}</div>
+      <div class="fld"><label class="lab" for="nm">Your name</label><input id="nm" autocomplete="name" placeholder="First and last name" maxlength="50"></div>
+      <div class="fld" id="kidF"><label class="lab" for="kid">Your child's name or shirt number</label><input id="kid" placeholder="e.g. Maya, #7" maxlength="40"></div>
+      <div class="fld"><label class="lab" for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@example.com" maxlength="80"></div>
+      <button class="btn main full" id="go" style="margin-top:18px">Ask to join</button>
+      <p class="priv">The coach approves every request. Only approved members can watch this team's matches.</p></div>
+    <p class="demo-note" style="text-align:center;margin-top:14px">Demo page: nothing is sent. The request is saved in this browser so the <a href="dashboard.html">club dashboard</a> can show it.</p>`;
+  document.querySelectorAll(".role").forEach(b => b.onclick = () => { role = b.dataset.r; form(); });
+  $("kidF").hidden = role !== "Parent";
+  $("go").onclick = () => {
+    const n = $("nm").value.trim(), em = $("em").value.trim(), kid = $("kid").value.trim();
+    if (!n) return toast("Add your name");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast("Add a valid email");
+    if (role === "Parent" && !kid) return toast("Add your child's name or number");
+    T.requests.push({ n, r: role === "Parent" ? `Parent of ${kid}` : role }); HK.save();
+    $("w").innerHTML = `<div class="card ok"><div class="tick">✓</div><h1 style="font-size:21px;margin:0 0 6px">Request sent</h1>
+      <p class="ink2" style="margin:0">${E(C.name)} · ${E(T.name)} will approve you soon. We'll email ${E(em)} when you're in.</p>
+      <div class="stores"><span class="btn sm">App Store (later)</span><span class="btn sm">Google Play (later)</span><a class="btn sm" href="index.html">Open the web app</a></div></div>
+      <p class="demo-note" style="text-align:center;margin-top:14px">Now open the <a href="dashboard.html">club dashboard</a>: your request is waiting under ${E(T.name)} → Members.</p>`;
+  };
+}
+form();
+</script>
+</body>
+</html>

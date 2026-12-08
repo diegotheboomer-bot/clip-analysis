@@ -1,0 +1,35 @@
+/* Shared look for the Hauk app demo pages. Same system as the match page: near-black glass, Geist,
+   orange only for the main action / live / selection, red only for recording. */
+:root { --bg:#050506; --s1:rgba(255,255,255,.04); --s2:rgba(255,255,255,.065); --s3:rgba(255,255,255,.11);
+  --ink:#f1f2f4; --ink2:#b3b8c0; --mute:#7a808a; --rule:rgba(255,255,255,.075); --rule2:rgba(255,255,255,.13);
+  --a:#e06d1b; --a2:#f39a55; --asoft:rgba(224,109,27,.14); --afill:linear-gradient(180deg,#ef8a3e 0%,#e06d1b 55%,#c95d12 100%);
+  --rec:#f0564b; --ok:#7ee0a5; --win:#7ee0a5; --loss:#f0564b;
+  --font:"Geist",Inter,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace; --ease:cubic-bezier(.2,.8,.2,1); }
+* { box-sizing:border-box; min-width:0 }
+html,body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 var(--font); -webkit-font-smoothing:antialiased }
+a { color:inherit }
+.crest { display:inline-grid; place-items:center; border-radius:30%; font-weight:700; letter-spacing:-.02em; flex:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), 0 1px 2px rgba(0,0,0,.4) }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--rule2); background:var(--s2); color:var(--ink);
+  border-radius:12px; padding:10px 14px; font:600 13.5px var(--font); cursor:pointer; text-decoration:none; transition:transform .15s var(--ease), background .2s }
+.btn:hover { background:var(--s3) } .btn:active { transform:scale(.98) }
+.btn.main { background:var(--afill); border-color:transparent; color:#170a02; box-shadow:inset 0 1px 0 rgba(255,255,255,.28) }
+.btn.main:hover { filter:brightness(1.06) } .btn.ghost { background:none; border-color:transparent; color:var(--ink2) } .btn.ghost:hover { background:var(--s2); color:var(--ink) }
+.btn.full { width:100% } .btn.sm { padding:7px 11px; font-size:12.5px; border-radius:10px } .btn[disabled] { opacity:.4; pointer-events:none }
+.card { background:var(--s1); border:1px solid var(--rule); border-radius:18px; padding:16px }
+.lab { font:500 11px var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--mute) }
+.mute { color:var(--mute) } .ink2 { color:var(--ink2) } .sm { font-size:12.5px }
+.pill { display:inline-flex; align-items:center; gap:5px; font:500 11px var(--mono); padding:3px 8px; border-radius:20px; background:var(--s2); color:var(--ink2); white-space:nowrap }
+.pill.or { background:var(--asoft); color:var(--a2) } .pill.live { background:var(--rec); color:#fff } .pill.ok { background:rgba(126,224,165,.12); color:var(--ok) }
+.res { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:7px; font:700 11px var(--mono); color:#111 }
+.res.W { background:var(--win) } .res.D { background:#c8cdd5 } .res.L { background:var(--loss); color:#fff }
+input,select,textarea { width:100%; background:var(--s2); border:1px solid var(--rule2); border-radius:12px; color:var(--ink); font:15px var(--font); padding:11px 13px; outline:none }
+input:focus,select:focus { border-color:rgba(224,109,27,.65); box-shadow:0 0 0 3px rgba(224,109,27,.15) }
+.seg { display:inline-flex; background:var(--s1); border:1px solid var(--rule); border-radius:12px; padding:3px; gap:2px }
+.seg button { border:0; background:none; color:var(--ink2); font:500 13px var(--font); padding:7px 12px; border-radius:9px; cursor:pointer }
+.seg button[aria-pressed=true] { background:var(--s3); color:var(--ink) }
+.kits { display:flex; gap:8px; flex-wrap:wrap } .kit { width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25) }
+.kit[aria-pressed=true] { outline:2px solid var(--a); outline-offset:2px }
+.av { width:34px; height:34px; border-radius:50%; background:var(--s3); display:grid; place-items:center; font-weight:600; font-size:12.5px; flex:none }
+.demo-note { font-size:12px; color:var(--mute) }
+.toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); opacity:0; background:#1b1c1f; border:1px solid var(--rule2); padding:10px 14px; border-radius:12px; font-size:13px; transition:all .3s var(--ease); pointer-events:none; z-index:50; max-width:calc(100% - 32px) }
+.toast.on { opacity:1; transform:translate(-50%,0) }
