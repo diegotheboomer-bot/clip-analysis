@@ -636,6 +636,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
     <a href="#events" data-p="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events<span class="n" id="nEv">–</span></a>
     <div class="ngroup">About Hauk</div>
     <a href="vision/" class="ext" data-ext><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Analyse a clip</a>
+    <a href="app/" class="ext" data-ext><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>App demo</a>
     <a href="record/" class="ext" data-ext target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Phone app</a>
   </nav>
   <div class="sidecard"><div class="k">This clip</div><div class="v" id="sLen">–</div><div class="s" id="sSub">loading…</div><div class="live"><i></i>Automatic analysis</div></div>
@@ -1438,9 +1439,11 @@ function draw() {
   if (showLines && window.teamLines) for (const t of ["A", "B"]) {   // each line of players joined across the pitch, under the players
     if (mapTeam !== "all" && t !== mapTeam) continue;
     const at = id => { const a = A[id], b = B[id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
-    g.strokeStyle = (KIT[t] || KIT.A).fill; g.globalAlpha = .75; g.lineWidth = 3.5 / z; g.lineJoin = "round"; g.lineCap = "round";
+    const K = KIT[t] || KIT.A; g.globalAlpha = .8; g.lineJoin = "round"; g.lineCap = "round";
     for (const ids of teamLines(t, f)) { const pts = ids.map(at).filter(Boolean).sort((p, q) => p[1] - q[1]); if (pts.length < 2) continue;
-      g.beginPath(); pts.forEach((p, n) => n ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
+      g.beginPath(); pts.forEach((p, n) => n ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])));
+      g.strokeStyle = K.edge; g.lineWidth = 6 / z; g.stroke();   // outline in the kit's edge colour: a dark kit stays visible on the dark pitch
+      g.strokeStyle = K.fill; g.lineWidth = 3 / z; g.stroke(); }
     g.globalAlpha = 1;
   }
   g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
