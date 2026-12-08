@@ -65,6 +65,15 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .sbx .sbt b { font-size:13.5px } .sbx .sbt .tbadge { margin-bottom:6px }
 .sbx .gl { margin:0; padding:10px 14px; border-top:1px solid rgba(255,255,255,.06); align-items:center } .glab { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute) }
 .sbx .prog { margin:0; border-radius:0; height:3px } .sbx .prog i { border-radius:0; background:var(--a) } .sbx .prog span { top:0; height:3px; background:#111113; width:2px }
+/* overlay score bug: segmented blocks, broadcast style */
+.bug2 { position:absolute; left:10px; top:10px; display:flex; height:26px; border-radius:3px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.35); font:500 11.5px "Inter",var(--font); color:#fff }
+.bug2 > span { display:flex; align-items:center; gap:6px; padding:0 9px }
+.tm3 { background:rgba(12,12,14,.86); backdrop-filter:blur(12px); letter-spacing:.08em; font-size:10.5px }
+.sc3 { background:#f4f4f2; color:#0b0b0c; font-weight:600; font-size:13px; gap:7px !important; padding:0 10px !important } .sc3 i { width:1px; height:11px; background:rgba(0,0,0,.25) }
+.mn3 { background:var(--rec); font-weight:600; font-size:11px; letter-spacing:.02em }
+/* video + base bar + scoreboard read as one unit */
+.vbase { border-radius:0 !important } .sbx { margin-top:0 !important; border-radius:0 0 12px 12px !important; border:0 !important; background:#121214 !important; border-top:1px solid rgba(255,255,255,.05) !important }
+.sbx .sbs span { background:#1b1b1e !important } .sbx .prog span { background:#121214 !important }
 .mo button { width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--ink2); font-size:9px; cursor:pointer }
 /* picture check */
 .pv { font-family:"Inter",var(--font) }
@@ -280,7 +289,7 @@ const V = {
     const sh = n => String(n).replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 3).toUpperCase();
     return `${hdr("Live", `${E(us.name)} · members only`, "watch")}<div class="body wv">
     <div class="vid lvp" id="lvp"><video src="${VID}" muted loop playsinline autoplay></video>
-      <div class="bug"><span class="bt2">${HK.badge(us.name, t.kit, 12)}${sh(us.name)}</span><b>${a}</b><span class="dv"></span><b>${b}</b><span class="bt2">${HK.badge(m.opp, m.oppKit, 12)}${sh(m.opp)}</span><span class="bmin"><i></i>${min}'</span></div></div>
+      <div class="bug2"><span class="tm3">${HK.badge(us.name, t.kit, 13)}${sh(us.name)}</span><span class="sc3">${a}<i></i>${b}</span><span class="tm3">${sh(m.opp)}${HK.badge(m.opp, m.oppKit, 13)}</span><span class="mn3">${min}'</span></div></div>
     <div class="vbase"><span class="ldt"><i></i>LIVE</span><span>${E(t.name)} · 14 watching</span><span class="sp2"></span><span>HD</span>
       <button onclick="fs()" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="sbx">
