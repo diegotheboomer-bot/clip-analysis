@@ -9,55 +9,85 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
-body { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh }
-.side { position:sticky; top:0; height:100vh; padding:22px 14px; border-right:1px solid var(--rule); background:rgba(12,13,15,.7); display:flex; flex-direction:column; gap:18px; overflow-y:auto }
-.logo img { height:22px; display:block; margin:2px 8px 4px }
-.club { display:flex; align-items:center; gap:10px; padding:10px; border-radius:14px; background:var(--s1); border:1px solid var(--rule) }
-.club b { display:block; font-size:14px } .club small { color:var(--mute) }
-.nav { display:flex; flex-direction:column; gap:2px }
-.nav button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:none; color:var(--ink2); font:500 13.5px var(--font); padding:9px 10px; border-radius:10px; cursor:pointer }
-.nav button:hover { background:var(--s2); color:var(--ink) } .nav button.on { background:rgba(255,255,255,.08); color:var(--ink); box-shadow:inset 2px 0 0 var(--a) }
-.nav .n { margin-left:auto; font:500 11px var(--mono); color:var(--mute) } .nav .n.or { color:var(--a2) }
-.side .foot { margin-top:auto }
-main { padding:28px clamp(18px,3vw,40px) 60px; max-width:1180px; width:100% }
-.head { display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:22px }
-.head h1 { margin:0; font-size:28px; letter-spacing:-.025em; font-weight:600 } .head .sub { color:var(--mute); margin-top:4px }
+body { display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh }
+.side { position:sticky; top:0; height:100vh; padding:22px 12px; border-right:1px solid var(--rule); background:#08090a; display:flex; flex-direction:column; gap:20px; overflow-y:auto }
+.logo img { height:20px; display:block; margin:2px 10px 2px }
+.club { display:flex; align-items:center; gap:10px; padding:10px }
+.club b { display:block; font-size:14px } .club small { color:var(--mute); font-size:12px }
+.nlab { font:500 10.5px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 10px 6px }
+.nav { display:flex; flex-direction:column; gap:1px }
+.nav button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:none; color:var(--ink2); font:500 13.5px var(--font); padding:8px 10px; border-radius:9px; cursor:pointer }
+.nav button:hover { background:var(--s2); color:var(--ink) } .nav button.on { background:rgba(255,255,255,.08); color:var(--ink) }
+.nav svg { width:16px; height:16px; flex:none; opacity:.8 }
+.nav .badge { margin-left:auto; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--a); color:#160a02; font:600 10.5px var(--mono); display:grid; place-items:center }
+.side .foot { margin-top:auto; padding:0 6px }
+main { padding:30px clamp(18px,3.2vw,44px) 64px; max-width:1240px; width:100% }
+.head { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:24px }
+.head h1 { margin:0; font-size:26px; letter-spacing:-.025em; font-weight:600 } .head .sub { color:var(--mute); margin-top:3px; font-size:13px }
 .head .act { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap }
-.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:26px }
-.kpi .v { font:600 26px var(--mono); letter-spacing:-.03em; margin-top:6px } .kpi .form { display:flex; gap:4px; margin-top:10px }
-.sec { display:flex; align-items:center; gap:12px; margin:26px 0 12px } .sec h2 { margin:0; font-size:16px; font-weight:600 } .sec .seg { margin-left:auto }
-.up { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px }
-.fx { display:flex; flex-direction:column; gap:12px; cursor:default }
-.fx .vs { display:flex; align-items:center; gap:10px } .fx .vs b { flex:1; font-size:15px }
-.month { font:500 11px var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--mute); margin:18px 2px 8px }
-.games { border:1px solid var(--rule); border-radius:18px; overflow:hidden; background:var(--s1) }
-.g { display:grid; grid-template-columns:86px minmax(0,1fr) 92px 130px 24px; align-items:center; gap:14px; padding:14px 16px; border-top:1px solid var(--rule); cursor:pointer; transition:background .2s }
-.g:first-child { border-top:0 } .g:hover { background:var(--s2) }
-.g .dt b { display:block; font-size:13.5px } .g .dt small { color:var(--mute); font-size:12px }
-.g .tm { display:flex; align-items:center; gap:10px } .g .tm b { font-weight:600 } .g .tm small { color:var(--mute); display:block; font-size:12px }
-.g .sc { font:600 18px var(--mono); display:flex; align-items:center; gap:8px; justify-content:center }
-.g .chev { color:var(--mute) }
+.strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--rule); border-radius:16px; background:var(--s1); margin-bottom:30px }
+.strip > div { padding:16px 18px; border-left:1px solid var(--rule) } .strip > div:first-child { border-left:0 }
+.strip .v { font:600 22px var(--font); letter-spacing:-.02em; margin-top:6px; display:flex; align-items:center; gap:8px } .strip .form { display:flex; gap:3px }
+.sec { display:flex; align-items:center; gap:12px; margin:0 0 14px } .sec h2 { margin:0; font-size:15px; font-weight:600 } .sec .seg { margin-left:auto }
+.next { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px; margin-bottom:34px }
+.nx { display:flex; align-items:center; gap:16px; padding:16px 18px }
+.nx .when { font:500 12px var(--mono); color:var(--a2) } .nx .who { display:flex; align-items:center; gap:10px; margin-top:6px } .nx .who b { font-size:15px }
+.nx .vsx { font:500 12px var(--mono); color:var(--mute) } .nx .go { margin-left:auto }
+.games { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px }
+.gm { border:1px solid var(--rule); border-radius:18px; overflow:hidden; background:var(--s1); cursor:pointer; transition:transform .25s var(--ease), border-color .25s; position:relative; outline:none }
+.gm:hover, .gm:focus-visible { transform:translateY(-2px); border-color:var(--rule2) }
+.gm .th { position:relative; aspect-ratio:16/9; background:#111 } .gm .th img { width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.9) }
+.gm .th::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.65)) }
+.gm .play { position:absolute; inset:0; display:grid; place-items:center; opacity:0; transition:opacity .25s; z-index:1 }
+.gm:hover .play { opacity:1 } .gm .play span { width:48px; height:48px; border-radius:50%; background:rgba(0,0,0,.55); backdrop-filter:blur(8px); display:grid; place-items:center; border:1px solid rgba(255,255,255,.3) }
+.gm .tl { position:absolute; left:10px; top:10px; z-index:1; display:flex; gap:6px } .gm .tl .pill { background:rgba(0,0,0,.6); color:#fff; backdrop-filter:blur(6px) }
+.gm .tl .pill.ok { color:var(--ok) } .gm .tl .pill.or { color:var(--a2) }
+.gm .dur { position:absolute; right:10px; bottom:9px; z-index:1; font:500 11px var(--mono); color:#fff }
+.gm.proc .th img { filter:grayscale(.7) brightness(.55) }
+.gm .sc { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; padding:14px 14px 6px }
+.gm .sc .t { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:var(--ink2) } .gm .sc .t.r { justify-content:flex-end; text-align:right }
+.gm .sc .t span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.gm .sc .n { font:600 22px var(--mono); letter-spacing:-.04em; display:flex; align-items:center; gap:6px }
+.gm .meta { display:flex; align-items:center; gap:8px; padding:0 14px 13px; font-size:12px; color:var(--mute) }
+.gm .meta .res { margin-left:auto } .gm .edit { border:0; background:none; color:var(--mute); font:500 12px var(--font); cursor:pointer; padding:2px 4px; border-radius:6px } .gm .edit:hover { color:var(--ink); background:var(--s2) }
+.month { font:500 10.5px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:26px 2px 12px }
 .mem { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; align-items:start }
 .person { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--rule) } .person:first-child { border-top:0 } .person .grow { flex:1 }
 .link { font:500 12.5px var(--mono); background:var(--s2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.cam { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:0; border:1px solid var(--rule); border-radius:22px; overflow:hidden; background:var(--s1) }
+.cam .pic { background:radial-gradient(circle at 50% 55%, rgba(224,109,27,.18), transparent 60%), #0b0c0e; display:grid; place-items:center; padding:30px; min-height:320px; position:relative }
+.cam .pic img { width:min(340px,90%); filter:drop-shadow(0 24px 30px rgba(0,0,0,.6)) } .cam .pic .cap { position:absolute; left:16px; bottom:12px; font-size:11.5px; color:var(--mute) }
+.cam .info { padding:26px 26px 22px; display:flex; flex-direction:column; gap:18px }
+.cam h2 { margin:4px 0 0; font-size:24px; letter-spacing:-.02em; font-weight:600 } .cam .own { color:var(--ink2); font-size:13px }
+.stat3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+.st { border:1px solid var(--rule); border-radius:14px; padding:14px; background:rgba(255,255,255,.02) } .st .v { font:600 20px var(--font); letter-spacing:-.02em; margin:6px 0 8px }
+.bar { height:6px; border-radius:4px; background:var(--s3); overflow:hidden } .bar i { display:block; height:100%; border-radius:4px; background:var(--ink) } .bar i.or { background:var(--a) }
+.ring { width:44px; height:44px; flex:none } .ring circle { fill:none; stroke-width:5 }
+.kv { display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid var(--rule); font-size:13px } .kv:first-child { border-top:0 } .kv span { color:var(--mute) }
+.live { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ok) } .live::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(126,224,165,.18) }
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(6px); display:grid; place-items:center; z-index:40; padding:16px }
-.modal[hidden] { display:none } .modal .card { width:min(440px,100%); background:#0d0e10; padding:22px } .modal h3 { margin:0 0 14px; font-size:18px }
+.modal[hidden] { display:none } .modal .card { width:min(440px,100%); background:#0d0e10; padding:22px } .modal h3 { margin:0 0 16px; font-size:18px }
 .fld { margin-bottom:14px } .fld .lab { display:block; margin-bottom:7px }
+.scored { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; text-align:center; margin:4px 0 18px }
+.scored .side2 { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:13px; color:var(--ink2) }
+.stp { display:flex; align-items:center; gap:6px } .stp button { width:32px; height:32px; border-radius:50%; border:1px solid var(--rule2); background:var(--s2); color:var(--ink); font-size:16px; cursor:pointer }
+.stp b { font:600 30px var(--mono); width:36px; text-align:center }
 .empty { padding:26px; text-align:center; color:var(--mute) }
-.banner { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:14px; background:var(--asoft); border:1px solid rgba(224,109,27,.3); color:var(--ink); font-size:13px; margin-bottom:20px }
-@media (max-width:860px) { body { grid-template-columns:1fr } .side { position:static; height:auto; border-right:0; border-bottom:1px solid var(--rule) } .kpis { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .g { grid-template-columns:70px minmax(0,1fr) 70px; } .g .st,.g .chev { display:none } .mem { grid-template-columns:1fr } }
+@media (max-width:900px) { body { grid-template-columns:1fr } .side { position:static; height:auto; border-right:0; border-bottom:1px solid var(--rule) } .strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .strip > div:nth-child(3) { border-left:0; border-top:1px solid var(--rule) } .strip > div:nth-child(4) { border-top:1px solid var(--rule) } .mem,.cam { grid-template-columns:1fr } .stat3 { grid-template-columns:1fr } }
 </style>
 </head>
 <body>
 <aside class="side">
   <a class="logo" href="dashboard.html" aria-label="Hauk"><img src="hauk-wordmark.svg" alt="Hauk"></a>
   <div class="club" id="club"></div>
-  <div><div class="lab" style="margin:0 10px 6px">Teams</div><div class="nav" id="teams"></div>
-    <button class="btn ghost sm" style="margin:6px 4px 0" onclick="openModal('teamDlg')">+ New team</button></div>
-  <div><div class="lab" style="margin:0 10px 6px">This team</div><div class="nav" id="pages">
-    <button data-p="matches">Matches</button><button data-p="members">Members <span class="n" id="reqN"></span></button><button data-p="camera">Camera</button></div></div>
-  <div class="foot"><div class="demo-note" style="padding:0 8px 10px">Demo: made-up club, people and fixtures, kept in your browser only.</div>
+  <div><div class="nlab">Teams</div><div class="nav" id="teams"></div>
+    <button class="btn ghost sm" style="margin:6px 2px 0" onclick="openModal('teamDlg')">+ New team</button></div>
+  <div><div class="nlab">Club</div><div class="nav" id="pages">
+    <button data-p="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4-2.5z" fill="currentColor"/></svg>Matches</button>
+    <button data-p="members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Members<span id="reqN"></span></button>
+    <button data-p="camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="8.5" cy="13" r="2.5"/><circle cx="15.5" cy="13" r="2.5"/></svg>Camera</button></div></div>
+  <div class="foot"><p class="demo-note" style="margin:0 0 10px">Demo: made-up club, people and fixtures, kept in this browser.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="index.html">Phone app</a><button class="btn ghost sm" onclick="HK.reset();location.reload()">Reset demo</button></div></div>
 </aside>
 <main id="main"></main>
@@ -73,95 +103,118 @@ main { padding:28px clamp(18px,3vw,40px) 60px; max-width:1180px; width:100% }
   <div class="fld" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lab" for="nmDate">Date</label><input id="nmDate" type="date"></div><div><label class="lab" for="nmTime">Kick-off</label><input id="nmTime" type="time" value="10:30"></div></div>
   <div class="fld" style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" id="nmHome"><button data-v="1" aria-pressed="true">Home</button><button data-v="0" aria-pressed="false">Away</button></div>
     <select id="nmComp" style="width:auto;flex:1"><option>League</option><option>Cup</option><option>Friendly</option><option>Tournament</option></select></div>
-  <div class="fld"><span class="lab">Their kit</span><div class="kits" id="nmKit"></div><p class="demo-note" style="margin:8px 0 0">Both kit colours help the AI tell the teams apart. Pick the colours they'll actually wear.</p></div>
+  <div class="fld"><span class="lab">Their kit</span><div class="kits" id="nmKit"></div><p class="demo-note" style="margin:8px 0 0">Both kit colours help the AI tell the teams apart.</p></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn main" id="nmSave">Save match</button></div></div></div>
+
+<div class="modal" id="scoreDlg" hidden><div class="card"><h3>Edit score</h3><div class="scored" id="scoreBody"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn main" id="scSave">Save</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="store.js"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 let page = "matches", filter = "All";
+const club = () => HK.S.club;
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2200); }
 function openModal(id) { $(id).hidden = false; } function closeModal() { document.querySelectorAll(".modal").forEach(m => m.hidden = true); }
 document.querySelectorAll(".modal").forEach(m => m.onclick = e => { if (e.target === m) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 function kitPicker(el, pick, on) { el.innerHTML = HK.KITS.map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === on}" aria-label="Kit colour ${k}"></button>`).join("");
   el.querySelectorAll(".kit").forEach(b => b.onclick = () => { pick(b.dataset.k); el.querySelectorAll(".kit").forEach(x => x.setAttribute("aria-pressed", x === b)); }); }
 
 function side() {
   const S = HK.S, T = HK.team();
-  $("club").innerHTML = `${HK.crest(S.club.name, S.club.kit, 38)}<div><b>${E(S.club.name)}</b><small>${S.teams.length} teams · admin</small></div>`;
-  $("teams").innerHTML = S.teams.map(t => `<button class="${t.id === T.id ? "on" : ""}" data-t="${t.id}">${E(t.name)}<span class="n ${t.requests.length ? "or" : ""}">${t.requests.length ? t.requests.length + " new" : t.matches.length}</span></button>`).join("");
-  $("teams").querySelectorAll("button").forEach(b => b.onclick = () => { S.cur = b.dataset.t; HK.save(); page = "matches"; render(); });
+  $("club").innerHTML = `${HK.crest(club().name, club().kit, 36)}<div><b>${E(club().name)}</b><small>${S.teams.length} teams</small></div>`;
+  $("teams").innerHTML = S.teams.map(t => `<button class="${t.id === T.id && page !== "camera" ? "on" : ""}" data-t="${t.id}">${E(t.name)}${t.requests.length ? `<span class="badge">${t.requests.length}</span>` : ""}</button>`).join("");
+  $("teams").querySelectorAll("button").forEach(b => b.onclick = () => { S.cur = b.dataset.t; HK.save(); if (page === "camera") page = "matches"; render(); });
   $("pages").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.p === page); b.onclick = () => { page = b.dataset.p; render(); }; });
-  $("reqN").textContent = T.requests.length ? T.requests.length : ""; $("reqN").className = "n or";
+  $("reqN").className = T.requests.length ? "badge" : ""; $("reqN").textContent = T.requests.length || "";
 }
 
-function gameRow(m, T) {
-  const r = HK.result(m), st = m.state === "processing" ? `<span class="pill or">Processing · ~1 h</span>` : m.analysed ? `<span class="pill ok">Analysed</span>` : `<span class="pill">Video only</span>`;
-  return `<div class="g" data-m="${m.id}" tabindex="0" role="link" aria-label="Open ${E(m.opp)}">
-    <div class="dt"><b>${HK.fmtDate(m.at)}</b><small>${m.comp}${m.len ? " · " + m.len : ""}</small></div>
-    <div class="tm">${HK.crest(m.opp, m.oppKit, 34)}<div><b>${m.home ? "vs" : "at"} ${E(m.opp)}</b><small>${m.home ? "Home" : "Away"}</small></div></div>
-    <div class="sc">${m.score ? `${m.score[0]}–${m.score[1]} <span class="res ${r}">${r}</span>` : ""}</div>
-    <div class="st">${st}</div><span class="chev">›</span></div>`;
+function gameCard(m) {
+  const us = { n: club().name, k: HK.team().kit }, them = { n: m.opp, k: m.oppKit };
+  const [L, Rt] = m.home ? [us, them] : [them, us], [sl, sr] = m.score ? (m.home ? m.score : [m.score[1], m.score[0]]) : ["–", "–"];
+  const proc = m.state === "processing", r = HK.result(m);
+  return `<article class="gm ${proc ? "proc" : ""}" data-m="${m.id}" tabindex="0" aria-label="${E(m.opp)} ${proc ? "processing" : "open analysis"}">
+    <div class="th"><img src="${HK.thumb(m)}" alt="" loading="lazy">
+      <div class="tl">${proc ? `<span class="pill or">Processing · ~1 h</span>` : `<span class="pill ok">Analysis ready</span>`}<span class="pill">${m.comp}</span></div>
+      ${proc ? "" : `<div class="play"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`}
+      <span class="dur">${E(m.len || "")}</span></div>
+    <div class="sc"><div class="t">${HK.crest(L.n, L.k, 30)}<span>${E(L.n)}</span></div><div class="n">${sl}<span class="mute" style="font-size:16px">–</span>${sr}</div><div class="t r"><span>${E(Rt.n)}</span>${HK.crest(Rt.n, Rt.k, 30)}</div></div>
+    <div class="meta"><span>${HK.fmtDate(m.at)}</span>·<span>${m.home ? "Home" : "Away"}</span><button class="edit" data-edit="${m.id}" aria-label="Edit score">Edit score</button><span class="res ${r}">${r}</span></div></article>`;
 }
 
 const PAGES = {
   matches() {
-    const T = HK.team(), now = Date.now();
+    const T = HK.team();
     const played = T.matches.filter(m => m.score).sort((a, b) => b.at.localeCompare(a.at));
     const up = T.matches.filter(m => m.state === "next").sort((a, b) => a.at.localeCompare(b.at));
     const w = played.filter(m => HK.result(m) === "W").length, dr = played.filter(m => HK.result(m) === "D").length, l = played.length - w - dr;
     const gf = played.reduce((s, m) => s + m.score[0], 0), ga = played.reduce((s, m) => s + m.score[1], 0);
     const shown = played.filter(m => filter === "All" || m.comp === filter);
     const byMonth = {}; shown.forEach(m => { const k = new Date(m.at).toLocaleDateString(undefined, { month: "long", year: "numeric" }); (byMonth[k] = byMonth[k] || []).push(m); });
-    return `<div class="head"><div><div class="lab">${E(HK.S.club.name)}</div><h1>${E(T.name)}</h1><div class="sub">${T.members.length} members · matches 2 × ${T.halves} min</div></div>
+    return `<div class="head">${HK.crest(club().name, T.kit, 46)}<div><h1>${E(T.name)}</h1><div class="sub">${E(club().name)} · ${T.members.length} members · 2 × ${T.halves} min</div></div>
       <div class="act"><button class="btn" onclick="page='members';render()">Invite people</button><button class="btn main" onclick="newMatch()">+ Add match</button></div></div>
-      <div class="kpis">
-        <div class="card kpi"><div class="lab">Played</div><div class="v">${played.length}</div><div class="form">${played.slice(0, 5).map(m => `<span class="res ${HK.result(m)}">${HK.result(m)}</span>`).join("")}</div></div>
-        <div class="card kpi"><div class="lab">Won · Drawn · Lost</div><div class="v">${w} · ${dr} · ${l}</div></div>
-        <div class="card kpi"><div class="lab">Goals</div><div class="v">${gf} – ${ga}</div><div class="sm mute" style="margin-top:8px">${gf - ga >= 0 ? "+" : ""}${gf - ga} difference</div></div>
-        <div class="card kpi"><div class="lab">Next match</div><div class="v" style="font-size:17px;font-family:var(--font);font-weight:600">${up[0] ? E(up[0].opp) : "None yet"}</div><div class="sm mute" style="margin-top:6px">${up[0] ? HK.fmtDate(up[0].at) + " · " + HK.fmtTime(up[0].at) : "Add one to get started"}</div></div>
-      </div>
-      <div class="sec"><h2>Upcoming</h2></div>
-      ${up.length ? `<div class="up">${up.map(m => `<div class="card fx"><div style="display:flex;gap:8px"><span class="pill or">${HK.fmtDate(m.at)} · ${HK.fmtTime(m.at)}</span><span class="pill">${m.comp}</span></div>
-        <div class="vs">${HK.crest(HK.S.club.name, T.kit, 34)}<b>${m.home ? "vs" : "at"} ${E(m.opp)}</b>${HK.crest(m.opp, m.oppKit, 34)}</div>
-        <div class="sm mute">Start it from the phone app at the pitch. The camera records even without signal.</div></div>`).join("")}</div>` : `<div class="card empty">No upcoming matches. <a href="#" onclick="newMatch();return false">Add one</a>.</div>`}
-      <div class="sec"><h2>Results</h2><div class="seg" id="flt">${["All", "League", "Cup", "Friendly"].map(f => `<button aria-pressed="${f === filter}" data-f="${f}">${f}</button>`).join("")}</div></div>
-      ${Object.keys(byMonth).length ? Object.entries(byMonth).map(([mo, ms]) => `<div class="month">${mo}</div><div class="games">${ms.map(m => gameRow(m, T)).join("")}</div>`).join("") : `<div class="card empty">No ${filter === "All" ? "" : filter.toLowerCase() + " "}results yet.</div>`}`;
+      <div class="strip">
+        <div><span class="lab">Form</span><div class="v"><span class="form">${played.slice(0, 5).map(m => `<span class="res ${HK.result(m)}">${HK.result(m)}</span>`).join("") || "–"}</span></div></div>
+        <div><span class="lab">Record</span><div class="v">${w}W <span class="mute">${dr}D</span> ${l}L</div></div>
+        <div><span class="lab">Goals</span><div class="v">${gf}–${ga} <span class="sm ${gf - ga >= 0 ? "" : "mute"}" style="color:${gf - ga > 0 ? "var(--ok)" : ""}">${gf - ga > 0 ? "+" : ""}${gf - ga}</span></div></div>
+        <div><span class="lab">Matches filmed</span><div class="v">${played.length}</div></div></div>
+      ${up.length ? `<div class="sec"><h2>Coming up</h2></div><div class="next">${up.map(m => `<div class="card nx">${HK.crest(m.opp, m.oppKit, 44)}<div><div class="when">${HK.fmtDate(m.at)} · ${HK.fmtTime(m.at)}</div>
+        <div class="who"><span class="vsx">${m.home ? "VS" : "AT"}</span><b>${E(m.opp)}</b></div><div class="sm mute" style="margin-top:2px">${m.comp} · ${m.home ? "Home" : "Away"}</div></div>
+        <a class="btn sm go" href="index.html#home" title="Recording starts from the phone app at the pitch">Record</a></div>`).join("")}</div>` : ""}
+      <div class="sec"><h2>Matches</h2><div class="seg" id="flt">${["All", "League", "Cup", "Friendly"].map(f => `<button aria-pressed="${f === filter}" data-f="${f}">${f}</button>`).join("")}</div></div>
+      ${Object.keys(byMonth).length ? Object.entries(byMonth).map(([mo, ms], i) => `${i ? `<div class="month">${mo}</div>` : `<div class="month" style="margin-top:4px">${mo}</div>`}<div class="games">${ms.map(gameCard).join("")}</div>`).join("") : `<div class="card empty">No ${filter === "All" ? "" : filter.toLowerCase() + " "}matches yet. Record one from the phone app.</div>`}
+      <p class="demo-note" style="margin-top:22px">Demo: every analysed match opens our one real sample analysis (a 29-second test clip). Thumbnails come from that clip too.</p>`;
   },
   members() {
     const T = HK.team(), url = HK.inviteUrl(T);
-    return `<div class="head"><div><div class="lab">${E(HK.S.club.name)} · ${E(T.name)}</div><h1>Members</h1><div class="sub">Coaches record and edit. Players and parents watch this team's matches.</div></div></div>
+    return `<div class="head">${HK.crest(club().name, T.kit, 46)}<div><h1>Members</h1><div class="sub">${E(T.name)} · coaches record and edit, players and parents watch</div></div></div>
       <div class="mem"><div>
-        ${T.requests.length ? `<div class="lab" style="margin-bottom:8px">Waiting for you · ${T.requests.length}</div><div class="card" style="margin-bottom:18px">${T.requests.map((p, i) => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}</b><div class="sm mute">${E(p.r)}${p.note ? " · " + E(p.note) : ""}</div></div><button class="btn sm ghost" onclick="decide(${i},0)">Decline</button><button class="btn sm main" onclick="decide(${i},1)">Accept</button></div>`).join("")}</div>` : ""}
+        ${T.requests.length ? `<div class="lab" style="margin-bottom:8px">Waiting for you · ${T.requests.length}</div><div class="card" style="margin-bottom:18px">${T.requests.map((p, i) => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}</b><div class="sm mute">${E(p.r)}</div></div><button class="btn sm ghost" onclick="decide(${i},0)">Decline</button><button class="btn sm main" onclick="decide(${i},1)">Accept</button></div>`).join("")}</div>` : ""}
         <div class="lab" style="margin-bottom:8px">In the team · ${T.members.length}</div>
         <div class="card">${T.members.map(p => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}${p.me ? ' <span class="pill">you</span>' : ""}</b><div class="sm mute">${E(p.r)}</div></div></div>`).join("")}</div></div>
-      <div class="card"><b style="font-size:15px">Invite link for ${E(T.name)}</b><p class="sm mute" style="margin:6px 0 12px">Share it in the team chat. People open it, say who they are, and you approve them here.</p>
+      <div class="card"><b style="font-size:15px">Invite link</b><p class="sm mute" style="margin:6px 0 12px">Share it in the ${E(T.name)} team chat. People say who they are and you approve them here.</p>
         <div class="link" id="inv">${E(url)}</div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="copyInv()">Copy link</button><a class="btn sm" href="${E(url)}" target="_blank" rel="noopener">Open join page</a></div>
-        <p class="demo-note" style="margin:12px 0 0">Demo: the join page saves the request in this browser, so open it here and the request appears on the left.</p></div></div>`;
+        <p class="demo-note" style="margin:12px 0 0">Demo: requests are saved in this browser, so open the join page here and the request appears on the left.</p></div></div>`;
   },
   camera() {
-    return `<div class="head"><div><div class="lab">${E(HK.S.club.name)}</div><h1>Camera</h1><div class="sub">Shared by all the club's teams.</div></div></div>
-      <div class="kpis"><div class="card kpi"><div class="lab">Hauk Cam 7KQ2</div><div class="v" style="font-size:17px;font-family:var(--font)">Charging · 64%</div></div>
-      <div class="card kpi"><div class="lab">Storage</div><div class="v">212 GB</div><div class="sm mute">free · about 9 matches</div></div>
-      <div class="card kpi"><div class="lab">Uploads</div><div class="v" style="font-size:17px;font-family:var(--font)">1 waiting</div><div class="sm mute">U18 vs Lakeside · on next Wi-Fi</div></div>
-      <div class="card kpi"><div class="lab">Software</div><div class="v" style="font-size:17px;font-family:var(--font)">Up to date</div></div></div>
-      <p class="demo-note">Simulated values.</p>`;
+    const bat = 64, used = 44, total = 256;
+    const ring = (p, col) => `<svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,.1)"/><circle cx="22" cy="22" r="18" stroke="${col}" stroke-dasharray="${(2 * Math.PI * 18).toFixed(1)}" stroke-dashoffset="${(2 * Math.PI * 18 * (1 - p / 100)).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 22 22)"/></svg>`;
+    return `<div class="head"><div><h1>Camera</h1><div class="sub">Assigned to ${E(club().name)} · shared by all ${HK.S.teams.length} teams</div></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button></div></div>
+      <div class="cam"><div class="pic"><img src="camera.png" alt="Hauk Cam prototype"><span class="cap">Prototype case, render</span></div>
+        <div class="info"><div><span class="lab">Hauk Cam · Prototype</span><h2>Northvale pitch cam</h2><div style="display:flex;gap:12px;align-items:center;margin-top:8px"><span class="live">Online · charging</span><span class="sm mute">seen 2 min ago</span></div></div>
+          <div class="stat3">
+            <div class="st"><span class="lab">Battery</span><div style="display:flex;align-items:center;gap:12px;margin-top:8px">${ring(bat, "var(--ok)")}<div><div class="v" style="margin:0">${bat}%</div><div class="sm mute">full in 50 min</div></div></div></div>
+            <div class="st"><span class="lab">Storage</span><div class="v">${total - used} GB free</div><div class="bar"><i style="width:${used / total * 100}%"></i></div><div class="sm mute" style="margin-top:6px">${used} of ${total} GB · ~9 matches left</div></div>
+            <div class="st"><span class="lab">Software</span><div class="v">0.4.2</div><span class="pill ok">Up to date</span></div></div>
+          <div><div class="kv"><span>Model</span><b>Hauk Cam P1 (prototype)</b></div><div class="kv"><span>Serial</span><b style="font-family:var(--mono);font-weight:500">HC-P1-7KQ2</b></div>
+            <div class="kv"><span>Lenses</span><b>2 × wide, stitched panorama</b></div><div class="kv"><span>Uploads waiting</span><b>1 · U18 vs Lakeside FC</b></div><div class="kv"><span>Last match</span><b>${HK.fmtDate(HK.team("u13").matches[0].at)}</b></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="toast('Checking for updates… none (demo)')">Check for updates</button><button class="btn sm ghost" onclick="toast('Demo: would unlink the camera from this club')">Unassign</button></div></div></div>
+      <p class="demo-note" style="margin-top:14px">Simulated values. The picture is our prototype case design, not a finished product.</p>`;
   },
 };
 
-function render() { side(); $("main").innerHTML = PAGES[page](); wire(); }
+function render() { side(); $("main").innerHTML = PAGES[page](); wire(); window.scrollTo(0, 0); }
 function wire() {
   document.querySelectorAll("#flt button").forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
-  document.querySelectorAll(".g").forEach(r => { const open = () => openGame(r.dataset.m); r.onclick = open; r.onkeydown = e => { if (e.key === "Enter") open(); }; });
+  document.querySelectorAll(".gm").forEach(c => { const open = () => openGame(c.dataset.m); c.onclick = open; c.onkeydown = e => { if (e.key === "Enter") open(); }; });
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = e => { e.stopPropagation(); editScore(b.dataset.edit); });
 }
 function openGame(id) {
   const m = HK.team().matches.find(x => x.id === id);
   if (m.state === "processing") { toast("Still processing. Members get a notification when it's ready."); return; }
-  // every analysed match opens our one real sample analysis (the 29-second test clip)
-  location.href = "../index.html#match";
+  location.href = "../index.html#match";   // the one real sample analysis
 }
+let edit = null;
+function editScore(id) {
+  const T = HK.team(), m = T.matches.find(x => x.id === id); edit = { m, s: m.score.slice() };
+  const draw = () => { $("scoreBody").innerHTML = [0, 1].map(i => `<div class="side2">${HK.crest(i ? m.opp : club().name, i ? m.oppKit : T.kit, 48)}<span>${E(i ? m.opp : T.name)}</span><div class="stp"><button data-i="${i}" data-d="-1" aria-label="Minus">−</button><b>${edit.s[i]}</b><button data-i="${i}" data-d="1" aria-label="Plus">+</button></div></div>`).join('<span class="mute" style="font-size:22px">–</span>');
+    $("scoreBody").querySelectorAll(".stp button").forEach(b => b.onclick = () => { const i = +b.dataset.i; edit.s[i] = Math.max(0, Math.min(30, edit.s[i] + +b.dataset.d)); draw(); }); };
+  draw(); openModal("scoreDlg");
+}
+$("scSave").onclick = () => { edit.m.score = edit.s; HK.save(); closeModal(); render(); toast("Score saved"); };
 function decide(i, ok) { const T = HK.team(), p = T.requests.splice(i, 1)[0]; if (ok) T.members.push({ n: p.n, r: p.r }); HK.save(); render(); toast(ok ? `${p.n} joined ${T.name}` : "Request declined"); }
 function copyInv() { navigator.clipboard?.writeText($("inv").textContent).then(() => toast("Invite link copied"), () => toast("Copy not allowed here")); }
 let ntKit = "#f4f4f2", nmKit = "#d7263d", nmHome = 1;
@@ -173,10 +226,10 @@ $("ntSave").onclick = () => { const n = $("ntName").value.trim(); if (!n) { toas
 function newMatch() { const d = new Date(); d.setDate(d.getDate() + 7); $("nmDate").value = d.toISOString().slice(0, 10); $("nmOpp").value = ""; kitPicker($("nmKit"), k => nmKit = k, nmKit); openModal("matchDlg"); }
 $("nmHome").querySelectorAll("button").forEach(b => b.onclick = () => { nmHome = +b.dataset.v; $("nmHome").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 $("nmSave").onclick = () => { const T = HK.team(), o = $("nmOpp").value.trim(); if (!o) { toast("Add the opponent's name"); return; }
-  if (nmKit === T.kit) { toast("Their kit is the same colour as yours: pick another so the AI can split the teams"); return; }
+  if (nmKit === T.kit) { toast("Same colour as your kit: pick another so the AI can split the teams"); return; }
   T.matches.push({ id: "x" + Date.now().toString(36), opp: o, oppKit: nmKit, at: new Date(`${$("nmDate").value}T${$("nmTime").value}`).toISOString(), home: nmHome, comp: $("nmComp").value, state: "next" });
   HK.save(); closeModal(); render(); toast("Match added"); };
-window.addEventListener("storage", () => location.reload());   // a join request made in another tab shows up here
+window.addEventListener("storage", () => location.reload());
 render();
 </script>
 </body>
