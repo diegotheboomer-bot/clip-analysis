@@ -6,7 +6,7 @@
 <title>Hauk app demo</title>
 <link rel="icon" href="hauk-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
 /* Phone app demo. Simulated: no camera, no accounts. Shares its data with dashboard.html and join.html (store.js). */
@@ -27,7 +27,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
   border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -20px 60px rgba(0,0,0,.6);
   transform:translateY(110%); transition:transform .6s cubic-bezier(.2,.95,.25,1.05) }
 .pair.on { transform:none } .pairdim { position:absolute; inset:0; z-index:19; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .4s } .pairdim.on { opacity:1; pointer-events:auto }
-.pair h3 { margin:6px 0 2px; font-size:24px; font-weight:700; letter-spacing:-.02em } .pair .sub2 { color:var(--mute); font-size:13px }
+.pair h3 { margin:6px 0 2px; font:800 28px "Inter Tight",var(--font); letter-spacing:-.035em } .pair .sub2 { color:var(--mute); font-size:13px }
 .pair .x { position:absolute; right:18px; top:18px; width:32px; height:32px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:var(--ink2); font-size:16px; cursor:pointer }
 .stage { position:relative; height:200px; perspective:700px; display:grid; place-items:center; margin:8px 0 4px }
 .stage img { width:190px; transform-style:preserve-3d; animation:turn 6s ease-in-out infinite, bob 3s ease-in-out infinite; filter:drop-shadow(0 18px 18px rgba(0,0,0,.55)); transition:opacity .4s, transform .4s }
@@ -40,8 +40,12 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .pair.done svg.ok circle { animation:draw .6s .05s ease-out forwards } .pair.done svg.ok path { animation:draw .4s .5s ease-out forwards } @keyframes draw { to { stroke-dashoffset:0 } }
 .pstats { display:flex; justify-content:center; gap:36px; margin:2px 0 18px; transition:opacity .3s } .pair.busy .pstats, .pair.done .pstats { opacity:.35 }
 .pst { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:15px; font-weight:500 }
-.pst svg { width:44px; height:44px } .pst circle { fill:none; stroke-width:4 }
-.pbtn { position:relative; width:100%; height:52px; border-radius:26px; border:0; background:#fff; color:#000; font:600 16px var(--font); cursor:pointer; transition:transform .15s, background .3s, color .3s }
+.pst { gap:4px } .pst b { font:700 22px "Inter Tight",var(--font); letter-spacing:-.02em; margin-top:6px } .pst b small { font-size:14px; font-weight:600; color:var(--ink2) } .pst .pl { font-size:11.5px; color:var(--mute); letter-spacing:.02em }
+.bat { display:flex; align-items:center; gap:2px; height:48px } .bat .bb { position:relative; width:62px; height:30px; border-radius:9px; border:2px solid rgba(255,255,255,.55); padding:3px }
+.bat .bb i { display:block; height:100%; border-radius:5px; background:linear-gradient(180deg,#5ee08a,#2fb85d); box-shadow:0 0 14px rgba(52,199,89,.45) }
+.bat .bb svg { position:absolute; inset:0; margin:auto; width:16px; height:16px; fill:#fff; stroke:rgba(0,0,0,.45); stroke-width:1.4; stroke-linejoin:round } .bat .bt { width:4px; height:11px; border-radius:0 3px 3px 0; background:rgba(255,255,255,.55) }
+.sd svg { width:40px; height:48px; display:block }
+.pbtn { position:relative; width:100%; height:52px; border-radius:26px; border:0; background:#fff; color:#000; font:700 17px "Inter Tight",var(--font); letter-spacing:-.01em; cursor:pointer; transition:transform .15s, background .3s, color .3s }
 .pbtn:active { transform:scale(.98) } .pair.busy .pbtn { background:rgba(255,255,255,.12); color:var(--ink2) } .pair.done .pbtn { background:#34c759; color:#04170a }
 .spin { display:inline-block; width:16px; height:16px; margin-right:8px; vertical-align:-3px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color:#fff; animation:sp .8s linear infinite } @keyframes sp { to { transform:rotate(360deg) } }
 @media (max-width:1050px) { body { display:block; padding:0 } .side,.flow { display:none } .phone { width:100%; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none } }
@@ -205,7 +209,13 @@ const W = {
     ph.insertAdjacentHTML("beforeend", `<div class="pairdim" id="pdim"></div><div class="pair" id="pair" role="dialog" aria-label="Hauk Cam found">
       <button class="x" id="px" aria-label="Close">✕</button><h3>Hauk Cam</h3><div class="sub2" id="psub">Northvale pitch cam · 7KQ2</div>
       <div class="stage"><span class="shadow"></span><img src="camera.png" alt="Hauk Cam"><svg class="ok" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M38 62 l15 15 l30 -32"/></svg></div>
-      <div class="pstats"><div class="pst">${ring(.86, "#34c759", '<path d="M23.5 15 18 23h4l-1.5 6 5.5-8h-4z" fill="#34c759"/>')}86%</div><div class="pst">${ring(.83, "#e8e8ea", "")}212 GB</div></div>
+      <div class="pstats">
+        <div class="pst"><span class="bat"><span class="bb"><i style="width:86%"></i><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="bt"></span></span><b>86<small>%</small></b><span class="pl">Battery</span></div>
+        <div class="pst"><span class="sd"><svg viewBox="0 0 40 48"><defs><clipPath id="sdc"><path d="M12 2h22a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V12z"/></clipPath></defs>
+          <g clip-path="url(#sdc)"><rect width="40" height="48" fill="rgba(255,255,255,.08)"/><rect y="${48 * (1 - .83)}" width="40" height="48" fill="url(#sdg)"/></g>
+          <linearGradient id="sdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f6"/><stop offset="1" stop-color="#b9bcc4"/></linearGradient>
+          <path d="M12 2h22a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V12z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+          <path d="M15 8v8M21 8v8M27 8v8" stroke="rgba(0,0,0,.35)" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>212<small> GB</small></b><span class="pl">Free of 256</span></div></div>
       <button class="pbtn" id="pgo">Connect</button></div>`);
     const P = $("pair"), close = () => { P.classList.remove("on"); $("pdim").classList.remove("on"); };
     setTimeout(() => { P.classList.add("on"); $("pdim").classList.add("on"); }, 500);
