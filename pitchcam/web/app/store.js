@@ -54,22 +54,17 @@ const HK = (() => {
     round: "M22 6 H78 Q94 6 94 22 V78 Q94 94 78 94 H22 Q6 94 6 78 V22 Q6 6 22 6 Z",
   };
   const PATTERNS = ["solid", "half", "band", "chevron", "hoop"];
-  const crest = (name, kit, size = 40) => {
-    const h = hash(name), shape = Object.keys(SHAPES)[h % 5], pat = PATTERNS[(h >> 3) % 5];
-    let acc = ACCENTS[(h >> 6) % ACCENTS.length]; if (acc === kit) acc = ACCENTS[((h >> 6) + 1) % ACCENTS.length];
-    const id = "c" + h.toString(36) + size, P = SHAPES[shape];
-    const fill = { solid: "", half: `<rect x="50" y="0" width="50" height="100" fill="${acc}"/>`, band: `<rect x="0" y="58" width="100" height="16" fill="${acc}"/>`,
-      chevron: `<path d="M0 54 L50 74 L100 54 V70 L50 90 L0 70 Z" fill="${acc}"/>`, hoop: `<rect x="0" y="0" width="100" height="22" fill="${acc}"/>` }[pat];
-    const ink = lum(kit) > .6 ? "#0f1115" : "#fff";
-    const txt = ini(name), fs = txt.length > 1 ? 34 : 42;
-    return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} crest"><defs><clipPath id="${id}"><path d="${P}"/></clipPath></defs>
-      <g clip-path="url(#${id})"><rect width="100" height="100" fill="${kit}"/>${fill}</g><path d="${P}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.5"/>
-      <text x="50" y="${shape === "shield" || shape === "badge" ? 50 : 52}" text-anchor="middle" dominant-baseline="central" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="-1.5" fill="${ink}" ${pat !== "solid" ? `stroke="${lum(kit) > .6 ? "#fff" : "#0f1115"}" stroke-width="3" paint-order="stroke"` : ""}>${esc(txt)}</text></svg>`;
-  };
   // Plain team mark: one shape (shield or circle, picked from the name) in the kit colour, outlined in a shade of the same colour.
   const shade = (h, f) => { const v = parseInt(h.slice(1), 16), c = [v >> 16, v >> 8 & 255, v & 255].map(x => Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f)); return "#" + c.map(x => x.toString(16).padStart(2, "0")).join(""); };
   const badge = (name, kit, size = 20) => { const P = hash(name) % 2 ? SHAPES.shield : SHAPES.circle, edge = lum(kit) > .55 ? shade(kit, -.28) : lum(kit) < .12 ? shade(kit, .35) : shade(kit, -.35);
     return `<svg class="tbadge" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="${P}" fill="${kit}" stroke="${edge}" stroke-width="7" stroke-linejoin="round"/></svg>`; };
+  const crest = (name, kit, size = 40) => {
+    // one-colour shape (shield or circle, from the name) outlined in a shade of the kit, initials in a techno face
+    const P = hash(name) % 2 ? SHAPES.shield : SHAPES.circle, edge = lum(kit) > .55 ? shade(kit, -.28) : lum(kit) < .12 ? shade(kit, .35) : shade(kit, -.35);
+    const txt = ini(name), ink = lum(kit) > .45 ? "#0b0b0c" : "#fff", fs = txt.length > 1 ? 30 : 38;
+    return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} crest"><path d="${P}" fill="${kit}" stroke="${edge}" stroke-width="6" stroke-linejoin="round"/>
+      <text x="50" y="${P === SHAPES.shield ? 50 : 52}" text-anchor="middle" dominant-baseline="central" font-family="Orbitron, Inter, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="1" fill="${ink}">${esc(txt)}</text></svg>`;
+  };
   const fmtDate = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const fmtTime = iso => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
