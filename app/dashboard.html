@@ -120,9 +120,16 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
 .gwrap { position:relative }
 .gwrap .sheet.on { display:flex; flex-direction:column; height:var(--ph,auto); overflow:hidden }
 .gwrap .sheet .sh { margin-bottom:10px; gap:8px } .gwrap .sh .seg button { white-space:nowrap; padding:7px 10px } .gwrap .kpi .lab { letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .gwrap .sgrid { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px }
-.gwrap .sgrid canvas { flex:1 1 auto; min-height:0; width:100%; height:auto; aspect-ratio:auto; object-fit:contain }
+.gwrap .sgrid canvas { flex:0 1 auto; min-height:0; width:100%; height:auto; aspect-ratio:105/68; object-fit:contain }
 .gwrap #shSide p { margin:0 0 8px !important; font-size:12px } .gwrap .kpis { grid-template-columns:repeat(3,1fr) } .gwrap .kpi { height:56px; padding:9px 10px } .gwrap .kpi b { font-size:16px }
-.gwrap .kpi:nth-child(4), .gwrap #shSide > .btn { display:none }
+.now { display:flex; align-items:center; gap:10px; height:38px; border-top:1px solid var(--rule); font-size:13px } .now:first-child { border-top:0 } .now .lab { width:38px; flex:none }
+.now b { font-weight:500; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.nx2 { border:0; background:none; color:var(--ink); font:500 13px var(--font); cursor:pointer; padding:4px 8px; margin-left:-8px; border-radius:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .nx2:hover { background:var(--s2) }
+.tdot { width:8px; height:8px; border-radius:50%; display:inline-block; flex:none }
+.sthead { display:flex; justify-content:space-between; font-size:12px; color:var(--ink2); margin:2px 0 8px } .sthead span { display:flex; align-items:center; gap:6px }
+.srow { padding:5px 0 } .sv { display:grid; grid-template-columns:52px 1fr 52px; align-items:baseline; font-size:12.5px } .sv span { text-align:center; color:var(--mute) } .sv b { font-weight:600 } .sv b:last-child { text-align:right }
+.sbar { display:flex; gap:4px; margin-top:5px } .sbar i { height:3px; border-radius:2px; opacity:.85 } .sbar i[style*="flex:0;"] { display:none }
+.gwrap #shSide { overflow-y:auto; min-height:0 }
 .gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:560px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
 @keyframes grow { from { width:340px } }
 .gwrap.ins.wide #shSide p { display:block }
@@ -189,7 +196,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; max-width:1260px; width:100%; a
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn main" id="scSave">Save</button></div></div></div>
 
 <div class="sheet" id="sheet" aria-hidden="true"><div class="grab" onclick="sheet(false)"></div>
-  <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Live map</button><button data-v="heat" aria-pressed="false">Heatmap</button><button data-v="shape" aria-pressed="false">Shape</button></div>
+  <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Live</button><button data-v="stats" aria-pressed="false">Stats</button></div>
     <button class="ico x" id="shExp" onclick="expand()" aria-label="Expand" title="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="ico" onclick="sheet(false)" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div></div>
@@ -367,12 +374,13 @@ function game(T) {
   $("gwrap").append($("sheet"));
   const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px");
   new ResizeObserver(fit).observe(document.querySelector(".player")); fit();
-  SH.kit = kit; SH.us = club().name; SH.V = V;
+  SH.kit = kit; SH.opp = m.opp; SH.us = club().name; SH.V = V;
   loadD().then(() => { marks(); if (SH.on) drawSheet(); }).catch(() => toast("Could not load the match data"));
 }
 
 // Insights sheet: a small pitch (live positions, heatmap or average shape) next to a few numbers for the clip.
 const SH = { on: false, tab: "live" };
+const TC = { A: "#c9c6bf", B: "#5f6b7a" };   // calm neutral pair for split bars: warm light grey vs slate
 function expand() { $("gwrap").classList.toggle("wide"); requestAnimationFrame(() => { drawSheet(); liveLoop(); }); }
 function sheet(on) {
   SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("fab")?.classList.toggle("hide", on); $("gwrap")?.classList.toggle("ins", on); if (!on) $("gwrap")?.classList.remove("wide");
@@ -422,55 +430,46 @@ function drawSheet(frameOnly) {
   if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
   const team = id => id.startsWith("GK ") ? id[3] : id[0];
   const dotc = (x, y, t, r = 10, a = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SH.kit[t]; g.fill(); g.lineWidth = 2; g.strokeStyle = HK.lum(SH.kit[t]) > .5 ? "rgba(0,0,0,.85)" : "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1; };
-  pitch(g, W, H, P);
+  c.style.display = SH.tab === "live" ? "" : "none";
   if (SH.tab === "live") {
-    const { pl, ball } = posAt(SH.V ? SH.V.currentTime * D.fps : 0);
+    // map: players and ball at this moment of the video, blended between samples so they glide
+    const f = SH.V ? SH.V.currentTime * D.fps : 0;
+    pitch(g, W, H, P);
+    const { pl, ball } = posAt(f);
     for (const p of pl) if (p[0] !== "REF") dotc(X(p[1]), Y(p[2]), team(p[0]));
     if (ball) { const x = X(ball[0]), y = Y(ball[1]); g.strokeStyle = "#f28c28"; g.lineWidth = 3.5; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.moveTo(x, y - 9); g.lineTo(x, y + 9); g.stroke(); }
-    if (frameOnly) return;
-  } else if (SH.tab === "heat") {
-    // our team's time on each square metre, Gaussian-smoothed, same colour ramp as the analysis page
-    const L = D.length, Wd = D.width, nu = Math.ceil(L), nv = Math.ceil(Wd), grid = new Float32Array(nu * nv), sig = 2.2;
-    for (const k of KEYS) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === "A") {
-      const u = p[1] + L / 2, v = p[2] + Wd / 2;
-      for (let gu = Math.max(0, Math.floor(u - 3 * sig)); gu < Math.min(nu, u + 3 * sig); gu++)
-        for (let gv = Math.max(0, Math.floor(v - 3 * sig)); gv < Math.min(nv, v + 3 * sig); gv++) { const du = gu + .5 - u, dv = gv + .5 - v; grid[gv * nu + gu] += Math.exp(-(du * du + dv * dv) / (2 * sig * sig)); } }
-    let mx = 0; for (const v of grid) mx = Math.max(mx, v);
-    const off = document.createElement("canvas"); off.width = nu; off.height = nv; const og = off.getContext("2d"), img = og.createImageData(nu, nv);
-    for (let i = 0; i < grid.length; i++) { const [r, gg, bb, al] = ramp(mx ? Math.pow(grid[i] / mx, .75) : 0); img.data.set([r, gg, bb, al * 255], i * 4); }
-    og.putImageData(img, 0, 0);
-    const [x0, y0] = P.q(-L / 2, -Wd / 2);
-    g.save(); g.beginPath(); g.roundRect(x0, y0, L * sc, Wd * sc, 1.2 * sc); g.clip(); g.filter = `blur(${Math.round(W / 60)}px)`; g.drawImage(off, x0, y0, L * sc, Wd * sc); g.filter = "none"; g.restore();
-    lines(g, W, P, .3);
-  } else {
-    // average spot per player over the clip. Our outfield players are split into 3 lines at the two biggest
-    // depth gaps (a simple read of a 29 s clip, not a formation detector); the opponent is shown as faint dots.
-    for (const t of ["B", "A"]) {
-      const acc = {}; for (const k of KEYS) for (const p of D.positions[k]) if (p[0] !== "REF" && team(p[0]) === t) { const a = acc[p[0]] = acc[p[0]] || [0, 0, 0]; a[0] += p[1]; a[1] += p[2]; a[2]++; }
-      const pts = Object.entries(acc).map(([id, a]) => ({ id, x: a[0] / a[2], y: a[1] / a[2] }));
-      if (t === "B") { pts.forEach(p => dotc(X(p.x), Y(p.y), t, 7, .3)); continue; }
-      const out = pts.filter(p => !p.id.startsWith("GK")).sort((a, b) => a.x - b.x);
-      const gaps = out.slice(1).map((p, i) => [p.x - out[i].x, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(v => v[1]).sort((a, b) => a - b);
-      const lns = [out.slice(0, gaps[0]), out.slice(gaps[0], gaps[1]), out.slice(gaps[1])];
-      g.lineWidth = 3; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "rgba(255,255,255,.55)"; g.shadowColor = "rgba(255,255,255,.35)"; g.shadowBlur = 10;
-      for (const ln of lns) if (ln.length > 1) curve(g, ln.sort((a, b) => a.y - b.y).map(p => [X(p.x), Y(p.y)]));
-      g.shadowBlur = 0; pts.forEach(p => dotc(X(p.x), Y(p.y), t, 10));
-      SH.form = lns.map(l => l.length).join("-");
-    }
+    // what matters while watching: who has the ball now, the last thing that happened, what's next
+    const pk = KEYS.reduce((b, k) => k <= f ? k : b, KEYS[0]), who = (D.possession || {})[pk];
+    const evs = D.events.map(e => ({ e, t: (e.frame ?? e.start) })), last = evs.filter(x => x.t <= f).pop(), nxt = evs.find(x => x.t > f);
+    const nameT = t => t === "A" ? SH.us : SH.opp;
+    const html = `<div class="now"><span class="lab">Ball</span><b>${who === "A" || who === "B" ? `<i class="tdot" style="background:${TC[who]}"></i>${E(nameT(who))}` : `<span class="mute">Contested</span>`}</b></div>
+      <div class="now"><span class="lab">Last</span><b>${last ? `<span class="mute">${mmss(last.t / D.fps)}</span> ${E(evLabel(last.e))}` : `<span class="mute">–</span>`}</b></div>
+      <div class="now"><span class="lab">Next</span>${nxt ? `<button class="nx2" onclick="SH.V.currentTime=${Math.max(0, nxt.t / D.fps - 1.5)};SH.V.play()"><span class="mute">${mmss(nxt.t / D.fps)}</span> ${E(evLabel(nxt.e))} ›</button>` : `<b class="mute">–</b>`}</div>`;
+    if (html !== SH.lastHtml) { $("shSide").innerHTML = html; SH.lastHtml = html; }
+    return;
   }
-  const sh = D.share, tot = sh.A + sh.B + sh.contested, pc = v => Math.round(v / tot * 100);
+  SH.lastHtml = "";
+  // Stats for the whole clip, team A left, team B right, as thin split bars
+  const S = { A: {}, B: {} }; for (const [id, v] of Object.entries(D.stats)) { if (id === "REF") continue; const t = team(id); for (const k in v) S[t][k] = (S[t][k] || 0) + v[k]; }
   const n = (type, t) => D.events.filter(e => e.type === type && e.team === t).length;
-  const note = { live: "Where everyone is at this moment of the video. Orange plus = ball.", heat: `Where ${E(SH.us)} players spent the clip: blue = little time, red = most.`, shape: `${E(SH.us)} average positions over the clip, read as ${SH.form}. Faint dots = opponent.` }[SH.tab];
-  const small = v => `<span class="mute" style="font-size:13px;font-weight:500">vs ${v}</span>`;
-  // interceptions: team = the side that lost the ball, so "won" by A = intercepted events with team B
-  $("shSide").innerHTML = `<p class="sm mute" style="margin:0 0 12px">${note}</p>
-    <span class="lab">Possession</span><div class="share"><i style="width:${pc(sh.A)}%;background:${SH.kit.A}"></i><i style="width:${pc(sh.contested)}%;background:rgba(255,255,255,.18)"></i><i style="width:${pc(sh.B)}%;background:${SH.kit.B};box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);border-radius:0 5px 5px 0"></i></div>
-    <div class="sm" style="display:flex;justify-content:space-between;margin-bottom:12px"><span>${pc(sh.A)}%</span><span class="mute">contested ${pc(sh.contested)}%</span><span>${pc(sh.B)}%</span></div>
-    <div class="kpis"><div class="kpi"><span class="lab">Passes</span><b>${n("pass", "A")} ${small(n("pass", "B"))}</b></div>
-      <div class="kpi"><span class="lab">Intercepts</span><b>${n("intercepted", "B")} ${small(n("intercepted", "A"))}</b></div>
-      <div class="kpi"><span class="lab">Duels</span><b>${D.events.filter(e => e.type === "contested").length}</b></div>
-      <div class="kpi"><span class="lab">Clip length</span><b>${Math.round(D.frames / D.fps)} s</b></div></div>
-    <a class="btn main full" style="margin-top:12px" href="../index.html#analysis">Full analysis</a>`;
+  const duelsWon = t => D.events.filter(e => e.type === "contested" && e.kind === "tackle" && ((e.won && e.team === t) || (!e.won && e.team && e.team !== t))).length;
+  const sh = D.share, ps = sh.A + sh.B;
+  // interceptions: the event's team is the side that lost the ball, so team A's interceptions = events with team B
+  const rows = [
+    ["Possession", Math.round(sh.A / ps * 100), Math.round(sh.B / ps * 100), "%"],
+    ["Shots", n("shot", "A"), n("shot", "B")],
+    ["Passes", n("pass", "A"), n("pass", "B")],
+    ["Pass accuracy", S.A.passes ? Math.round(S.A.completed / S.A.passes * 100) : null, S.B.passes ? Math.round(S.B.completed / S.B.passes * 100) : null, "%"],
+    ["Interceptions", n("intercepted", "B"), n("intercepted", "A")],
+    ["Tackles won", duelsWon("A"), duelsWon("B")],
+    ["Touches", S.A.touches || 0, S.B.touches || 0],
+    ["Distance", +(S.A.km || 0).toFixed(1), +(S.B.km || 0).toFixed(1), " km"],
+  ];
+  $("shSide").innerHTML = `<div class="sthead"><span><i class="tdot" style="background:${TC.A}"></i>${E(SH.us)}</span><span>${E(SH.opp)}<i class="tdot" style="background:${TC.B}"></i></span></div>` +
+    rows.map(([k, a, b, u = ""]) => { const tot = (a || 0) + (b || 0), v = x => x == null ? "–" : x + u;
+      const bar = tot ? `<i style="flex:${a / tot};background:${TC.A}"></i><i style="flex:${b / tot};background:${TC.B}"></i>` : `<i style="flex:1;background:rgba(255,255,255,.08)"></i>`;
+      return `<div class="srow"><div class="sv"><b>${v(a)}</b><span>${k}</span><b>${v(b)}</b></div><div class="sbar">${bar}</div></div>`; }).join("") +
+    `<p class="demo-note" style="margin:8px 0 0">Whole ${Math.round(D.frames / D.fps)} s test clip. Contested time (${Math.round(sh.contested / (ps + sh.contested) * 100)}%) left out of possession.</p>`;
 }
 
 let edit = null;
