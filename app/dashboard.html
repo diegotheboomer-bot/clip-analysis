@@ -375,11 +375,7 @@ function lines(g, W, P, alpha) {
 }
 const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
-function curve(g, pts) {   // Catmull-Rom through every player, so the line bends but still touches each dot
-  g.beginPath(); g.moveTo(...pts[0]);
-  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    g.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
-  g.stroke(); }
+function curve(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); }   // straight segments player to player
 let KEYS = null;
 // positions at any time: each player blended between the two stored samples around it (stored every 3 frames)
 function posAt(f) {
