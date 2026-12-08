@@ -6,7 +6,7 @@
 <title>Hauk app demo</title>
 <link rel="icon" href="hauk-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
 /* Phone app demo. Simulated: no camera, no accounts. Shares its data with dashboard.html and join.html (store.js). */
@@ -22,45 +22,46 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
   box-shadow:0 0 0 10px #101012, 0 0 0 11px rgba(255,255,255,.08), 0 40px 90px rgba(0,0,0,.7); overflow:hidden; position:relative; display:flex; flex-direction:column }
 .phone .toast { position:absolute }
 /* member live pages: few boxes, lists with dividers */
-.wv { font-family:"Sora",var(--font) }
-.wh { display:flex; align-items:center; gap:8px; font:600 15px "Sora",var(--font); margin:18px 2px 10px } .wh:first-child { margin-top:4px }
+.wv { font-family:"Inter",var(--font) }
+.wh { display:flex; align-items:center; gap:8px; font:500 15px "Inter",var(--font); margin:18px 2px 10px } .wh:first-child { margin-top:4px }
 .ld { width:8px; height:8px; border-radius:50%; background:var(--rec); box-shadow:0 0 0 4px rgba(240,86,75,.2); animation:pulse2 1.4s infinite }
 .lg { display:block; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; font:inherit }
-.lv2 { position:relative; border-radius:20px; overflow:hidden; aspect-ratio:16/9; background:#111 } .lv2 video { width:100%; height:100%; object-fit:cover; display:block }
+.lv2 { position:relative; border-radius:0; overflow:hidden; aspect-ratio:16/9; background:#111 } .lv2 video { width:100%; height:100%; object-fit:cover; display:block }
 .lv2::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(0,0,0,.55)) }
-.lp2 { display:inline-flex; align-items:center; gap:6px; font:600 10.5px "Sora",var(--font); letter-spacing:.04em; color:#fff; padding:5px 9px; border-radius:20px; background:rgba(240,86,75,.9) }
+.lp2 { display:inline-flex; align-items:center; gap:6px; font:500 10px "Inter",var(--font); letter-spacing:.06em; color:#fff; padding:5px 9px; border-radius:20px; background:rgba(240,86,75,.9) }
 .lp2 i { width:6px; height:6px; border-radius:50%; background:#fff; animation:pulse2 1.4s infinite } .lv2 .lp2 { position:absolute; left:10px; top:10px; z-index:1 }
 .ey { position:absolute; right:12px; bottom:10px; z-index:1; font-size:11px; color:rgba(255,255,255,.85) }
-.lgi { display:flex; align-items:center; gap:10px; padding:12px 2px 4px } .lgi > div:first-child { flex:1 } .lgi b, .wi b { display:block; font-weight:600; font-size:14.5px } .lgi span, .wi .grow > span { font-size:12px; color:var(--mute) }
-.msb { display:flex; align-items:center; gap:7px } .msb b { font:600 18px "Sora",var(--font); min-width:12px; text-align:center } .msb i { width:1px; height:16px; background:var(--rule2) }
+.lgi { display:flex; align-items:center; gap:10px; padding:12px 2px 4px } .lgi > div:first-child { flex:1 } .lgi b, .wi b { display:block; font-weight:500; font-size:14.5px } .lgi span, .wi .grow > span { font-size:12px; color:var(--mute) }
+.msb { display:flex; align-items:center; gap:7px } .msb b { font:400 17px "Inter",var(--font); min-width:12px; text-align:center } .msb i { width:1px; height:16px; background:var(--rule2) }
 .wl { display:flex; flex-direction:column } .wi { display:flex; align-items:center; gap:12px; padding:11px 2px; border:0; border-top:1px solid var(--rule); background:none; color:inherit; text-align:left; font:inherit; width:100%; cursor:pointer }
-.wi:first-child { border-top:0 } .wi img { width:62px; height:38px; object-fit:cover; border-radius:9px; flex:none } .tm2 { font-size:11px; color:var(--mute); text-align:right }
-.lp3 { display:inline !important; font:600 9.5px "Sora",var(--font) !important; color:var(--rec) !important; letter-spacing:.04em; margin-left:4px }
+.wi:first-child { border-top:0 } .wi img { width:62px; height:38px; object-fit:cover; border-radius:3px; flex:none } .tm2 { font-size:11px; color:var(--mute); text-align:right }
+.lp3 { display:inline !important; font:600 9.5px "Inter",var(--font) !important; color:var(--rec) !important; letter-spacing:.04em; margin-left:4px }
 /* broadcast score bug over the video */
-.lvp { border-radius:20px } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:12px; background:rgba(8,8,10,.62); backdrop-filter:blur(14px) saturate(160%); border:1px solid rgba(255,255,255,.12); color:#fff }
-.bug b { font:600 13px "Sora",var(--font); min-width:9px; text-align:center } .bug .dv { width:1px; height:12px; background:rgba(255,255,255,.25) }
-.bt2 { font:600 10px "Sora",var(--font); letter-spacing:.06em; padding:4px 6px; border-radius:8px; background:rgba(255,255,255,.08); box-shadow:inset 3px 0 0 var(--k) }
-.bmin { display:flex; align-items:center; gap:5px; margin-left:4px; padding-left:9px; border-left:1px solid rgba(255,255,255,.18); font:500 11px "Sora",var(--font) } .bmin i { width:5px; height:5px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
+.vid.lvp { border-radius:0 } .bug { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; border-radius:12px; background:rgba(8,8,10,.55); backdrop-filter:blur(14px) saturate(160%); color:#fff }
+.bug b { font:500 13px "Inter",var(--font); min-width:9px; text-align:center } .bug .dv { width:1px; height:12px; background:rgba(255,255,255,.25) }
+.bt2 { display:flex; align-items:center; gap:5px; font:500 10.5px "Inter",var(--font); letter-spacing:.08em; padding:3px 4px } .bt2::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--k); box-shadow:0 0 0 1px rgba(255,255,255,.3) }
+.bmin { display:flex; align-items:center; gap:5px; margin-left:4px; padding-left:9px; border-left:1px solid rgba(255,255,255,.18); font:500 11px "Inter",var(--font) } .bmin i { width:5px; height:5px; border-radius:50%; background:var(--rec); animation:pulse2 1.4s infinite }
 /* big scoreboard */
 .sb { display:grid; grid-template-columns:1fr auto 1fr; align-items:start; margin:22px 0 0 }
-.sbt { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center } .sbt .crest { margin-bottom:6px } .sbt b { font:600 14px "Sora",var(--font) } .sbt span { font-size:11px; color:var(--mute) }
+.sbt { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center } .sbt .kd { width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.25); margin-bottom:8px } .sbt b { font:500 14px "Inter",var(--font) } .sbt span { font-size:11px; color:var(--mute) }
 .sbm { display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:2px }
-.sbs { font:600 44px/1 "Sora",var(--font); letter-spacing:-.03em; display:flex; gap:10px } .sbs i { font-style:normal; color:var(--mute); font-weight:400; transform:translateY(-3px) }
-.lp2.st { background:rgba(240,86,75,.14); color:#ff8a80 } .lp2.st i { background:#ff8a80 }
+.sbs { font:300 48px/1 "Inter",var(--font); letter-spacing:-.03em; display:flex; gap:10px } .sbs i { font-style:normal; color:var(--mute); font-weight:400; transform:translateY(-3px) }
+.lp2.st { background:none; color:#ff8a80; padding:0 } .lp2.st i { background:#ff8a80 }
 .prog { position:relative; height:3px; border-radius:2px; background:rgba(255,255,255,.08); margin:20px 6px 0 } .prog i { display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,rgba(255,255,255,.35),#fff) } .prog span { position:absolute; top:-3px; width:1px; height:9px; background:rgba(255,255,255,.3) }
 .gl { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:start; margin:14px 6px 0; font-size:11.5px; color:var(--ink2) } .gl > div { display:flex; flex-direction:column; gap:3px } .gl > div:last-child { text-align:right }
 .gl svg { width:14px; height:14px; color:var(--mute); margin-top:1px }
 .mo > div { display:flex; align-items:center; gap:12px; padding:11px 2px; border-top:1px solid var(--rule); font-size:13px } .mo > div:first-child { border-top:0 }
-.mo b { width:32px; font:600 12px "Sora",var(--font); color:var(--mute) } .mo span { flex:1; color:var(--ink2) } .mo span.g { color:var(--ink) }
-.mo button { width:26px; height:26px; border-radius:50%; border:1px solid var(--rule2); background:none; color:var(--ink2); font-size:9px; cursor:pointer }
+.mo b { width:32px; font:400 12px "Inter",var(--font); color:var(--mute) } .mo span { flex:1; color:var(--ink2) } .mo span.g { color:var(--ink) }
+.kd2 { width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.25); flex:none; margin:0 14px 0 4px }
+.mo button { width:26px; height:26px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--ink2); font-size:9px; cursor:pointer }
 /* picture check */
-.pv { font-family:"Sora",var(--font) }
+.pv { font-family:"Inter",var(--font) }
 .aim { border-radius:20px } .aim .br { position:absolute; width:18px; height:18px; border:2px solid rgba(255,255,255,.85); pointer-events:none; z-index:2 }
 .vid.aim .br.q1 { left:10px; top:10px; border-right:0; border-bottom:0; border-radius:6px 0 0 0 } .vid.aim .br.q2 { right:10px; top:10px; border-left:0; border-bottom:0; border-radius:0 6px 0 0 }
 .vid.aim .br.q3 { left:10px; bottom:10px; border-right:0; border-top:0; border-radius:0 0 0 6px } .vid.aim .br.q4 { right:10px; bottom:10px; border-left:0; border-top:0; border-radius:0 0 6px 0 }
 .aim .mid { position:absolute; left:50%; top:22%; bottom:22%; width:1px; background:linear-gradient(transparent,rgba(255,255,255,.6),transparent) }
 .vid.aim .badge { left:50%; top:12px; transform:translateX(-50%) }
-.lp { display:inline-flex; align-items:center; gap:6px; font:500 10.5px "Sora",var(--font); padding:5px 10px; border-radius:20px; background:rgba(0,0,0,.5); backdrop-filter:blur(10px); color:#fff; letter-spacing:.02em }
+.lp { display:inline-flex; align-items:center; gap:6px; font:500 10.5px "Inter",var(--font); padding:5px 10px; border-radius:20px; background:rgba(0,0,0,.5); backdrop-filter:blur(10px); color:#fff; letter-spacing:.02em }
 .lp i { width:6px; height:6px; border-radius:50%; background:#34c759; box-shadow:0 0 0 3px rgba(52,199,89,.25); animation:pulse2 1.6s infinite } @keyframes pulse2 { 50% { opacity:.4 } }
 .lvl { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); width:70px; height:14px; border-radius:7px; background:rgba(0,0,0,.45); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.2) }
 .lvl span { position:absolute; left:50%; top:2px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#34c759; animation:lv 4s ease-in-out infinite } @keyframes lv { 0%,100% { transform:translateX(-3px) } 50% { transform:translateX(3px) } }
@@ -70,13 +71,13 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .chk4 .warn i, .chk4 .warn { color:var(--a2) }
 .tiles { display:grid; grid-template-columns:repeat(3,1fr); margin:22px 0 6px }
 .tile2 { display:flex; flex-direction:column; align-items:center; gap:3px; border-left:1px solid var(--rule) } .tile2:first-child { border-left:0 }
-.tile2 b { font:600 15px "Sora",var(--font); letter-spacing:-.01em; margin-top:3px } .tile2 b small { font-size:10.5px; font-weight:500; color:var(--ink2) } .tile2 > span:last-child { font-size:10px; color:var(--mute) }
+.tile2 b { font:600 15px "Inter",var(--font); letter-spacing:-.01em; margin-top:3px } .tile2 b small { font-size:10.5px; font-weight:500; color:var(--ink2) } .tile2 > span:last-child { font-size:10px; color:var(--mute) }
 .tile2 .bat, .tile2 .sdi, .tile2 .qi { height:20px; display:flex; align-items:center }
 .bat.sm2 .bb { position:relative; width:30px; height:15px; border-radius:4.5px; border:1.5px solid rgba(255,255,255,.55); padding:1.5px } .bat.sm2 .bb i { display:block; height:100%; border-radius:2px; background:linear-gradient(180deg,#5ee08a,#2fb85d) } .bat.sm2 .bt { width:2.5px; height:6px; border-radius:0 2px 2px 0; background:rgba(255,255,255,.55) }
 .sdi::before { content:""; width:15px; height:19px; border:1.5px solid rgba(255,255,255,.6); border-radius:2px 3px 3px 3px; clip-path:polygon(35% 0,100% 0,100% 100%,0 100%,0 30%); background:linear-gradient(transparent 17%,rgba(255,255,255,.75) 17%) }
-.qi { font:700 9px "Sora",var(--font); padding:0 5px; border:1.5px solid rgba(255,255,255,.6); border-radius:4px; height:15px !important; margin:2.5px 0; letter-spacing:.04em }
+.qi { font:700 9px "Inter",var(--font); padding:0 5px; border:1.5px solid rgba(255,255,255,.6); border-radius:4px; height:15px !important; margin:2.5px 0; letter-spacing:.04em }
 .lrow { display:flex; align-items:center; gap:12px; margin:18px 0 20px; padding:14px 2px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule) }
-.lrow b { font:600 13.5px "Sora",var(--font) } .lrow .grow div { font-size:11px; color:var(--mute); margin-top:2px }
+.lrow b { font:600 13.5px "Inter",var(--font) } .lrow .grow div { font-size:11px; color:var(--mute); margin-top:2px }
 .lic { color:var(--a2); display:grid; place-items:center; flex:none } .lic svg { width:18px; height:18px }
 .pv .toggle[aria-pressed=true] { background:#34c759 }
 /* camera pairing card: slides up like a nearby-device card, camera turns gently, Connect -> spinner -> tick */
@@ -85,7 +86,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
   border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -20px 60px rgba(0,0,0,.6);
   transform:translateY(110%); transition:transform .6s cubic-bezier(.2,.95,.25,1.05) }
 .pair.on { transform:none } .pairdim { position:absolute; inset:0; z-index:19; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .4s } .pairdim.on { opacity:1; pointer-events:auto }
-.pair h3 { margin:6px 0 2px; font:600 21px "Sora",var(--font); letter-spacing:-.03em } .pair .sub2 { font:400 12px "Sora",var(--font) !important; letter-spacing:0 } .pair .sub2 { color:var(--mute); font-size:13px }
+.pair h3 { margin:6px 0 2px; font:600 21px "Inter",var(--font); letter-spacing:-.03em } .pair .sub2 { font:400 12px "Inter",var(--font) !important; letter-spacing:0 } .pair .sub2 { color:var(--mute); font-size:13px }
 .pair .x { position:absolute; right:16px; top:16px; width:28px; height:28px; font-size:13px !important; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:var(--ink2); font-size:16px; cursor:pointer }
 .stage { position:relative; height:150px; perspective:700px; display:grid; place-items:center; margin:8px 0 4px }
 .stage img { width:138px; transform-style:preserve-3d; animation:turn 6s ease-in-out infinite, bob 3s ease-in-out infinite; filter:drop-shadow(0 18px 18px rgba(0,0,0,.55)); transition:opacity .4s, transform .4s }
@@ -98,12 +99,12 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .pair.done svg.ok circle { animation:draw .6s .05s ease-out forwards } .pair.done svg.ok path { animation:draw .4s .5s ease-out forwards } @keyframes draw { to { stroke-dashoffset:0 } }
 .pstats { display:flex; justify-content:center; gap:30px; margin:0 0 16px; transition:opacity .3s } .pair.busy .pstats, .pair.done .pstats { opacity:.35 }
 .pst { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:15px; font-weight:500 }
-.pst { gap:4px } .pst b { font:600 15px "Sora",var(--font); letter-spacing:-.01em; margin-top:4px } .pst b small { font-size:11px; font-weight:500; color:var(--ink2) } .pst .pl { font:400 10.5px "Sora",var(--font); color:var(--mute); letter-spacing:.02em }
+.pst { gap:4px } .pst b { font:600 15px "Inter",var(--font); letter-spacing:-.01em; margin-top:4px } .pst b small { font-size:11px; font-weight:500; color:var(--ink2) } .pst .pl { font:400 10.5px "Inter",var(--font); color:var(--mute); letter-spacing:.02em }
 .bat { display:flex; align-items:center; gap:2px; height:30px } .bat .bb { position:relative; width:40px; height:19px; border-radius:6px; border:1.5px solid rgba(255,255,255,.55); padding:2px }
 .bat .bb i { display:block; height:100%; border-radius:3px; background:linear-gradient(180deg,#5ee08a,#2fb85d); box-shadow:0 0 14px rgba(52,199,89,.45) }
 .bat .bb svg { position:absolute; inset:0; margin:auto; width:11px; height:11px; fill:#fff; stroke:rgba(0,0,0,.45); stroke-width:1.4; stroke-linejoin:round } .bat .bt { width:3px; height:7px; border-radius:0 3px 3px 0; background:rgba(255,255,255,.55) }
 .sd svg { width:24px; height:29px; display:block } .sd { height:30px; display:grid; place-items:center }
-.pbtn { position:relative; width:100%; height:46px; border-radius:23px; border:0; background:#fff; color:#000; font:600 14.5px "Sora",var(--font); letter-spacing:-.01em; cursor:pointer; transition:transform .15s, background .3s, color .3s }
+.pbtn { position:relative; width:100%; height:46px; border-radius:23px; border:0; background:#fff; color:#000; font:600 14.5px "Inter",var(--font); letter-spacing:-.01em; cursor:pointer; transition:transform .15s, background .3s, color .3s }
 .pbtn:active { transform:scale(.98) } .pair.busy .pbtn { background:rgba(255,255,255,.12); color:var(--ink2) } .pair.done .pbtn { background:#34c759; color:#04170a }
 .spin { display:inline-block; width:16px; height:16px; margin-right:8px; vertical-align:-3px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color:#fff; animation:sp .8s linear infinite } @keyframes sp { to { transform:rotate(360deg) } }
 @media (max-width:1050px) { body { display:block; padding:0 } .side,.flow { display:none } .phone { width:100%; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none } }
@@ -258,9 +259,9 @@ const V = {
       <div class="wh"><span class="ld"></span>Live now</div>
       <button class="lg" onclick="go('parent')"><div class="lv2"><video src="${VID}" muted loop playsinline autoplay></video>
         <span class="lp2"><i></i>LIVE · ${live[0].min}'</span><span class="ey">${live[0].w} watching</span></div>
-        <div class="lgi"><div><b>${E(live[0].t.name)}</b><span>vs ${E(live[0].m.opp)}</span></div>${mini(HK.crest(us.name, live[0].t.kit, 22), live[0].a, live[0].b, HK.crest(live[0].m.opp, live[0].m.oppKit, 22))}</div></button>
+        <div class="lgi"><div><b>${E(live[0].t.name)}</b><span>vs ${E(live[0].m.opp)}</span></div>${mini("", live[0].a, live[0].b, "")}</div></button>
       <div class="wl"><button class="wi" onclick="go('parent')"><img src="${HK.thumb(live[1].m)}" alt=""><div class="grow"><b>${E(live[1].t.name)} <span class="lp3">LIVE ${live[1].min}'</span></b><span>vs ${E(live[1].m.opp)}</span></div>${mini("", live[1].a, live[1].b, "")}</button></div>
-      ${later.length ? `<div class="wh">Coming up</div><div class="wl">${later.map(({ t, m }) => `<div class="wi">${HK.crest(m.opp, m.oppKit, 30)}<div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)}</span></div><span class="tm2">${HK.fmtDate(m.at)}<br>${HK.fmtTime(m.at)}</span></div>`).join("")}</div>` : ""}
+      ${later.length ? `<div class="wh">Coming up</div><div class="wl">${later.map(({ t, m }) => `<div class="wi"><span class="kd2" style="background:${m.oppKit}"></span><div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)}</span></div><span class="tm2">${HK.fmtDate(m.at)}<br>${HK.fmtTime(m.at)}</span></div>`).join("")}</div>` : ""}
       <div class="wh">Replays</div><div class="wl">${done.map(({ t, m }) => `<div class="wi"><img src="${HK.thumb(m)}" alt=""><div class="grow"><b>${E(t.name)}</b><span>${m.home ? "vs" : "at"} ${E(m.opp)} · ${HK.fmtDate(m.at)}</span></div>${mini("", m.score[0], m.score[1], "")}</div>`).join("")}</div>
       <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Scores and viewers are made up.</p></div>`; },
   parent: () => { const t = T(), m = M(), us = HK.S.club, a = Math.max(R.a, 2), b = Math.max(R.b, 1), min = 52, tot = t.halves * 2;
@@ -269,9 +270,9 @@ const V = {
     <div class="vid lvp"><video src="${VID}" muted loop playsinline autoplay></video>
       <div class="bug"><span class="bt2" style="--k:${t.kit}">${sh(us.name)}</span><b>${a}</b><span class="dv"></span><b>${b}</b><span class="bt2" style="--k:${m.oppKit}">${sh(m.opp)}</span><span class="bmin"><i></i>${min}'</span></div></div>
     <div class="sb">
-      <div class="sbt">${HK.crest(us.name, t.kit, 44)}<b>${E(t.name)}</b><span>${E(us.name)}</span></div>
+      <div class="sbt"><span class="kd" style="background:${t.kit}"></span><b>${E(t.name)}</b><span>${E(us.name)}</span></div>
       <div class="sbm"><div class="sbs">${a}<i>:</i>${b}</div><span class="lp2 st"><i></i>2nd half · ${min}'</span></div>
-      <div class="sbt">${HK.crest(m.opp, m.oppKit, 44)}<b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
+      <div class="sbt"><span class="kd" style="background:${m.oppKit}"></span><b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
     <div class="prog"><i style="width:${min / tot * 100}%"></i><span style="left:50%"></span></div>
     <div class="gl"><div><span>11' Moreno</span><span>48' Weber</span></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="currentColor"/></svg><div><span>23' #9</span></div></div>
     <div class="wh">Moments</div>
