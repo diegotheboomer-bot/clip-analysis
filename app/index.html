@@ -187,7 +187,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
 .fsv { position:absolute; inset:0; z-index:30; background:#000; display:flex; align-items:center; justify-content:center; animation:fade2 .25s } @keyframes fade2 { from { opacity:0 } }
 .fsv .frm { position:relative; width:min(100%, calc(100vh * 16 / 9)); aspect-ratio:16/9 } .fsv video { width:100%; height:100%; object-fit:cover; display:block } .fsv .bug2 { top:3%; left:2%; } .fsv .wm2 { position:absolute; right:2.5%; bottom:4%; height:clamp(10px,2.2vw,18px); opacity:.85 }
 .fsv .xx { position:absolute; right:12px; top:12px; width:34px; height:34px; border-radius:12px; border:0; background:rgba(0,0,0,.5); color:#fff; font-size:15px; cursor:pointer; backdrop-filter:blur(8px) }
-.lvp .wm2 { display:none } .lvp:fullscreen .wm2 { display:block; position:absolute; right:18px; bottom:16px; height:16px; opacity:.85 }
+.lvp .wm2 { position:absolute; right:12px; bottom:10px; height:12px; opacity:.85 } .lvp:fullscreen .wm2 { right:18px; bottom:16px; height:16px }
 </style>
 </head>
 <body>
@@ -312,13 +312,6 @@ const V = {
       <div class="bug2"><span class="tm3">${HK.badge(us.name, t.kit, 13)}${sh(us.name)}</span><span class="sc3">${a}<i></i>${b}</span><span class="tm3">${sh(m.opp)}${HK.badge(m.opp, m.oppKit, 13)}</span><span class="mn3">${min}'</span></div><img class="wm2" src="hauk-wordmark.svg" alt=""></div>
     <div class="vbase"><span class="ldt"><i></i>LIVE</span><span>${E(t.name)} · 14 watching</span><span class="sp2"></span><span>HD</span>
       <button onclick="fs()" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-    <div class="sbx">
-      <div class="sb">
-        <div class="sbt">${HK.badge(us.name, t.kit, 30)}<b>${E(t.name)}</b><span>${E(us.name)}</span></div>
-        <div class="sbm"><div class="sbs"><span>${a}</span><span>${b}</span></div><span class="st2"><i></i>2nd half · ${min}'</span></div>
-        <div class="sbt">${HK.badge(m.opp, m.oppKit, 30)}<b>${E(m.opp)}</b><span>${m.home ? "Away" : "Home"}</span></div></div>
-      <div class="gl"><div><span>11' Moreno</span><span>48' Weber</span></div><span class="glab">Goals</span><div><span>23' #9</span></div></div>
-      <div class="prog"><i style="width:${min / tot * 100}%"></i><span style="left:50%"></span></div></div>
     <div class="wh">Moments</div>
     <div class="mo">${[["48'", `Goal · ${E(t.name)}`, 1], ["30'", "Half time"], ["23'", `Goal · ${E(m.opp)}`, 1], ["11'", `Goal · ${E(t.name)}`, 1], ["0'", "Kick-off"]].map(([tm, x, g]) => `<div><b>${tm}</b><span class="${g ? "g" : ""}">${x}</span><button aria-label="Watch">▶</button></div>`).join("")}</div>
     <p class="demo-note">Planned, not built: live needs the final camera's video encoder and a mobile connection at the pitch. Only approved members can watch. Score, scorers and minute are made up.</p></div>`; },
