@@ -2,7 +2,7 @@
    orange only for the main action / live / selection, red only for recording or a loss. */
 :root { --bg:#050506; --s1:rgba(255,255,255,.04); --s2:rgba(255,255,255,.065); --s3:rgba(255,255,255,.11);
   --ink:#f1f2f4; --ink2:#b3b8c0; --mute:#7a808a; --rule:rgba(255,255,255,.075); --rule2:rgba(255,255,255,.13);
-  --a:#e06d1b; --a2:#f39a55; --asoft:rgba(224,109,27,.14); --afill:linear-gradient(180deg,#ef8a3e 0%,#e06d1b 55%,#c95d12 100%);
+  --a:#f28c28; --a2:#ffab5c; --asoft:rgba(242,140,40,.14); --afill:linear-gradient(180deg,#f8a04a 0%,#f28c28 55%,#dc7414 100%);
   --rec:#f0564b; --ok:#7ee0a5; --win:#7ee0a5; --loss:#f0564b;
   --font:"Inter",system-ui,sans-serif; --mono:"Inter",system-ui,sans-serif; --ease:cubic-bezier(.2,.8,.2,1); }
 * { box-sizing:border-box; min-width:0 }
@@ -27,7 +27,7 @@ a { color:inherit }
 .res.D { background:rgba(255,255,255,.07); color:#c3c8d0; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14) }
 .res.L { background:rgba(240,86,75,.13); color:#ff8a80; box-shadow:inset 0 0 0 1px rgba(240,86,75,.3) }
 input,select,textarea { width:100%; background:var(--s2); border:1px solid var(--rule2); border-radius:12px; color:var(--ink); font:15px var(--font); padding:11px 13px; outline:none }
-input:focus,select:focus { border-color:rgba(224,109,27,.65); box-shadow:0 0 0 3px rgba(224,109,27,.15) }
+input:focus,select:focus { border-color:rgba(242,140,40,.65); box-shadow:0 0 0 3px rgba(242,140,40,.15) }
 .seg { display:inline-flex; background:var(--s1); border:1px solid var(--rule); border-radius:12px; padding:3px; gap:2px }
 .seg button { border:0; background:none; color:var(--ink2); font:500 13px var(--font); padding:7px 12px; border-radius:9px; cursor:pointer }
 .seg button[aria-pressed=true] { background:var(--s3); color:var(--ink) }

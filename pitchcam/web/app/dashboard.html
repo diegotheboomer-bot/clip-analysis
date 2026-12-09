@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="app.css">
 <style>
 body { display:grid; grid-template-columns:252px minmax(0,1fr); min-height:100vh;
-  background:radial-gradient(1100px 600px at 85% -15%, rgba(224,109,27,.10), transparent 60%), radial-gradient(900px 600px at -10% 110%, rgba(80,120,255,.06), transparent 60%), var(--bg); background-attachment:fixed }
+  background:radial-gradient(1100px 600px at 85% -15%, rgba(242,140,40,.10), transparent 60%), radial-gradient(900px 600px at -10% 110%, rgba(80,120,255,.06), transparent 60%), var(--bg); background-attachment:fixed }
 /* sidebar */
 .side { position:sticky; top:0; height:100vh; padding:20px 12px; border-right:1px solid var(--rule); background:rgba(10,11,13,.6); backdrop-filter:blur(24px); display:flex; flex-direction:column; gap:22px; overflow-y:auto }
 .logo img { height:19px; display:block; margin:4px 10px }
@@ -71,7 +71,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .link { font-size:12.5px; background:var(--s2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 /* camera */
 .cam { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); border-radius:22px; overflow:hidden }
-.cam .pic { background:radial-gradient(circle at 50% 58%, rgba(224,109,27,.22), transparent 58%); display:grid; place-items:center; padding:30px; min-height:340px; position:relative }
+.cam .pic { background:radial-gradient(circle at 50% 58%, rgba(242,140,40,.22), transparent 58%); display:grid; place-items:center; padding:30px; min-height:340px; position:relative }
 .cam .pic img { width:min(340px,90%); filter:drop-shadow(0 28px 30px rgba(0,0,0,.65)); animation:float 6s ease-in-out infinite } @keyframes float { 50% { transform:translateY(-6px) } }
 .cam .pic .cap { position:absolute; left:16px; bottom:12px; font-size:11.5px; color:var(--mute) }
 .cam .info { padding:26px; display:flex; flex-direction:column; gap:18px; border-left:1px solid var(--rule) }
@@ -100,7 +100,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .track { position:relative; flex:1; height:34px; cursor:pointer; touch-action:none }
 .track .rail { position:absolute; left:0; right:0; top:15px; height:4px; border-radius:3px; background:rgba(255,255,255,.12) }
 .track .fill { position:absolute; left:0; top:15px; height:4px; border-radius:3px; background:var(--a) }
-.track .head2 { position:absolute; top:10px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(224,109,27,.35); pointer-events:none }
+.track .head2 { position:absolute; top:10px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(242,140,40,.35); pointer-events:none }
 .mk { position:absolute; top:2px; width:10px; height:10px; margin-left:-5px; border-radius:50%; border:0; padding:0; cursor:pointer; transition:transform .2s var(--ease) }
 .mk:hover { transform:scale(1.5) } .mk.int { border-radius:2px; transform:rotate(45deg) } .mk.int:hover { transform:rotate(45deg) scale(1.5) }
 .mk.duel { top:24px; height:6px; border-radius:3px; margin-left:0; background:rgba(255,255,255,.35) } .mk.duel:hover { transform:scaleY(1.6) }
@@ -117,7 +117,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .mv .w { display:flex; gap:10px; min-width:0; flex:1; align-items:baseline } .mv .w b { font-weight:500; color:var(--ink); white-space:nowrap } .mv .w em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tags { display:flex; gap:6px; flex:none } .tg { font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(255,255,255,.06); color:var(--ink2) } .tg.lo { color:var(--a); background:var(--asoft) }
 .ev { display:flex; align-items:center; gap:9px; height:40px; padding:0 10px; border-radius:12px; cursor:pointer; border:1px solid var(--rule); background:var(--s1); color:var(--ink2); font:13px var(--font); text-align:left; transition:background .2s, border-color .2s }
-.ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(224,109,27,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:30px; flex:none; color:var(--mute); font-size:11.5px; font-variant-numeric:tabular-nums } .ev em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .ev b { font-weight:500; color:var(--ink) }
+.ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(242,140,40,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:30px; flex:none; color:var(--mute); font-size:11.5px; font-variant-numeric:tabular-nums } .ev em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .ev b { font-weight:500; color:var(--ink) }
 .eic { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; flex:none; background:rgba(255,255,255,.06) } .eic svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
 .leg .eic { width:16px; height:16px; border-radius:5px; margin-right:6px } .leg .eic svg { width:10px; height:10px } .leg > span { display:flex; align-items:center }
 .gwrap.ins.wide .sheet.on { height:var(--ph,auto); z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1) }
@@ -181,6 +181,155 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .empty { padding:26px; text-align:center; color:var(--mute) }
 @media (max-width:900px) { body { grid-template-columns:1fr } .side { position:static; height:auto; border-right:0; border-bottom:1px solid var(--rule) } .strip { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .mem,.cam,.sgrid { grid-template-columns:1fr } .cam .info { border-left:0; border-top:1px solid var(--rule) } .stat3 { grid-template-columns:1fr } .gm .acts { opacity:1; transform:none } .gm .dur { display:none } .fab { right:12px; bottom:12px } .leg .sp { display:none } }
+
+/* ══ v2: same surfaces and colours as the match pages. Solid cards, glass only on things that float over a picture. ══ */
+:root { --bg:#060709; --c1:#0f1013; --c2:#15161a; --c3:#1c1d22; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12); --ink:#f4f5f7; --ink2:#a9aeb6; --mute:#6f747d;
+  --spring:cubic-bezier(.34,1.4,.64,1) }
+body { background:radial-gradient(1200px 500px at 70% -200px, rgba(242,140,40,.07), transparent 70%), var(--bg) }
+.side { background:#0a0b0d; backdrop-filter:none; border-right:1px solid var(--line) }
+.club.glass { background:var(--c1); border:1px solid var(--line); box-shadow:none; backdrop-filter:none }
+.nav a.on { background:rgba(255,255,255,.08); box-shadow:none } .nav a.on::before { display:none }
+main { max-width:1360px; display:grid; gap:0; align-content:start }
+main .card, main .glass { background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:none; -webkit-backdrop-filter:none }
+.head { margin-bottom:20px }
+.cnt { font-size:12px; color:var(--mute); font-weight:500; padding:2px 8px; border-radius:999px; background:var(--c2) }
+.hchip { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 12px; border-radius:999px; font:500 12px var(--font); color:#fff; white-space:nowrap;
+  background:rgba(255,255,255,.1); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.12) }
+.hchip i { width:6px; height:6px; border-radius:50%; background:var(--a) } .hchip.or { color:var(--a2) }
+.wbtn, .gbtn { display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 20px; border-radius:999px; font:600 14px var(--font); cursor:pointer; border:0; text-decoration:none; white-space:nowrap;
+  transition:transform .3s var(--spring), background .2s }
+.wbtn { background:#fff; color:#0b0b0c; box-shadow:0 10px 30px -10px rgba(255,255,255,.35) } .wbtn:hover { transform:scale(1.05) }
+.gbtn { background:rgba(255,255,255,.12); color:#fff; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.14) }
+.gbtn:hover { background:rgba(255,255,255,.2); transform:scale(1.04) } .wbtn:active, .gbtn:active { transform:scale(.97) }
+
+/* latest match banner */
+.dhero { position:relative; isolation:isolate; overflow:hidden; border-radius:26px; min-height:320px; padding:24px 30px 28px; display:grid; grid-template-rows:auto 1fr; gap:20px;
+  border:1px solid var(--line); background:#0b0c0f; cursor:pointer; outline:none; margin-bottom:16px }
+.dhero .hbg, .gsb .hbg { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:center 45%; transition:transform 1.2s var(--ease), filter .6s }
+.dhero:hover .hbg { transform:scale(1.03) }
+.dhero::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg, rgba(6,7,9,.95) 0%, rgba(6,7,9,.8) 36%, rgba(6,7,9,.2) 72%, rgba(6,7,9,.35) 100%), linear-gradient(0deg, rgba(6,7,9,.9) 0%, rgba(6,7,9,0) 58%) }
+.dhero:focus-visible { box-shadow:0 0 0 2px var(--a) }
+.htop { display:flex; gap:8px; flex-wrap:wrap; align-self:start }
+.hmain { align-self:end; display:grid; gap:14px }
+.hsb { display:flex; align-items:center; gap:clamp(14px, 2.4vw, 30px) }
+.ht { display:flex; align-items:center; gap:12px } .ht b { font-size:clamp(17px, 1.7vw, 22px); font-weight:600; letter-spacing:-.02em; white-space:nowrap }
+.hs { display:flex; align-items:center; gap:14px; font:600 clamp(44px, 5vw, 68px)/1 var(--font); letter-spacing:-.045em; font-variant-numeric:tabular-nums }
+.hs i { width:20px; height:3px; border-radius:2px; background:rgba(255,255,255,.35) }
+.hmeta { display:flex; align-items:center; gap:14px; color:rgba(255,255,255,.62); font-size:13px } .hmeta .res { width:auto; padding:0 8px; height:22px }
+.hcta { display:flex; gap:10px; flex-wrap:wrap }
+.dhero.none { cursor:default; min-height:0; grid-template-rows:1fr; background:radial-gradient(600px 300px at 85% 0%, rgba(242,140,40,.12), transparent 70%), var(--c1) }
+.dhero.none .hmain { align-self:center; justify-items:start } .dhero.none h2 { margin:0; font-size:26px; letter-spacing:-.025em } .dhero.none p { margin:0; color:var(--ink2); max-width:520px }
+.dhero.none .hcta { position:static }
+
+/* season tiles (2 x 2) beside the fixtures list, same height, nothing left empty */
+.drow { display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(320px, 1fr); gap:16px; margin-bottom:34px; align-items:stretch }
+.drow.solo { grid-template-columns:minmax(0, 1fr) }
+.dtiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px }
+.dt { display:grid; grid-template-rows:auto 1fr auto; gap:8px; padding:16px 18px 16px; border-radius:20px; background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .3s var(--spring), border-color .2s }
+.dt:hover { transform:translateY(-3px); border-color:var(--line2) }
+.dk { font-size:13px; color:var(--ink2) } .dk small { color:var(--mute); font-size:12px; margin-left:4px }
+.dv { display:flex; align-items:baseline; gap:4px; font:600 30px/1 var(--font); letter-spacing:-.03em; font-variant-numeric:tabular-nums; align-self:center }
+.dv i { font-style:normal; color:var(--mute); font-weight:500; padding:0 1px } .dv small { font-size:13px; font-weight:500; color:var(--mute); letter-spacing:0; margin-left:8px }
+.dv small.up { color:var(--ok) } .dv small.dn { color:#ff8a80 }
+.dv .form { display:flex; gap:6px } .dv .form .res { width:30px; height:30px; border-radius:9px; font-size:13px }
+.ds { font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.wdl { display:flex; gap:3px; height:6px } .wdl i { border-radius:3px; min-width:0 } .wdl i.W { background:#7ee0a5 } .wdl i.D { background:rgba(255,255,255,.3) } .wdl i.L { background:#f0564b }
+.gbars { display:flex; gap:6px; height:34px; align-items:stretch }
+.gbars span { flex:1; max-width:22px; display:grid; grid-template-rows:1fr 1fr; gap:2px; cursor:default }
+.gbars i { display:block; border-radius:2px; min-height:2px } .gbars i.f { align-self:end; background:#e9ebee } .gbars i.a { align-self:start; background:rgba(255,255,255,.22) }
+.dup { display:flex; flex-direction:column; padding:14px 14px 10px; border-radius:20px; background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04) }
+.dh { display:flex; align-items:center; gap:10px; padding:2px 6px 8px } .dh h2 { margin:0; font-size:15px; font-weight:600 }
+.fx { flex:1; display:flex; align-items:center; gap:12px; min-height:60px; padding:8px; border-radius:14px; border:0; background:none; color:var(--ink); font:inherit; text-align:left; transition:background .2s }
+.fx + .fx { border-top:1px solid var(--line); border-radius:0 0 14px 14px } .fx:hover { background:var(--c2); border-radius:14px } .fx:hover + .fx { border-top-color:transparent }
+.fd { width:42px; height:46px; flex:none; display:grid; place-content:center; text-align:center; border-radius:11px; background:var(--c2); line-height:1.05 }
+.fd b { font-size:17px; font-weight:600 } .fd span { font-size:10.5px; color:var(--a2); text-transform:uppercase; letter-spacing:.06em; font-weight:600 }
+.fw { flex:1; min-width:0; display:grid; gap:2px } .fw b { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .fw span { font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.fin { font-size:12px; color:var(--ink2); white-space:nowrap }
+.fx .go { flex:none; height:30px; padding:0 12px; border-radius:15px }
+.fx.add { cursor:pointer } .fx.add .plus, .addc .plus { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:12px; border:1px dashed var(--line2); color:var(--ink2); font-size:20px }
+.fx.add:hover .plus { color:var(--ink); border-color:rgba(255,255,255,.3) }
+
+/* matches carousel */
+.rhead { display:flex; align-items:center; gap:10px; margin:0 2px 14px } .rhead h2 { margin:0; font-size:20px; font-weight:600; letter-spacing:-.02em } .rhead .sp { flex:1 }
+.rf { display:flex; gap:4px; margin-left:10px; padding:3px; border-radius:12px; background:var(--c1); border:1px solid var(--line) }
+.rf button { height:28px; padding:0 12px; border-radius:9px; border:0; background:none; color:var(--mute); font:500 12.5px var(--font); cursor:pointer; transition:color .2s, background .2s }
+.rf button:hover { color:var(--ink) } .rf button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
+.rhead .see { height:32px; padding:0 14px; border-radius:999px; border:0; background:rgba(255,255,255,.08); color:var(--ink); font:500 13px var(--font); cursor:pointer; white-space:nowrap }
+.rhead .see:hover { background:rgba(255,255,255,.14) }
+.rhead .arr { width:32px; height:32px; border-radius:50%; border:0; background:rgba(255,255,255,.08); color:var(--ink); display:grid; place-items:center; cursor:pointer; transition:background .2s, opacity .2s, transform .2s var(--spring) }
+.rhead .arr:hover:not(:disabled) { background:rgba(255,255,255,.16); transform:scale(1.08) } .rhead .arr:disabled { opacity:.3; cursor:default } .rhead .arr[hidden] { display:none }
+.rail { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(290px, calc((100% - 48px) / 4)); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+  padding:6px 6px 18px; margin:-6px -6px 0 }
+.rail::-webkit-scrollbar { display:none } .rail > * { scroll-snap-align:start } .rail [hidden] { display:none }
+.rail.grid { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); overflow:visible }
+.gm { background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04); transition:transform .35s var(--spring), box-shadow .35s var(--ease), border-color .3s }
+.gm:hover, .gm:focus-visible { transform:translateY(-4px) scale(1.015); border-color:var(--line2); box-shadow:0 24px 44px -26px rgba(0,0,0,.95) }
+.gm .sc { height:64px } .gm .sc .who { border-left-color:var(--line) }
+.addc { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:220px; text-align:center; text-decoration:none; color:var(--ink);
+  background:transparent; border:1px dashed var(--line2); box-shadow:none }
+.addc b { font-size:14px; font-weight:600 } .addc span:last-child { font-size:12px; color:var(--mute) } .addc:hover { background:var(--c1) }
+
+/* members */
+.mcol { display:grid; gap:16px }
+.roles { display:grid; gap:2px } .roles > b { margin-bottom:8px }
+.role { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line) }
+.role .rn { width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:10px; background:var(--c2); font-weight:600; font-variant-numeric:tabular-nums }
+.role b { display:block; font-size:13.5px; font-weight:600 } .role span:not(.rn) { font-size:12.5px; color:var(--mute) }
+.person .av { background:var(--c2) }
+.cam .info { border-left-color:var(--line) } .st { background:var(--c2); border-color:var(--line) }
+
+/* match view: broadcast-style scoreboard over the blurred picture */
+.gsb { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:28px;
+  padding:22px 28px; margin-bottom:16px; border-radius:24px; border:1px solid var(--line); background:#0b0c0f }
+.gsb .hbg { filter:blur(26px) saturate(1.2) brightness(.42); transform:scale(1.15) }
+.gsb::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(6,7,9,.25), rgba(6,7,9,.6)) }
+.gside { display:flex; align-items:center; gap:14px; justify-content:flex-end; text-align:right; min-width:0 } .gside.r { justify-content:flex-start; text-align:left }
+.gside b { display:block; font-size:19px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .gside span { font-size:12.5px; color:rgba(255,255,255,.6) }
+.gside > div { min-width:0 }
+.gmid { display:grid; justify-items:center; gap:8px }
+.gscore { display:flex; align-items:center; gap:14px; font:600 46px/1 var(--font); letter-spacing:-.04em; font-variant-numeric:tabular-nums } .gscore i { width:16px; height:3px; border-radius:2px; background:rgba(255,255,255,.35) }
+.gchip { font-size:12px; color:rgba(255,255,255,.7); padding:4px 11px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); white-space:nowrap }
+.gedit { position:absolute; right:16px; top:16px; height:30px; padding:0 12px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.08); color:var(--ink);
+  font:500 12.5px var(--font); cursor:pointer; backdrop-filter:blur(10px); transition:background .2s } .gedit:hover { background:rgba(255,255,255,.16) }
+.player { background:#000; border-color:var(--line) } .ctl { background:var(--c1); border-top-color:var(--line) }
+.gwrap .sheet { background:var(--c1) !important; border-color:var(--line) !important; backdrop-filter:none !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.04) !important }
+.gwrap.ins.wide .sheet { background:rgba(15,16,19,.97) !important; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85) !important }
+.gwrap .sh .seg { background:var(--c2) }
+.gwrap #shSide { flex:1; display:flex; flex-direction:column }
+.lsum { margin-top:auto; display:grid; gap:8px; padding-top:10px; border-top:1px solid var(--line) }
+.lsh { display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink2) } .lsh b { font-weight:600; color:var(--ink) }
+.lsum .share { margin:0; height:6px; gap:3px; background:none } .lsum .share i { border-radius:3px }
+.l3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px } .l3 div { display:grid; gap:1px; padding:8px 12px; border-radius:12px; background:var(--c2) }
+.l3 b { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums } .l3 span { font-size:11.5px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.evl { background:var(--c1); border-color:var(--line); border-radius:20px } .mv.on { background:rgba(242,140,40,.1) }
+.modal .card { background:rgba(22,23,27,.96) }
+.hbot { align-self:end; display:flex; align-items:flex-end; justify-content:space-between; gap:18px 24px; flex-wrap:wrap }
+.hbot .hcta { position:static }
+.dv .form { flex:1; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px } .dv .form .res { width:auto; height:34px; border-radius:10px; font-size:13px }
+.res.none { background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); border:0 }
+.gbars { height:40px; gap:8px } .gbars span { max-width:none } .gbars i { border-radius:3px }
+.tline { position:relative; height:18px; margin:0 6px } .tline::before { content:""; position:absolute; left:-6px; right:-6px; top:8px; height:2px; border-radius:1px; background:rgba(255,255,255,.1) }
+.tline .d { position:absolute; top:4px; width:10px; height:10px; margin-left:-5px; border-radius:50%; cursor:default; transition:transform .2s var(--spring) } .tline .d:hover { transform:scale(1.5) }
+.tline .d.W { background:#7ee0a5 } .tline .d.D { background:#c3c8d0 } .tline .d.L { background:#f0564b } .tline .d.up { background:var(--c1); box-shadow:inset 0 0 0 1.5px var(--ink2) }
+.tline .d.pr { box-shadow:0 0 0 2px var(--c1), 0 0 0 3.5px var(--a) }
+.tline .today { position:absolute; top:0; width:2px; height:18px; margin-left:-1px; border-radius:1px; background:var(--a) }
+.fw span em { font-style:normal; color:var(--a2) }
+.rail { grid-auto-columns:minmax(290px, 1fr) }
+.gm .sc2 { display:grid; gap:8px; padding:12px 14px 14px }
+.sc2 .l1 { display:flex; align-items:center; justify-content:space-between; gap:8px } .sc2 .l1 b { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sc2 .l2 { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--mute) } .sc2 .l2 .crest { width:22px; height:22px }
+.sc2 .n { display:flex; gap:4px; font-size:15px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums } .sc2 .n i { font-style:normal; color:var(--mute) }
+.sc2 .dd { margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.gbars { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px } .gbars span.none { grid-template-rows:1fr; align-content:center } .gbars span.none::before { content:""; height:2px; border-radius:1px; background:rgba(255,255,255,.08) }
+.dv small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.gwrap.ins.wide .sheet.on { height:auto; bottom:auto; min-height:var(--ph, auto) } .gwrap.ins.wide .sgrid, .gwrap.ins.wide #shSide { flex:none; overflow:visible }
+@media (max-width:1240px) { #shExp { display:none } .sh .ico:last-of-type { margin-left:auto } .gwrap.ins { grid-template-columns:minmax(0, 1fr) } .gwrap.ins.wide .sheet { position:static; width:auto } .gwrap .sheet.on { height:auto }
+  .gwrap .sgrid { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); align-items:stretch; gap:20px } }
+@media (max-width:1200px) { .drow { grid-template-columns:minmax(0, 1fr) } }
+@media (max-width:900px) { .hcta { position:static; flex-wrap:wrap } .dhero { min-height:0; grid-template-rows:auto auto auto } .rail { grid-auto-columns:78% } .rf { display:none }
+  .gsb { grid-template-columns:1fr; justify-items:center; text-align:center } .gside, .gside.r { justify-content:center } .mcol { order:-1 } }
 </style>
 </head>
 <body>
@@ -215,7 +364,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
   <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Live</button><button data-v="stats" aria-pressed="false">Stats</button><button data-v="players" aria-pressed="false">Players</button></div>
     <button class="ico x" id="shExp" onclick="expand()" aria-label="Expand" title="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="ico" onclick="sheet(false)" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div><a class="fa" href="../index.html#analysis">Open full analysis ›</a></div>
+  <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="store.js"></script>
@@ -256,34 +405,76 @@ function teams(m, T) { const us = { n: club().name, k: T.kit }, them = { n: m.op
 function scoreLR(m) { return m.score ? (m.home ? m.score : [m.score[1], m.score[0]]) : ["–", "–"]; }
 function gameCard(m, T) {
   const [L, Rt] = teams(m, T), [sl, sr] = scoreLR(m), proc = m.state === "processing", r = HK.result(m);
-  return `<article class="gm glass ${proc ? "proc" : ""}" data-m="${m.id}" tabindex="0" aria-label="${E(m.opp)}">
+  return `<article class="gm ${proc ? "proc" : ""}" data-m="${m.id}" data-r="${r}" tabindex="0" aria-label="${E(m.opp)}">
     <div class="th"><img src="${HK.thumb(m)}" alt="" loading="lazy">
       <div class="tl">${proc ? `<span class="pill or">Processing</span>` : `<span class="pill ok">Ready</span>`}</div>
       <span class="dur">${E(m.len || "")}</span>
       <div class="acts">${proc ? `<button data-a="notify">Notify me</button><button data-a="score">Edit score</button>`
         : `<button class="pri" data-a="watch">▶ Watch</button><button data-a="full">Analysis</button><button data-a="score">Score</button>`}</div></div>
-    <div class="sc">${HK.crest(L.n, L.k, 30)}<span class="n">${sl}<i>–</i>${sr}</span>${HK.crest(Rt.n, Rt.k, 30)}<div class="who"><b>${m.home ? "vs" : "at"} ${E(m.opp)}</b><span>${HK.fmtDate(m.at)} · ${m.home ? "Home" : "Away"}</span></div>${r ? `<span class="res ${r}">${r}</span>` : ""}</div></article>`;
+    <div class="sc2"><div class="l1"><b>${m.home ? "vs" : "at"} ${E(m.opp)}</b>${r ? `<span class="res ${r}">${r}</span>` : ""}</div>
+      <div class="l2">${HK.crest(L.n, L.k, 22)}<span class="n">${sl}<i>–</i>${sr}</span>${HK.crest(Rt.n, Rt.k, 22)}<span class="dd">${HK.fmtDate(m.at)}${m.comp ? " · " + E(m.comp) : ""}</span></div></div></article>`;
 }
+
+// Season at a glance: every fixture on one line by date. Played = result colour, to come = hollow, orange tick = today.
+function timeline(all) {
+  if (all.length < 2) return "";
+  const t0 = +new Date(all[0].at), span = Math.max(1, +new Date(all[all.length - 1].at) - t0), pos = t => ((t - t0) / span * 100).toFixed(2), now = Date.now();
+  return `<div class="tline">${now > t0 && now < t0 + span ? `<i class="today" style="left:${pos(now)}%" title="Today"></i>` : ""}${all.map(m => `<i class="d ${m.score ? HK.result(m) : "up"}${m.state === "processing" ? " pr" : ""}" style="left:${pos(+new Date(m.at))}%" title="${HK.fmtDate(m.at)} · ${m.home ? "vs" : "at"} ${E(m.opp)}${m.score ? " · " + m.score.join("–") : ""}"></i>`).join("")}</div>`;
+}
+const inDays = iso => { const d = Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`; };
+// Latest match as a banner: the score over a full-size picture from the clip, actions bottom right.
+function heroCard(m, T) {
+  const [L, Rt] = teams(m, T), [sl, sr] = scoreLR(m), r = HK.result(m), proc = m.state === "processing";
+  return `<section class="dhero" data-m="${m.id}" tabindex="0" aria-label="Latest match: ${E(L.n)} ${sl}–${sr} ${E(Rt.n)}"><img class="hbg" src="${HK.thumb(m)}" alt="" data-t="${stillT(m)}">
+    <div class="htop"><span class="hchip"><i></i>Latest match</span>${m.comp ? `<span class="hchip">${E(m.comp)}</span>` : ""}<span class="hchip">${HK.fmtDate(m.at)} · ${m.home ? "Home" : "Away"}</span>${proc ? `<span class="hchip or">Processing</span>` : ""}</div>
+    <div class="hbot"><div class="hmain"><div class="hsb"><div class="ht">${HK.crest(L.n, L.k, 52)}<b>${E(L.n)}</b></div><div class="hs">${sl}<i></i>${sr}</div><div class="ht">${HK.crest(Rt.n, Rt.k, 52)}<b>${E(Rt.n)}</b></div></div>
+      <div class="hmeta">${r ? `<span class="res ${r}">${r}</span>` : ""}<span>${E(m.len || "")} filmed</span><span>${proc ? "Analysis running" : "Analysis ready"}</span></div></div>
+    <div class="hcta">${proc ? `<button class="wbtn" data-a="notify">Notify me when ready</button>` : `<button class="wbtn" data-a="watch"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Watch match</button><button class="gbtn" data-a="full">Full analysis</button>`}<button class="gbtn" data-a="score">Edit score</button></div></div></section>`;
+}
+// The thumbnails are 640 px wide, too soft for a banner: grab one full-size frame of the clean follow-cam video instead.
+const STILL = {}, stillT = m => [3, 7.5, 12, 16.5, 21, 25.5][(parseInt(HK.thumb(m).replace(/\D/g, "")) || 1) - 1];
+function still(t) {
+  if (STILL[t]) return Promise.resolve(STILL[t]);
+  return STILL[t] = new Promise(res => { const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.playsInline = true; v.src = "../follow_clean.mp4";
+    const done = u => { res(u); v.removeAttribute("src"); v.load(); };
+    v.onloadedmetadata = () => { v.currentTime = Math.min(t, v.duration - .5); };
+    v.onseeked = () => { try { const c = document.createElement("canvas"), w = Math.min(1600, v.videoWidth); c.width = w; c.height = Math.round(w * v.videoHeight / v.videoWidth);
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); done(c.toDataURL("image/jpeg", .84)); } catch { done(null); } };
+    v.onerror = () => done(null); setTimeout(() => done(null), 9000); });
+}
+function sharpen() { document.querySelectorAll("img[data-t]").forEach(im => still(+im.dataset.t).then(u => { if (u && im.isConnected) { im.src = u; } })); }
 
 const PAGES = {
   matches(T) {
     const played = T.matches.filter(m => m.score).sort((a, b) => b.at.localeCompare(a.at));
     const up = T.matches.filter(m => m.state === "next").sort((a, b) => a.at.localeCompare(b.at));
-    const w = played.filter(m => HK.result(m) === "W").length, dr = played.filter(m => HK.result(m) === "D").length, l = played.length - w - dr;
+    const res = played.map(HK.result), w = res.filter(r => r === "W").length, dr = res.filter(r => r === "D").length, l = played.length - w - dr;
     const gf = played.reduce((s, m) => s + m.score[0], 0), ga = played.reduce((s, m) => s + m.score[1], 0), gd = gf - ga;
-    const byMonth = {}; played.forEach(m => { const k = new Date(m.at).toLocaleDateString(undefined, { month: "long", year: "numeric" }); (byMonth[k] = byMonth[k] || []).push(m); });
-    return `<div class="head">${HK.crest(club().name, T.kit, 46)}<div><h1>${E(T.name)}</h1><div class="sub">${E(club().name)} · ${T.members.length} members · 2 × ${T.halves} min</div></div>
+    const last5 = played.slice(0, 5).reverse(), all = T.matches.slice().sort((a, b) => a.at.localeCompare(b.at)), mx = Math.max(1, ...last5.map(m => Math.max(...m.score)));
+    const mins = played.reduce((s, m) => s + (parseInt(m.len) || 0), 0), proc = played.filter(m => m.state === "processing").length;
+    const tile = (k, v, extra) => `<div class="dt"><span class="dk">${k}</span><div class="dv">${v}</div>${extra}</div>`;
+    const tiles = !played.length ? "" : `<div class="dtiles">
+        ${tile(`Form <small>last 5, newest right</small>`, `<span class="form">${[...Array(5 - last5.length).fill(null), ...last5].map(m => m ? `<span class="res ${HK.result(m)}" title="${m.home ? "vs" : "at"} ${E(m.opp)} ${m.score.join("–")}">${HK.result(m)}</span>` : `<span class="res none"></span>`).join("")}</span>`, "")}
+        ${tile("Record", `${w}<i>–</i>${dr}<i>–</i>${l}<small>W–D–L</small>`,
+          `<div class="wdl" aria-hidden="true"><i class="W" style="flex-grow:${w}"></i><i class="D" style="flex-grow:${dr}"></i><i class="L" style="flex-grow:${l}"></i></div>`)}
+        ${tile(`Goals <small>scored above, conceded below</small>`, `${gf}<i>–</i>${ga}<small class="${gd > 0 ? "up" : gd < 0 ? "dn" : ""}">${gd > 0 ? "+" : ""}${gd}</small>`,
+          `<div class="gbars" aria-hidden="true">${[...Array(5 - last5.length).fill(null), ...last5].map(m => m ? `<span title="${m.home ? "vs" : "at"} ${E(m.opp)}: ${m.score[0]} scored, ${m.score[1]} conceded"><i class="f" style="height:${m.score[0] / mx * 100}%"></i><i class="a" style="height:${m.score[1] / mx * 100}%"></i></span>` : `<span class="none"></span>`).join("")}</div>`)}
+        ${tile("Season", `${played.length}<small>played · ${(mins / 60).toFixed(1)} h filmed</small>`, timeline(all))}</div>`;
+    const fx = m => { const d = new Date(m.at);
+      return `<div class="fx"><div class="fd"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { month: "short" })}</span></div>${HK.crest(m.opp, m.oppKit, 34)}
+        <div class="fw"><b>${m.home ? "vs" : "at"} ${E(m.opp)}</b><span><em>${inDays(m.at)}</em> · ${HK.fmtTime(m.at)}</span></div>
+        <a class="btn sm go" href="index.html#home" title="Recording starts from the phone app at the pitch">Record</a></div>`; };
+    const coming = `<section class="dup"><div class="dh"><h2>Coming up</h2><span class="cnt">${up.length}</span></div>
+      ${up.slice(0, 3).map(fx).join("")}${up.length < 3 ? `<button class="fx add" onclick="newMatch()"><span class="plus">+</span><div class="fw"><b>Add a fixture</b><span>Plan the next match</span></div></button>` : ""}</section>`;
+    const F = [["all", "All"], ["W", "Won"], ["D", "Drawn"], ["L", "Lost"]].filter(([k]) => k === "all" || res.includes(k));
+    return `<div class="head">${HK.crest(club().name, T.kit, 46)}<div><h1>${E(T.name)}</h1><div class="sub">${E(club().name)} · ${T.members.length} member${T.members.length === 1 ? "" : "s"} · 2 × ${T.halves} min</div></div>
       <div class="act"><a class="btn" href="#t/${T.id}/members">Invite people</a><button class="btn main" onclick="newMatch()">+ Add match</button></div></div>
-      <div class="strip">
-        <div class="tile glass"><span class="lab">Form</span><div class="v form">${played.slice(0, 5).map(m => `<span class="res ${HK.result(m)}">${HK.result(m)}</span>`).join("") || "–"}</div></div>
-        <div class="tile glass"><span class="lab">Record</span><div class="v">${w}–${dr}–${l} <small>W–D–L</small></div></div>
-        <div class="tile glass"><span class="lab">Goals</span><div class="v">${gf}–${ga} <small style="color:${gd > 0 ? "var(--ok)" : gd < 0 ? "#ff8a80" : ""}">${gd > 0 ? "+" : ""}${gd}</small></div></div>
-        <div class="tile glass"><span class="lab">Matches filmed</span><div class="v">${played.length}</div></div></div>
-      ${up.length ? `<div class="sec"><h2>Coming up</h2></div><div class="next">${up.map(m => `<div class="nx glass">${HK.crest(m.opp, m.oppKit, 40)}<div style="min-width:0"><div class="when">${HK.fmtDate(m.at)} · ${HK.fmtTime(m.at)}</div>
-        <b>${m.home ? "vs" : "at"} ${E(m.opp)}</b></div><a class="btn sm go" href="index.html#home" title="Recording starts from the phone app at the pitch">Record</a></div>`).join("")}</div>` : ""}
-      <div class="sec"><h2>Matches</h2></div>
-      ${Object.keys(byMonth).length ? Object.entries(byMonth).map(([mo, ms], i) => `<div class="month" ${i ? "" : 'style="margin-top:0"'}>${mo}</div><div class="games">${ms.map(m => gameCard(m, T)).join("")}</div>`).join("") : `<div class="card empty">No matches yet. Record one from the phone app.</div>`}
-      <p class="demo-note" style="margin-top:24px">Demo: every match plays our one real 29-second test clip and its analysis. Thumbnails come from that clip too.</p>`;
+      ${played.length ? heroCard(played[0], T) : `<section class="dhero none"><div class="hmain"><span class="hchip"><i></i>No matches yet</span><h2>Film your first match</h2><p>Put the camera on the halfway line and start it from the phone app. The analysis appears here after the match.</p><div class="hcta"><a class="wbtn" href="index.html#home">Open the phone app</a></div></div></section>`}
+      <div class="drow ${played.length ? "" : "solo"}">${tiles}${coming}</div>
+      ${played.length ? `<div class="rhead"><h2>All matches</h2><span class="cnt">${played.length}</span><div class="rf" id="rf" role="group" aria-label="Filter by result">${F.map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("")}</div><span class="sp"></span>
+        <button class="see" id="rSee" aria-pressed="false">See all</button><button class="arr" id="rPrev" aria-label="Scroll back"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button class="arr" id="rNext" aria-label="Scroll on"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
+      <div class="rail" id="rail">${played.map(m => gameCard(m, T)).join("")}<a class="gm addc" href="index.html#home"><span class="plus">+</span><b>Record a match</b><span>Start it from the phone app at the pitch</span></a></div>` : ""}
+      <p class="demo-note" style="margin-top:22px">Demo: every match plays our one real 29-second test clip and its analysis. Pictures come from that clip too.</p>`;
   },
   members(T) {
     const url = HK.inviteUrl(T);
@@ -292,10 +483,13 @@ const PAGES = {
         ${T.requests.length ? `<div class="lab" style="margin-bottom:8px">Waiting for you · ${T.requests.length}</div><div class="card" style="margin-bottom:18px;padding:4px 16px">${T.requests.map((p, i) => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}</b><div class="sm mute">${E(p.r)}</div></div><button class="btn sm ghost" onclick="decide(${i},0)">Decline</button><button class="btn sm main" onclick="decide(${i},1)">Accept</button></div>`).join("")}</div>` : ""}
         <div class="lab" style="margin-bottom:8px">In the team · ${T.members.length}</div>
         <div class="card" style="padding:4px 16px">${T.members.map(p => `<div class="person"><span class="av">${HK.ini(p.n)}</span><div class="grow"><b>${E(p.n)}${p.me ? ' <span class="pill">you</span>' : ""}</b><div class="sm mute">${E(p.r)}</div></div></div>`).join("")}</div></div>
-      <div class="card"><b style="font-size:15px">Invite link</b><p class="sm mute" style="margin:6px 0 12px">Share it in the ${E(T.name)} team chat. People say who they are and you approve them here.</p>
+      <div class="mcol"><div class="card"><b style="font-size:15px">Invite link</b><p class="sm mute" style="margin:6px 0 12px">Share it in the ${E(T.name)} team chat. People say who they are and you approve them here.</p>
         <div class="link" id="inv">${E(url)}</div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="copyInv()">Copy link</button><a class="btn sm" href="${E(url)}" target="_blank" rel="noopener">Open join page</a></div>
-        <p class="demo-note" style="margin:12px 0 0">Demo: requests are saved in this browser, so open the join page here and the request appears on the left after a refresh.</p></div></div>`;
+        <p class="demo-note" style="margin:12px 0 0">Demo: requests are saved in this browser, so open the join page here and the request appears on the left after a refresh.</p></div>
+      <div class="card roles"><b style="font-size:15px">Who can do what</b>${[["Coach", "Records matches, edits scores and clips, approves new people", T.members.filter(p => /coach|admin/i.test(p.r)).length],
+        ["Player", "Watches the matches and the analysis", T.members.filter(p => /player/i.test(p.r)).length], ["Parent", "Watches the matches and the analysis", T.members.filter(p => /parent/i.test(p.r)).length]]
+        .map(([r, d, n]) => `<div class="role"><span class="rn">${n}</span><div><b>${n === 1 ? r : r === "Coach" ? "Coaches" : r + "s"}</b><span>${d}</span></div></div>`).join("")}</div></div></div>`;
   },
   camera() {
     const bat = 64, used = 44, total = 256;
@@ -318,9 +512,11 @@ const PAGES = {
     if (!m) return `<a class="back" href="#t/${T.id}/matches">‹ Matches</a><div class="card empty">Match not found.</div>`;
     const [L, Rt] = teams(m, T), [sl, sr] = scoreLR(m);
     return `<a class="back" href="#t/${T.id}/matches">‹ ${E(T.name)} matches</a>
-      <div class="gh"><div class="sb">${HK.crest(L.n, L.k, 40)}<b>${E(L.n)}</b><span class="big">${sl} – ${sr}</span><b>${E(Rt.n)}</b>${HK.crest(Rt.n, Rt.k, 40)}</div>
-        <div class="act"><button class="btn" onclick="editScore('${m.id}')">Edit score</button></div></div>
-      <div class="sub mute" style="margin:-8px 0 16px;font-size:13px">${HK.fmtDate(m.at)} · ${m.home ? "Home" : "Away"} · ${E(m.len || "")}</div>
+      <section class="gsb"><img class="hbg" src="${HK.thumb(m)}" alt="" data-t="${stillT(m)}">
+        <div class="gside"><div><b>${E(L.n)}</b><span>Home</span></div>${HK.crest(L.n, L.k, 48)}</div>
+        <div class="gmid"><div class="gscore">${sl}<i></i>${sr}</div><span class="gchip">${m.score ? "Full time" : "Not played"} · ${HK.fmtDate(m.at)}${m.comp ? " · " + E(m.comp) : ""} · ${E(m.len || "")}</span></div>
+        <div class="gside r">${HK.crest(Rt.n, Rt.k, 48)}<div><b>${E(Rt.n)}</b><span>Away</span></div></div>
+        <button class="gedit" onclick="editScore('${m.id}')">Edit score</button></section>
       <div class="gwrap" id="gwrap"><div class="player"><video id="gv" src="../follow_clean.mp4" playsinline preload="auto"></video>
         <div class="ctl"><div class="row1"><button class="pp" id="pp" aria-label="Play or pause"></button><span class="tm" id="tm">0:00 / 0:00</span>
           <div class="track" id="trk"><div class="rail"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head2" id="ph"></div><div class="tip" id="tip"></div></div></div>
@@ -338,10 +534,11 @@ function render() {
   const mn = $("main"); mn.style.animation = "none"; void mn.offsetHeight; mn.style.animation = "";
   mn.innerHTML = PAGES[R.page](T);
   wire(T); window.scrollTo(0, 0);
-  if (R.page === "game") game(T);
+  if (R.page === "game") { game(T); if (innerWidth >= 1100) sheet(true); }
 }
 function wire(T) {
-  document.querySelectorAll(".gm").forEach(c => {
+  sharpen(); rail();
+  document.querySelectorAll(".gm[data-m], .dhero[data-m]").forEach(c => {
     const id = c.dataset.m, m = T.matches.find(x => x.id === id);
     const act = a => {
       if (a === "score") return editScore(id);
@@ -352,6 +549,19 @@ function wire(T) {
     c.onclick = e => { const b = e.target.closest("[data-a]"); act(b ? b.dataset.a : "watch"); };
     c.onkeydown = e => { if (e.key === "Enter" && e.target === c) act("watch"); };
   });
+}
+// Matches carousel: arrows scroll by most of a view, "See all" turns it into a grid, the result chips filter it.
+function rail() {
+  const r = $("rail"); if (!r) return;
+  const upd = () => { $("rPrev").disabled = r.scrollLeft < 4; $("rNext").disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4; };
+  r.onscroll = upd; addEventListener("resize", upd); requestAnimationFrame(upd);
+  $("rPrev").onclick = () => r.scrollBy({ left: -r.clientWidth * .85, behavior: "smooth" });
+  $("rNext").onclick = () => r.scrollBy({ left: r.clientWidth * .85, behavior: "smooth" });
+  $("rSee").onclick = () => { const on = !r.classList.contains("grid"); r.classList.toggle("grid", on); $("rSee").setAttribute("aria-pressed", on); $("rSee").textContent = on ? "Show less" : "See all";
+    $("rPrev").hidden = $("rNext").hidden = on; if (!on) r.scrollLeft = 0; requestAnimationFrame(upd); };
+  $("rf").querySelectorAll("button").forEach(b => b.onclick = () => { const f = b.dataset.f;
+    $("rf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    r.querySelectorAll(".gm[data-m]").forEach(c => c.hidden = f !== "all" && c.dataset.r !== f); r.scrollLeft = 0; requestAnimationFrame(upd); });
 }
 addEventListener("hashchange", render);
 
@@ -489,7 +699,12 @@ function drawSheet(frameOnly) {
     const html = `<div class="now"><span class="lab">Ball</span><b>${who === "A" || who === "B" ? `<i class="tdot" style="background:${TC[who]}"></i>${E(nameT(who))}` : `<span class="mute">Contested</span>`}</b></div>
       <div class="now"><span class="lab">Last</span><b>${last ? `<span class="mute">${mmss(last.t / D.fps)}</span> ${E(evLabel(last.e))}` : `<span class="mute">–</span>`}</b></div>
       <div class="now"><span class="lab">Next</span>${nxt ? `<button class="nx2" onclick="SH.V.currentTime=${Math.max(0, nxt.t / D.fps - 1.5)};SH.V.play()"><span class="mute">${mmss(nxt.t / D.fps)}</span> ${E(evLabel(nxt.e))} ›</button>` : `<b class="mute">–</b>`}</div>`;
-    if (html !== SH.lastHtml) { $("shSide").innerHTML = html; SH.lastHtml = html; }
+    if (!SH.sum) { const sh = D.share, ps = sh.A + sh.B || 1, pa = Math.round(sh.A / ps * 100), n = (ty, t) => D.events.filter(e => e.type === ty && (!t || e.team === t)).length;
+      SH.sum = `<div class="lsum"><div class="lsh"><span>Possession</span><b>${pa}% <span class="mute">·</span> ${100 - pa}%</b></div>
+        <div class="share"><i style="width:${pa}%;background:${TC.A}"></i><i style="width:${100 - pa}%;background:${TC.B}"></i></div>
+        <div class="l3"><div><b>${n("pass", "A")}<span class="mute">–</span>${n("pass", "B")}</b><span>Passes</span></div><div><b>${n("intercepted")}</b><span>Interceptions</span></div><div><b>${n("contested")}</b><span>Challenges</span></div></div>
+        </div>`; }
+    if (html !== SH.lastHtml) { $("shSide").innerHTML = html + SH.sum; SH.lastHtml = html; }
     return;
   }
   SH.lastHtml = "";

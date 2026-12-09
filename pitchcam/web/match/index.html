@@ -12,7 +12,7 @@
   --bg: #050506; --s1: rgba(255,255,255,.045); --s2: rgba(255,255,255,.05); --s3: rgba(255,255,255,.1);
   --ink: #f1f2f4; --ink2: #b3b8c0; --mute: #767c86; --rule: rgba(255,255,255,.07); --rule2: rgba(255,255,255,.12);
   --turf: #09090a; --turf2: #0e0e10; --chalk: rgba(255,255,255,.22);
-  --a: #e06d1b; --a2: #f39a55; --asoft: rgba(224,109,27,.14);
+  --a: #e06d1b; --a2: #f39a55; --asoft: rgba(242,140,40,.14);
   --afill: linear-gradient(180deg, #ef8a3e 0%, #e06d1b 55%, #c95d12 100%); --asheen: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18); --b: #c8cdd5; --hot: #f0564b;
   --font: "Geist", "Inter", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.2,.8,.2,1); --r: 18px;
@@ -23,7 +23,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 /* ambient glow: two still, blurred blobs behind the glass (motion only where something happens) */
 body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
 body::before { width: 52vw; height: 52vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(150,155,165,.16), rgba(150,155,165,0) 62%); }
-body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(224,109,27,.13), rgba(224,109,27,0) 62%); }
+body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(242,140,40,.13), rgba(242,140,40,0) 62%); }
 
 /* app shell: sidebar + main */
 .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
@@ -43,8 +43,8 @@ body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background
 .sidecard .v { font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .sidecard .s { color: var(--mute); font-size: 12px; margin-top: 3px; }
 .sidecard .live { display: inline-flex; align-items: center; gap: 6px; color: var(--a2); font-size: 12px; margin-top: 10px; }
-.sidecard .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 rgba(224,109,27,.6); animation: ping 2s infinite; }
-@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(224,109,27,0); } 100% { box-shadow: 0 0 0 0 rgba(224,109,27,0); } }
+.sidecard .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 rgba(242,140,40,.6); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(242,140,40,0); } 100% { box-shadow: 0 0 0 0 rgba(242,140,40,0); } }
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { position: sticky; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 10px 16px; gap: 14px; border-right: 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
@@ -83,7 +83,7 @@ header .meta { color: var(--mute); font-size: 13px; margin-top: 6px; }
 .kpis { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 14px; }
 .kpi { padding: 16px 18px 18px; overflow: hidden; transition: transform .35s var(--ease), border-color .3s; }
 .kpi:hover { transform: translateY(-3px); border-color: var(--rule2); }
-.kpi.warm { background: linear-gradient(140deg, rgba(224,109,27,.07), transparent 55%), var(--s1); }
+.kpi.warm { background: linear-gradient(140deg, rgba(242,140,40,.07), transparent 55%), var(--s1); }
 .kpi .k { color: var(--ink2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
 .kpi .k svg { width: 14px; height: 14px; color: var(--mute); }
 .kpi .v { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 10px; font-variant-numeric: tabular-nums; }
@@ -734,7 +734,8 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
    Colour: white/grey text, team kit colours for anything per team, orange only for action + selection + ball,
    red only for a lost ball. Spacing on a 4/8 grid. */
 :root { --bg: #060709; --c1: #0f1013; --c2: #15161a; --c3: #1c1d22; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
-  --ink: #f4f5f7; --ink2: #a9aeb6; --mute: #6f747d; --a: #f28c28; --a2: #ffab5c; --r: 22px; }
+  --ink: #f4f5f7; --ink2: #a9aeb6; --mute: #6f747d; --a: #f28c28; --a2: #ffab5c; --r: 22px;
+  --asoft: rgba(242,140,40,.14); --afill: linear-gradient(180deg, #f8a04a 0%, #f28c28 55%, #dc7414 100%); }
 body { background: radial-gradient(1200px 500px at 70% -200px, rgba(242,140,40,.07), transparent 70%), var(--bg); }
 body::before, body::after { display: none; }
 .side { background: #0a0b0d !important; backdrop-filter: none !important; border-right: 1px solid var(--line); }
@@ -1079,7 +1080,7 @@ dialog.sq .slab .arr { display: none; }
       <div class="dfil" id="dfil"><button class="dfbtn" id="dfbtn" aria-expanded="false" aria-controls="dchips"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7"/><circle cx="11" cy="4.5" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/></svg><span>Period <b id="dfSum">Full match</b></span></button>
         <div class="dchips" id="dchips"><div id="dchipsIn"></div></div></div>
       <span class="dsep" id="dsep2"></span>
-      <label class="dsearch" id="dsearch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="dq" type="search" placeholder="Search players and moments" autocomplete="off" aria-label="Search players and moments" aria-controls="dres"><kbd>/</kbd></label>
+      <label class="dsearch" id="dsearch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="dq" type="search" placeholder="Search" autocomplete="off" aria-label="Search players and moments" aria-controls="dres"><kbd>/</kbd></label>
     </div>
   </div>
 </main>
