@@ -248,7 +248,7 @@ table { display: none; }
 .keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
 .keyrow span { display: inline-flex; align-items: center; gap: 6px; }
 .keyrow i { width: 14px; height: 3px; border-radius: 2px; }
-.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #1e3a8a, #06b6d4, #22c55e, #facc15, #ef4444); }
+.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(150,60,15,.5), #e06d1b, #f28c28, #ffab5c, #ffe9cc); }
 /* squad: one small card per player */
 .squad { padding: 10px 20px 20px; display: grid; gap: 18px; }
 .srow { display: grid; gap: 10px; }
@@ -728,6 +728,172 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .mbody { padding: 11px 13px 13px; display: grid; gap: 4px; }
 .mbody .mt { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mbody .mt b { font-weight: 600; }
 .mbody .ms { display: flex; align-items: center; gap: 7px; color: var(--mute); font-size: 12px; } .mbody .ms i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+/* ═══ Design v2 (9 Dec): cleaner, more aligned ═══
+   Surfaces: solid near-black cards with one hairline and a faint top light (no heavy glass sheen); glass only for
+   things that float (dock, tags, popovers). One radius family: 22 cards, 14 inner, pills round.
+   Colour: white/grey text, team kit colours for anything per team, orange only for action + selection + ball,
+   red only for a lost ball. Spacing on a 4/8 grid. */
+:root { --bg: #060709; --c1: #0f1013; --c2: #15161a; --c3: #1c1d22; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+  --ink: #f4f5f7; --ink2: #a9aeb6; --mute: #6f747d; --a: #f28c28; --a2: #ffab5c; --r: 22px; }
+body { background: radial-gradient(1200px 500px at 70% -200px, rgba(242,140,40,.07), transparent 70%), var(--bg); }
+body::before, body::after { display: none; }
+.side { background: #0a0b0d !important; backdrop-filter: none !important; border-right: 1px solid var(--line); }
+.panel { background: var(--c1) !important; border: 1px solid var(--line) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 24px 48px -36px rgba(0,0,0,.9) !important; border-radius: var(--r); }
+.panel::before, .panel::after { display: none !important; }
+.panel.lift:hover { transform: none; border-color: var(--line2) !important; }
+.seg { background: var(--c2); border-color: var(--line); }
+.wrap { gap: 20px; }
+/* section titles inside cards: title + an info dot; the long explanation opens on hover/focus instead of always taking space */
+.chd { padding: 20px 22px 8px; align-items: center; }
+.chd > div:first-child { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chd h3 { font-size: 16px; }
+.chd > div:first-child > p { position: absolute; z-index: 30; top: calc(100% + 10px); left: 0; width: min(380px, 78vw); max-width: none; margin: 0; padding: 12px 14px; border-radius: 14px;
+  background: rgba(22,23,27,.96); border: 1px solid var(--line2); color: var(--ink2); font-size: 13px; line-height: 1.5; box-shadow: 0 20px 40px -16px rgba(0,0,0,.9);
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .16s, transform .22s var(--ease); }
+.chd > div:first-child:has(.ibtn:hover) > p, .chd > div:first-child:has(.ibtn:focus-visible) > p, .chd > div:first-child.iopen > p { opacity: 1; transform: none; }
+.ibtn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; color: var(--mute); font: 600 11px var(--font); cursor: help; display: grid; place-items: center; padding: 0; transition: color .15s, border-color .15s; }
+.ibtn:hover, .ibtn:focus-visible { color: var(--ink); border-color: rgba(255,255,255,.3); }
+.cnote { margin: 12px 22px 0; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
+.agh { font-size: 20px; margin: 30px 2px 4px; } .agh.first { margin-top: 6px; } .agh span { font-size: 13px; }
+.ptitle h1 { font-size: 32px; letter-spacing: -.03em; } .ptitle p { font-size: 14px; color: var(--ink2); }
+.topbar .chip { display: none; }
+
+/* ── Overview: hero banner with the match picture ── */
+.hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; min-height: 340px; padding: 26px 32px 30px; display: grid; grid-template-rows: auto 1fr; align-items: end;
+  background: #0b0c0f; border: 1px solid var(--line); }
+.hbg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center 45%; opacity: 0; transform: scale(1.06); transition: opacity .7s, transform 1.2s var(--ease); }
+.hbg.ok { opacity: 1; transform: scale(1); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6,7,9,.94) 0%, rgba(6,7,9,.78) 38%, rgba(6,7,9,.25) 72%, rgba(6,7,9,.4) 100%), linear-gradient(0deg, rgba(6,7,9,.9) 0%, rgba(6,7,9,0) 60%); }
+.htop { display: flex; gap: 8px; flex-wrap: wrap; align-self: start; }
+.hchip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; font: 500 12px var(--font); color: #fff;
+  background: rgba(255,255,255,.1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); }
+.hchip i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); } .hchip.dim { color: var(--ink2); cursor: help; }
+.hmain { display: grid; gap: 16px; }
+.hteams { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); flex-wrap: wrap; }
+.htm { display: flex; align-items: center; gap: 14px; } .htm .crest { width: 54px; height: 54px; } .htm .crest svg { width: 100%; height: 100%; display: block; }
+.htm b { display: block; font-size: clamp(18px, 2.1vw, 26px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; } .htm small { color: var(--ink2); font-size: 13px; }
+.hscore { display: flex; align-items: center; gap: 16px; font: 600 clamp(44px, 5.6vw, 76px)/1 var(--font); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.hscore i { width: 22px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.hmeta { display: flex; gap: 6px 18px; flex-wrap: wrap; color: rgba(255,255,255,.62); font-size: 13px; }
+.hmeta span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin: 0 18px 3px -9px; opacity: .6; }
+.hcta { position: absolute; right: 32px; bottom: 30px; display: flex; gap: 10px; }
+.wbtn, .gbtn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; font: 600 14px var(--font); cursor: pointer; border: 0;
+  transition: transform .3s var(--spring), background .2s, box-shadow .3s; }
+.wbtn { background: #fff; color: #0b0b0c; box-shadow: 0 10px 30px -10px rgba(255,255,255,.35); } .wbtn:hover { transform: scale(1.05); }
+.gbtn { background: rgba(255,255,255,.12); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.14); }
+.gbtn:hover { background: rgba(255,255,255,.2); transform: scale(1.04); } .wbtn:active, .gbtn:active { transform: scale(.97); }
+@media (max-width: 900px) { .hero { min-height: 0; padding: 20px; gap: 22px; } .hcta { position: static; } .hero { grid-template-rows: auto auto auto; } }
+@media (max-width: 560px) { .hteams { gap: 12px; } .htm .crest { width: 40px; height: 40px; } .htm small { display: none; } .hcta .gbtn { display: none; } .hcta .wbtn { flex: 1; justify-content: center; } }
+
+/* ── key numbers ── */
+.kgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ktile { position: relative; display: grid; gap: 8px; align-content: start; padding: 18px 20px 20px; border-radius: 20px; background: var(--c1); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045); transition: transform .3s var(--spring), border-color .2s !important; }
+.ktile:hover { transform: translateY(-3px) !important; border-color: var(--line2); }
+.kk { font-size: 13px; color: var(--ink2); }
+.kv { display: flex; align-items: baseline; gap: 2px; font: 600 34px/1 var(--font); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.kv small { font-size: 16px; font-weight: 500; color: var(--ink2); letter-spacing: -.01em; }
+.ks { font-size: 12px; color: var(--mute); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks i, .mhead2 i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.ksplit { display: flex; gap: 3px; height: 5px; margin-top: 4px; } .ksplit i { border-radius: 3px; min-width: 3px; transition: flex-grow .5s var(--ease); }
+.kav { position: absolute; right: 18px; top: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: var(--c3) center/cover;
+  box-shadow: 0 0 0 2px var(--c1), 0 0 0 3.5px var(--tc); transition: transform .3s var(--spring); } .kav:hover { transform: scale(1.1); }
+
+/* ── moments band: the carousel sits on the match picture, like a themed shelf ── */
+.band { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; padding: 22px 24px 8px; border: 1px solid var(--line); background: #0b0c0f; }
+.bandbg { position: absolute; inset: -40px; z-index: -2; background-size: cover; background-position: center; filter: blur(28px) saturate(1.2) brightness(.45); opacity: 0; transition: opacity .8s; }
+.bandbg.ok { opacity: 1; }
+.band::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6,7,9,.2), rgba(6,7,9,.75)); }
+.band .mshead { margin: 0 0 4px; } .band .mshead h2 { font-size: 24px; letter-spacing: -.025em; }
+.band .mshead .see, .band .mshead .arr { background: rgba(255,255,255,.12); backdrop-filter: blur(10px); }
+.band .mrail { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-bottom: 22px; }
+.band .mcard { background: rgba(14,15,18,.82); border-color: rgba(255,255,255,.1); backdrop-filter: blur(12px); }
+
+/* ── stats + standouts side by side (same height, no empty corners) ── */
+.ovgrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (max-width: 1000px) { .ovgrid { grid-template-columns: minmax(0, 1fr); } }
+.mstats, .stand { display: flex; flex-direction: column; padding-bottom: 16px; }
+.mhead2 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 18px 22px 10px; font-size: 13px; font-weight: 600; }
+.mhead2 > span { display: flex; align-items: center; gap: 8px; } .mhead2 > span:last-child { justify-content: flex-end; }
+.mhead2 b { font-size: 12px; font-weight: 500; color: var(--mute); letter-spacing: .08em; text-transform: uppercase; }
+.mhead2.one { grid-template-columns: 1fr auto; } .mhead2.one > span { font-size: 16px; }
+.mrow2 { display: grid; grid-template-columns: minmax(80px, 1fr) auto minmax(80px, 1fr); align-items: center; gap: 6px 12px; padding: 9px 22px 10px; flex: 1; }
+.mrow2 + .mrow2 { border-top: 1px solid rgba(255,255,255,.045); }
+.mrow2 .mk { text-align: center; color: var(--ink2); font-size: 13px; }
+.mrow2 b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mute); } .mrow2 .lead b { color: var(--ink); }
+.mrow2 small { margin-left: 6px; font-size: 12px; color: var(--mute); } .mrow2 .vb { text-align: right; }
+.mbar { grid-column: 1 / -1; display: flex; gap: 4px; height: 4px; } .mbar i { border-radius: 2px; min-width: 3px; opacity: .28; transition: flex-grow .45s var(--ease); } .mbar i.lead { opacity: 1; }
+.mtiles2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px 22px; flex: 1; }
+.mtiles2 div { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--c2); } .mtiles2 span { font-size: 12px; color: var(--ink2); }
+.mtiles2 b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; } .mtiles2 small { font-size: 12px; color: var(--mute); }
+.tlist { display: grid; gap: 2px; padding: 4px 10px 0; flex: 1; align-content: stretch; }
+.sline { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto 14px; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--ink);
+  text-align: left; cursor: pointer; transition: background .2s, transform .3s var(--spring); }
+.sline:hover { background: var(--c2); transform: translateX(3px); } .sline svg { color: var(--mute); }
+.tav { width: 42px; height: 42px; border-radius: 50%; background: var(--c3) center/cover; box-shadow: 0 0 0 2px var(--c1), 0 0 0 3.5px var(--tc); }
+.tn small { display: block; font-size: 12px; color: var(--mute); } .tn b { font-size: 15px; font-weight: 600; }
+.tv { font: 600 15px var(--font); font-variant-numeric: tabular-nums; }
+
+/* ── Watch section: tighter header, same surfaces ── */
+.shead h2 { font-size: 24px; letter-spacing: -.025em; } .shead p { color: var(--ink2); }
+
+/* ── Analysis: possession readout fills its column; passing uses both halves ── */
+.flowtop { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin: 6px 22px 16px; }
+.fnow { justify-content: flex-start; gap: 14px; padding: 18px 20px; border-radius: 16px; background: var(--c2); }
+.fnow .m { font-size: 40px; }
+.fsplit { display: grid; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.fsplit .r { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); } .fsplit .r b { color: var(--ink); font-weight: 600; }
+.fsplit .ksplit { height: 8px; } .fsplit .ksplit i { border-radius: 4px; }
+#passNums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#passNums .pcard:only-of-type { grid-column: 1 / -1; }
+@media (max-width: 760px) { #passNums { grid-template-columns: minmax(0, 1fr); } }
+.pcard { background: var(--c2) !important; border-color: var(--line) !important; border-radius: 16px !important; }
+.shp2 { background: var(--c2); border-color: var(--line); }
+
+/* ── squad: portrait player cards (real photos) in a rail per team ── */
+.squad .srow { gap: 12px; } .squad .srow + .srow { margin-top: 18px; }
+.squad .slab { font-size: 14px; color: var(--ink); font-weight: 600; } .slab .sp { flex: 1; }
+.slab .arr { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c2); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, transform .25s var(--spring); }
+.slab .arr:hover { background: var(--c3); transform: scale(1.08); }
+#squad .cards { grid-auto-columns: 148px; gap: 12px; padding: 6px 4px 12px; margin: 0 -4px; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+#squad .cards::-webkit-scrollbar { display: none; }
+dialog.sq .squad .cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+dialog.sq .slab .arr { display: none; }
+.squad .pl { display: grid; grid-template-rows: auto auto; gap: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--c2); border: 1px solid var(--line); }
+.squad .pl:hover { border-color: var(--line2); background: var(--c2); }
+.squad .pl .avw { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+.squad .pl .av { width: 100%; height: 100%; border-radius: 0; box-shadow: none; background-size: cover; background-position: center 20%; transition: transform .45s var(--ease); }
+.squad .pl:hover .av { transform: scale(1.07); }
+.squad .pl .avw::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 55%, rgba(10,11,13,.85)); box-shadow: inset 0 -3px 0 var(--tc); }
+.squad .pl .id { position: absolute; left: 8px; top: 8px; z-index: 1; padding: 3px 7px 3px 8px; border-radius: 999px; background: rgba(10,11,13,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 11px; }
+.squad .pl .id b { width: auto; height: auto; padding: 0 0 0 3px; background: none; }
+.squad .pl .meta { padding: 9px 11px 11px; gap: 3px; }
+.squad .pl input { font-size: 13px; font-weight: 600; color: var(--ink); margin-left: -4px; } .squad .pl input::placeholder { color: var(--ink2); font-weight: 500; }
+.squad .pl .pst { font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.squad .pl.sel { border-color: var(--a); box-shadow: 0 0 0 1px var(--a); }
+
+/* ── phones: scoreboard-style hero, no wrapped headers, readouts stack ── */
+.mshead .see { white-space: nowrap; }
+.mrow2 .va, .mrow2 .vb, .pnums div, .shp2 .nums3 div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htm small { display: block; margin-top: 4px; }
+@media (max-width: 760px) { .flowtop { grid-template-columns: minmax(0, 1fr); margin: 4px 16px 14px; } .fnow .m { font-size: 32px; } }
+@media (max-width: 560px) {
+  .hero { padding: 18px 16px 18px; border-radius: 22px; }
+  .htop .hchip:first-child { display: none; }
+  .hteams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; }
+  .htm { flex-direction: column; gap: 8px; text-align: center; } .htm b { font-size: 15px; }
+  .htm .crest { width: 44px; height: 44px; }
+  .hscore { font-size: 48px; gap: 10px; padding-top: 2px; } .hscore i { width: 14px; }
+  .hmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12px; text-align: center; } .hmeta span + span::before { display: none; }
+  .kgrid { gap: 10px; } .ktile { padding: 14px 14px 16px; border-radius: 18px; } .kv { font-size: 28px; } .kv small { font-size: 14px; }
+  .kav { width: 30px; height: 30px; right: 12px; top: 12px; }
+  .band { padding: 18px 14px 4px; border-radius: 22px; } .band .mshead h2 { font-size: 20px; } #mCountTxt { display: none; }
+  .mrow2 { padding-inline: 16px; } .mrow2 small { display: block; margin: 2px 0 0; font-size: 11px; } .mhead2 { padding-inline: 16px; }
+  .chd .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .chd .seg::-webkit-scrollbar { display: none; } .chd .seg button { white-space: nowrap; flex: none; }
+}
 </style>
 
 <div class="app">
@@ -752,19 +918,26 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
         <a class="recbtn" href="http://10.42.0.1:8080" target="_blank" rel="noopener" title="Join the HaukCam Wi-Fi on your phone first, then tap"><i></i>Record<small>on HaukCam Wi-Fi</small></a></div></div>
 
   <div class="page on" data-page="match">
-  <header class="rise" style="display:grid;gap:14px;justify-content:stretch;align-items:stretch">
-    <div class="panel sb">
-      <div class="tm"><div class="crest" id="crA"></div><div><b data-tf="A">Northvale FC</b><small>Home</small></div></div>
-      <div class="mid"><div class="score" aria-label="Score 2 to 1"><span>2</span><i>–</i><span>1</span></div><div class="ft">Full time</div></div>
-      <div class="tm r"><div><b data-tf="B">Brookfield Athletic</b><small>Away</small></div><div class="crest" id="crB"></div></div>
+  <section class="hero rise" id="hero" aria-label="Match">
+    <div class="hbg" id="heroBg"></div>
+    <div class="htop"><span class="hchip"><i></i>Sunday League · Matchday 7</span><span class="hchip">Full time</span><span class="hchip dim" title="The team names, crests and score are made up for this preview. The clip is real, and every number is detected from it automatically.">Demo names</span></div>
+    <div class="hmain">
+      <div class="hteams">
+        <div class="htm"><div class="crest" id="crA"></div><div><b data-tf="A">Northvale FC</b><small>Home</small></div></div>
+        <div class="hscore" aria-label="Score 2 to 1"><span>2</span><i></i><span>1</span></div>
+        <div class="htm"><div class="crest" id="crB"></div><div><b data-tf="B">Brookfield Athletic</b><small>Away</small></div></div>
+      </div>
+      <div class="hmeta" id="heroMeta"></div>
     </div>
-    <p class="demo">Demo match: the team names, crests and score are made up for this preview. The 29-second clip is real, and every number below is detected from it automatically.</p>
-  </header>
-  <section class="panel mstats rise" style="--i:2" id="mstats" aria-label="Match stats"></section>
-  <div class="mshead rise" style="--i:3"><h2>Moments</h2><span id="mCountTxt"></span><span class="sp"></span><button class="see" id="mSee">See all</button>
+    <div class="hcta"><button class="wbtn" id="heroWatch"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Watch the match</button><button class="gbtn" id="heroAn">Team analysis<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
+  </section>
+  <div class="kgrid" id="kgrid" aria-label="Key numbers"></div>
+  <section class="band rise" style="--i:3" id="mband"><div class="bandbg" id="bandBg"></div>
+  <div class="mshead"><h2>Moments</h2><span id="mCountTxt"></span><span class="sp"></span><button class="see" id="mSee">See all</button>
     <button class="arr" id="mPrev" aria-label="Previous moments"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
     <button class="arr" id="mNext" aria-label="Next moments"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
   <div class="mrail" id="mrail" aria-label="Moments"></div>
+  </section>
   <div class="shead" id="watchSec"><h2>Watch</h2><p>Follow cam or the whole pitch, with the 2D map in sync. Clicking an event, pass or highlight anywhere on the site brings you here.</p><button class="backbtn" id="clipBack" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span>Back</span></button></div>
   <div class="stage" id="replay">
     <section class="panel view rise" style="--i:6">
@@ -794,6 +967,8 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
       <div class="seg" role="group" aria-label="Speed"><button data-s="0.5" aria-pressed="false">0.5×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button></div>
     </div>
   </section>
+  <div class="ovgrid"><section class="panel mstats rise" style="--i:9" id="mstats" aria-label="Match stats"></section>
+    <section class="panel stand rise" style="--i:10" id="tops" aria-label="Standout players"></section></div>
 
   </div>
 
@@ -949,12 +1124,14 @@ function squad() {
   const all = Object.keys(D.stats).concat(D.stats.REF ? [] : ["REF"]).filter((v, i, a) => a.indexOf(v) === i);
   const order = p => [p.startsWith("GK") ? 0 : 1, +p.replace(/\D/g, "") || 0];
   const row = (t, lab, col) => { const ps = all.filter(p => teamOf(p) === t).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
-    return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}<span style="color:var(--mute);font-weight:400">${ps.length}</span></div><div class="cards">` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}" style="--tc:var(${col})">
-      <div class="avw"><button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button></div>
-      <div class="meta"><span class="id">${t}<b>${p.startsWith("GK") ? "GK" : p.replace(/\D/g, "").padStart(2, "0")}</b></span><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"></div></div>`).join("") + "</div></div>" : ""; };
+    const st = p => { const x = D.stats[p]; return x ? `${((x.km || 0) * 1000).toFixed(0)} m · ${x.touches || 0} touch${x.touches === 1 ? "" : "es"}` : "not tracked"; };
+    return ps.length ? `<div class="srow"><div class="slab"><i style="background:var(${col})"></i>${lab}<span style="color:var(--mute);font-weight:400">${ps.length}</span><span class="sp"></span><button class="arr" data-dir="-1" aria-label="Scroll left"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button class="arr" data-dir="1" aria-label="Scroll right"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div><div class="cards">` + ps.map(p => `<div class="pl ${p === selected ? "sel" : ""}" data-p="${p}" style="--tc:var(${col})">
+      <div class="avw"><button class="av" aria-label="Open ${p}" style="background-image:${photoOf(p) ? `url('${photoOf(p)}')` : "none"}"></button><span class="id">${t}<b>${p.startsWith("GK") ? "GK" : p.replace(/\D/g, "").padStart(2, "0")}</b></span></div>
+      <div class="meta"><input value="${nameOf(p).replace(/"/g, "&quot;")}" placeholder="Add name" maxlength="28" aria-label="Name for ${p}"><span class="pst">${st(p)}</span></div></div>`).join("") + "</div></div>" : ""; };
   $("squad").innerHTML = $("squadAll").innerHTML = (inView("A") ? row("A", TF.A, "--tA") : "") + (inView("B") ? row("B", TF.B, "--tB") : "");
 }
-["squad", "squadAll"].forEach(id => $(id).addEventListener("click", e => { if (e.target.tagName === "INPUT") return; const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; if (id === "squadAll") $("sqDlg").close(); select(p, true); } }));
+["squad", "squadAll"].forEach(id => $(id).addEventListener("click", e => { if (e.target.tagName === "INPUT") return;
+  const ar = e.target.closest(".arr"); if (ar) { const c = ar.closest(".srow").querySelector(".cards"); c.scrollBy({ left: +ar.dataset.dir * c.clientWidth * .8, behavior: "smooth" }); return; } const b = e.target.closest(".pl"); if (b) { const p = b.dataset.p; if (id === "squadAll") $("sqDlg").close(); select(p, true); } }));
 $("sqAll").onclick = () => { $("sqN").textContent = $("squadAll").querySelectorAll(".pl").length + " players"; $("sqDlg").showModal(); };
 $("sqClose").onclick = () => $("sqDlg").close();
 $("sqCmp").onclick = () => go("compare");
@@ -1082,18 +1259,36 @@ const MROWS = [
   ["High-speed running", t => t.hsr, v => Math.round(v) + " m", () => "over 19.8 km/h"],
   ["Top speed", t => t.top, v => v.toFixed(1) + " km/h", t => t.topWho ? shown(t.topWho) : ""]];
 function kpis() {
-  const T = teamNums(), dot = t => `<i style="background:var(--t${t})"></i>`;
-  const note = `<p class="cnote">From the tracking of this clip. Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.</p>`;
-  if (VIEW === "both") {
-    $("mstats").innerHTML = `<div class="mhead"><span class="tl">${dot("A")}${TF.A}</span><span class="tt">Match stats</span><span class="tr">${TF.B}${dot("B")}</span></div>` +
-      MROWS.map(([k, val, f, sub]) => { const a = val(T.A), b = val(T.B), wa = a > b ? "win" : "", wb = b > a ? "win" : "", tot = a + b;
-        return `<div class="mrow"><span class="l"><b class="${wa}">${f(a)}</b><small>${sub(T.A)}</small></span><span class="mid">${k}</span><span class="r"><b class="${wb}">${f(b)}</b><small>${sub(T.B)}</small></span>
-          <span class="sbar"><i class="${wa}" style="flex-grow:${tot ? a / tot : .5}"></i><i class="${wb}" style="flex-grow:${tot ? b / tot : .5}"></i></span></div>`; }).join("") + note;
-  } else {
-    const t = T[VIEW];
-    $("mstats").innerHTML = `<div class="mhead one"><span class="tl">${dot(VIEW)}${TF[VIEW]}</span><span class="tt">Match stats</span></div><div class="mtiles">` +
-      MROWS.map(([k, val, f, sub]) => `<div class="mtile"><span class="k">${k}</span><b>${f(val(t))}</b><small>${sub(t) || "&nbsp;"}</small></div>`).join("") + "</div>" + note;
-  }
+  const T = teamNums(), dot = t => `<i style="background:var(--t${t})"></i>`, both = VIEW === "both", vs = both ? ["A", "B"] : [VIEW];
+  const ph = p => photoOf(p) ? `url('${photoOf(p)}')` : "none", secs = D.frames / D.fps;
+  const ids = Object.keys(D.stats).filter(k => k !== "REF");
+  $("heroMeta").innerHTML = `<span>${Math.floor(secs / 60)}:${String(Math.round(secs % 60)).padStart(2, "0")} analysed</span><span>${ids.length} players tracked</span><span>${D.events.length} events</span><span>Pitch ${D.length} × ${D.width} m</span>`;
+  // four key numbers: the split bar shows both teams in their kit colours, the bigger number is the team in front
+  const split = (a, b) => both ? `<span class="ksplit"><i style="flex-grow:${a + b ? a : 1};background:var(--tA)"></i><i style="flex-grow:${a + b ? b : 1};background:var(--tB)"></i></span>` : "";
+  const lead = f => both ? (f(T.A) >= f(T.B) ? "A" : "B") : VIEW, L = { poss: lead(t => t.poss), comp: lead(t => t.comp), km: lead(t => t.km), top: lead(t => t.top) };
+  const tw = T[L.top].topWho;
+  $("kgrid").innerHTML = [
+    ["Possession", `${Math.round(T[L.poss].poss)}<small>%</small>`, both ? `${dot("A")}${Math.round(T.A.poss)}% · ${dot("B")}${Math.round(T.B.poss)}%` : `${dot(VIEW)}${TN[VIEW]}`, split(T.A.poss, T.B.poss), ""],
+    ["Passes completed", `${T[L.comp].comp}<small>/${T[L.comp].att}</small>`, both ? `${dot("A")}${T.A.comp}/${T.A.att} · ${dot("B")}${T.B.comp}/${T.B.att}` : `${dot(VIEW)}${T[VIEW].att ? Math.round(100 * T[VIEW].comp / T[VIEW].att) : 0}% accurate`, split(T.A.comp, T.B.comp), ""],
+    ["Distance covered", `${vs.reduce((s, t) => s + T[t].km, 0).toFixed(2)}<small> km</small>`, both ? `${dot("A")}${T.A.km.toFixed(2)} · ${dot("B")}${T.B.km.toFixed(2)} km` : `${dot(VIEW)}${TN[VIEW]}, all players`, split(T.A.km, T.B.km), ""],
+    ["Top speed", `${T[L.top].top.toFixed(1)}<small> km/h</small>`, tw ? `${dot(L.top)}${shown(tw)} · ${TN[L.top]}` : "", "", tw ? `<button class="kav" data-p="${tw}" style="background-image:${ph(tw)};--tc:var(--t${L.top})" aria-label="Open ${tw}"></button>` : ""]
+  ].map(([k, v, sub, bar, av], i) => `<div class="ktile rise" style="--i:${i + 1}"><div class="kk">${k}</div><div class="kv">${v}${av}</div><div class="ks">${sub}</div>${bar}</div>`).join("");
+  $("kgrid").querySelectorAll(".kav").forEach(b => b.onclick = () => select(b.dataset.p, true));
+  // match stats: compact head-to-head rows; bars in kit colours, the team in front keeps full colour
+  const head = both ? `<div class="mhead2"><span>${dot("A")}${TN.A}</span><b>Match stats</b><span>${TN.B}${dot("B")}</span></div>` : `<div class="mhead2 one"><span>${dot(VIEW)}${TF[VIEW]}</span><b>Match stats</b></div>`;
+  $("mstats").innerHTML = head + (both ? MROWS.map(([k, val, f, sub]) => { const a = val(T.A), b = val(T.B), tot = a + b;
+      return `<div class="mrow2"><span class="va ${a >= b ? "lead" : ""}"><b>${f(a)}</b><small>${sub(T.A)}</small></span><span class="mk">${k}</span><span class="vb ${b >= a ? "lead" : ""}"><b>${f(b)}</b><small>${sub(T.B)}</small></span>
+        <span class="mbar"><i class="${a >= b ? "lead" : ""}" style="flex-grow:${tot ? a / tot : .5};background:var(--tA)"></i><i class="${b >= a ? "lead" : ""}" style="flex-grow:${tot ? b / tot : .5};background:var(--tB)"></i></span></div>`; }).join("")
+    : `<div class="mtiles2">` + MROWS.map(([k, val, f, sub]) => `<div><span>${k}</span><b>${f(val(T[VIEW]))}</b><small>${sub(T[VIEW]) || "&nbsp;"}</small></div>`).join("") + "</div>")
+    + `<p class="cnote" title="Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.">From the tracking of this clip · hover for definitions</p>`;
+  // standout players: the leader per measure, one click to their page
+  const pool = ids.filter(p => inView(teamOf(p))), best = m => pool.reduce((x, p) => (D.stats[p][m] || 0) > (D.stats[x][m] || 0) ? p : x, pool[0]);
+  const TOPS = [["Most distance", "km", v => (v * 1000).toFixed(0) + " m"], ["Top speed", "top", v => v.toFixed(1) + " km/h"], ["Most touches", "touches", v => v],
+    ["Most passes", "passes", v => v], ["Longest on the ball", "poss_s", v => v.toFixed(1) + " s"], ["High-speed running", "hsr", v => Math.round(v) + " m"]];
+  $("tops").innerHTML = `<div class="mhead2 one"><span>Standouts</span><b>Best in this clip</b></div><div class="tlist">` + TOPS.map(([k, m, f], i) => { const p = best(m), t = teamOf(p);
+    return `<button class="sline" data-p="${p}" style="--k:${i}"><i class="tav" style="background-image:${ph(p)};--tc:var(--t${t})"></i><span class="tn"><small>${k}</small><b>${shown(p)}</b></span><span class="tv">${f(D.stats[p][m] || 0)}</span>
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>`; }).join("") + "</div>";
+  $("tops").querySelectorAll(".sline").forEach(b => b.onclick = () => select(b.dataset.p, true));
 }
 
 function evText(e) {
@@ -1278,7 +1473,7 @@ let VS = null;
 function pickPlayer(except, cb, title = "Compare with…") {
   $("pickT").textContent = title;
   const ids = Object.keys(D.stats).filter(id => id !== "REF" && id !== except).sort((a, b) => teamOf(a).localeCompare(teamOf(b)) || a.localeCompare(b, undefined, { numeric: true }));
-  $("pickGrid").innerHTML = ["A", "B"].map(t => `<h5 class="sgrp">${TF[t]}</h5><div class="pickrow">` + ids.filter(id => teamOf(id) === t).map(id => `<button data-p="${id}"><span class="ph" style="background-image:${photoOf(id) ? `url('${photoOf(id)}')` : "none"}"></span><b>${shown(id)}</b><small>${Math.round(D.stats[id].km * 1000)} m · ${D.stats[id].touches} touches</small></button>`).join("") + "</div>").join("");
+  $("pickGrid").innerHTML = ["A", "B"].map(t => `<h5 class="sgrp">${TF[t]}</h5><div class="pickrow">` + ids.filter(id => teamOf(id) === t).map(id => `<button data-p="${id}"><span class="ph" style="background-image:${photoOf(id) ? `url('${photoOf(id)}')` : "none"}"></span><b>${shown(id)}</b><small>${Math.round(D.stats[id].km * 1000)} m · ${D.stats[id].touches} touch${D.stats[id].touches === 1 ? "" : "es"}</small></button>`).join("") + "</div>").join("");
   $("pickGrid").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { $("pickDlg").close(); cb(b.dataset.p); } };
   $("pickDlg").showModal(); }
 $("pickClose").onclick = () => $("pickDlg").close();
@@ -1300,7 +1495,7 @@ function versus() {
 }
 function heat(p, tr, c = $("pHeat")) {
   const g = c.getContext("2d"), P = vPitch(c), t = teamOf(p); vBase(g, c, P);
-  // blue -> cyan -> green -> yellow -> red, soft blur; grid in (across, along) so it matches the turned pitch
+  // single orange ramp, soft blur; grid in (across, along) so it matches the turned pitch
   const L = D.length, Wm = D.width, nu = Math.ceil(Wm), nv = Math.ceil(L), grid = new Float32Array(nu * nv), sig = 2.2;
   for (const [f, x, y] of tr) { const d = attackDir(t, f), u = -d * y + Wm / 2, v = d * x + L / 2;
     for (let gu = Math.max(0, Math.floor(u - 3 * sig)); gu < Math.min(nu, u + 3 * sig); gu++)
@@ -1319,7 +1514,8 @@ function heat(p, tr, c = $("pHeat")) {
   g.filter = `blur(${Math.round(c.width / 60)}px)`; g.drawImage(off, x0, y0, Wm * P.s, L * P.s); g.filter = "none"; g.restore();
   vLines(g, c, P, .3);
 }
-const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
+// one hue, dark orange -> amber -> warm white (same family as 'Where the ball was'), not a rainbow
+const RAMP = [[0, [150, 60, 15, 0]], [0.12, [150, 60, 15, 0.45]], [0.35, [224, 109, 27, 0.7]], [0.6, [242, 140, 40, 0.82]], [0.82, [255, 171, 92, 0.9]], [1, [255, 233, 204, 0.95]]];
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
 // ---------- highlights: every moment the player is on the ball ----------
 let reel = null;   // {list, i}: clips being played one after another
@@ -1804,7 +2000,7 @@ load();
       node.textContent = txt.replace(m[0], (to * ease(u)).toFixed(dec)); if (u < 1) requestAnimationFrame(step); })(t0);
   }
   const _kpis = kpis;
-  kpis = function () { _kpis(); document.querySelectorAll("#mstats b").forEach(countUp);
+  kpis = function () { _kpis(); document.querySelectorAll("#mstats .mrow2 b, #kgrid .kv").forEach(countUp);
     const ids = Object.keys(D.stats).filter(k => k !== "REF");
     $("nSquad").textContent = ids.length; $("nEv").textContent = D.events.length;
     const s = D.frames / D.fps; $("sLen").textContent = `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
@@ -2144,7 +2340,7 @@ load();
         g += `<g class="pop"><circle cx="${x}" cy="${y}" r="2.1" fill="${col}"/><text x="${x}" y="${y + .75}" text-anchor="middle" font-size="2" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
       g += `<text x="${d0 > 0 ? D.length / 2 - 1 : -D.length / 2 + 1}" y="${D.width / 2 + 3.2}" text-anchor="${d0 > 0 ? "end" : "start"}" font-size="2.2" fill="#9aa0a8" font-family="Geist, sans-serif">${d0 > 0 ? "attacking →" : "← attacking"}</text></svg>`;
       const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
-      return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back line from goal</div></div></div>`; };
+      return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back-line height</div></div></div>`; };
     const el = $("shapeNums"); el.innerHTML = card("w", "With the ball") + card("o", "Without the ball");
     el.querySelectorAll(".chart").forEach(watch);
   }
@@ -2174,7 +2370,7 @@ load();
         (n ? `<div class="dirbar">${seg(0, "Forward", "#f39a55", "#111")}${seg(1, "Sideways", "#9aa0a8", "#111")}${seg(2, "Back", "#4a4e56", "#e7e9ec")}</div>
         <div class="dirkey"><span><i style="background:#f39a55"></i>Forward ${c[0]}</span><span><i style="background:#9aa0a8"></i>Sideways ${c[1]}</span><span><i style="background:#4a4e56"></i>Back ${c[2]}</span><span><i style="background:#ff4d5e"></i>Lost ${lost.length}</span></div>
         <div class="pnums">${stat(`${n}/${att}`, "completed")}${stat(att ? Math.round(100 * n / att) + "%" : "–", "accuracy")}${stat((len / n).toFixed(0) + " m", "average length")}
-          ${stat(longest[0].toFixed(0) + " m", "", `<button class="plink" data-f="${longest[1].frame}" data-a="${longest[1].arrive}" style="padding:0;font-size:12px">longest · watch</button>`)}${stat(third, "into the final third")}${stat(Math.round(fwdM) + " m", "gained towards goal")}</div>`
+          ${stat(longest[0].toFixed(0) + " m", "", `<button class="plink" data-f="${longest[1].frame}" data-a="${longest[1].arrive}" style="padding:0;font-size:12px">longest · watch</button>`)}${stat(third, "into final third")}${stat(Math.round(fwdM) + " m", "gained forward")}</div>`
           : `<div style="color:var(--mute);font-size:13px">No completed passes found.</div>`) + "</div>"; });
     const pf = PF || "auto";
     $("passNums").innerHTML = `<div class="pfbar"><span>Show on the pitch</span><div class="pseg">${[["auto", "Auto"], ["all", "All"], ["fwd", "Forward"], ["third", "Into final third"], ["lost", "Lost"]].map(([k, l]) => `<button data-pf="${k}" aria-pressed="${k === pf}">${l}</button>`).join("")}</div><small>Auto shows forward passes only when there are more than 40</small></div>` + out.join("");
@@ -2665,6 +2861,32 @@ load();
   const _show = showPage; showPage = function (name, arg) { _show(name, arg); const f = name === "analysis" || name === "events";
     fil.hidden = !f; $("dsep2").hidden = !f; open(false); close(); dock.classList.remove("away"); if (D) chips(); };
   if (D) { chips(); moments(); route(); }
+  // ── hero + band picture: one still from the wide panorama, grabbed in the browser ──
+  (async () => { const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = "footage_clean.mp4";
+    try { await new Promise((ok, no) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", no, { once: true }); }); } catch { return; }
+    v.currentTime = Math.min(3, v.duration / 3); await new Promise(ok => v.addEventListener("seeked", ok, { once: true }));
+    const c = document.createElement("canvas"), k = Math.min(1, 1800 / v.videoWidth); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); const url = c.toDataURL("image/jpeg", .82);
+    ["heroBg", "bandBg"].forEach(id => { const el = $(id); el.style.backgroundImage = `url(${url})`; requestAnimationFrame(() => el.classList.add("ok")); });
+    v.removeAttribute("src"); v.load(); })();
+  $("heroWatch").onclick = () => { $("replay").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => setPlay(true), 450); };
+  $("heroAn").onclick = () => go("analysis");
+
+  // ── card explanations behind an info dot (hover on desktop, tap on phones) ──
+  document.querySelectorAll(".chd > div:first-child").forEach(d => { const h = d.querySelector("h3"), p = d.querySelector(":scope > p"); if (!h || !p) return;
+    const b = document.createElement("button"); b.className = "ibtn"; b.type = "button"; b.textContent = "i"; b.setAttribute("aria-label", "About " + h.textContent);
+    h.after(b); b.onclick = e => { e.stopPropagation(); const o = !d.classList.contains("iopen"); document.querySelectorAll(".iopen").forEach(x => x.classList.remove("iopen")); d.classList.toggle("iopen", o); }; });
+  document.addEventListener("click", () => document.querySelectorAll(".iopen").forEach(x => x.classList.remove("iopen")));
+
+  // ── possession readout: the clip's split under the live state, so the column isn't half empty ──
+  function fsplit() { if (!D || !$("fnEv")) return; const T = teamNums(); let el = $("fsplit");
+    if (!el) { el = document.createElement("div"); el.id = "fsplit"; el.className = "fsplit"; $("flowWatch").before(el); }
+    el.innerHTML = `<div class="r"><span><b>${Math.round(T.A.poss)}%</b> ${TN.A}</span><span>${TN.B} <b>${Math.round(T.B.poss)}%</b></span></div>
+      <span class="ksplit"><i style="flex-grow:${T.A.poss};background:var(--tA)"></i><i style="flex-grow:${T.B.poss};background:var(--tB)"></i></span>
+      <div class="r"><span>${D.events.filter(e => e.type === "pass").length} passes · ${D.events.filter(e => e.type === "intercepted").length} turnovers</span><span>whole clip</span></div>`; }
+  const _k2 = kpis; kpis = function () { _k2(); fsplit(); };
+  if (D) fsplit();
+
   // charts reveal when scrolled into view; printing shows them all
   addEventListener("beforeprint", () => document.querySelectorAll(".chart").forEach(c => c.classList.add("on")));
 })();
