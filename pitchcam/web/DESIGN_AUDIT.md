@@ -1,22 +1,23 @@
 # Site design audit (9 Dec 2026)
 
+Done in the same change (9 Dec): animations shortened to 0.3-0.5 s, endless background loops removed, text sizes
+merged onto one scale (12 px minimum, 11 px only for uppercase labels), plus the premium layer in section 5.
+
 Live site checked: https://diegotheboomer-bot.github.io/clip-analysis/ (`#match`, `#analysis`, `#players`, `#events`,
 `app/dashboard.html`), headless Chromium at 1440x900 and 390x844 (phone). Brief for the redesign of the match and
 analysis pages. Fix the bugs first, then the design rules.
 
-## 1. Bugs (seen on the live site, not opinions)
+## 1. Bugs (re-checked 9 Dec; corrected)
 
-1. **Team shape pitches are empty** (`#analysis`, "With the ball" / "Without the ball"). They stay empty after scrolling
-   and waiting, with no console errors. The numbers under them (width, length, back line) do show.
-2. **Player comparison bars are empty** (`#players`). The first load shows bars only for A3 and B2. After scrolling,
-   no bars show at all, though the player names do.
-3. **Phone: the floating team filter covers content.** On `#analysis` it sits over the possession clock ("0:00.0").
-   Give it reserved space, or hide it while it covers a video or card.
-4. **Match stats bars read wrongly.** "Passes completed 6 v 0" and "Pass accuracy 86% v 0%" both show an almost full
-   orange bar across the row. Interceptions 1 v 1 shows two grey bars. A bar should show each side's share, so a tie
-   reads as two equal halves.
-5. **Charts draw only when scrolled into view.** Full-page screenshots, printing and share previews show empty pitches
-   (pass network). Draw them once on load and animate only on top of that.
+Re-checked locally after the first pass. Three of the five "bugs" were mistakes in my test, not in the site:
+- Team shape and player comparison are **not** empty. They draw when scrolled into view. A full-page screenshot resizes
+  the window, the charts redraw, and they wait to be scrolled into view again. A real visitor sees them.
+- The match stats bars are **correct**: 6 v 0 passes is a 100% share, and the 1 v 1 tie already shows two equal halves.
+
+Real and fixed in the same change:
+- On phones the floating team filter covered content. It is now part of the dock, which slides away while you scroll
+  down and comes back when you scroll up.
+- Charts are also revealed for printing (`beforeprint`), and the reveal threshold went from 25% to 8% visible.
 
 ## 2. Rules to apply (with sources)
 
@@ -60,3 +61,13 @@ analysis pages. Fix the bugs first, then the design rules.
 - The colour rule in `match/index.html`: neutral glass for controls, measured kit colours for teams, orange only for
   play / selection / highlights, red only for a lost ball.
 - The honesty notes (demo names, tracking IDs not shirt numbers), but shorten them to one line.
+
+## 5. Premium layer (done 9 Dec, reference: the owner's Content Rewards screenshot)
+
+- **Dock**: one floating glass bar at the bottom of every match page holds the team filter, the period filter (a
+  filter icon; hovering or tapping slides the period chips out) and search. It slides away while reading down.
+- **Search** (`/` focuses it): a compact pill that grows when clicked. Results rise above it: players (photo, team ring,
+  distance), moments (plays the clip) and sections (jumps to the card). Arrow keys plus Enter work.
+- **Moments carousel** on Overview: one card per event with a frame grabbed from the follow cam in the browser. Cards
+  grow a little under the pointer and the picture zooms, with a play button. See all leads to Events, and the arrows scroll the row.
+- **Hover**: squad cards, highlight clips and stat tiles lift and scale a little (spring curve, 0.3 s), and press back on click.
