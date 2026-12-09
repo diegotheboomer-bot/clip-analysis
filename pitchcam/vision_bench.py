@@ -14,6 +14,7 @@ Usage: python3 pitchcam/vision_bench.py MODEL.onnx --key-video pano5.mp4 --new-v
 import argparse, hashlib, json, os, time
 from pathlib import Path
 import cv2, numpy as np, onnxruntime as ort
+from scipy.optimize import linear_sum_assignment
 
 HERE = Path(__file__).parent
 CONF, NMS = 0.25, 0.5          # same thresholds as the browser page
@@ -53,16 +54,23 @@ def part_a(sess, video, key, W):
     rows = []; extra = {"all": 0, "held": 0}; times = []
     for k in K:
         if k["frame"] not in imgs: continue
-        boxes, dt = detect(sess, imgs[k["frame"]], W); times.append(dt); used = set()
+        boxes, dt = detect(sess, imgs[k["frame"]], W); times.append(dt)
         dots = k["dots"]
-        for i, (x, y, role) in enumerate(dots):
-            crowd = any(j != i and np.hypot(x - a, y - b) < 40 for j, (a, b, _) in enumerate(dots))
-            hit = None
+        # one-to-one assignment (closest box bottom-centre), so in a crowd one dot can't take its neighbour's only box
+        fits = np.full((len(dots), len(boxes)), 1e9)
+        for i, (x, y, _) in enumerate(dots):
             for j, (x0, y0, x1, y1, _) in enumerate(boxes):
                 m = 0.2 * (x1 - x0)
-                if j not in used and x0 - m <= x <= x1 + m and y1 - (y1 - y0) / 3 - 4 <= y <= y1 + 0.25 * (y1 - y0):
-                    hit = j; break
-            if hit is not None: used.add(hit)
+                if x0 - m <= x <= x1 + m and y1 - (y1 - y0) / 3 - 4 <= y <= y1 + 0.25 * (y1 - y0):
+                    fits[i, j] = np.hypot(x - (x0 + x1) / 2, y - y1)
+        match = {}
+        if len(dots) and len(boxes):
+            for i, j in zip(*linear_sum_assignment(fits)):
+                if fits[i, j] < 1e9: match[i] = j
+        used = set(match.values())
+        for i, (x, y, role) in enumerate(dots):
+            crowd = any(j != i and np.hypot(x - a, y - b) < 40 for j, (a, b, _) in enumerate(dots))
+            hit = match.get(i)
             rows.append(dict(frame=k["frame"], role=role, crowd=crowd, y=y, found=hit is not None,
                              h=float(boxes[hit][3] - boxes[hit][1]) if hit is not None else None))
         n = len(boxes) - len(used); extra["all"] += n
