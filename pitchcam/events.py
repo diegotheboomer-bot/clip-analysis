@@ -81,7 +81,7 @@ def ball_on_pitch(video, points_file, dets_file):
     Hs, L, W = pitchmap.calibrate(pts, geo, cv2.imread(f"{base}.background.jpg"))
     dets = json.loads(Path(dets_file).read_text())
     tr = balltrack.track(dets, players=balltrack.load_players(f"{base}.tracks.jsonl"))
-    out = {}
+    out, pix = {}, {}
     for f, (x, y, conf, est) in sorted(tr.items()):
         seen = geo.to_camera([(x, y)])[0]
         if not seen:
@@ -89,6 +89,9 @@ def ball_on_pitch(video, points_file, dets_file):
         q = [Hs[c] @ np.r_[px, 1] for c, px in seen]
         xy = np.mean([v[:2] / v[2] for v in q], axis=0)
         out[f] = (float(xy[0]), float(xy[1]), bool(est))
+        pix[f] = (seen, bool(est))   # camera pixels, for fitting a shot's flight (goals.py)
+    ball_on_pitch.px = pix
+    ball_on_pitch.geo, ball_on_pitch.Hs = geo, Hs
     def to_m(x, y):
         seen = geo.to_camera([(x, y)])[0]
         if not seen:

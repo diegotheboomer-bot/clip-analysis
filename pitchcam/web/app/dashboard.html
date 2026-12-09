@@ -330,6 +330,26 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 @media (max-width:1200px) { .drow { grid-template-columns:minmax(0, 1fr) } }
 @media (max-width:900px) { .hcta { position:static; flex-wrap:wrap } .dhero { min-height:0; grid-template-rows:auto auto auto } .rail { grid-auto-columns:78% } .rf { display:none }
   .gsb { grid-template-columns:1fr; justify-items:center; text-align:center } .gside, .gside.r { justify-content:center } .mcol { order:-1 } }
+
+/* v3 (9 Dec): open layout, no boxes around numbers or lists, bigger game cards */
+.drow { grid-template-columns:minmax(0, 1fr) !important; gap:38px; margin-bottom:48px }
+.dtiles { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line) }
+.dt { background:none; border:0; border-radius:0; box-shadow:none; padding:20px 26px 22px } .dt:first-child { padding-left:0 } .dt + .dt { border-left:1px solid var(--line) } .dt:hover { transform:none }
+.dup { background:none; border:0; border-radius:0; box-shadow:none; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:30px }
+.dup .dh { grid-column:1 / -1; padding:0 0 12px } .dup .dh h2 { font-size:20px; letter-spacing:-.02em }
+.fx, .fx + .fx, .fx:hover { border-top:0; border-radius:0; background:none; padding:8px 0 }
+.fd { background:none; box-shadow:inset 0 0 0 1px var(--line) }
+.rhead { margin-bottom:20px }
+.rail, .rail.grid { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); gap:40px 30px; overflow:visible; padding:0; margin:0 }
+.gm { background:none !important; border:0; box-shadow:none; border-radius:0; overflow:visible }
+.gm:hover, .gm:focus-visible { transform:none; box-shadow:none } .gm:focus-visible .th { box-shadow:0 0 0 2px var(--a) }
+.gm .th { border-radius:18px } .gm:hover .th img { transform:scale(1.04) }
+.gm .sc2 { padding:14px 2px 0; gap:10px } .sc2 .l1 b { font-size:18px; letter-spacing:-.01em } .sc2 .n { font-size:21px; gap:6px } .sc2 .l2 { font-size:13px; gap:9px } .sc2 .l2 .crest { width:26px; height:26px }
+.addc { min-height:0; aspect-ratio:16 / 9; border-radius:18px }
+@media (max-width: 1100px) { .dtiles { grid-template-columns:repeat(2, minmax(0, 1fr)) } .dt:nth-child(3) { border-left:0; padding-left:0 } .dt:nth-child(n+3) { border-top:1px solid var(--line) } .dup { grid-template-columns:minmax(0, 1fr) } }
+/* match view: open stat row and moments list (no boxes) */
+.l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
+.evl { background:none !important; border:0; border-radius:0; margin-top:28px; overflow:visible } .evl .mvh { padding-left:0; padding-right:0 } .evl .mvh b { font-size:18px; letter-spacing:-.01em } .evl .mv { padding:0 4px }
 </style>
 </head>
 <body>
@@ -471,9 +491,8 @@ const PAGES = {
       <div class="act"><a class="btn" href="#t/${T.id}/members">Invite people</a><button class="btn main" onclick="newMatch()">+ Add match</button></div></div>
       ${played.length ? heroCard(played[0], T) : `<section class="dhero none"><div class="hmain"><span class="hchip"><i></i>No matches yet</span><h2>Film your first match</h2><p>Put the camera on the halfway line and start it from the phone app. The analysis appears here after the match.</p><div class="hcta"><a class="wbtn" href="index.html#home">Open the phone app</a></div></div></section>`}
       <div class="drow ${played.length ? "" : "solo"}">${tiles}${coming}</div>
-      ${played.length ? `<div class="rhead"><h2>All matches</h2><span class="cnt">${played.length}</span><div class="rf" id="rf" role="group" aria-label="Filter by result">${F.map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("")}</div><span class="sp"></span>
-        <button class="see" id="rSee" aria-pressed="false">See all</button><button class="arr" id="rPrev" aria-label="Scroll back"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button class="arr" id="rNext" aria-label="Scroll on"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
-      <div class="rail" id="rail">${played.map(m => gameCard(m, T)).join("")}<a class="gm addc" href="index.html#home"><span class="plus">+</span><b>Record a match</b><span>Start it from the phone app at the pitch</span></a></div>` : ""}
+      ${played.length ? `<div class="rhead"><h2>All matches</h2><span class="cnt">${played.length}</span><div class="rf" id="rf" role="group" aria-label="Filter by result">${F.map(([k, n]) => `<button data-f="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("")}</div></div>
+      <div class="rail grid" id="rail">${played.map(m => gameCard(m, T)).join("")}<a class="gm addc" href="index.html#home"><span class="plus">+</span><b>Record a match</b><span>Start it from the phone app at the pitch</span></a></div>` : ""}
       <p class="demo-note" style="margin-top:22px">Demo: every match plays our one real 29-second test clip and its analysis. Pictures come from that clip too.</p>`;
   },
   members(T) {
@@ -550,18 +569,12 @@ function wire(T) {
     c.onkeydown = e => { if (e.key === "Enter" && e.target === c) act("watch"); };
   });
 }
-// Matches carousel: arrows scroll by most of a view, "See all" turns it into a grid, the result chips filter it.
+// Matches grid: the result chips filter it.
 function rail() {
   const r = $("rail"); if (!r) return;
-  const upd = () => { $("rPrev").disabled = r.scrollLeft < 4; $("rNext").disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4; };
-  r.onscroll = upd; addEventListener("resize", upd); requestAnimationFrame(upd);
-  $("rPrev").onclick = () => r.scrollBy({ left: -r.clientWidth * .85, behavior: "smooth" });
-  $("rNext").onclick = () => r.scrollBy({ left: r.clientWidth * .85, behavior: "smooth" });
-  $("rSee").onclick = () => { const on = !r.classList.contains("grid"); r.classList.toggle("grid", on); $("rSee").setAttribute("aria-pressed", on); $("rSee").textContent = on ? "Show less" : "See all";
-    $("rPrev").hidden = $("rNext").hidden = on; if (!on) r.scrollLeft = 0; requestAnimationFrame(upd); };
   $("rf").querySelectorAll("button").forEach(b => b.onclick = () => { const f = b.dataset.f;
     $("rf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    r.querySelectorAll(".gm[data-m]").forEach(c => c.hidden = f !== "all" && c.dataset.r !== f); r.scrollLeft = 0; requestAnimationFrame(upd); });
+    r.querySelectorAll(".gm[data-m]").forEach(c => c.hidden = f !== "all" && c.dataset.r !== f); });
 }
 addEventListener("hashchange", render);
 

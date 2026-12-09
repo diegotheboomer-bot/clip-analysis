@@ -126,6 +126,37 @@ def player_photos(video, points, rows_csv, out_dir):
     return out
 
 
+def add_shots(ev, L, W, base):
+    """Shots get where they crossed the goal line (goals.place_shot) and the traced goal frames go into the data, when
+    goals.py has been run (base.goals.json)."""
+    import goals as GL
+    gfile = Path(f"{base}.goals.json")
+    if not gfile.exists():
+        return None
+    gd = json.loads(gfile.read_text())
+    px = getattr(E.ball_on_pitch, "px", {})
+    for e in ev:
+        if e["type"] != "shot":
+            continue
+        gx = (L / 2) if e["goal"] == "right" else (-L / 2)
+        f0 = e["frame"]
+        cams = {}
+        for f in sorted(px):
+            if f0 <= f <= f0 + 2.5 * E.FPS and not px[f][1]:
+                for c, p in px[f][0]:
+                    cams.setdefault(c, []).append(((f - f0) / E.FPS, p))
+        if not cams:
+            continue
+        c, samples = max(cams.items(), key=lambda kv: len(kv[1]))
+        place = GL.place_shot(gd["cameras"][c], e["kick_xy"], samples, gx)
+        if place:
+            e["placement"] = dict(across=place["across"], height=place["height"], on_target=place["on_target"],
+                                  method=place["method"], top=place["top"], speed=place["speed"])
+    return dict(size=gd["goal"], frames={s: dict(corners=[g["corners"]["near"]["base"], g["corners"]["far"]["base"],
+                g["corners"]["far"]["top"], g["corners"]["near"]["top"]], check_px=g.get("crossbar_check_px"))
+                for s, g in gd["goals"].items() if g["found"]})
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("points"); ap.add_argument("dets"); ap.add_argument("-o", required=True)
     a = ap.parse_args(); base = Path(a.video).with_suffix("")
@@ -168,12 +199,16 @@ def main():
         if "frame" in e and e["type"] in ("pass", "intercepted"):
             near = lambda f: smooth[min(smooth, key=lambda g: abs(g - f))]
             e["from_xy"] = [round(v, 1) for v in near(e["frame"])]; e["to_xy"] = [round(v, 1) for v in near(e["arrive"])]
+    for e in ev:   # where each shot was taken from
+        if e["type"] == "shot":
+            e["kick_xy"] = [round(v, 1) for v in smooth[min(smooth, key=lambda g: abs(g - e["frame"]))]]
+    goals = add_shots(ev, L, W, base)
     photos = player_photos(a.video, a.points, rows, Path(a.o).parent / "photos")
     out = dict(fps=E.FPS, photos=photos, step=STEP, length=round(L, 1), width=round(W, 1), frames=frames[-1] + 1,
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},
                ball={str(f): [x, y, 0] for f, (x, y) in smooth.items()},
-               possession={str(f): v for f, v in E.team_possession(ball, E.clean_runs(state, ball, feet)).items()}, share=share, events=ev, stats=st, touches=touch_list)
+               possession={str(f): v for f, v in E.team_possession(ball, E.clean_runs(state, ball, feet)).items()}, share=share, events=ev, stats=st, touches=touch_list, goals=goals)
     Path(a.o).write_text(json.dumps(out, separators=(",", ":")))
     print(f"{a.o}: {len(pos)} samples, {len(ev)} events, {Path(a.o).stat().st_size // 1024} KB")
 
