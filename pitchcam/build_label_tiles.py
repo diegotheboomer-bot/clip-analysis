@@ -36,6 +36,9 @@ def main(labels, frames, cam, out):
         mask = (past > LINE) & (past < OUT_BAND)
         boxes = []
         for b in d["boxes"]:
+            # clamp to the tile: training pastes 4 tiles side by side, so a box past the edge would label the next tile
+            b = [min(max(v, 0), TILE) for v in b[:4]]
+            if b[2] - b[0] < 2 or b[3] - b[1] < 2: continue
             foot = ground(C["params"], np.array([[(x0 + (b[0] + b[2]) / 2) * s, (y0 + b[3]) * s]]))[0]
             if max(abs(foot[0]) - hl, abs(foot[1]) - hw) > LINE: dropped += 1; continue
             boxes.append(b); kept += 1
