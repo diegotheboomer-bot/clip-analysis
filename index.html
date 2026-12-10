@@ -764,7 +764,9 @@ body::before, body::after { display: none; }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; min-height: 340px; padding: 26px 32px 30px; display: grid; grid-template-rows: auto 1fr; align-items: end;
   background: #0b0c0f; border: 1px solid var(--line); }
 .hbg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center 45%; opacity: 0; transform: scale(1.06); transition: opacity .7s, transform 1.2s var(--ease); }
-.hbg.ok { opacity: 1; transform: scale(1); }
+.hbg.ok { opacity: 1; transform: scale(1); animation: drift 26s 1.2s ease-in-out infinite alternate; }
+/* slow camera drift on the hero photo, like a broadcast establishing shot */
+@keyframes drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.07) translate3d(-1.5%,-1%,0); } }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, rgba(6,7,9,.94) 0%, rgba(6,7,9,.78) 38%, rgba(6,7,9,.25) 72%, rgba(6,7,9,.4) 100%), linear-gradient(0deg, rgba(6,7,9,.9) 0%, rgba(6,7,9,0) 60%); }
 .htop { display: flex; gap: 8px; flex-wrap: wrap; align-self: start; }
