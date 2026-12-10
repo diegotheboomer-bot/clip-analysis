@@ -56,19 +56,49 @@ def make_handler(rec: Recorder):
                     return self.send(500, {"error": str(e)})
             m = re.fullmatch(r"/files/([^/]+)/([^/]+)", p)
             if m and SAFE.match(m.group(1)) and SAFE.match(m.group(2)):
-                return self.send_file(rec.s.out / m.group(1) / m.group(2))
+                return self.send_file(rec.s.out / m.group(1) / m.group(2), "dl=1" in self.path)
             self.send(404, {"error": "not found"})
 
-        def send_file(self, f: Path):
+        def send_file(self, f: Path, download: bool):
+            """Serves a recording. Supports Range requests so the phone can play and seek the video in the page."""
             if not f.is_file():
                 return self.send(404, {"error": "not found"})
-            self.send_response(200)
+            size = f.stat().st_size
+            start, end, code = 0, size - 1, 200
+            m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+                else:
+                    start = max(0, size - int(m.group(2)))
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                code = 206
+            self.send_response(code)
             self.send_header("Content-Type", "video/mp4" if f.suffix == ".mp4" else "application/octet-stream")
-            self.send_header("Content-Length", str(f.stat().st_size))
-            self.send_header("Content-Disposition", f'attachment; filename="{f.parent.name}_{f.name}"')
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(end - start + 1))
+            if code == 206:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            if download:
+                self.send_header("Content-Disposition", f'attachment; filename="{f.parent.name}_{f.name}"')
             self.end_headers()
-            with open(f, "rb") as fh:
-                shutil.copyfileobj(fh, self.wfile, 1 << 20)
+            try:
+                with open(f, "rb") as fh:
+                    fh.seek(start)
+                    left = end - start + 1
+                    while left > 0:
+                        chunk = fh.read(min(1 << 20, left))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass   # the browser stops reading when the user seeks or closes the player
 
         def do_POST(self):
             p = self.path
@@ -103,7 +133,7 @@ def main():
                     "without this, the last choice made on the phone page is used")
     ap.add_argument("--width", type=int, help="override the quality preset")
     ap.add_argument("--height", type=int)
-    ap.add_argument("--fps", type=int, default=25)
+    ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--bitrate", type=int, help="bits per second, per camera (overrides the preset)")
     ap.add_argument("--max-temp", type=float, default=82.0)
     ap.add_argument("--min-free-gb", type=float, default=1.0)

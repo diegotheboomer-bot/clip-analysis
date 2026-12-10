@@ -32,7 +32,7 @@ class Settings:
         w, h, b = QUALITY.get(self.quality, QUALITY["high"])
         self.width = kw.get("width") or w
         self.height = kw.get("height") or h
-        self.fps = kw.get("fps", 25)
+        self.fps = kw.get("fps", 30)
         self.bitrate = kw.get("bitrate") or b  # per camera
         self.out = Path(kw.get("out", Path.home() / "recordings"))
         self.warn_temp = kw.get("warn_temp", 75.0)
@@ -406,7 +406,7 @@ class Recorder:
         rate = self.cam.count * self.s.bitrate / 8  # bytes per second while recording
         st = {
             "recording": bool(self.session),
-            "quality": self.s.quality, "size": f"{self.s.width}x{self.s.height}",
+            "quality": self.s.quality, "size": f"{self.s.width}x{self.s.height}", "fps": self.s.fps,
             "cameras": self.cam.count,
             "temp": self.health.get("temp"),
             "warn_temp": self.s.warn_temp,
