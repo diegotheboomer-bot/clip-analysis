@@ -1994,6 +1994,25 @@ function smoothBall(sig = 1.5, clampM = 99, breaks = false) {   // measured on t
     out.push([x, y]);
   }
   D.bs = out; D.hold = hold;
+  physBall(fi, hold);
+}
+// Physics pass (owner rule: the ball only changes direction when it is touched). While a player has it, the ball sits
+// at their feet (within FEET_M, on the side the detector saw it). Between one holder's last touch and the next
+// holder's first touch it travels in a straight line at constant speed. Gaps longer than MAX_FREE (bounces,
+// deflections, scrambles we can't see) keep the smoothed detector track.
+const FEET_M = 0.7, MAX_FREE = 90;
+function physBall(fi, hold) {
+  const K = D.bk, sm = D.bs.slice(), feet = new Array(K.length).fill(null);
+  for (let n = 0; n < K.length; n++) { const p = hold[n], r = p && D.pos[fi.get(K[n])] ? D.pos[fi.get(K[n])][p] : null; if (!r) continue;
+    const dx = sm[n][0] - r[1], dy = sm[n][1] - r[2], d = Math.hypot(dx, dy), k = d > FEET_M ? FEET_M / d : 1;
+    feet[n] = [r[1] + dx * k, r[2] + dy * k]; }
+  const out = sm.map((b, n) => feet[n] || b);
+  let last = -1;
+  for (let n = 0; n < K.length; n++) { if (!feet[n]) continue;
+    if (last >= 0 && n - last > 1 && K[n] - K[last] <= MAX_FREE)
+      for (let m = last + 1; m < n; m++) { const u = (K[m] - K[last]) / (K[n] - K[last]); out[m] = [feet[last][0] + (feet[n][0] - feet[last][0]) * u, feet[last][1] + (feet[n][1] - feet[last][1]) * u]; }
+    last = n; }
+  D.bsSmooth = D.bs; D.bs = out;
 }
 let MARKBALL = null;   // set by the marking script: ball position from the owner's marks, or null
 function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; return rawBall(f); }
