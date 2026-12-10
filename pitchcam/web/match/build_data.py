@@ -208,6 +208,7 @@ def main():
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},
                ball={str(f): [x, y, 0] for f, (x, y) in smooth.items()},
+               ballRaw={str(f): [round(x, 2), round(y, 2), int(e)] for f, (x, y, e) in ball.items()},   # what the camera saw; the 2D map draws this
                possession={str(f): v for f, v in E.team_possession(ball, E.clean_runs(state, ball, feet)).items()}, share=share, events=ev, stats=st, touches=touch_list, goals=goals)
     Path(a.o).write_text(json.dumps(out, separators=(",", ":")))
     print(f"{a.o}: {len(pos)} samples, {len(ev)} events, {Path(a.o).stat().st_size // 1024} KB")
