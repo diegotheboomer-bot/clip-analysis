@@ -81,6 +81,8 @@ def make_handler(rec: Recorder):
                     time.sleep(max(0.0, 1 / (LIVE_FPS_REC if rec.session else LIVE_FPS) - (time.time() - t0)))
             except (BrokenPipeError, ConnectionResetError):
                 pass
+            except Exception as e:
+                print("live view error:", repr(e), flush=True)
 
         def send_file(self, f: Path, download: bool):
             """Serves a recording. Supports Range requests so the phone can play and seek the video in the page."""

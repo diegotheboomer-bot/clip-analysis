@@ -82,6 +82,7 @@ class PiBackend:
 
         self._Encoder = H264Encoder
         self.s = s
+        self._power = threading.Lock()
         n = len(Picamera2.global_camera_info())
         if n == 0:
             raise RuntimeError("No cameras found. Check the ribbon cables.")
@@ -110,22 +111,27 @@ class PiBackend:
         self.wake()
 
     def wake(self):
-        """Cameras on (they sleep when nothing needs them: no recording, no live view)."""
+        """Cameras on (they sleep when nothing needs them: no recording, no live view).
+        Locked: the two live-view streams call this at the same moment."""
         self.last_use = time.time()
-        for cam in self.cams:
-            if not cam.started:
-                cam.start()
-                try:
-                    # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
-                    cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
-                except Exception:
-                    pass
+        with self._power:
+            for cam in self.cams:
+              if not cam.started:
+                  cam.start()
+                  try:
+                      # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
+                      cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
+                  except Exception:
+                      pass
 
     def sleep(self):
         """Cameras off while idle: less heat and power. Waking takes about a second."""
-        for cam in self.cams:
-            if cam.started:
-                cam.stop()
+        with self._power:
+            if time.time() - self.last_use < 5:
+                return   # something used them just now (a stream between frames)
+            for cam in self.cams:
+                if cam.started:
+                    cam.stop()
 
     @property
     def count(self):
