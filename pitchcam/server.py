@@ -148,8 +148,8 @@ def make_handler(rec: Recorder):
     return H
 
 
-LIVE_FPS = 30       # live view while not recording
-LIVE_FPS_REC = 5    # while recording: the two video encoders need the CPU (check Dropped stays 0)
+LIVE_FPS = 10       # live view while not recording (30 made the Pi hot on a weak supply; software JPEG per frame)
+LIVE_FPS_REC = 2    # while recording: the two video encoders need the CPU
 
 
 def main():
