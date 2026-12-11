@@ -1069,6 +1069,7 @@ dialog.sq .slab .arr { display: none; }
   .chap { display: block !important; break-before: page; } .chap:first-child { break-before: auto; } .rtext { position: static; }
   .lead, .finds li, .rnote, .fig .fl { color: #333 !important; } .rtext h2, .rtext h3, .fig .fv, .finds li b, .lead b { color: #111 !important; }
 }
+@media(max-width:700px){.tools .tl{display:none}}
 </style>
 
 <div class="app">
@@ -1113,7 +1114,7 @@ dialog.sq .slab .arr { display: none; }
     <button class="arr" id="mNext" aria-label="Next moments"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
   <div class="mrail" id="mrail" aria-label="Moments"></div>
   </section>
-  <div class="shead" id="watchSec"><h2>Watch</h2><p>Follow cam or the whole pitch, with the 2D map in sync. Clicking an event, pass or highlight anywhere on the site brings you here.</p><button class="backbtn" id="clipBack" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span>Back</span></button></div>
+  <div class="shead" id="watchSec"><h2>Watch</h2><button class="backbtn" id="clipBack" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg><span>Back</span></button></div>
   <div class="stage" id="replay">
     <section class="panel view rise" style="--i:6">
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
@@ -1151,7 +1152,7 @@ dialog.sq .slab .arr { display: none; }
   <header class="rp-head">
     <div class="rp-t"><span class="eyebrow">Match report</span>
       <h1><span data-tf="A">Northvale FC</span><em>2 – 1</em><span data-tf="B">Brookfield Athletic</span></h1>
-      <p id="rpSub">From the tracking of this clip</p></div>
+      </div>
     <div class="rp-act"><div class="perbar" id="perA"></div>
       <button class="ghostbtn" id="rpPrint"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z"/></svg>Save as PDF</button></div>
   </header>
@@ -1434,7 +1435,7 @@ async function load() {
   smoothBall(); speeds();
   $("t").max = D.frames - 1;
   $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
-  $("foot").textContent = `Prototype output on a 29-second test clip, produced automatically by the Hauk pipeline (player detection and tracking, ball tracking, event detection). Player labels are tracking IDs, not shirt numbers. Events have not yet been checked against a hand-labelled answer key. Pitch measured as ${D.length} × ${D.width} m.`;
+  $("foot").textContent = `Test clip · automatic tracking · labels are tracking IDs`;
   names(); perBar(); kpis(); events(); table(); squad(); versus(); ticks(); fitCanvas(); draw(); measureKits(); route();
 }
 
@@ -1516,7 +1517,7 @@ function kpis() {
       return `<div class="mrow2"><span class="va ${a >= b ? "lead" : ""}"><b>${f(a)}</b><small>${sub(T.A)}</small></span><span class="mk">${k}</span><span class="vb ${b >= a ? "lead" : ""}"><b>${f(b)}</b><small>${sub(T.B)}</small></span>
         <span class="mbar"><i class="${a >= b ? "lead" : ""}" style="flex-grow:${tot ? a / tot : .5};background:var(--tA)"></i><i class="${b >= a ? "lead" : ""}" style="flex-grow:${tot ? b / tot : .5};background:var(--tB)"></i></span></div>`; }).join("")
     : `<div class="mtiles2">` + MROWS.map(([k, val, f, sub]) => `<div><span>${k}</span><b>${f(val(T[VIEW]))}</b><small>${sub(T[VIEW]) || "&nbsp;"}</small></div>`).join("") + "</div>")
-    + `<p class="cnote" title="Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.">From the tracking of this clip · hover for definitions</p>`;
+    + `<p class="cnote" hidden title="Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.">From the tracking of this clip · hover for definitions</p>`;
   // standout players: the leader per measure, one click to their page
   const pool = ids.filter(p => inView(teamOf(p))), best = m => pool.reduce((x, p) => (D.stats[p][m] || 0) > (D.stats[x][m] || 0) ? p : x, pool[0]);
   const TOPS = [["Most distance", "km", v => (v * 1000).toFixed(0) + " m"], ["Top speed", "top", v => v.toFixed(1) + " km/h"], ["Most touches", "touches", v => v],
@@ -2774,7 +2775,7 @@ load();
     const T = teamNums(), secs = (Math.min(D.frames, PER[1]) - PER[0]) / D.fps, ids = Object.keys(D.stats).filter(k => k !== "REF");
     const F = { A: formation("A"), B: formation("B") }, ter = territory(), sh = EVP().filter(e => e.type === "shot");
     const hi = T.A.poss >= T.B.poss ? "A" : "B", lo = hi === "A" ? "B" : "A";
-    $("rpSub").textContent = `${TF.A} v ${TF.B} · from the tracking of ${Math.round(secs)} s of play · ${ids.length} players tracked`;
+    if($("rpSub")) $("rpSub").textContent = `${TF.A} v ${TF.B} · from the tracking of ${Math.round(secs)} s of play · ${ids.length} players tracked`;
     $("sumLead").innerHTML = `<b>${TN[hi]}</b> had more of the ball (${pct(T[hi].poss)} to ${pct(T[lo].poss)}) and the play stayed mostly in the ${ter[1] >= Math.max(ter[0], ter[2]) ? "middle third" : ter[2] > ter[0] ? `final third of ${TN.B}` : `final third of ${TN.A}`}. ${sh.length ? `${sh.length} shot${sh.length > 1 ? "s" : ""} detected.` : "No shots were detected."}`;
     const fm = t => { const w = F[t].w.txt, o = F[t].o.txt; return w && o ? (w === o ? `a <b>${w}</b>` : `<b>${w}</b> with the ball and <b>${o}</b> without it`) : w ? `<b>${w}</b> with the ball` : o ? `<b>${o}</b> without the ball` : null; };
     const finds = [
