@@ -65,7 +65,7 @@ def make_handler(rec: Recorder):
 
         def live(self, i):
             """Live view as an MJPEG stream (the browser shows it as a moving picture).
-            Up to LIVE_FPS while idle; LIVE_FPS_REC while recording so the video encoders keep the CPU."""
+            Only while not recording: the two video encoders need the whole CPU, so the stream ends when recording starts."""
             if i >= rec.cam.count:
                 return self.send(404, {"error": "no such camera"})
             self.send_response(200)
@@ -74,12 +74,11 @@ def make_handler(rec: Recorder):
             self.end_headers()
             t_end = time.time() + 300   # the page reconnects; this stops a forgotten tab streaming forever
             try:
-                while time.time() < t_end:
+                while time.time() < t_end and not rec.session:
                     t0 = time.time()
                     jpg = rec.cam.preview(i)
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
-                    fps = LIVE_FPS_REC if rec.session else LIVE_FPS
-                    time.sleep(max(0.0, 1 / fps - (time.time() - t0)))
+                    time.sleep(max(0.0, 1 / LIVE_FPS - (time.time() - t0)))
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
@@ -149,7 +148,6 @@ def make_handler(rec: Recorder):
 
 
 LIVE_FPS = 10       # live view while not recording (30 made the Pi hot on a weak supply; software JPEG per frame)
-LIVE_FPS_REC = 2    # while recording: the two video encoders need the CPU
 
 
 def main():

@@ -67,6 +67,10 @@ def read_throttled():
     }
 
 
+# Cameras switch off after this long with no recording and no live view (heat and power on a battery).
+CAM_IDLE_S = 20
+
+
 # ---------- camera backends ----------
 
 class PiBackend:
@@ -102,12 +106,26 @@ class PiBackend:
                 cam.configure(cam.create_video_configuration(sensor={"output_size": (2304, 1296), "bit_depth": 10}, **kwargs))
             except Exception:
                 cam.configure(cam.create_video_configuration(**kwargs))
-            cam.start()
-            try:
-                # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
-                cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
-            except Exception:
-                pass
+        self.last_use = time.time()
+        self.wake()
+
+    def wake(self):
+        """Cameras on (they sleep when nothing needs them: no recording, no live view)."""
+        self.last_use = time.time()
+        for cam in self.cams:
+            if not cam.started:
+                cam.start()
+                try:
+                    # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
+                    cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
+                except Exception:
+                    pass
+
+    def sleep(self):
+        """Cameras off while idle: less heat and power. Waking takes about a second."""
+        for cam in self.cams:
+            if cam.started:
+                cam.stop()
 
     @property
     def count(self):
@@ -115,6 +133,8 @@ class PiBackend:
 
     def start(self, folder: Path):
         from picamera2.outputs import FileOutput
+
+        self.wake()
 
         self.encoders = []
         for i, cam in enumerate(self.cams):
@@ -138,6 +158,8 @@ class PiBackend:
     def preview(self, i):
         from PIL import Image
 
+        self.wake()
+
         arr = self.cams[i].capture_array("lores")  # YUV420 planar: Y rows then U, V
         h, w = arr.shape[0] * 2 // 3, arr.shape[1]
         y = Image.fromarray(arr[:h])
@@ -158,6 +180,14 @@ class SimBackend:
 
     def reconfigure(self):
         pass  # the test pattern doesn't care about size
+
+    last_use = 0.0
+
+    def wake(self):
+        self.last_use = time.time()
+
+    def sleep(self):
+        pass
 
     def __init__(self, s: Settings):
         self.s = s
@@ -395,6 +425,8 @@ class Recorder:
                     print("SAFETY STOP:", problem)
                     self.stop("Safety stop: " + problem)
                 self.health = {"temp": read_temp(), "power": read_throttled(), "updated": time.time()}
+                if not self.session and time.time() - self.cam.last_use > CAM_IDLE_S:
+                    self.cam.sleep()
             except Exception as e:
                 print("monitor error:", e)
             time.sleep(2)

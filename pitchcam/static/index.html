@@ -198,6 +198,9 @@ async function poll() {
 function render() {
   const rec = st.recording;
   document.body.classList.toggle('recording', rec);
+  if (rec && live) setLive(false);   // live view is off while recording: the Pi needs the CPU for the video
+  $('playBtn').querySelector('span').lastChild.textContent = rec ? 'Off while recording' : 'Live view';
+  $('playBtn').disabled = rec;
   $('shutter').disabled = busy;
   $('shutter').setAttribute('aria-label', rec ? 'Stop recording (press and hold)' : 'Start recording');
   setTimer(st.elapsed || 0);
@@ -296,7 +299,7 @@ function setLive(on) {
   $('stage').classList.toggle('live', on);
   if (on) {
     buzz(12);
-    // MJPEG stream per camera: smooth live view (10 fps idle, 2 while recording, set on the Pi)
+    // MJPEG stream per camera (10 fps, set on the Pi). Cameras sleep again ~20 s after it stops.
     feedImgs().forEach((img, i) => { img.src = '/api/live/' + i + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
     liveTimer = setTimeout(() => setLive(false), 120000);   // pauses itself after 2 minutes
   } else {
@@ -363,7 +366,7 @@ $('off').onclick = async () => {
 };
 
 buildTimer();
-poll().then(() => { grabFrames(); loadList(); });
+poll().then(() => { if (st && !st.recording) grabFrames(); loadList(); });
 setInterval(poll, 1000);
 setInterval(loadList, 5000);
 </script>
