@@ -1069,7 +1069,7 @@ dialog.sq .slab .arr { display: none; }
   .chap { display: block !important; break-before: page; } .chap:first-child { break-before: auto; } .rtext { position: static; }
   .lead, .finds li, .rnote, .fig .fl { color: #333 !important; } .rtext h2, .rtext h3, .fig .fv, .finds li b, .lead b { color: #111 !important; }
 }
-@media(max-width:700px){.tools .tl{display:none}}
+@media(max-width:700px){.tools .tl{display:none} html,body{overflow-x:clip} .wrap{grid-template-columns:minmax(0,1fr)!important} .wrap>*,.page{min-width:0!important;max-width:100%} .page{grid-template-columns:minmax(0,1fr)!important} .page>*{min-width:0} #events:focus{outline:none} .chapbar{overflow-x:auto;scrollbar-width:none} .chapbar button{flex:none;overflow:visible} .kgrid,.figs{grid-template-columns:1fr!important} .seg{min-width:0} .nav{max-width:100vw;overflow-x:auto;scrollbar-width:none} .evf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .evf button{white-space:nowrap;flex:none}}
 </style>
 
 <div class="app">
@@ -1163,7 +1163,7 @@ dialog.sq .slab .arr { display: none; }
     <article class="chap on" data-ch="summary">
       <div class="rrow">
         <div class="rtext"><h2>Summary</h2><p class="lead" id="sumLead"></p><ol class="finds" id="sumFinds"></ol>
-          <p class="rnote">Written from the tracking data, not by a person. A short clip shows moments, not patterns.</p></div>
+          </div>
         <div class="rfig"><div class="figs" id="sumFigs"></div></div>
       </div>
     </article>
@@ -1202,7 +1202,7 @@ dialog.sq .slab .arr { display: none; }
             <div class="seg" role="group" aria-label="View"><button data-n="top" aria-pressed="true">Network</button><button data-n="flow" aria-pressed="false">Zones</button><button data-n="all" aria-pressed="false">Every pass</button></div></div>
           <div class="legend" id="netLeg"><span id="netNote"></span><span class="netmin" id="netMin" role="group" aria-label="Minimum passes per line"><span>min passes</span><button data-mn="auto">auto</button><button data-mn="1">1</button><button data-mn="2">2</button><button data-mn="3">3</button><button data-mn="5">5</button></span><span class="netmin" id="netWho" role="group" aria-label="Show one player's passes" hidden></span></div>
         
-          <p class="rnote" id="netHow">How analysts do it: a pass network uses completed passes only, usually up to the first substitution, and hides pairs with fewer than about 3 passes so a full match (400+ passes) stays readable. Zones bins passes into areas of the pitch with one arrow each, which also scales to a full match.</p></div>
+          <p class="rnote" id="netHow"></p></div>
         <div class="rfig"><div class="chart" id="cNet"></div></div>
       </div>
     </article>
@@ -1236,9 +1236,9 @@ dialog.sq .slab .arr { display: none; }
   </div>
 
   <div class="page" data-page="players">
-  <div class="ptitle"><h1>Players</h1><p>Open a player for their heatmap, passes, stats and clips. Everyone is compared on one scale below.</p></div>
+  <div class="ptitle"><h1>Players</h1></div>
   <section class="panel rise" style="--i:10" id="squadSec">
-    <div class="phead"><h2>Squad</h2><span>Click a card to open the player. Click a name to edit it.</span><button class="allbtn" id="sqAll">See all</button><button class="allbtn" id="sqCmp">Compare two players</button></div>
+    <div class="phead"><h2>Squad</h2><button class="allbtn" id="sqAll">See all</button><button class="allbtn" id="sqCmp">Compare two players</button></div>
     <div class="squad" id="squad"></div>
   </section>
   <section class="panel lift rise" style="--i:12" id="cmpSec"><div class="chd"><div><h3>Player comparison</h3><p>Top 5 of each team on one scale. Per 90 min = scaled to a full match from the minutes each player was tracked.</p></div><div class="seg" role="group" aria-label="Measure"><button data-m="km" aria-pressed="true">Distance</button><button data-m="touches" aria-pressed="false">Touches</button><button data-m="poss_s" aria-pressed="false">On ball</button><button data-m="passes" aria-pressed="false">Passes</button><button data-m="top" aria-pressed="false">Top speed</button><button data-m="hsr" aria-pressed="false">High speed</button></div></div>
@@ -1289,9 +1289,9 @@ dialog.sq .slab .arr { display: none; }
   </div>
 
   <div class="page" data-page="events">
-  <div class="ptitle"><h1>Events</h1><p>Every pass, interception and challenge the software found, in match order. Click one to watch it.</p></div>
+  <div class="ptitle"><h1>Events</h1></div>
     <div class="perbar" id="perE"></div>
-    <div class="evtools"><div class="seg evf" id="evF" role="group" aria-label="Which events"><button data-f="all" aria-pressed="true">All<em></em></button><button data-f="pass" aria-pressed="false">Passes<em></em></button><button data-f="third" aria-pressed="false">Into final third<em></em></button><button data-f="inter" aria-pressed="false">Interceptions<em></em></button><button data-f="chal" aria-pressed="false">Challenges<em></em></button><button data-f="shot" aria-pressed="false">Shots<em></em></button></div><span class="evhint">drag or click</span></div>
+    <div class="evtools"><div class="seg evf" id="evF" role="group" aria-label="Which events"><button data-f="all" aria-pressed="true">All<em></em></button><button data-f="pass" aria-pressed="false">Passes<em></em></button><button data-f="third" aria-pressed="false">Into final third<em></em></button><button data-f="inter" aria-pressed="false">Interceptions<em></em></button><button data-f="chal" aria-pressed="false">Challenges<em></em></button><button data-f="shot" aria-pressed="false">Shots<em></em></button></div></div>
     <div class="evgrid">
     <section class="panel rise" style="--i:11" id="eventsSec">
       <div class="phead"><h2 style="color:var(--ink2);font-weight:500">In match order</h2><span id="evCount"></span></div>
@@ -1301,7 +1301,7 @@ dialog.sq .slab .arr { display: none; }
       <div class="evpitch" id="evPitch"></div>
       <div class="evkey"><span><b class="ln"></b>pass</span><span><b class="ln lost"></b>lost / intercepted</span><span><i></i>challenge</span></div>
       <div class="evclip"><video id="evVid" muted playsinline preload="metadata" src="follow_clean.mp4"></video>
-        <div class="evbar"><div id="evInfo">Pick an event on the list or the pitch</div><button class="watch" id="evPlay" disabled>Replay</button><button class="allbtn" id="evDl" disabled>Download clip</button><button class="allbtn" id="evMap" disabled>Open with 2D map</button></div><div class="evprog" id="evProg"></div></div>
+        <div class="evbar"><div id="evInfo">Tap an event</div><button class="watch" id="evPlay" disabled>Replay</button><button class="allbtn" id="evDl" disabled>Download clip</button><button class="allbtn" id="evMap" disabled>Open with 2D map</button></div><div class="evprog" id="evProg"></div></div>
     </section></div>
   </div>
   <dialog class="sq" id="clipDlg" aria-label="Clip"><div class="dh"><h2 id="clipT">Clip</h2><button class="close" id="clipClose" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><video id="clipV" src="follow_clean.mp4" muted playsinline preload="metadata"></video><div class="cb"><span id="clipInfo"></span><button class="allbtn" id="clipRe">Replay</button><button class="allbtn" id="clipOpen">Open with 2D map</button></div></dialog>
@@ -2434,7 +2434,7 @@ load();
     const num = id => id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""), lbl = num;   // shirt-slot number only: typed names made the circles crowded
     $("netMin").hidden = mode !== "top"; $("netWho").hidden = true;
     if (mode === "top") {
-      $("netDesc").textContent = "Each player at the average spot where they passed or received the ball; bigger circle = more passes. Lines join players who passed to each other, thicker = more passes. Pairs with few passes are hidden so the shape stays readable. Hover a player to see only their links.";
+      $("netDesc").textContent = "Circle = player, line = passes between them.";
       const ps = EVP().filter(e => e.type === "pass" && e.team === team && e.from_player !== e.to_player && e.from_xy && e.to_xy);
       const acc = {}, add = (id, x, y) => { const a = acc[id] = acc[id] || [0, 0, 0]; a[0] += x; a[1] += y; a[2]++; };
       ps.forEach(e => { add(e.from_player, e.from_xy[0], -e.from_xy[1]); add(e.to_player, e.to_xy[0], -e.to_xy[1]); });
@@ -2729,7 +2729,7 @@ load();
     $("passNums").querySelectorAll("[data-f]").forEach(b => b.onclick = () => playClip([{ a: +b.dataset.f, b: +b.dataset.a }], 0, false));
     $("passNums").querySelectorAll(".ppitch").forEach(watch);
     const n = D.events.filter(e => e.type === "pass").length;
-    $("passNote").textContent = `${n} completed passes in a ${Math.round(D.frames / D.fps)}-second clip: too few to read much into yet. Over a full match these become meaningful. "Gained towards goal" adds up how far forward each completed pass moved the ball.`;
+    $("passNote").textContent = "";
   }
 
   // move the playhead on the possession flow with the replay (called on every redraw of the map)
@@ -2803,7 +2803,7 @@ load();
     const T = teamNums(), ter = territory(), hi = T.A.poss >= T.B.poss ? "A" : "B";
     $("possLead").innerHTML = `<b>${TN[hi]}</b> had the ball ${pct(T[hi].poss)} of the time. The line shows who had it, moment by moment; click it to jump the video there.`;
     $("zoneLead").innerHTML = `${pct(ter[2])} of the time in ${TN.B}'s third, ${pct(ter[1])} in the middle, ${pct(ter[0])} in ${TN.A}'s third.`;
-    $("passLead").innerHTML = `<b>${TN.A}</b> ${T.A.comp}/${T.A.att} · <b>${TN.B}</b> ${T.B.comp}/${T.B.att} completed. Forward = within 45° of straight at goal. Click a pass to watch it.`;
+    $("passLead").innerHTML = `<b>${TN.A}</b> ${T.A.comp}/${T.A.att} · <b>${TN.B}</b> ${T.B.comp}/${T.B.att} completed.<span hidden> Forward = within 45° of straight at goal. Click a pass to watch it.</span>`;
     $("physLead").innerHTML = `${TN.A} covered <b>${T.A.km.toFixed(2)} km</b>, ${TN.B} <b>${T.B.km.toFixed(2)} km</b>. Orange = hard running (over 19.8 km/h).`;
   }
   // ── shots: map, where they crossed the line, and the goal frames we traced ──
