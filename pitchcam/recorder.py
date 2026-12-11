@@ -116,13 +116,13 @@ class PiBackend:
         self.last_use = time.time()
         with self._power:
             for cam in self.cams:
-              if not cam.started:
-                  cam.start()
-                  try:
-                      # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
-                      cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
-                  except Exception:
-                      pass
+                if not cam.started:
+                    cam.start()
+                    try:
+                        # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
+                        cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
+                    except Exception:
+                        pass
 
     def sleep(self):
         """Cameras off while idle: less heat and power. Waking takes about a second."""
