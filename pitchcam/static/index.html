@@ -42,6 +42,7 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 .feed img.loaded { opacity: 1; }
 .stage.live .feed img { filter: none; }
 .feed span { position: absolute; left: 10px; bottom: 8px; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.8); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.feed span.bad { color: #ff5a4f; }
 .tag { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
   background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; opacity: 0; transition: opacity .3s; }
 .tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: blink 1.2s steps(2) infinite; }
@@ -208,7 +209,7 @@ function render() {
   $('temp').textContent = t == null ? '–' : t.toFixed(0) + '°';
   $('temp').className = 'num ' + (t == null ? '' : t >= st.max_temp - 3 ? 'bad' : t >= st.warn_temp ? 'warn' : '');
   const p = st.power;
-  $('power').textContent = !p ? '–' : p.undervoltage_now ? 'Low' : p.undervoltage_since_boot ? 'Dip' : 'OK';
+  $('power').textContent = !p ? '–' : (p.volts ? p.volts.toFixed(2) + 'V' : p.undervoltage_now ? 'Low' : p.undervoltage_since_boot ? 'Dip' : 'OK');
   $('power').className = !p ? '' : p.undervoltage_now ? 'bad' : p.undervoltage_since_boot ? 'warn' : '';
   const m = st.minutes_left;
   $('disk').textContent = m == null ? '–' : m >= 60 ? Math.floor(m / 60) + 'h' + pad(m % 60) : m + 'm';
@@ -219,15 +220,19 @@ function render() {
   const f = st.fps || 30;
   $('qInfo').textContent = (st.quality === 'standard' ? '1920×1080' : '2304×1296') + ` · ${f} fps`;
   $('seg').dataset.q = st.quality;
+  const ce = st.cam_errors || {};
+  feedImgs().forEach((img, i) => { const lb = img.nextElementSibling; lb.textContent = 'CAM ' + (i + 1) + (ce[i] ? ' · not working' : ''); lb.classList.toggle('bad', !!ce[i]); });
   $('seg').classList.toggle('locked', rec || busy);
   $('qHigh').setAttribute('aria-pressed', st.quality === 'high'); $('qStd').setAttribute('aria-pressed', st.quality === 'standard');
   $('qHigh').disabled = $('qStd').disabled = rec || busy;
   let msg = '';
   if (st.quality === 'high' && worst > 1) msg = 'Dropping frames: switch to Standard';
-  else if (st.power && st.power.undervoltage_now) msg = 'Power too low: use a 5V 3A USB-C supply';
+  else if (st.power && st.power.undervoltage_now) msg = 'Power too low' + (st.power.volts ? ' (' + st.power.volts.toFixed(2) + 'V)' : '') + ': use a 5V 3A USB-C supply';
+  else if (st.power && st.power.undervoltage_since_boot) msg = 'Power dipped since start-up: supply is too weak';
+  else if (st.power && st.power.max_ma && st.power.max_ma < 3000) msg = 'Supply too weak (' + (st.power.max_ma / 1000) + 'A): use 5V 3A or more';
   else if (st.last_stop_reason && st.last_stop_reason.startsWith('Safety')) msg = st.last_stop_reason;
   else if (st.finalising) msg = 'Saving…';
-  else if (st.cameras < 2) msg = 'Check camera cables';
+  else if (st.cameras < 2) msg = 'Only ' + st.cameras + ' camera found: check cables';
   if (!busy) $('msg').textContent = msg;
 }
 

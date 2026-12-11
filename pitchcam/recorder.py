@@ -13,6 +13,7 @@ import io
 import json
 import os
 import shutil
+import re
 import subprocess
 import threading
 import time
@@ -60,7 +61,20 @@ def read_throttled():
         v = int(out.strip().split("=")[1], 16)
     except Exception:
         return None
+    volts = max_ma = None
+    try:
+        # Pi 5 only: the voltage arriving on the USB-C socket. Below ~4.8 V the Pi starts to brown out.
+        o = subprocess.run(["vcgencmd", "pmic_read_adc", "EXT5V_V"], capture_output=True, text=True, timeout=2).stdout
+        volts = round(float(re.search(r"=([\d.]+)V", o).group(1)), 2)
+    except Exception:
+        pass
+    try:
+        # What the supply told the Pi it can give (3000 = 3 A, 5000 = the official 5 A supply).
+        max_ma = int.from_bytes(open("/proc/device-tree/chosen/power/max_current", "rb").read()[:4], "big")
+    except Exception:
+        pass
     return {
+        "volts": volts, "max_ma": max_ma,
         "undervoltage_now": bool(v & 0x1),
         "throttled_now": bool(v & 0x4),
         "undervoltage_since_boot": bool(v & 0x10000),
@@ -83,6 +97,7 @@ class PiBackend:
         self._Encoder = H264Encoder
         self.s = s
         self._power = threading.Lock()
+        self.errors = {}   # camera index -> last error text (None = fine)
         n = len(Picamera2.global_camera_info())
         if n == 0:
             raise RuntimeError("No cameras found. Check the ribbon cables.")
@@ -115,9 +130,15 @@ class PiBackend:
         Locked: the two live-view streams call this at the same moment."""
         self.last_use = time.time()
         with self._power:
-            for cam in self.cams:
+            for i, cam in enumerate(self.cams):
                 if not cam.started:
-                    cam.start()
+                    try:
+                        cam.start()
+                        self.errors[i] = None
+                    except Exception as e:
+                        self.errors[i] = str(e)   # shown on that camera's tile in the phone page
+                        print(f"camera {i} failed to start:", repr(e), flush=True)
+                        continue
                     try:
                         # Focus fixed at infinity: the pitch is far away and autofocus would hunt on players.
                         cam.set_controls({"AfMode": 0, "LensPosition": 0.0})
@@ -166,7 +187,12 @@ class PiBackend:
 
         self.wake()
 
-        arr = self.cams[i].capture_array("lores")  # YUV420 planar: Y rows then U, V
+        try:
+            arr = self.cams[i].capture_array("lores")
+            self.errors[i] = None
+        except Exception as e:
+            self.errors[i] = str(e)
+            raise  # YUV420 planar: Y rows then U, V
         h, w = arr.shape[0] * 2 // 3, arr.shape[1]
         y = Image.fromarray(arr[:h])
         uv = arr[h:].reshape(2, h // 2, w // 2)
@@ -446,6 +472,7 @@ class Recorder:
             "recording": bool(self.session),
             "quality": self.s.quality, "size": f"{self.s.width}x{self.s.height}", "fps": self.s.fps,
             "cameras": self.cam.count,
+            "cam_errors": {str(k): v for k, v in getattr(self.cam, "errors", {}).items() if v},
             "temp": self.health.get("temp"),
             "warn_temp": self.s.warn_temp,
             "max_temp": self.s.max_temp,
