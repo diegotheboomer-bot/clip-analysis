@@ -168,7 +168,7 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 
 <script>
 const $ = id => document.getElementById(id);
-let st = null, busy = false;
+let st = null, busy = false, wasRec = false;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 const pad = n => String(Math.floor(n)).padStart(2, '0');
 const hms = s => `${pad(s / 3600)}:${pad(s / 60 % 60)}:${pad(s % 60)}`;
@@ -198,9 +198,9 @@ async function poll() {
 function render() {
   const rec = st.recording;
   document.body.classList.toggle('recording', rec);
-  if (rec && live) setLive(false);   // live view is off while recording: the Pi needs the CPU for the video
-  $('playBtn').querySelector('span').lastChild.textContent = rec ? 'Off while recording' : 'Live view';
-  $('playBtn').disabled = rec;
+  if (rec && !wasRec && live) setLive(false);   // switched off when recording starts; can be turned back on (slower)
+  wasRec = rec;
+  $('playBtn').querySelector('span').lastChild.textContent = rec ? 'Live view (slow while recording)' : 'Live view';
   $('shutter').disabled = busy;
   $('shutter').setAttribute('aria-label', rec ? 'Stop recording (press and hold)' : 'Start recording');
   setTimer(st.elapsed || 0);
