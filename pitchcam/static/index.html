@@ -291,16 +291,18 @@ function grabFrames() {
     next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();
   })));
 }
-async function liveLoop() {
-  if (!live) return;
-  if (performance.now() > liveUntil) return setLive(false);
-  await grabFrames();
-  liveTimer = setTimeout(liveLoop, st && st.recording ? 1000 : 150);   // slower while recording: keeps CPU for the video
-}
 function setLive(on) {
   live = on; clearTimeout(liveTimer);
   $('stage').classList.toggle('live', on);
-  if (on) { buzz(12); liveUntil = performance.now() + 120000; liveLoop(); }   // pauses itself after 2 minutes
+  if (on) {
+    buzz(12);
+    // MJPEG stream per camera: smooth live view (30 fps idle, slower while recording, set on the Pi)
+    feedImgs().forEach((img, i) => { img.src = '/api/live/' + i + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
+    liveTimer = setTimeout(() => setLive(false), 120000);   // pauses itself after 2 minutes
+  } else {
+    feedImgs().forEach(img => img.removeAttribute('src'));   // closes the streams
+    grabFrames();
+  }
 }
 $('playBtn').onclick = e => { e.stopPropagation(); setLive(true); };
 $('stage').onclick = () => { if (live) setLive(false); };

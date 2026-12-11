@@ -7,6 +7,7 @@ Run:  python3 server.py              (on the Pi)
 import argparse
 import json
 import re
+import time
 import shutil
 import signal
 import subprocess
@@ -54,10 +55,33 @@ def make_handler(rec: Recorder):
                     return self.send(200, rec.cam.preview(i), "image/jpeg")
                 except Exception as e:
                     return self.send(500, {"error": str(e)})
+            m = re.fullmatch(r"/api/live/(\d)\.mjpg", p)
+            if m:
+                return self.live(int(m.group(1)))
             m = re.fullmatch(r"/files/([^/]+)/([^/]+)", p)
             if m and SAFE.match(m.group(1)) and SAFE.match(m.group(2)):
                 return self.send_file(rec.s.out / m.group(1) / m.group(2), "dl=1" in self.path)
             self.send(404, {"error": "not found"})
+
+        def live(self, i):
+            """Live view as an MJPEG stream (the browser shows it as a moving picture).
+            Up to LIVE_FPS while idle; LIVE_FPS_REC while recording so the video encoders keep the CPU."""
+            if i >= rec.cam.count:
+                return self.send(404, {"error": "no such camera"})
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            t_end = time.time() + 300   # the page reconnects; this stops a forgotten tab streaming forever
+            try:
+                while time.time() < t_end:
+                    t0 = time.time()
+                    jpg = rec.cam.preview(i)
+                    self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
+                    fps = LIVE_FPS_REC if rec.session else LIVE_FPS
+                    time.sleep(max(0.0, 1 / fps - (time.time() - t0)))
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def send_file(self, f: Path, download: bool):
             """Serves a recording. Supports Range requests so the phone can play and seek the video in the page."""
@@ -122,6 +146,10 @@ def make_handler(rec: Recorder):
             self.send(404, {"error": "not found"})
 
     return H
+
+
+LIVE_FPS = 30       # live view while not recording
+LIVE_FPS_REC = 5    # while recording: the two video encoders need the CPU (check Dropped stays 0)
 
 
 def main():
