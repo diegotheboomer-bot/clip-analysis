@@ -8,7 +8,7 @@ Records both cameras at the same time and lets you control them from your phone 
 2. Plug in both cameras (Pi powered off), boot, and SSH in.
 3. Run:
    ```
-   git clone https://github.com/diegotheboomer-bot/clip-analysis.git
+   git clone --branch codex/recorder-efficiency https://github.com/diegotheboomer-bot/clip-analysis.git
    cd clip-analysis/pitchcam
    chmod +x setup.sh
    sudo ./setup.sh "choose-a-wifi-password"
@@ -20,8 +20,8 @@ Records both cameras at the same time and lets you control them from your phone 
 1. Power on and wait about 1 minute.
 2. On your phone, join Wi-Fi **HaukCam**.
 3. Open **http://10.42.0.1:8080**.
-4. Press **START**. Check that both previews look right and that dropped frames stay at 0%.
-5. Press **STOP** at the end. Then use **Shut down safely** before unplugging.
+4. Tap **Live view** to check framing. Preview runs for up to 30 seconds at 4 fps. Tap the image to close it. Tap the record button to start. Recording runs independently of the phone. Check that dropped frames stay at 0%. A quick preview during capture lasts up to 10 seconds at 1 fps.
+5. Hold the record button for one second to stop. Wait for saving to finish. Then use **Shut down** before unplugging.
 
 Recordings go to `~/recordings/<date_time>/`, one folder per match:
 
@@ -36,11 +36,11 @@ You can download the files from the phone page, or copy them over home Wi-Fi wit
 ## Safety
 
 - **Overheating:** recording stops automatically at 82°C. The tile turns amber at 75°C.
-- **Storage:** recording stops when less than 1 GB is free. The storage tile shows recording time left.
+- **Storage:** the recorder reserves 1 GB plus five seconds at the selected bitrate. SD time left estimates available storage. For 150 minutes at target rates, allow at least 20 GB free at Standard or 29 GB at High, with extra space for bitrate variation.
 - **Power:**
-  - The page shows LOW if the Pi detects undervoltage.
+  - Supply shows the input voltage when available. Resolve any undervoltage warning before the match.
   - The power bank's battery % cannot be read, so charge it fully before each match.
-- **Power cut:** files are written as raw H.264 while recording, so a power cut loses only the last moment. The next time the Pi boots, the recording is saved as normal mp4s.
+- **Power cut:** both streams are saved directly as fragmented MP4 with roughly one-second keyframe intervals. On restart, interrupted sessions are marked incomplete. Check the videos before relying on them. Unflushed data or a damaged card may be lost. Older unfinished raw H.264 sessions still use conversion on startup.
 
 ## Test without a Pi
 
@@ -55,8 +55,8 @@ Then open http://localhost:8080. To test the overheat stop, set `PITCHCAM_FAKE_T
 
 | | Size per camera | About per 90-min match (both cameras) |
 |---|---|---|
-| High (default) | 2304×1296, 12 Mbps | 16 GB |
-| Standard | 1920×1080, 8 Mbps | 11 GB |
+| High | 2304×1296, 12 Mbps | 16 GB |
+| Standard (default) | 1920×1080, 8 Mbps | 11 GB |
 
 High gives the detector about 20% more detail on players and the ball. If the page says the Pi can't keep up
 (dropped frames), stop, switch to Standard and start again.
@@ -65,7 +65,7 @@ High gives the detector about 20% more detail on players and the ball. If the pa
 
 ## Still to verify on the real hardware
 
-- **Encoding load:** the Pi 5 has no hardware video encoder, so both streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two High-quality streams are about 2.4× that and untested. First test: record 10 minutes at High and watch dropped frames; if they go above 0%, use Standard.
+- **Encoding load:** the Pi 5 has no hardware video encoder, so both streams are encoded on the CPU. Raspberry Pi says one 1080p30 stream encodes in real time; two High-quality streams are about 2.4× that and untested. First check both sensors wake after idle. Compare Standard and High for ten minutes each in the same conditions. Run a 150-minute battery test at the chosen setting with both cameras in the closed case. Log USB watt-hours, peak temperature, dropped frames and power warnings. Check both downloads play and seek near the end, and inspect both timestamp files. A previously saved High selection persists until you choose Standard.
 - **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
 - **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the HaukCam hotspot when it isn't.
 

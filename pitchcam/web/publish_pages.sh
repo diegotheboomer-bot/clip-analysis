@@ -19,7 +19,6 @@ for v in follow_clean footage_clean; do cp "$VIDS/$v.mp4" "$WT"/; done
 # Recording app preview: the real phone page with the simulated recorder API injected.
 mkdir -p "$WT"/record && cp "$ROOT"/pitchcam/web/record/mock.js "$WT"/record/
 sed -e '0,/^<script>/s//<script src="mock.js"><\/script>\n<script>/' \
-    -e "s|next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();|next.src = mockFrame(i);|" \
     "$ROOT"/pitchcam/static/index.html > "$WT"/record/index.html
 grep -q 'mockFrame(i)' "$WT"/record/index.html || { echo "record preview: preview line not found"; exit 1; }
 # App workflow demo (simulated: team, invites, match, camera connect, record, parent live view)

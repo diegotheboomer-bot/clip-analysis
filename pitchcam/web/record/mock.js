@@ -7,7 +7,7 @@
   document.addEventListener('DOMContentLoaded', () => document.body.prepend(note));
 
   const stamp = () => '2026-12-01_' + new Date().toTimeString().slice(0, 8).replace(/:/g, '-');
-  const M = { rec: false, t0: 0, quality: 'high', recs: [
+  const M = { rec: false, t0: 0, quality: 'standard', recs: [
     { name: '2026-11-29_16-39-25', seconds: 5412, state: 'done', files: [{ name: 'cam0.mp4', mb: 5940 }, { name: 'cam1.mp4', mb: 5930 }] },
     { name: '2026-11-22_11-02-10', seconds: 5380, state: 'done', files: [{ name: 'cam0.mp4', mb: 4010 }, { name: 'cam1.mp4', mb: 4005 }] }] };
   const json = (o, code = 200) => new Response(JSON.stringify(o), { status: code, headers: { 'Content-Type': 'application/json' } });

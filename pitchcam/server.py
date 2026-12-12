@@ -8,7 +8,6 @@ import argparse
 import json
 import re
 import time
-import shutil
 import signal
 import subprocess
 import sys
@@ -72,9 +71,10 @@ def make_handler(rec: Recorder):
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            t_end = time.time() + 300   # the page reconnects; this stops a forgotten tab streaming forever
+            recording = bool(rec.session)
+            t_end = time.monotonic() + (12 if recording else 32)
             try:
-                while time.time() < t_end:
+                while time.monotonic() < t_end and not rec.shutting_down and bool(rec.session) == recording:
                     t0 = time.time()
                     jpg = rec.cam.preview(i)
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
@@ -138,19 +138,18 @@ def make_handler(rec: Recorder):
                 ok, msg = rec.set_quality(m.group(1))
                 return self.send(200 if ok else 409, {"ok": ok, "message": msg})
             if p == "/api/shutdown":
-                if rec.session:
-                    rec.stop("Stopped for shutdown")
+                rec.prepare_shutdown()
+                if not rec.simulate:
+                    subprocess.Popen(["sudo", "-n", "systemctl", "poweroff"])
                 self.send(200, {"ok": True})
-                # Wait for mp4 wrapping to finish, then power off (Pi OS user has passwordless sudo).
-                subprocess.Popen(["sh", "-c", "sleep 2; while pgrep -x ffmpeg >/dev/null; do sleep 1; done; sync; sudo -n systemctl poweroff"])
                 return
             self.send(404, {"error": "not found"})
 
     return H
 
 
-LIVE_FPS_REC = 2    # live view while recording, if switched on: keeps CPU for the video (check Dropped stays 0)
-LIVE_FPS = 10       # live view while not recording (30 made the Pi hot on a weak supply; software JPEG per frame)
+LIVE_FPS_REC = 1    # live view while recording, if switched on: keeps CPU for the video (check Dropped stays 0)
+LIVE_FPS = 4       # live view while not recording (30 made the Pi hot on a weak supply; software JPEG per frame)
 
 
 def main():
@@ -158,7 +157,7 @@ def main():
     ap.add_argument("--simulate", action="store_true", help="fake cameras, for testing without a Pi")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--out", default=str(Path.home() / "recordings"))
-    ap.add_argument("--quality", choices=["high", "standard"], help="high = 2304x1296 at 12 Mbps (default), standard = 1080p at 8 Mbps; "
+    ap.add_argument("--quality", choices=["high", "standard"], help="high = 2304x1296 at 12 Mbps, standard = 1080p at 8 Mbps (default); "
                     "without this, the last choice made on the phone page is used")
     ap.add_argument("--width", type=int, help="override the quality preset")
     ap.add_argument("--height", type=int)
@@ -178,8 +177,7 @@ def main():
     try:
         srv.serve_forever()
     finally:
-        if rec.session:
-            rec.stop("Server stopped")
+        rec.prepare_shutdown()
         rec.cam.close()
 
 

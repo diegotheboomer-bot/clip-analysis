@@ -83,6 +83,7 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 .shutter:disabled { opacity: .45; }
 .hint { height: 14px; margin-top: -6px; font-size: 12px; color: var(--dim); opacity: 0; transition: opacity .3s; }
 .recording .hint { opacity: 1; }
+#library[hidden], #seg[hidden], #off[hidden] { display: none; }
 .msg { min-height: 18px; font-size: 13px; text-align: center; color: var(--warn); }
 
 /* status: four quiet numbers */
@@ -134,12 +135,12 @@ header { display: flex; align-items: center; justify-content: space-between; hei
     <button class="play" id="playBtn" aria-label="Start live preview"><span><svg viewBox="0 0 16 16" fill="#fff"><path d="M4 2.5v11l9-5.5z"/></svg>Live view</span></button>
   </section>
 
-  <div class="seg" id="seg" data-q="high" role="group" aria-label="Recording quality">
+  <div class="seg" id="seg" data-q="standard" role="group" aria-label="Recording quality">
     <span class="bar"></span>
-    <button id="qHigh" aria-pressed="true">High</button>
-    <button id="qStd" aria-pressed="false">Standard</button>
+    <button id="qHigh" aria-pressed="false">High</button>
+    <button id="qStd" aria-pressed="true">Standard</button>
   </div>
-  <div class="qinfo num" id="qInfo">2304×1296 · 30 fps</div>
+  <div class="qinfo num" id="qInfo">Connecting…</div>
 
   <section class="rec">
     <div class="timer num" id="timer" aria-live="off" aria-label="Recording time"></div>
@@ -154,12 +155,12 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 
   <section class="stats" aria-label="Status">
     <div class="stat"><b class="num" id="temp">–</b><span class="lbl">Temp</span></div>
-    <div class="stat"><b id="power">–</b><span class="lbl">Power</span></div>
-    <div class="stat"><b class="num" id="disk">–</b><span class="lbl">Space left</span></div>
+    <div class="stat"><b id="power">–</b><span class="lbl">Supply</span></div>
+    <div class="stat"><b class="num" id="disk">–</b><span class="lbl">SD time left</span></div>
     <div class="stat"><b class="num" id="drops">–</b><span class="lbl">Dropped</span></div>
   </section>
 
-  <section>
+  <section id="library">
     <div class="head"><span class="t">Recordings</span><span class="lbl" id="count"></span></div>
     <div class="list" id="list"></div>
   </section>
@@ -188,21 +189,54 @@ function setTimer(s) {
 }
 
 // ---------- status ----------
+let pollTimer, clockTimer, lastSync, pollVersion = 0, refreshLibrary = true;
+function clockTick() {
+  const offset = Math.floor((performance.now() - lastSync) / 1000);
+  setTimer(st.elapsed + offset);
+}
 async function poll() {
+  clearTimeout(pollTimer);
+  const version = ++pollVersion;
+  if (document.hidden) return;
   try {
-    st = await api('/api/status');
+    const next = await api('/api/status');
+    if (version !== pollVersion || document.hidden) return;
+    if (st && (st.recording !== next.recording || st.finalising !== next.finalising)) refreshLibrary = true;
+    st = next;
+    lastSync = performance.now();
+    clearInterval(clockTimer);
+    if (st.recording) clockTimer = setInterval(clockTick, 1000);
     $('connText').textContent = `${st.cameras} cam · ${st.fps || 30} fps`;
     $('conn').className = 'conn ' + (st.cameras < 2 ? 'bad' : 'ok');
     render();
-  } catch { $('connText').textContent = 'Offline'; $('conn').className = 'conn bad'; }
+    if (refreshLibrary && !st.recording && !st.finalising) {
+      refreshLibrary = false;
+      loadList();
+    }
+  } catch {
+    if (version !== pollVersion) return;
+    clearInterval(clockTimer);
+    $('connText').textContent = 'Offline';
+    $('conn').className = 'conn bad';
+    refreshLibrary = true;
+  }
+  if (version === pollVersion && !document.hidden) {
+    pollTimer = setTimeout(poll, st?.finalising ? 1000 : st?.recording ? 3000 : 10000);
+  }
 }
 function render() {
   const rec = st.recording;
   document.body.classList.toggle('recording', rec);
-  if (rec && !wasRec && live) setLive(false);   // switched off when recording starts; can be turned back on (slower)
+  if (rec !== wasRec) {
+    setLive(false);
+    closePlayback();
+  }
+  $('library').hidden = rec || st.finalising;
+  $('seg').hidden = rec;
+  $('off').hidden = rec;
   wasRec = rec;
-  $('playBtn').querySelector('span').lastChild.textContent = rec ? 'Live view (slow while recording)' : 'Live view';
-  $('shutter').disabled = busy;
+  $('playBtn').querySelector('span').lastChild.textContent = rec ? 'Check view · 10s' : 'Live view · 30s';
+  $('shutter').disabled = busy || st.finalising;
   $('shutter').setAttribute('aria-label', rec ? 'Stop recording (press and hold)' : 'Start recording');
   setTimer(st.elapsed || 0);
   const t = st.temp;
@@ -213,12 +247,12 @@ function render() {
   $('power').className = !p ? '' : p.undervoltage_now ? 'bad' : p.undervoltage_since_boot ? 'warn' : '';
   const m = st.minutes_left;
   $('disk').textContent = m == null ? '–' : m >= 60 ? Math.floor(m / 60) + 'h' + pad(m % 60) : m + 'm';
-  $('disk').className = 'num ' + (m < 20 ? 'bad' : m < 100 ? 'warn' : '');
+  $('disk').className = 'num ' + (m < 20 ? 'bad' : !rec && m < 150 ? 'warn' : '');
   const worst = rec && st.dropped_pct ? Math.max(...st.dropped_pct) : 0;
   $('drops').textContent = rec && st.dropped_pct ? worst + '%' : '–';
   $('drops').className = 'num ' + (worst > 5 ? 'bad' : worst > 1 ? 'warn' : '');
   const f = st.fps || 30;
-  $('qInfo').textContent = (st.quality === 'standard' ? '1920×1080' : '2304×1296') + ` · ${f} fps`;
+  $('qInfo').textContent = st.size.replace('x', '×') + ` · ${f} fps`;
   $('seg').dataset.q = st.quality;
   const ce = st.cam_errors || {};
   feedImgs().forEach((img, i) => { const lb = img.nextElementSibling; lb.textContent = 'CAM ' + (i + 1) + (ce[i] ? ' · not working' : ''); lb.classList.toggle('bad', !!ce[i]); });
@@ -226,13 +260,15 @@ function render() {
   $('qHigh').setAttribute('aria-pressed', st.quality === 'high'); $('qStd').setAttribute('aria-pressed', st.quality === 'standard');
   $('qHigh').disabled = $('qStd').disabled = rec || busy;
   let msg = '';
-  if (st.quality === 'high' && worst > 1) msg = 'Dropping frames: switch to Standard';
+  if (st.last_stop_reason && /^(Safety|Saving failed|Recording incomplete)/.test(st.last_stop_reason)) msg = st.last_stop_reason;
   else if (st.power && st.power.undervoltage_now) msg = 'Power too low' + (st.power.volts ? ' (' + st.power.volts.toFixed(2) + 'V)' : '') + ': use a 5V 3A USB-C supply';
   else if (st.power && st.power.undervoltage_since_boot) msg = 'Power dipped since start-up: supply is too weak';
   else if (st.power && st.power.max_ma && st.power.max_ma < 3000) msg = 'Supply too weak (' + (st.power.max_ma / 1000) + 'A): use 5V 3A or more';
-  else if (st.last_stop_reason && st.last_stop_reason.startsWith('Safety')) msg = st.last_stop_reason;
+  else if (worst > 1) msg = st.quality === 'high' ? 'Dropped frames · try Standard at half-time' : 'Dropped frames · check temperature and power';
+  else if (t != null && t >= st.warn_temp) msg = 'Running hot · check cooling';
   else if (st.finalising) msg = 'Saving…';
   else if (st.cameras < 2) msg = 'Only ' + st.cameras + ' camera found: check cables';
+  else if (!rec && m < 150) msg = 'Under 150 minutes of SD space available';
   if (!busy) $('msg').textContent = msg;
 }
 
@@ -241,10 +277,14 @@ const HOLD_MS = 1000, CIRC = 245;
 let holdStart = null, holdRaf = null;
 const setRing = f => $('holdRing').style.strokeDashoffset = CIRC * (1 - f);
 async function toggleRecording() {
+  setLive(false);
+  closePlayback();
   busy = true; render();
   const r = await api(st.recording ? '/api/stop' : '/api/start', 'POST').catch(() => ({ ok: false, message: 'No connection' }));
+  busy = false;
+  refreshLibrary = true;
+  await poll();
   if (r.ok === false) $('msg').textContent = r.message;
-  busy = false; await poll(); loadList();
 }
 function holdTick() {
   const f = Math.min(1, (performance.now() - holdStart) / HOLD_MS);
@@ -254,7 +294,7 @@ function holdTick() {
 }
 function pressDown(e) {
   e.preventDefault();
-  if (!st || busy) return;
+  if (!st || busy || st.finalising) return;
   sh.classList.add('pressed');
   if (!st.recording) { buzz(25); toggleRecording(); return; }
   holdStart = performance.now(); buzz(10); holdRaf = requestAnimationFrame(holdTick);
@@ -276,52 +316,79 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- quality ----------
 async function setQuality(q) {
   if (!st || st.recording || busy || st.quality === q) return;
+  setLive(false);
   buzz(12); busy = true; render(); $('seg').dataset.q = q;
   const r = await api('/api/quality/' + q, 'POST').catch(() => ({ ok: false, message: 'No connection' }));
   $('msg').textContent = r.ok === false ? r.message : '';
-  busy = false; await poll(); grabFrames();
+  busy = false; await poll();
 }
 $('qHigh').onclick = () => setQuality('high');
 $('qStd').onclick = () => setQuality('standard');
 
 // ---------- live preview: tap to go live, tap again to pause ----------
-let live = false, liveUntil = 0, liveTimer = null;
+let live = false, liveTimer, mockTimer;
 function feedImgs() {
   const box = $('feeds'), n = st ? st.cameras : 2;
   if (box.children.length !== n) box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="feed"><img alt="Camera ${i + 1}"><span>CAM ${i + 1}</span></div>`).join('');
   return [...box.querySelectorAll('img')];
 }
-function grabFrames() {
-  return Promise.all(feedImgs().map((img, i) => new Promise(done => {
-    const next = new Image();
-    next.onload = () => { img.src = next.src; img.classList.add('loaded'); done(); };
-    next.onerror = done;
-    next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();
-  })));
-}
 function setLive(on) {
-  live = on; clearTimeout(liveTimer);
+  clearTimeout(liveTimer);
+  clearInterval(mockTimer);
+  live = on;
   $('stage').classList.toggle('live', on);
-  if (on) {
-    buzz(12);
-    // MJPEG stream per camera (10 fps, set on the Pi). Cameras sleep again ~20 s after it stops.
-    feedImgs().forEach((img, i) => { img.src = '/api/live/' + i + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
-    liveTimer = setTimeout(() => setLive(false), 120000);   // pauses itself after 2 minutes
-  } else {
-    feedImgs().forEach(img => img.removeAttribute('src'));   // closes the streams
-    grabFrames();
+  if (!on) {
+    feedImgs().forEach(img => {
+      img.removeAttribute('src');
+      img.classList.remove('loaded');
+    });
+    return;
   }
+  closePlayback();
+  buzz(12);
+  const images = feedImgs();
+  images.forEach(img => img.classList.add('loaded'));
+  if (window.mockFrame) {
+    const update = () => images.forEach((img, i) => { img.src = mockFrame(i); });
+    update();
+    mockTimer = setInterval(update, st.recording ? 1000 : 250);
+  } else {
+    images.forEach((img, i) => { img.src = '/api/live/' + i + '.mjpg?t=' + Date.now(); });
+  }
+  liveTimer = setTimeout(() => setLive(false), st.recording ? 10000 : 30000);
 }
-$('playBtn').onclick = e => { e.stopPropagation(); setLive(true); };
+$('playBtn').onclick = e => { e.stopPropagation(); if (st && !busy) setLive(true); };
 $('stage').onclick = () => { if (live) setLive(false); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { setLive(false); document.querySelectorAll('video').forEach(v => v.pause()); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pressUp();
+    ++pollVersion;
+    clearTimeout(pollTimer);
+    clearInterval(clockTimer);
+    setLive(false);
+    closePlayback();
+  } else {
+    refreshLibrary = true;
+    poll();
+  }
+});
 
 // ---------- recordings: tap one to watch it here ----------
 let openName = null, listSig = '';
+function closePlayback() {
+  document.querySelectorAll('.item.open').forEach(item => {
+    item.classList.remove('open');
+    const video = item.querySelector('video');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  });
+  openName = null;
+}
 function openItem(el, r) {
   const was = el.classList.contains('open');
-  document.querySelectorAll('.item.open').forEach(o => { o.classList.remove('open'); const v = o.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } });
-  if (was) { openName = null; return; }
+  closePlayback();
+  if (was) return;
   openName = r.name; el.classList.add('open');
   if (live) setLive(false);   // the preview and the video both need the Pi's attention
   showCam(el, r, 0);
@@ -337,7 +404,8 @@ function showCam(el, r, i) {
 }
 async function loadList() {
   const items = await api('/api/recordings').catch(() => null);
-  if (!items) return;
+  if (!items) { refreshLibrary = true; return; }
+  if (document.hidden || st.recording || st.finalising) return;
   const sig = JSON.stringify(items.map(r => [r.name, r.state, r.seconds]));
   if (sig === listSig) return;   // don't rebuild (and stop a playing video) when nothing changed
   listSig = sig;
@@ -347,7 +415,7 @@ async function loadList() {
   items.forEach((r, k) => {
     const [d, t] = r.name.split('_');
     const gb = r.files.reduce((a, f) => a + f.mb, 0) / 1000;
-    const state = r.state === 'recording' ? 'recording' : r.state === 'stopped' ? 'saving' : '';
+    const state = r.state === 'recording' ? 'recording' : r.state === 'stopped' ? 'saving' : r.state === 'incomplete' ? 'incomplete' : '';
     const mp4 = r.files.filter(f => f.name.endsWith('.mp4'));
     const el = document.createElement('div');
     el.className = 'item'; el.style.animationDelay = (k * 40) + 'ms';
@@ -356,7 +424,7 @@ async function loadList() {
       + `<div class="player"><video controls playsinline preload="metadata"></video><div class="pbar">`
       + mp4.map((f, i) => `<button aria-pressed="${i === 0}">Cam ${i + 1}</button>`).join('')
       + `<span class="sp"></span><a download>Download</a></div></div>`;
-    const ready = mp4.length && !state;
+    const ready = mp4.length && (!state || state === 'incomplete');
     el.querySelector('.row').onclick = () => ready ? openItem(el, r) : ($('msg').textContent = 'Wait until it has saved');
     el.querySelectorAll('.pbar button').forEach((b, i) => b.onclick = () => showCam(el, r, i));
     list.appendChild(el);
@@ -366,14 +434,27 @@ async function loadList() {
 
 $('off').onclick = async () => {
   if (!confirm('Shut down Hauk Cam? Any recording is saved first.')) return;
-  await api('/api/shutdown', 'POST').catch(() => {});
+  setLive(false);
+  closePlayback();
+  clearTimeout(pollTimer);
+  clearInterval(clockTimer);
+  ++pollVersion;
+  $('msg').textContent = 'Saving before shutdown…';
+  busy = true;
+  $('shutter').disabled = $('off').disabled = true;
+  const reply = await api('/api/shutdown', 'POST').catch(() => null);
+  if (!reply?.ok) {
+    busy = false;
+    $('off').disabled = false;
+    $('msg').textContent = 'Shutdown unconfirmed';
+    poll();
+    return;
+  }
   $('msg').textContent = 'Shutting down… unplug when the green light is off';
 };
 
 buildTimer();
-poll().then(() => { if (st && !st.recording) grabFrames(); loadList(); });
-setInterval(poll, 1000);
-setInterval(loadList, 5000);
+poll();
 </script>
 </body>
 </html>
