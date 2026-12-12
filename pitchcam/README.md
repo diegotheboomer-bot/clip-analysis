@@ -55,8 +55,8 @@ Then open http://localhost:8080. To test the overheat stop, set `PITCHCAM_FAKE_T
 
 | | Size per camera | About per 90-min match (both cameras) |
 |---|---|---|
-| High | 2304×1296, 12 Mbps | 16 GB |
-| Standard (default) | 1920×1080, 8 Mbps | 11 GB |
+| High (default) | 2304×1296, 12 Mbps | 16 GB |
+| Standard | 1920×1080, 8 Mbps | 11 GB |
 
 High gives the detector about 20% more detail on players and the ball. If the page says the Pi can't keep up
 (dropped frames), stop, switch to Standard and start again.

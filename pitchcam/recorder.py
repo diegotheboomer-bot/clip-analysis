@@ -41,7 +41,7 @@ def start_mux(folder, i, fps):
 
 class Settings:
     def __init__(self, **kw):
-        self.quality = kw.get("quality") or "standard"
+        self.quality = kw.get("quality") or "high"
         w, h, b = QUALITY.get(self.quality, QUALITY["high"])
         self.width = kw.get("width") or w
         self.height = kw.get("height") or h

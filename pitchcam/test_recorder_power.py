@@ -45,7 +45,7 @@ class RecorderTests(unittest.TestCase):
         self.assertEqual(len(configs), 2)
         for cfg in configs:
             self.assertNotIn('lores', cfg)
-            self.assertEqual(cfg['main']['size'], (1920, 1080))
+            self.assertEqual(cfg['main']['size'], (2304, 1296))
             self.assertEqual(cfg['controls']['FrameDurationLimits'], (33333, 33333))
 
     def test_preview_ignores_padding_and_preserves_colour(self):
@@ -66,7 +66,7 @@ class RecorderTests(unittest.TestCase):
 
     def test_storage_and_temperature(self):
         rec = self.simulate()
-        self.assertEqual(rec.reserve_bytes(), 10_000_000)
+        self.assertEqual(rec.reserve_bytes(), 15_000_000)
         with patch('recorder.shutil.disk_usage', return_value=SimpleNamespace(free=9_999_999)):
             self.assertEqual(rec.status()['minutes_left'], 0)
             self.assertIn('Storage', rec.start()[1])

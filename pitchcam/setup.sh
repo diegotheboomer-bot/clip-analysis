@@ -24,6 +24,15 @@ nmcli connection add type wifi ifname wlan0 con-name HaukCam ssid HaukCam autoco
 # Low priority: a known home Wi-Fi in range is used first (for updates / copying files);
 # at the pitch, with no known Wi-Fi around, the Pi starts its own hotspot.
 
+echo "== Power trims (nothing the recorder uses)"
+# Bluetooth radio off: not used, saves a little power and heat on the battery.
+CFG=/boot/firmware/config.txt; [ -f "$CFG" ] || CFG=/boot/config.txt
+grep -q '^dtoverlay=disable-bt' "$CFG" || echo 'dtoverlay=disable-bt' >> "$CFG"
+# Background services the camera never needs (skipped if not installed).
+for svc in bluetooth hciuart cups cups-browsed ModemManager triggerhappy; do
+  systemctl disable --now "$svc" >/dev/null 2>&1 || true
+done
+
 echo "== Installing service"
 sed -e "s|__USER__|$USER_NAME|g" -e "s|__DIR__|$DIR|g" "$DIR/pitchcam.service" > /etc/systemd/system/pitchcam.service
 systemctl daemon-reload
