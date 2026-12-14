@@ -109,7 +109,9 @@ class PiBackend:
 
         self._Encoder = H264Encoder
         self.s = s
-        self._power = threading.Lock()
+        # One lock for everything that starts, stops or sets up the cameras: the live view and a quality change
+        # touching a camera at the same moment left it stuck ('Camera in Running state trying configure()').
+        self._power = threading.RLock()
         self.errors = {}   # camera index -> last error text (None = fine)
         n = len(Picamera2.global_camera_info())
         if n == 0:
@@ -122,21 +124,26 @@ class PiBackend:
         """(Re)apply size and frame rate from the settings. Only while not recording."""
         s = self.s
         frame_us = int(1_000_000 / s.fps)
-        for cam in self.cams:
-            if cam.started:
-                cam.stop()
-            kwargs = dict(
-                main={"size": (s.width, s.height), "format": "YUV420"},
-                lores={"size": (640, 360), "format": "YUV420"},
-                controls={"FrameDurationLimits": (frame_us, frame_us)},
-            )
-            try:
-                # Camera Module 3 full-width binned mode, so the wide lens keeps its whole field of view.
-                cam.configure(cam.create_video_configuration(sensor={"output_size": (2304, 1296), "bit_depth": 10}, **kwargs))
-            except Exception:
-                cam.configure(cam.create_video_configuration(**kwargs))
-        self.last_use = time.time()
-        self.wake()
+        with self._power:
+            for i, cam in enumerate(self.cams):
+                try:
+                    if cam.started:
+                        cam.stop()
+                    kwargs = dict(
+                        main={"size": (s.width, s.height), "format": "YUV420"},
+                        lores={"size": (640, 360), "format": "YUV420"},
+                        controls={"FrameDurationLimits": (frame_us, frame_us)},
+                    )
+                    try:
+                        # Camera Module 3 full-width binned mode, so the wide lens keeps its whole field of view.
+                        cam.configure(cam.create_video_configuration(sensor={"output_size": (2304, 1296), "bit_depth": 10}, **kwargs))
+                    except Exception:
+                        cam.configure(cam.create_video_configuration(**kwargs))
+                except Exception as e:
+                    self.errors[i] = str(e)
+                    print(f"camera {i} setup failed:", repr(e), flush=True)
+            self.last_use = time.time()
+            self.wake()
 
     def wake(self):
         """Cameras on (they sleep when nothing needs them: no recording, no live view).
@@ -175,6 +182,12 @@ class PiBackend:
         from picamera2.outputs import FileOutput
 
         self.wake()
+        if not all(c.started for c in self.cams):
+            self.reconfigure()   # a camera got stuck: set both up again once before giving up
+        bad = [i for i, c in enumerate(self.cams) if not c.started]
+        if bad:
+            names = {1: "LEFT", 0: "RIGHT"} if len(self.cams) == 2 else {}
+            raise RuntimeError(" + ".join(names.get(i, f"CAM {i + 1}") for i in bad) + " camera not working: check its cable, then restart")
 
         self.encoders = []
         for i, cam in enumerate(self.cams):
@@ -391,7 +404,13 @@ class Recorder:
             self.folder = self.s.out / name
             self.folder.mkdir()
             self._frames = {i: (0, 0) for i in range(self.cam.count)}
-            self.cam.start(self.folder)
+            try:
+                self.cam.start(self.folder)
+            except Exception as e:
+                print("start failed:", repr(e), flush=True)
+                shutil.rmtree(self.folder, ignore_errors=True)
+                self.folder = None
+                return False, str(e)
             self.session = {
                 "name": name,
                 "state": "recording",
