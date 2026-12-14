@@ -115,6 +115,9 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 .pbar button[aria-pressed="true"] { background: var(--fill2); color: var(--text); }
 .pbar .sp { flex: 1; }
 .pbar a { background: var(--text); color: #000; }
+.hlog { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 4px 2px; font-size: 12px; color: var(--dim); }
+.hlog a { color: var(--text); text-decoration: underline; }
+.hlog .bad { color: #ff5a4f; }
 .empty { padding: 18px 12px; color: var(--dim); font-size: 13px; text-align: center; border-radius: var(--r); background: var(--fill); }
 .off { justify-self: center; font-size: 13px; color: var(--faint); padding: 10px 16px; border-radius: 99px; }
 .off:active { background: var(--fill); }
@@ -357,6 +360,22 @@ function showCam(el, r, i) {
   el.querySelectorAll('.pbar button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   el.querySelector('.pbar a').href = `/files/${r.name}/${f.name}?dl=1`;
 }
+// Summary of the recording's health log (heat, power, dropped frames) + link to the full CSV.
+function healthLine(r) {
+  const h = r.health;
+  if (!h && !r.log) return '';
+  const bit = (txt, bad) => `<span${bad ? ' class="bad"' : ''}>${txt}</span>`;
+  const out = [];
+  if (h) {
+    if (h.max_temp != null) out.push(bit('Max ' + Math.round(h.max_temp) + '°C', h.max_temp >= 80));
+    if (h.min_volts != null) out.push(bit('Min ' + h.min_volts.toFixed(2) + ' V', h.min_volts < 4.85));
+    out.push(bit(h.power_dips ? 'Power dips' : 'No power dips', h.power_dips > 0));
+    if (h.throttled) out.push(bit('Slowed by heat/power', true));
+    out.push(bit('Dropped ' + h.max_dropped_pct + '%', h.max_dropped_pct > 1));
+  }
+  if (r.log) out.push(`<a href="/files/${r.name}/health.csv?dl=1">Health log</a>`);
+  return `<div class="hlog">${out.join('')}</div>`;
+}
 async function loadList() {
   const items = await api('/api/recordings').catch(() => null);
   if (!items) return;
@@ -377,7 +396,7 @@ async function loadList() {
       + `<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`
       + `<div class="player"><video controls playsinline preload="metadata"></video><div class="pbar">`
       + mp4.map((f, i) => `<button aria-pressed="${i === 0}">${mp4.length === 2 ? ['Left', 'Right'][i] : 'Cam ' + (i + 1)}</button>`).join('')
-      + `<span class="sp"></span><a download>Download</a></div></div>`;
+      + `<span class="sp"></span><a download>Download</a></div>${healthLine(r)}</div>`;
     const ready = mp4.length && !state;
     el.querySelector('.row').onclick = () => ready ? openItem(el, r) : ($('msg').textContent = 'Wait until it has saved');
     el.querySelectorAll('.pbar button').forEach((b, i) => b.onclick = () => showCam(el, r, i));

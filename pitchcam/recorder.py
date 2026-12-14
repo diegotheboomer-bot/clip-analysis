@@ -83,6 +83,19 @@ def read_throttled():
 
 # Cameras switch off after this long with no recording and no live view (heat and power on a battery).
 CAM_IDLE_S = 20
+# While recording, one row of health data (heat, power, CPU, storage, frames) goes into health.csv this often.
+# Written straight to disk each time, so after a dead battery the last row shows how long it lasted.
+HEALTH_LOG_S = 10
+HEALTH_COLS = ["time", "elapsed_s", "temp_c", "volts", "supply_max_ma", "undervoltage_now", "throttled_now",
+               "cpu_mhz", "load_1min", "free_gb", "frames", "dropped_pct"]
+
+
+def read_cpu_mhz():
+    try:
+        with open("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq") as f:
+            return int(f.read()) // 1000
+    except OSError:
+        return None
 
 
 # ---------- camera backends ----------
@@ -514,11 +527,47 @@ class Recorder:
                     print("SAFETY STOP:", problem)
                     self.stop("Safety stop: " + problem)
                 self.health = {"temp": read_temp(), "power": read_throttled(), "updated": time.time()}
+                if self.session and time.time() - getattr(self, "_last_log", 0) >= HEALTH_LOG_S:
+                    self._last_log = time.time()
+                    self._log_health()
                 if not self.session and time.time() - self.cam.last_use > CAM_IDLE_S:
                     self.cam.sleep()
             except Exception as e:
                 print("monitor error:", e)
             time.sleep(2)
+
+    def _log_health(self):
+        """Append one row to <recording>/health.csv and keep a running summary in session.json."""
+        st, folder = self.status(), self.folder
+        if not st["recording"] or folder is None:
+            return
+        pw = st.get("power") or {}
+        row = [time.strftime("%H:%M:%S"), st.get("elapsed"), st.get("temp"), pw.get("volts"), pw.get("max_ma"),
+               int(bool(pw.get("undervoltage_now"))), int(bool(pw.get("throttled_now"))), read_cpu_mhz(),
+               round(os.getloadavg()[0], 2), st.get("free_gb"),
+               "/".join(map(str, st.get("frames") or [])), "/".join(map(str, st.get("dropped_pct") or []))]
+        path = folder / "health.csv"
+        new = not path.exists()
+        with open(path, "a") as f:
+            if new:
+                f.write(",".join(HEALTH_COLS) + "\n")
+            f.write(",".join("" if v is None else str(v) for v in row) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        with self.lock:
+            if not self.session:
+                return
+            h = self.session.setdefault("health", {"max_temp": None, "min_volts": None, "power_dips": 0, "throttled": 0,
+                                                   "max_dropped_pct": 0})
+            t, v = st.get("temp"), pw.get("volts")
+            if t is not None:
+                h["max_temp"] = max(t, h["max_temp"] or t)
+            if v is not None:
+                h["min_volts"] = min(v, h["min_volts"] or v)
+            h["power_dips"] += int(bool(pw.get("undervoltage_now")))
+            h["throttled"] += int(bool(pw.get("throttled_now")))
+            h["max_dropped_pct"] = max([h["max_dropped_pct"]] + list(st.get("dropped_pct") or []))
+            self._save()
 
     # --- status for the phone page ---
 
@@ -566,5 +615,6 @@ class Recorder:
                      for f in sorted(sj.parent.iterdir()) if f.suffix in (".mp4", ".h264")]
             dur = (meta.get("stopped") or time.time()) - meta.get("started", time.time())
             items.append({"name": sj.parent.name, "state": meta.get("state"), "seconds": int(dur),
-                          "stop_reason": meta.get("stop_reason"), "files": files})
+                          "stop_reason": meta.get("stop_reason"), "files": files, "health": meta.get("health"),
+                          "log": (sj.parent / "health.csv").exists()})
         return items
