@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join your team · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
 body { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 40px;
@@ -52,13 +50,15 @@ function form() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast("Add a valid email");
     if (role === "Parent" && !kid) return toast("Add your child's name or number");
     T.requests.push({ n, r: role === "Parent" ? `Parent of ${kid}` : role }); HK.save();
-    $("w").innerHTML = `<div class="card ok"><div class="tick">✓</div><h1 style="font-size:21px;margin:0 0 6px">Request sent</h1>
-      <p class="ink2" style="margin:0">${E(C.name)} · ${E(T.name)} will approve you soon. We'll email ${E(em)} when you're in.</p>
-      <div class="stores"><span class="btn sm">App Store (later)</span><span class="btn sm">Google Play (later)</span><a class="btn sm" href="index.html">Open the web app</a></div></div>
+    $("w").innerHTML = `<div class="card ok"><div class="tick">✓</div><h1 style="font-size:21px;margin:0 0 6px">Request saved</h1>
+      <p class="ink2" style="margin:0">${E(C.name)} · ${E(T.name)} · A coach can review this request in the same browser.</p>
+      <div class="stores"><a class="btn sm" href="dashboard.html#t/${T.id}/members">Review requests</a></div></div>
       <p class="demo-note" style="text-align:center;margin-top:14px">Now open the <a href="dashboard.html">club dashboard</a>: your request is waiting under ${E(T.name)} → Members.</p>`;
   };
 }
-form();
+if ((q.has("team") && q.get("team") !== T.id) || (q.has("club") && q.get("club") !== HK.slug(C.name))) {
+  $("w").innerHTML = '<div class="card">This team is unavailable. Open the link in the same browser and club that created it. <a href="dashboard.html">Back to club</a></div>';
+} else form();
 </script>
 </body>
 </html>
