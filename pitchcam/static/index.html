@@ -221,7 +221,8 @@ function render() {
   $('qInfo').textContent = (st.quality === 'standard' ? '1920×1080' : '2304×1296') + ` · ${f} fps`;
   $('seg').dataset.q = st.quality;
   const ce = st.cam_errors || {};
-  feedImgs().forEach((img, i) => { const lb = img.nextElementSibling; lb.textContent = 'CAM ' + (i + 1) + (ce[i] ? ' · not working' : ''); lb.classList.toggle('bad', !!ce[i]); });
+  const n = st.cameras, ord = camOrder(n);
+  feedImgs().forEach((img, p) => { const c = ord[p], lb = img.nextElementSibling; lb.textContent = camName(p, n) + (ce[c] ? ' · not working' : ''); lb.classList.toggle('bad', !!ce[c]); });
   $('seg').classList.toggle('locked', rec || busy);
   $('qHigh').setAttribute('aria-pressed', st.quality === 'high'); $('qStd').setAttribute('aria-pressed', st.quality === 'standard');
   $('qHigh').disabled = $('qStd').disabled = rec || busy;
@@ -286,9 +287,13 @@ $('qStd').onclick = () => setQuality('standard');
 
 // ---------- live preview: tap to go live, tap again to pause ----------
 let live = false, liveUntil = 0, liveTimer = null;
+// Camera 1 (cam1) films the left half of the pitch and camera 0 the right, so tiles and
+// recording buttons show them in that order: screen position -> camera index.
+const camOrder = n => n === 2 ? [1, 0] : Array.from({ length: n }, (_, i) => i);
+const camName = (pos, n) => n === 2 ? ['LEFT', 'RIGHT'][pos] : 'CAM ' + (pos + 1);
 function feedImgs() {
   const box = $('feeds'), n = st ? st.cameras : 2;
-  if (box.children.length !== n) box.innerHTML = Array.from({ length: n }, (_, i) => `<div class="feed"><img alt="Camera ${i + 1}"><span>CAM ${i + 1}</span></div>`).join('');
+  if (box.children.length !== n) box.innerHTML = camOrder(n).map((c, p) => `<div class="feed"><img alt="Camera ${c}"><span>${camName(p, n)}</span></div>`).join('');
   return [...box.querySelectorAll('img')];
 }
 function grabFrames() {
@@ -296,7 +301,7 @@ function grabFrames() {
     const next = new Image();
     next.onload = () => { img.src = next.src; img.classList.add('loaded'); done(); };
     next.onerror = done;
-    next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();
+    next.src = '/api/preview/' + camOrder(feedImgs().length)[i] + '.jpg?t=' + Date.now();
   })));
 }
 function setLive(on) {
@@ -305,7 +310,8 @@ function setLive(on) {
   if (on) {
     buzz(12);
     // MJPEG stream per camera (10 fps, set on the Pi). Cameras sleep again ~20 s after it stops.
-    feedImgs().forEach((img, i) => { img.src = '/api/live/' + i + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
+    const imgs = feedImgs(), ord = camOrder(imgs.length);
+    imgs.forEach((img, i) => { img.src = '/api/live/' + ord[i] + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
     liveTimer = setTimeout(() => setLive(false), 120000);   // pauses itself after 2 minutes
   } else {
     feedImgs().forEach(img => img.removeAttribute('src'));   // closes the streams
@@ -329,7 +335,7 @@ function openItem(el, r) {
 function showCam(el, r, i) {
   const mp4 = r.files.filter(f => f.name.endsWith('.mp4'));
   if (!mp4.length) return;
-  const f = mp4[Math.min(i, mp4.length - 1)], v = el.querySelector('video'), t = v.currentTime || 0;
+  const f = mp4[camOrder(mp4.length)[Math.min(i, mp4.length - 1)]], v = el.querySelector('video'), t = v.currentTime || 0;
   v.src = `/files/${r.name}/${f.name}`;
   v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = t; }, { once: true });
   el.querySelectorAll('.pbar button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
@@ -354,7 +360,7 @@ async function loadList() {
     el.innerHTML = `<button class="row"><span class="ic"><svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg></span><div class="when"><b>${d} · ${t.slice(0, 5).replace('-', ':')}</b><span class="num">${hms(r.seconds)} · ${gb >= 1 ? gb.toFixed(1) + ' GB' : Math.round(gb * 1000) + ' MB'}${state ? ' · ' + state : ''}</span></div>`
       + `<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`
       + `<div class="player"><video controls playsinline preload="metadata"></video><div class="pbar">`
-      + mp4.map((f, i) => `<button aria-pressed="${i === 0}">Cam ${i + 1}</button>`).join('')
+      + mp4.map((f, i) => `<button aria-pressed="${i === 0}">${mp4.length === 2 ? ['Left', 'Right'][i] : 'Cam ' + (i + 1)}</button>`).join('')
       + `<span class="sp"></span><a download>Download</a></div></div>`;
     const ready = mp4.length && !state;
     el.querySelector('.row').onclick = () => ready ? openItem(el, r) : ($('msg').textContent = 'Wait until it has saved');
