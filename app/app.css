@@ -1,3 +1,9 @@
+@font-face { font-family:Inter; font-style:normal; font-weight:100 900; font-display:swap; src:url(inter.woff2) format("woff2") }
+:root { color-scheme:dark }
+:focus-visible { outline:2px solid #ffab5c; outline-offset:3px }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; animation-delay:0ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important }
+}
 /* Shared look for the Hauk app demo pages: near-black liquid glass, Inter with tabular numbers,
    orange only for the main action / live / selection, red only for recording or a loss. */
 :root { --bg:#050506; --s1:rgba(255,255,255,.04); --s2:rgba(255,255,255,.065); --s3:rgba(255,255,255,.11);

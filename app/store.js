@@ -1,7 +1,11 @@
 // Shared demo data for the Hauk app pages (phone app, club dashboard, join page).
-// Everything lives in this browser's localStorage: no server, no accounts. Clubs, people and fixtures are made up.
+// Everything lives in this browser's localStorage: no server, no accounts. Keep the sample club separate from the coach's own local workspace.
 const HK = (() => {
-  const KEY = "hauk.demo.v2";
+  const DEMO = "hauk.demo.v2", LOCAL = "hauk.club.v1", MODE = "hauk.workspace";
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const hasClub = () => !!read(LOCAL)?.teams?.length;
+  const demo = read(MODE) !== LOCAL || !hasClub();
+  const KEY = demo ? DEMO : LOCAL;
   const KITS = ["#f4f4f2", "#111214", "#d7263d", "#1f5fbf", "#f2c230", "#2e9e5b", "#e06d1b", "#7b3fa0", "#7fb3e6"];
   const d = (days, h = 10, m = 30) => { const t = new Date(); t.setDate(t.getDate() + days); t.setHours(h, m, 0, 0); return t.toISOString(); };
   const seed = () => ({
@@ -33,11 +37,29 @@ const HK = (() => {
         matches: [{ id: "p1", opp: "Riverside Rovers", oppKit: "#d7263d", at: d(-6, 13, 0), home: 1, comp: "League", state: "done", score: [3, 1], analysed: 1, len: "94 min" }] },
     ],
   });
-  let S;
-  try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { S = null; }
-  if (!S || !S.teams) S = seed();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-  const reset = () => { S = seed(); save(); return S; };
+  let S = read(KEY);
+  if (!S?.teams?.length) S = seed();
+  function write(key, data) {
+    try { localStorage.setItem(key, JSON.stringify(data)); return true; }
+    catch {
+      const t = document.getElementById("toast");
+      if (t) { t.textContent = "Couldn’t save. Check browser storage."; t.classList.add("on"); }
+      return false;
+    }
+  }
+  const save = () => write(KEY, S);
+  const reset = () => { if (demo) { S = seed(); save(); } };
+  function switchClub(toDemo) {
+    if (!toDemo && !hasClub()) return false;
+    return write(MODE, toDemo ? DEMO : LOCAL);
+  }
+  function createClub(club, team) {
+    return !hasClub() && write(LOCAL, {club, cur:team.id, teams:[team]}) && switchClub(false);
+  }
+  // Another tab may approve a request or schedule a fixture.
+  addEventListener("storage", event => {
+    if (event.key === KEY && event.newValue) S = read(KEY) || S;
+  });
   const team = id => S.teams.find(t => t.id === (id || S.cur)) || S.teams[0];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ini = n => String(n || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -59,7 +81,14 @@ const HK = (() => {
   const badge = (name, kit, size = 20) => { const P = hash(name) % 2 ? SHAPES.shield : SHAPES.circle, edge = lum(kit) > .55 ? shade(kit, -.28) : lum(kit) < .12 ? shade(kit, .35) : shade(kit, -.35);
     return `<svg class="tbadge" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path d="${P}" fill="${kit}" stroke="${edge}" stroke-width="7" stroke-linejoin="round"/></svg>`; };
   const crest = (name, kit, size = 40) => {
-    // one-colour shape (shield or circle, from the name) outlined in a shade of the kit, initials in a techno face
+    // Illustrated badges for the fictional clubs in the sample league.
+    const marks = {
+      "Northvale FC": '<path fill="#fafafa" stroke="#fafafa" stroke-width="4" d="M50 5 91 15V49Q91 76 50 96Q9 76 9 49V15Z"/><path fill="#11161b" d="M50 10 87 19V48Q87 72 50 91Q13 72 13 48V19Z"/><path fill="#fff" d="M18 60 41 26 51 41 61 24 83 60 61 42 46 64 41 50 25 64 41 39Z M31 65 50 74 69 65 50 84Z"/>',
+      "Brookfield Athletic": '<circle cx="50" cy="50" r="46" fill="#121514" stroke="#f3c569" stroke-width="5"/><circle cx="50" cy="50" r="37" fill="none" stroke="#f3c569" stroke-width="2"/><path fill="#f3c569" d="M21 32 45 39 50 27 55 39 79 32 69 49 55 53 62 68 50 76 38 68 45 53 31 49Z"/><path d="M30 40 44 44 46 49ZM70 40 56 44 54 49Z"/>',
+      "Westgate Colts": '<path fill="#6939a4" stroke="#c7a6ff" stroke-width="4" d="M50 6 91 17V49Q91 76 50 96Q9 76 9 49V17Z"/><path fill="#fff" d="M25 29 40 54 50 25 60 54 75 29 62 75 50 49 38 75Z"/>',
+      "Riverside Rovers": '<circle cx="50" cy="50" r="46" fill="#bc2933" stroke="#ffc2b3" stroke-width="4"/><path fill="none" stroke="white" stroke-width="8" d="M20 40Q35 26 50 40T80 40M20 59Q35 45 50 59T80 59"/>'
+    };
+    if (demo && Object.hasOwn(marks,name)) return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} crest">${marks[name]}</svg>`;
     const P = hash(name) % 2 ? SHAPES.shield : SHAPES.circle, edge = lum(kit) > .55 ? shade(kit, -.28) : lum(kit) < .12 ? shade(kit, .35) : shade(kit, -.35);
     const txt = ini(name), ink = lum(kit) > .45 ? "#0b0b0c" : "#fff", fs = txt.length > 1 ? 30 : 38;
     return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(name)} crest"><path d="${P}" fill="${kit}" stroke="${edge}" stroke-width="6" stroke-linejoin="round"/>
@@ -71,5 +100,5 @@ const HK = (() => {
   const inviteUrl = t => new URL(`join.html?club=${encodeURIComponent(slug(S.club.name))}&team=${encodeURIComponent(t.id)}`, location.href).href;
   const result = m => m.score ? (m.score[0] > m.score[1] ? "W" : m.score[0] < m.score[1] ? "L" : "D") : "";
   const thumb = m => `thumbs/g${hash(m.id) % 6 + 1}.jpg`;
-  return { badge, thumb, get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
+  return { demo, hasClub, createClub, switchClub, badge, thumb, get S() { return S; }, KITS, save, reset, team, esc, ini, lum, crest, fmtDate, fmtTime, slug, inviteUrl, result };
 })();
