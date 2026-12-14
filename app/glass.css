@@ -58,7 +58,7 @@ body::after {
   border:1px solid #ffffff27;
   border-radius:99px;
   padding:7px 12px;
-  font-size:10px;
+  font-size:11px;
   letter-spacing:.09em;
   background:linear-gradient(138deg,#ffffff27,#ffffff08);
   box-shadow:var(--rim);
@@ -135,7 +135,7 @@ option {background:#1b2028}
   .mast {background:#0c10196b}
   .phonePage::before {opacity:.68}
   body::before {background-position:76% 0}
-  .clubPage .cover .kicker {font-size:9px;padding:6px 10px}
+  .clubPage .cover .kicker {font-size:10px;padding:6px 10px}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   body::before {opacity:.25}

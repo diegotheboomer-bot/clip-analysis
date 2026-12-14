@@ -37,7 +37,7 @@ function navigation(T) {
       <a href="index.html#home">${icon("phone")}Phone demo</a>
       ${HK.demo?'<button id="restart">Reset demo</button>':""}</div></details></div>
     <nav>${Object.entries({overview:"Overview",matches:"Matches",members:"Members",camera:"Camera"}).map(([k,label])=>
-       `<a href="#${k==="camera"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}</a>`).join("")}</nav>
+       `<a href="#${k==="camera"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}</a>`).join("")}<i class="navPill" aria-hidden="true"></i></nav>
     <div class="account">
       <button class="setupLink" onclick="${HK.demo&&!setup?'changeWorkspace()':'setupClub()'}">${HK.demo?(setup?"Set up club":"My club"):"Settings"}</button>
       <a class="plain alerts" href="#t/${T.id}/members" title="${T.requests.length} membership requests" aria-label="${T.requests.length} membership requests">${icon("bell",20)}${T.requests.length?'<i></i>':""}</a>
@@ -45,10 +45,25 @@ function navigation(T) {
         <div class="pop"><strong>${E(coach())}</strong><small>${HK.demo?"Demo coach":"Local profile"}</small>
         <a href="#t/${T.id}/members">${icon("members")}Team members</a><a href="index.html#home">${icon("phone")}Phone demo</a></div>
       </details></div>`;
+  navPill();
   if ($("restart")) $("restart").onclick=()=>{
     if (confirm("Reset all demo teams and matches? Your own club stays saved.")) { HK.reset(); location.assign("dashboard.html"); }
   };
 }
+// Top bar pill: the highlight slides from the last tab to the new one (the bar is rebuilt on every page change,
+// so the last spot is remembered between renders).
+let pillAt = null;
+function navPill() {
+  const nav = document.querySelector("#topbar nav"), pill = nav && nav.querySelector(".navPill"), on = nav && nav.querySelector("[aria-current]");
+  if (!pill) return;
+  if (!on) { pill.style.opacity = 0; pillAt = null; return; }
+  const to = {x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight};
+  const put = p => { pill.style.transform = `translate(${p.x}px,${p.y}px)`; pill.style.width = p.w + "px"; pill.style.height = p.h + "px"; };
+  pill.style.transition = "none"; put(pillAt || to); pill.style.opacity = 1;
+  pill.getBoundingClientRect();   // apply the start spot before animating
+  pill.style.transition = ""; put(to); pillAt = to;
+}
+addEventListener("resize", () => { pillAt = null; navPill(); });
 function teamHeader(T, title) {
   const section = R.page;
   return `<div class="teamHead"><h1>${title}</h1>
