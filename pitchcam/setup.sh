@@ -13,7 +13,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 
 echo "== Installing packages"
 apt-get update
-apt-get install -y python3-picamera2 python3-pil python3-opencv ffmpeg
+apt-get install -y python3-picamera2 python3-pil ffmpeg
 
 echo "== Creating Wi-Fi hotspot 'HaukCam' (phone page: http://10.42.0.1:8080)"
 nmcli connection delete HaukCam >/dev/null 2>&1 || true

@@ -5,6 +5,7 @@ every frame without looking at the picture again (the "straight stitch" ActionSt
 lens = focal length f + one radial term k1, plus the 3D rotation between the two cameras. Both cameras are
 projected onto one shared cylinder and joined with a fixed straight seam in the middle of the overlap.
 Only the colour balance is matched live, because auto exposure differs per camera and per scene.
+The live stitch needs only numpy (no OpenCV on the Pi); OpenCV is used for `calibrate` and `video` only.
 
     python3 pitchcam/rigstitch.py calibrate LEFT.mp4 RIGHT.mp4 -o pitchcam/rig.json
     python3 pitchcam/rigstitch.py video LEFT.mp4 RIGHT.mp4 -o pano.mp4 [--cal pitchcam/rig.json]
@@ -16,13 +17,23 @@ import json
 import subprocess
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_CAL = HERE / "rig.json"
 SEAM_BLEND_PX = 6      # blend width at the seam; wider blends showed a faint second image where the views disagree
 GAIN_RAMP = 700 / 1920  # colour correction fades out over this share of the input width on each side of the seam
+
+
+def _rodrigues(v):
+    """Rotation vector -> matrix (same as cv2.Rodrigues)."""
+    v = np.float64(v).ravel()
+    t = np.linalg.norm(v)
+    if t < 1e-12:
+        return np.eye(3)
+    k = v / t
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 
 
 def _rays(p, f, k1, w, h):
@@ -42,6 +53,8 @@ def _kabsch(a, b):
 
 def calibrate(left_frames, right_frames):
     """Lens and rotation from matches pooled over many frame pairs (more frames = more of the overlap covered)."""
+    import cv2
+
     h, w = left_frames[0].shape[:2]
     sift = cv2.SIFT_create(8000)
     PA, PB = [], []
@@ -87,8 +100,7 @@ class Stitcher:
 
     def __init__(self, cal, w, h):
         f, k1 = cal["f_over_width"] * w, cal["k1"]
-        Rm = cv2.Rodrigues(np.float64(cal["rotation"]))[0]
-        Rh = cv2.Rodrigues(np.float64(cal["rotation"]) / 2)[0]   # world frame halfway between the cameras
+        Rh = _rodrigues(np.float64(cal["rotation"]) / 2)   # world frame halfway between the cameras
         half = np.arctan(w / 2 / f) * 1.05
         yaw = abs(np.arctan2(Rh[0, 2], Rh[2, 2]))
         th = np.arange(-yaw - half, yaw + half, 1 / f)
@@ -123,7 +135,7 @@ class Stitcher:
         r1 -= (r1 - r0) % 2
         c1 -= (c1 - c0) % 2
         sl = (slice(r0, r1), slice(c0, c1))
-        self.XA, self.YA, ma, self.XB, self.YB, mb = (m[sl] for m in (XA, YA, ma, XB, YB, mb))
+        XA, YA, ma, XB, YB, mb = (m[sl] for m in (XA, YA, ma, XB, YB, mb))
         self.size = (ma.shape[1], ma.shape[0])
         ov = ma & mb
         oc = np.nonzero(ov.any(0))[0]
@@ -131,34 +143,64 @@ class Stitcher:
         mid = (oc.min() + oc.max() + 1) / 2 if len(oc) else ma.shape[1] / 2
         cols = np.arange(ma.shape[1])
         wb = np.clip((cols[None, :] - mid) / SEAM_BLEND_PX + .5, 0, 1).astype(np.float32)
-        self.wB = np.where(mb, np.where(ma, wb, 1), 0).astype(np.float32)[..., None]
-        self.wA = (np.where(ma | mb, 1, 0)[..., None] - self.wB).astype(np.float32)
+        wB = np.where(mb, np.where(ma, wb, 1), 0).astype(np.float32)[..., None]
+        wA = (np.where(ma | mb, 1, 0)[..., None] - wB).astype(np.float32)
+        # each camera is only looked up in the columns where it shows (about half the canvas each)
+        ca, cb = np.nonzero(wA[..., 0].any(0))[0], np.nonzero(wB[..., 0].any(0))[0]
+        self.sa, self.sb = slice(ca[0], ca[-1] + 1), slice(cb[0], cb[-1] + 1)
+        self.wA, self.wB = wA[:, self.sa], wB[:, self.sb]
+        self.tapsA = self._taps(XA[:, self.sa], YA[:, self.sa], ma[:, self.sa], w)
+        self.tapsB = self._taps(XB[:, self.sb], YB[:, self.sb], mb[:, self.sb], w)
         self.ramp = np.clip(1 - np.abs(cols - mid) / (GAIN_RAMP * w), 0, 1).astype(np.float32)[None, :, None]
         ys, xs = np.nonzero(ov)
-        keep = np.linspace(0, len(ys) - 1, min(len(ys), 4000)).astype(int) if len(ys) else []
-        self.ov_pts = (ys[keep], xs[keep])   # overlap pixels sampled for the colour match
+        keep = np.linspace(0, len(ys) - 1, min(len(ys), 4000)).astype(int) if len(ys) else np.zeros(0, int)
+        ys, xs = ys[keep], xs[keep]   # overlap pixels sampled for the colour match
+        self.ovA = self._taps(XA[ys, xs][None], YA[ys, xs][None], ma[ys, xs][None], w)
+        self.ovB = self._taps(XB[ys, xs][None], YB[ys, xs][None], mb[ys, xs][None], w)
+        self.n_ov = len(ys)
         self.gain = np.ones(3, np.float32)
         self.n = 0
         self._gains()
 
+    @staticmethod
+    def _taps(X, Y, ok, w):
+        """Bilinear lookup precomputed as 4 flat pixel indices + weights (a numpy stand-in for cv2.remap)."""
+        x0 = np.floor(np.where(ok, X, 0)).astype(np.int64)
+        y0 = np.floor(np.where(ok, Y, 0)).astype(np.int64)
+        fx = (np.where(ok, X, 0) - x0).astype(np.float32)[..., None]
+        fy = (np.where(ok, Y, 0) - y0).astype(np.float32)[..., None]
+        i = y0 * w + x0
+        z = ok[..., None].astype(np.float32)
+        return [(i, (1 - fx) * (1 - fy) * z), (i + 1, fx * (1 - fy) * z), (i + w, (1 - fx) * fy * z), (i + w + 1, fx * fy * z)]
+
+    @staticmethod
+    def _remap(img, taps):
+        flat = img.reshape(-1, img.shape[2])
+        out = None
+        for i, wt in taps:
+            v = flat[i] * wt
+            out = v if out is None else out + v
+        return out
+
     def _gains(self):
         lg = np.log(self.gain)[None, None]
-        self.gA = np.exp(-0.5 * lg * self.ramp).astype(np.float32)
-        self.gB = np.exp(0.5 * lg * self.ramp).astype(np.float32)
+        self.WA = (np.exp(-0.5 * lg * self.ramp[:, self.sa]) * self.wA).astype(np.float32)
+        self.WB = (np.exp(0.5 * lg * self.ramp[:, self.sb]) * self.wB).astype(np.float32)
 
     def stitch(self, left, right):
-        A = cv2.remap(left, self.XA, self.YA, cv2.INTER_LINEAR)
-        B = cv2.remap(right, self.XB, self.YB, cv2.INTER_LINEAR)
-        if self.n % 15 == 0 and len(self.ov_pts[0]):   # colour: left/right gain from well-exposed overlap pixels
-            a = A[self.ov_pts].astype(np.float32)
-            b = B[self.ov_pts].astype(np.float32)
+        if self.n % 15 == 0 and self.n_ov:   # colour: left/right gain from well-exposed overlap pixels
+            a = self._remap(left, self.ovA)[0]
+            b = self._remap(right, self.ovB)[0]
             ok = (a.max(1) < 245) & (b.max(1) < 245) & (a.min(1) > 15) & (b.min(1) > 15)
             if ok.sum() > 100:
-                g = np.median(a[ok], 0) / np.maximum(np.median(b[ok], 0), 1)
-                self.gain = np.float32(self.gain * 0.7 + np.clip(g, 0.4, 2.5) * 0.3) if self.n else np.float32(np.clip(g, 0.4, 2.5))
+                g = np.clip(np.median(a[ok], 0) / np.maximum(np.median(b[ok], 0), 1), 0.4, 2.5)
+                self.gain = np.float32(self.gain * 0.7 + g * 0.3 if self.n else g)
                 self._gains()
         self.n += 1
-        return np.clip(A * (self.gA * self.wA) + B * (self.gB * self.wB), 0, 255).astype(np.uint8)
+        out = np.zeros((self.size[1], self.size[0], left.shape[2]), np.float32)
+        out[:, self.sa] += self._remap(left, self.tapsA) * self.WA
+        out[:, self.sb] += self._remap(right, self.tapsB) * self.WB
+        return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def load(path=DEFAULT_CAL):
@@ -166,6 +208,8 @@ def load(path=DEFAULT_CAL):
 
 
 def _frames(path, count):
+    import cv2
+
     c = cv2.VideoCapture(str(path))
     n = int(c.get(cv2.CAP_PROP_FRAME_COUNT))
     out = []
@@ -191,6 +235,8 @@ def main():
     v.add_argument("-o", "--out", default="pano.mp4")
     v.add_argument("--cal", default=str(DEFAULT_CAL))
     a = ap.parse_args()
+    import cv2
+
     if a.cmd == "calibrate":
         cal = calibrate(_frames(a.left, a.frames), _frames(a.right, a.frames))
         Path(a.out).write_text(json.dumps(cal, indent=1) + "\n")

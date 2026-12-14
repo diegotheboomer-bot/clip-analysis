@@ -202,9 +202,10 @@ class PiBackend:
         Image.merge("YCbCr", (y, u, v)).convert("RGB").save(buf, "JPEG", quality=70)
         return buf.getvalue()
 
-    def frame_bgr(self, i):
-        """Small preview frame (640x360, same field of view as the recording) as a BGR array, for the stitched view."""
-        import cv2
+    def frame_rgb(self, i):
+        """Small preview frame (640x360, same field of view as the recording) as an RGB array, for the stitched view."""
+        import numpy as np
+        from PIL import Image
 
         self.wake()
         try:
@@ -213,7 +214,11 @@ class PiBackend:
         except Exception as e:
             self.errors[i] = str(e)
             raise
-        return cv2.cvtColor(arr, cv2.COLOR_YUV2BGR_I420)
+        h, w = arr.shape[0] * 2 // 3, arr.shape[1]   # YUV420 planar: Y rows then U, V (same conversion as preview())
+        uv = arr[h:].reshape(2, h // 2, w // 2)
+        u = Image.fromarray(uv[0]).resize((w, h))
+        v = Image.fromarray(uv[1]).resize((w, h))
+        return np.asarray(Image.merge("YCbCr", (Image.fromarray(arr[:h]), u, v)).convert("RGB"))
 
     def close(self):
         for cam in self.cams:
@@ -292,16 +297,16 @@ class SimBackend:
         img.save(buf, "JPEG")
         return buf.getvalue()
 
-    def frame_bgr(self, i):
-        import cv2
+    def frame_rgb(self, i):
         import numpy as np
+        from PIL import Image, ImageDraw
 
-        img = np.zeros((360, 640, 3), np.uint8)
-        img[:] = (40, 90 + 40 * i, 20)
+        img = Image.new("RGB", (640, 360), (20, 90 + 40 * i, 40))
+        d = ImageDraw.Draw(img)
         for x in range(0, 640, 40):   # a grid so the stitch is visible in simulate mode
-            cv2.line(img, (x, 0), (x, 359), (70, 140, 70), 1)
-        cv2.putText(img, f"SIM CAM {i}  {time.strftime('%H:%M:%S')}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
-        return img
+            d.line([(x, 0), (x, 359)], fill=(70, 140, 70))
+        d.text((20, 20), f"SIM CAM {i}  {time.strftime('%H:%M:%S')}", fill="white")
+        return np.asarray(img)
 
     def close(self):
         self.stop()
@@ -335,11 +340,10 @@ class Recorder:
     # --- stitched live view ---
 
     def pano_ready(self):
-        """True when the stitched live view can run: two cameras, OpenCV installed, rig calibration present."""
+        """True when the stitched live view can run: two cameras and the rig calibration present."""
         if self.cam.count != 2:
             return False
         try:
-            import cv2  # noqa: F401
             import rigstitch
         except ImportError:
             return False
@@ -347,17 +351,19 @@ class Recorder:
 
     def pano_jpeg(self):
         """Both preview frames joined with the fixed rig stitch (camera 1 = left view, camera 0 = right)."""
-        import cv2
         import rigstitch
+        from PIL import Image
 
-        left, right = self.cam.frame_bgr(1), self.cam.frame_bgr(0)
+        left, right = self.cam.frame_rgb(1), self.cam.frame_rgb(0)
         h, w = left.shape[:2]
         st = getattr(self, "_stitcher", None)
         if st is None or st.in_size != (w, h):
             st = rigstitch.Stitcher(rigstitch.load(), w, h)   # lookup tables built once (~0.1 s)
             st.in_size = (w, h)
             self._stitcher = st
-        return cv2.imencode(".jpg", st.stitch(left, right), [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
+        buf = io.BytesIO()
+        Image.fromarray(st.stitch(left, right)).save(buf, "JPEG", quality=75)
+        return buf.getvalue()
 
     # --- start / stop ---
 
