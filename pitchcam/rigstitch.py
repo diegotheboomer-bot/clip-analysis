@@ -36,6 +36,29 @@ def _rodrigues(v):
     return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 
 
+def _inner_rect(valid, step=2):
+    """Largest axis-aligned rectangle where every pixel is covered by a camera -> (r0, r1, c0, c1)."""
+    H, W = valid.shape
+    # rows covered per column (lens shapes have no holes inside a column)
+    top = np.where(valid.any(0), valid.argmax(0), H)
+    bot = np.where(valid.any(0), H - valid[::-1].argmax(0), 0)
+    best = (0, 0, H, 0, W)
+    for r0 in range(0, H, step):
+        ok_top = top <= r0
+        for r1 in range(H, r0, -step):
+            ok = ok_top & (bot >= r1)
+            if not ok.any() or (r1 - r0) * ok.sum() <= best[0]:
+                continue
+            # longest run of neighbouring columns that cover rows r0..r1
+            d = np.diff(np.r_[0, ok.astype(np.int8), 0])
+            starts, ends = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+            k = np.argmax(ends - starts)
+            area = (r1 - r0) * (ends[k] - starts[k])
+            if area > best[0]:
+                best = (area, r0, r1, starts[k], ends[k])
+    return best[1:]
+
+
 def _rays(p, f, k1, w, h):
     x = (p[:, 0] - w / 2) / f
     y = (p[:, 1] - h / 2) / f
@@ -128,10 +151,7 @@ class Stitcher:
         # rays_left = Rm rays_right; left camera ray = Rh world, right camera ray = Rh^T world
         XA, YA, ma = cam_map(Rh)
         XB, YB, mb = cam_map(Rh.T)
-        rows = np.nonzero((ma | mb).any(1))[0]
-        cols = np.nonzero((ma | mb).any(0))[0]
-        r0, r1 = rows[0], rows[-1] + 1
-        c0, c1 = cols[0], cols[-1] + 1
+        r0, r1, c0, c1 = _inner_rect(ma | mb)   # clean rectangle: no black curved edges
         r1 -= (r1 - r0) % 2
         c1 -= (c1 - c0) % 2
         sl = (slice(r0, r1), slice(c0, c1))
