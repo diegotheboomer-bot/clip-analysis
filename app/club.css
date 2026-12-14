@@ -307,3 +307,20 @@ legend {padding:0;margin-bottom:12px}
 .av {width:38px;height:38px;font-size:14px}
 .demo-note {font-size:13.5px}
 .toast {font-size:14.5px}
+
+/* One inner padding for every panel, so text and lines start and end on the same vertical lines */
+:root {--pad:28px}
+@media(max-width:1210px) {:root {--pad:22px}}
+@media(max-width:850px) {:root {--pad:20px}}
+@media(max-width:680px) {:root {--pad:16px}}
+.cover,.schedule,.archive {padding-inline:var(--pad)}
+.summary>div {padding-inline:var(--pad)}
+.vsBoard {margin-left:0}
+.vsBoard div:first-child {justify-items:start}
+.vsBoard div:first-child b {text-align:left}
+.vsBoard div:last-child {justify-items:end}
+.vsBoard div:last-child b {text-align:right}
+/* season strip graphics: same height, a 0-goal match still shows a stub */
+.pitchIcon,.summary .rate,.goalBars {height:52px}
+.summary .rate {width:52px}
+.goalBars i {min-height:2px}
