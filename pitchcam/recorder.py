@@ -202,6 +202,19 @@ class PiBackend:
         Image.merge("YCbCr", (y, u, v)).convert("RGB").save(buf, "JPEG", quality=70)
         return buf.getvalue()
 
+    def frame_bgr(self, i):
+        """Small preview frame (640x360, same field of view as the recording) as a BGR array, for the stitched view."""
+        import cv2
+
+        self.wake()
+        try:
+            arr = self.cams[i].capture_array("lores")
+            self.errors[i] = None
+        except Exception as e:
+            self.errors[i] = str(e)
+            raise
+        return cv2.cvtColor(arr, cv2.COLOR_YUV2BGR_I420)
+
     def close(self):
         for cam in self.cams:
             cam.close()
@@ -279,6 +292,17 @@ class SimBackend:
         img.save(buf, "JPEG")
         return buf.getvalue()
 
+    def frame_bgr(self, i):
+        import cv2
+        import numpy as np
+
+        img = np.zeros((360, 640, 3), np.uint8)
+        img[:] = (40, 90 + 40 * i, 20)
+        for x in range(0, 640, 40):   # a grid so the stitch is visible in simulate mode
+            cv2.line(img, (x, 0), (x, 359), (70, 140, 70), 1)
+        cv2.putText(img, f"SIM CAM {i}  {time.strftime('%H:%M:%S')}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+        return img
+
     def close(self):
         self.stop()
 
@@ -307,6 +331,33 @@ class Recorder:
         self._finalising = 0
         self._recover_unfinished()
         threading.Thread(target=self._monitor, daemon=True).start()
+
+    # --- stitched live view ---
+
+    def pano_ready(self):
+        """True when the stitched live view can run: two cameras, OpenCV installed, rig calibration present."""
+        if self.cam.count != 2:
+            return False
+        try:
+            import cv2  # noqa: F401
+            import rigstitch
+        except ImportError:
+            return False
+        return rigstitch.DEFAULT_CAL.exists()
+
+    def pano_jpeg(self):
+        """Both preview frames joined with the fixed rig stitch (camera 1 = left view, camera 0 = right)."""
+        import cv2
+        import rigstitch
+
+        left, right = self.cam.frame_bgr(1), self.cam.frame_bgr(0)
+        h, w = left.shape[:2]
+        st = getattr(self, "_stitcher", None)
+        if st is None or st.in_size != (w, h):
+            st = rigstitch.Stitcher(rigstitch.load(), w, h)   # lookup tables built once (~0.1 s)
+            st.in_size = (w, h)
+            self._stitcher = st
+        return cv2.imencode(".jpg", st.stitch(left, right), [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
 
     # --- start / stop ---
 
@@ -472,6 +523,7 @@ class Recorder:
             "recording": bool(self.session),
             "quality": self.s.quality, "size": f"{self.s.width}x{self.s.height}", "fps": self.s.fps,
             "cameras": self.cam.count,
+            "pano": self.pano_ready(),
             "cam_errors": {str(k): v for k, v in getattr(self.cam, "errors", {}).items() if v},
             "temp": self.health.get("temp"),
             "warn_temp": self.s.warn_temp,

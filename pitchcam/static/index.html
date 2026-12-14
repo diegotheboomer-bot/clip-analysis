@@ -43,6 +43,9 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 .stage.live .feed img { filter: none; }
 .feed span { position: absolute; left: 10px; bottom: 8px; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.8); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 .feed span.bad { color: #ff5a4f; }
+.feeds.one { grid-template-columns: 1fr; }
+.stage.pano { aspect-ratio: 8 / 3; }   /* stitched picture is about 2.7:1 */
+.feeds.one .feed img { object-fit: contain; }
 .tag { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
   background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; opacity: 0; transition: opacity .3s; }
 .tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: blink 1.2s steps(2) infinite; }
@@ -221,8 +224,14 @@ function render() {
   $('qInfo').textContent = (st.quality === 'standard' ? '1920×1080' : '2304×1296') + ` · ${f} fps`;
   $('seg').dataset.q = st.quality;
   const ce = st.cam_errors || {};
-  const n = st.cameras, ord = camOrder(n);
-  feedImgs().forEach((img, p) => { const c = ord[p], lb = img.nextElementSibling; lb.textContent = camName(p, n) + (ce[c] ? ' · not working' : ''); lb.classList.toggle('bad', !!ce[c]); });
+  const n = st.cameras, ord = camOrder(n), tl = tiles();
+  feedImgs().forEach((img, p) => {
+    const lb = img.nextElementSibling;
+    // stitched: name whichever camera failed; otherwise each tile shows its own camera
+    const bad = tl[0] === 'pano' ? ord.filter(c => ce[c]).map(c => camName(ord.indexOf(c), n)).join(' + ') : (ce[tl[p]] ? camName(p, n) : '');
+    lb.textContent = tl[0] === 'pano' ? (bad ? bad + ' · not working' : 'STITCHED') : camName(p, n) + (bad ? ' · not working' : '');
+    lb.classList.toggle('bad', !!bad);
+  });
   $('seg').classList.toggle('locked', rec || busy);
   $('qHigh').setAttribute('aria-pressed', st.quality === 'high'); $('qStd').setAttribute('aria-pressed', st.quality === 'standard');
   $('qHigh').disabled = $('qStd').disabled = rec || busy;
@@ -291,9 +300,16 @@ let live = false, liveUntil = 0, liveTimer = null;
 // recording buttons show them in that order: screen position -> camera index.
 const camOrder = n => n === 2 ? [1, 0] : Array.from({ length: n }, (_, i) => i);
 const camName = (pos, n) => n === 2 ? ['LEFT', 'RIGHT'][pos] : 'CAM ' + (pos + 1);
+// With both cameras and the rig calibration on the Pi, the view is one stitched picture ('pano').
+const tiles = () => st && st.pano ? ['pano'] : camOrder(st ? st.cameras : 2);
 function feedImgs() {
-  const box = $('feeds'), n = st ? st.cameras : 2;
-  if (box.children.length !== n) box.innerHTML = camOrder(n).map((c, p) => `<div class="feed"><img alt="Camera ${c}"><span>${camName(p, n)}</span></div>`).join('');
+  const box = $('feeds'), t = tiles(), key = t.join();
+  if (box.dataset.k !== key) {
+    box.dataset.k = key;
+    box.classList.toggle('one', t[0] === 'pano');
+    $('stage').classList.toggle('pano', t[0] === 'pano');
+    box.innerHTML = t.map((c, p) => `<div class="feed"><img alt="Camera ${c}"><span>${c === 'pano' ? 'STITCHED' : camName(p, t.length)}</span></div>`).join('');
+  }
   return [...box.querySelectorAll('img')];
 }
 function grabFrames() {
@@ -301,7 +317,7 @@ function grabFrames() {
     const next = new Image();
     next.onload = () => { img.src = next.src; img.classList.add('loaded'); done(); };
     next.onerror = done;
-    next.src = '/api/preview/' + camOrder(feedImgs().length)[i] + '.jpg?t=' + Date.now();
+    next.src = '/api/preview/' + tiles()[i] + '.jpg?t=' + Date.now();
   })));
 }
 function setLive(on) {
@@ -310,7 +326,7 @@ function setLive(on) {
   if (on) {
     buzz(12);
     // MJPEG stream per camera (10 fps, set on the Pi). Cameras sleep again ~20 s after it stops.
-    const imgs = feedImgs(), ord = camOrder(imgs.length);
+    const imgs = feedImgs(), ord = tiles();
     imgs.forEach((img, i) => { img.src = '/api/live/' + ord[i] + '.mjpg?t=' + Date.now(); img.classList.add('loaded'); });
     liveTimer = setTimeout(() => setLive(false), 120000);   // pauses itself after 2 minutes
   } else {

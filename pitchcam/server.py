@@ -46,6 +46,13 @@ def make_handler(rec: Recorder):
                 return self.send(200, rec.status())
             if p == "/api/recordings":
                 return self.send(200, rec.recordings())
+            if p == "/api/preview/pano.jpg":
+                if not rec.pano_ready():
+                    return self.send(404, {"error": "stitched view not available"})
+                try:
+                    return self.send(200, rec.pano_jpeg(), "image/jpeg")
+                except Exception as e:
+                    return self.send(500, {"error": str(e)})
             m = re.fullmatch(r"/api/preview/(\d)\.jpg", p)
             if m:
                 i = int(m.group(1))
@@ -55,6 +62,8 @@ def make_handler(rec: Recorder):
                     return self.send(200, rec.cam.preview(i), "image/jpeg")
                 except Exception as e:
                     return self.send(500, {"error": str(e)})
+            if p == "/api/live/pano.mjpg":
+                return self.live("pano")
             m = re.fullmatch(r"/api/live/(\d)\.mjpg", p)
             if m:
                 return self.live(int(m.group(1)))
@@ -66,8 +75,11 @@ def make_handler(rec: Recorder):
         def live(self, i):
             """Live view as an MJPEG stream (the browser shows it as a moving picture).
             While recording it drops to LIVE_FPS_REC so the two video encoders keep the CPU (the page turns it off at record start; the user can turn it back on)."""
-            if i >= rec.cam.count:
+            if i == "pano" and not rec.pano_ready():
+                return self.send(404, {"error": "stitched view not available"})
+            if i != "pano" and i >= rec.cam.count:
                 return self.send(404, {"error": "no such camera"})
+            grab = rec.pano_jpeg if i == "pano" else (lambda: rec.cam.preview(i))
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
             self.send_header("Cache-Control", "no-store")
@@ -76,7 +88,7 @@ def make_handler(rec: Recorder):
             try:
                 while time.time() < t_end:
                     t0 = time.time()
-                    jpg = rec.cam.preview(i)
+                    jpg = grab()
                     self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
                     time.sleep(max(0.0, 1 / (LIVE_FPS_REC if rec.session else LIVE_FPS) - (time.time() - t0)))
             except (BrokenPipeError, ConnectionResetError):
