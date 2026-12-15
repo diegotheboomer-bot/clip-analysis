@@ -623,6 +623,25 @@ class Recorder:
                 )
         return st
 
+    def delete(self, name):
+        """Deletes one finished recording folder. Never the one recording or still being saved."""
+        if not re.fullmatch(r"[\w.-]+", name or ""):
+            return False, "Bad name"
+        folder = self.s.out / name
+        if folder.parent != self.s.out or not (folder / "session.json").is_file():
+            return False, "No such recording"
+        with self.lock:
+            if self.folder is not None and folder == self.folder and self.session:
+                return False, "Stop the recording first"
+            try:
+                state = json.loads((folder / "session.json").read_text()).get("state")
+            except Exception:
+                state = None
+            if state in ("recording", "stopped"):
+                return False, "Still saving, try again in a moment"
+            shutil.rmtree(folder, ignore_errors=True)
+        return (False, "Could not delete") if folder.exists() else (True, "Deleted")
+
     def recordings(self):
         items = []
         for sj in sorted(self.s.out.glob("*/session.json"), reverse=True):

@@ -115,6 +115,7 @@ header { display: flex; align-items: center; justify-content: space-between; hei
 .pbar button[aria-pressed="true"] { background: var(--fill2); color: var(--text); }
 .pbar .sp { flex: 1; }
 .pbar a { background: var(--text); color: #000; }
+.pbar .del { color: var(--dim); }
 .hlog { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 4px 2px; font-size: 12px; color: var(--dim); }
 .hlog a { color: var(--text); text-decoration: underline; }
 .hlog .bad { color: #ff5a4f; }
@@ -357,7 +358,7 @@ function showCam(el, r, i) {
   const f = mp4[camOrder(mp4.length)[Math.min(i, mp4.length - 1)]], v = el.querySelector('video'), t = v.currentTime || 0;
   v.src = `/files/${r.name}/${f.name}`;
   v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = t; }, { once: true });
-  el.querySelectorAll('.pbar button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  el.querySelectorAll('.pbar button:not(.del)').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   el.querySelector('.pbar a').href = `/files/${r.name}/${f.name}?dl=1`;
 }
 // Summary of the recording's health log (heat, power, dropped frames) + link to the full CSV.
@@ -375,6 +376,14 @@ function healthLine(r) {
   }
   if (r.log) out.push(`<a href="/files/${r.name}/health.csv?dl=1">Health log</a>`);
   return `<div class="hlog">${out.join('')}</div>`;
+}
+async function delRec(el, r) {
+  const [d, t] = r.name.split('_');
+  if (!confirm(`Delete the recording from ${d} ${t.slice(0, 5).replace('-', ':')}? This can't be undone.`)) return;
+  const v = el.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load();
+  const res = await api('/api/delete/' + encodeURIComponent(r.name), 'POST').catch(() => null);
+  $('msg').textContent = res ? res.message : 'Could not reach Hauk Cam';
+  if (res && res.ok) { openName = null; listSig = ''; loadList(); }
 }
 async function loadList() {
   const items = await api('/api/recordings').catch(() => null);
@@ -396,10 +405,11 @@ async function loadList() {
       + `<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`
       + `<div class="player"><video controls playsinline preload="metadata"></video><div class="pbar">`
       + mp4.map((f, i) => `<button aria-pressed="${i === 0}">${mp4.length === 2 ? ['Left', 'Right'][i] : 'Cam ' + (i + 1)}</button>`).join('')
-      + `<span class="sp"></span><a download>Download</a></div>${healthLine(r)}</div>`;
+      + `<span class="sp"></span><button class="del">Delete</button><a download>Download</a></div>${healthLine(r)}</div>`;
     const ready = mp4.length && !state;
     el.querySelector('.row').onclick = () => ready ? openItem(el, r) : ($('msg').textContent = 'Wait until it has saved');
-    el.querySelectorAll('.pbar button').forEach((b, i) => b.onclick = () => showCam(el, r, i));
+    el.querySelectorAll('.pbar button:not(.del)').forEach((b, i) => b.onclick = () => showCam(el, r, i));
+    el.querySelector('.del').onclick = () => delRec(el, r);
     list.appendChild(el);
     if (r.name === openName && ready) { el.classList.add('open'); showCam(el, r, 0); }
   });

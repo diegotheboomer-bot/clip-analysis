@@ -149,6 +149,10 @@ def make_handler(rec: Recorder):
             if m:
                 ok, msg = rec.set_quality(m.group(1))
                 return self.send(200 if ok else 409, {"ok": ok, "message": msg})
+            m = re.fullmatch(r"/api/delete/([^/]+)", p)
+            if m:
+                ok, msg = rec.delete(m.group(1)) if SAFE.match(m.group(1)) else (False, "Bad name")
+                return self.send(200 if ok else 409, {"ok": ok, "message": msg})
             if p == "/api/shutdown":
                 if rec.session:
                     rec.stop("Stopped for shutdown")
