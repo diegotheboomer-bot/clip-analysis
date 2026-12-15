@@ -382,8 +382,8 @@ async function delRec(el, r) {
   if (!confirm(`Delete the recording from ${d} ${t.slice(0, 5).replace('-', ':')}? This can't be undone.`)) return;
   const v = el.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load();
   const res = await api('/api/delete/' + encodeURIComponent(r.name), 'POST').catch(() => null);
-  $('msg').textContent = res ? res.message : 'Could not reach Hauk Cam';
   if (res && res.ok) { openName = null; listSig = ''; loadList(); }
+  else alert('Not deleted: ' + (res ? res.message : 'could not reach Hauk Cam'));   // the status line is rewritten every second
 }
 async function loadList() {
   const items = await api('/api/recordings').catch(() => null);
