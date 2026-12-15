@@ -17,11 +17,14 @@ rm -rf "$WT"/photos "$WT"/pres "$WT"/pitch.html
 cp "$SRC"/index.html "$SRC"/match.json "$SRC"/hauk-wordmark.svg "$SRC"/boxes.json "$SRC"/marks.json "$SRC"/follow.path.json "$WT"/ && cp -r "$SRC"/photos "$WT"/
 for v in follow_clean footage_clean; do cp "$VIDS/$v.mp4" "$WT"/; done
 # Recording app preview: the real phone page with the simulated recorder API injected.
-mkdir -p "$WT"/record && cp "$ROOT"/pitchcam/web/record/mock.js "$WT"/record/
+# If the phone page changed and the preview line is gone, keep the preview already on the site.
+REC=$(mktemp)
 sed -e '0,/^<script>/s//<script src="mock.js"><\/script>\n<script>/' \
     -e "s|next.src = '/api/preview/' + i + '.jpg?t=' + Date.now();|next.src = mockFrame(i);|" \
-    "$ROOT"/pitchcam/static/index.html > "$WT"/record/index.html
-grep -q 'mockFrame(i)' "$WT"/record/index.html || { echo "record preview: preview line not found"; exit 1; }
+    "$ROOT"/pitchcam/static/index.html > "$REC"
+if grep -q 'mockFrame(i)' "$REC"; then mkdir -p "$WT"/record && cp "$ROOT"/pitchcam/web/record/mock.js "$WT"/record/ && cp "$REC" "$WT"/record/index.html
+else echo "warning: record preview not rebuilt (phone page preview line changed); the published one is kept"; fi
+rm -f "$REC"
 # App workflow demo (simulated: team, invites, match, camera connect, record, parent live view)
 rm -rf "$WT"/app && cp -r "$ROOT"/pitchcam/web/app "$WT"/app
 # Hauk Vision upload page; the model file is not in git: pass its path in HAUK_MODEL (player_v2.onnx)
