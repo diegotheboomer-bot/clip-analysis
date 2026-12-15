@@ -1690,7 +1690,85 @@ dialog.sq .slab .arr { display: none; }
   .app .ksplit i {animation:spreadBars .5s var(--ease)}
 }
 
-
+/* Phones: shapes from the owner's references (round glass icon buttons, pill controls, big rounded cards,
+   list rows as their own cards, rings for shares). Pitch pictures get a button that opens them full screen, sideways. */
+.sideBtn, .kring, .eic { display:none }
+#sideView { position:fixed; inset:0; z-index:2000; background:#0b0c0e; --pitchfill:#0b0c0e; color:var(--ink) }
+#sideView[hidden] { display:none }
+#sideView .svIn { position:absolute; inset:0; display:flex; flex-direction:column; padding:6px }
+@media (orientation:portrait) {   /* turn the picture so the long side of the pitch runs along the long side of the phone */
+  #sideView .svIn { inset:auto; top:0; left:100vw; width:100vh; height:100vw; width:100dvh; height:100dvw; transform-origin:0 0; transform:rotate(90deg) }
+}
+#sideView .svTop { position:absolute; z-index:2; top:8px; left:8px; right:8px; display:flex; align-items:center; gap:10px; pointer-events:none }   /* sits on the picture so the pitch gets the whole screen */
+#sideView .svTop b { min-width:0; margin-right:auto; font-weight:500; font-size:13px; padding:7px 13px; border-radius:99px; background:#0b0c0ed9; box-shadow:inset 0 0 0 1px #ffffff1c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#sideView .svTop b::first-letter { text-transform:uppercase }
+#sideView .svClose { pointer-events:auto; flex:none; width:40px; height:40px; border-radius:50%; border:0; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(150deg,#ffffff24,#ffffff0a); box-shadow:inset 0 0 0 1px #ffffff2a }
+#sideView .svClose svg { width:16px; height:16px }
+#sideView .svBody { flex:1; min-height:0; display:flex }
+#sideView .svBody > * { flex:1; min-width:0; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:center; gap:8px; margin:0 }
+#sideView .svBody > * > svg { flex:1; min-height:0; width:100%!important; height:100%!important; max-height:none!important }
+#sideView .sideBtn { display:none!important }
+#sideView .thirds { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; gap:6px; color:var(--ink2); font-size:12px }   /* same as in the report */
+#sideView .thirds b { display:block; color:var(--ink); font-weight:500 }
+@media screen and (max-height:500px) and (orientation:landscape) {   /* phone turned sideways: keep the header small, offer full screen */
+  #anSec .rp-head { padding:6px 0 8px }
+  #anSec .rp-t .eyebrow, #anSec .rp-t h1 em small { display:none }
+  #anSec .rp-t h1 { margin:0; font-size:15px; gap:14px }
+  #anSec .rp-t .teamTitle svg { width:26px }
+  #anSec .rp-t h1 em { font-size:24px }
+  .sideHost { position:relative }
+  .sideBtn { display:grid; place-items:center; position:absolute; top:8px; right:8px; z-index:3; width:36px; height:36px; padding:0; border-radius:50%; border:0; color:#fff;
+    background:#0b0c0ecc; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:inset 0 0 0 1px #ffffff2e }
+  .sideBtn svg { width:16px; height:16px }
+}
+@media screen and (max-width:700px) {
+  /* back buttons: round glass, arrow only (the label stays for screen readers) */
+  .app .backbtn { width:44px; height:44px; min-height:44px; padding:0; gap:0; border-radius:50%; justify-content:center;
+    background:linear-gradient(150deg,#ffffff1f,#ffffff08); border:0; box-shadow:inset 0 0 0 1px #ffffff24 }
+  .app .backbtn span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+  .app .backbtn svg { width:18px; height:18px }
+  /* report header: one compact row, so every chapter starts near the top */
+  #anSec .rp-head { padding:8px 0 12px }
+  #anSec .rp-t .eyebrow { display:none }
+  #anSec .rp-t h1 { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; font-size:14px; line-height:1.2 }
+  #anSec .rp-t h1 .teamTitle, #anSec .rp-t h1 .teamTitle:last-child { flex-direction:row; align-self:center; gap:8px; max-width:none }
+  #anSec .rp-t h1 .teamTitle:first-child { justify-content:end; text-align:right }
+  #anSec .rp-t h1 .teamTitle:last-child { justify-content:start; text-align:left }
+  #anSec .teamTitle:first-child svg { order:0 }
+  #anSec .rp-t .teamTitle svg { width:26px; display:block }
+  #anSec .rp-t h1 em { font-size:26px; gap:2px }
+  #anSec .rp-t h1 em small { font-size:10px }
+  /* bigger, rounder cards and lighter big titles */
+  .app :is(#squad .srow,#cmpSec,#mstats,#tops,#profile,#vsSec,.evside) { border-radius:26px!important }
+  #anSec :is(.comparison,#pitchReplay,.summaryNotes) { border-radius:26px }
+  .app .ptitle h1 { font-size:38px; font-weight:500; letter-spacing:-.035em }
+  /* key numbers: a ring for the shares (replaces the thin split bar) */
+  #kgrid .kring { display:block; position:absolute; top:12px; right:12px; width:42px; height:42px }
+  #kgrid .kring svg { width:100%; height:100%; display:block }
+  #kgrid .kring text { font:600 9px var(--font); fill:var(--ink) }
+  #kgrid .ktile:has(.kring) .ksplit { display:none }
+  /* events: each one its own rounded card, icon in a circle, time in a pill */
+  .app #eventsSec { background:none!important; border:0!important; box-shadow:none!important; padding:0!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important }
+  #events { display:grid; gap:8px }
+  #events button { display:grid; grid-template-columns:40px minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:center;
+    margin:0; width:100%; min-height:0; padding:11px 12px 11px 10px; border:0; border-radius:22px; background:linear-gradient(150deg,#ffffff10,#ffffff04); box-shadow:inset 0 0 0 1px #ffffff14 }
+  #events button .eic { display:grid; place-items:center; grid-row:1/3; grid-column:1; width:40px; height:40px; border-radius:50%; background:#ffffff12 }
+  #events button .eic svg { width:17px; height:17px }
+  #events button .ty { grid-column:2; grid-row:1 }
+  #events button .ty i { display:none }
+  #events button .tx { grid-column:2; grid-row:2; font-size:13px; line-height:1.4 }
+  #events button .tm { grid-column:3; grid-row:1/3; padding:5px 10px; border-radius:99px; background:#ffffff12; font-size:12px; color:var(--ink2) }
+  #events button.on { background:linear-gradient(150deg,#ffffff1c,#ffffff08); box-shadow:inset 0 0 0 1.5px var(--a) }
+  #events button:hover { transform:none }
+  /* methods and fine controls stay on bigger screens */
+  #netMin, #netHow, #shapeDesc + .rnote { display:none!important }
+  /* full screen, sideways */
+  .sideHost { position:relative }
+  .sideBtn { display:grid; place-items:center; position:absolute; top:8px; right:8px; z-index:3; width:36px; height:36px; padding:0; border-radius:50%; border:0; color:#fff;
+    background:#0b0c0ecc; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:inset 0 0 0 1px #ffffff2e }
+  .sideBtn svg { width:16px; height:16px }
+}
 </style>
 
 <div class="app">
@@ -2177,12 +2255,18 @@ function kpis() {
   const split = (a, b) => both ? `<span class="ksplit"><i style="flex-grow:${a + b ? a : 1};background:var(--tA)"></i><i style="flex-grow:${a + b ? b : 1};background:var(--tB)"></i></span>` : "";
   const lead = f => both ? (f(T.A) >= f(T.B) ? "A" : "B") : VIEW, L = { poss: lead(t => t.poss), comp: lead(t => t.comp), km: lead(t => t.km), top: lead(t => t.top) };
   const tw = T[L.top].topWho;
+  // phones: a ring for the shares. a, b = percent for the two arcs (b = 0 for one team), label in the middle.
+  const ring = (a, b, ca, cb, label = "") => { const g = a > 0 && b > 0 ? 1.5 : 0, arc = (v, off, c) => v > 0 ? `<circle cx="21" cy="21" r="16" pathLength="100" fill="none" style="stroke:${c}" stroke-width="4.5" stroke-dasharray="${Math.max(.5, v - 2 * g).toFixed(1)} 100" stroke-dashoffset="${(-off - g).toFixed(1)}" transform="rotate(-90 21 21)"/>` : "";
+    return `<span class="kring" aria-hidden="true"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="none" stroke="#ffffff17" stroke-width="4.5"/>${arc(a, 0, ca)}${arc(b, a, cb)}${label ? `<text x="21" y="21" dominant-baseline="central" text-anchor="middle">${label}</text>` : ""}</svg></span>`; };
+  const acc = t => T[t].att ? 100 * T[t].comp / T[t].att : 0;
+  const rings = [both ? ring(T.A.poss, T.B.poss, "var(--tA)", "var(--tB)") : ring(T[VIEW].poss, 0, `var(--t${VIEW})`),
+    T[L.comp].att ? ring(acc(L.comp), 0, `var(--t${L.comp})`, "", Math.round(acc(L.comp)) + "%") : ""];
   $("kgrid").innerHTML = [
     ["Possession", `${Math.round(T[L.poss].poss)}<small>%</small>`, both ? `${dot("A")}${Math.round(T.A.poss)}% · ${dot("B")}${Math.round(T.B.poss)}%` : `${dot(VIEW)}${TN[VIEW]}`, split(T.A.poss, T.B.poss), ""],
     ["Passes completed", `${T[L.comp].comp}<small>/${T[L.comp].att}</small>`, both ? `${dot("A")}${T.A.comp}/${T.A.att} · ${dot("B")}${T.B.comp}/${T.B.att}` : `${dot(VIEW)}${T[VIEW].att ? Math.round(100 * T[VIEW].comp / T[VIEW].att) : 0}% accurate`, split(T.A.comp, T.B.comp), ""],
     ["Distance covered", `${vs.reduce((s, t) => s + T[t].km, 0).toFixed(2)}<small> km</small>`, both ? `${dot("A")}${T.A.km.toFixed(2)} · ${dot("B")}${T.B.km.toFixed(2)} km` : `${dot(VIEW)}${TN[VIEW]}, all players`, split(T.A.km, T.B.km), ""],
     ["Top speed", `${T[L.top].top.toFixed(1)}<small> km/h</small>`, tw ? `${dot(L.top)}${shown(tw)} · ${TN[L.top]}` : "", "", tw ? `<button class="kav" data-p="${tw}" style="background-image:${ph(tw)};--tc:var(--t${L.top})" aria-label="Open ${tw}"></button>` : ""]
-  ].map(([k, v, sub, bar, av], i) => `<div class="ktile rise" style="--i:${i + 1}"><div class="kk">${k}</div><div class="kv">${v}${av}</div><div class="ks">${sub}</div>${bar}</div>`).join("");
+  ].map(([k, v, sub, bar, av], i) => `<div class="ktile rise" style="--i:${i + 1}"><div class="kk">${k}</div><div class="kv">${v}${av}</div><div class="ks">${sub}</div>${bar}${rings[i] || ""}</div>`).join("");
   $("kgrid").querySelectorAll(".kav").forEach(b => b.onclick = () => select(b.dataset.p, true));
   // match stats: compact head-to-head rows; bars in kit colours, the team in front keeps full colour
   const head = both ? `<div class="mhead2"><span>${dot("A")}${TN.A}</span><b>Match stats</b><span>${TN.B}${dot("B")}</span></div>` : `<div class="mhead2 one"><span>${dot(VIEW)}${TF[VIEW]}</span><b>Match stats</b></div>`;
@@ -2217,6 +2301,10 @@ function evText(e) {
 const EVF = { all: () => true, pass: e => e.type === "pass", inter: e => e.type === "intercepted", chal: e => e.type === "contested", shot: e => e.type === "shot",
   third: e => e.type === "pass" && e.to_xy && e.to_xy[0] * attackDir(e.team || teamOf(e.from_player || ""), e.frame) > D.length / 6 };
 let evFilter = "all", evKeep = () => true;
+// small icon per event, the same shapes as the defending map (interception diamond, shielding ring, tackle cross, loose ball dot)
+const EVI = { pass: '<path d="M4 10h11M11 6l4 4-4 4"/>', intercepted: '<path d="M10 3.5l6.5 6.5-6.5 6.5L3.5 10z"/>', shielding: '<circle cx="10" cy="10" r="5.5"/>',
+  tackle: '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>', loose: '<circle cx="10" cy="10" r="2.4" fill="currentColor"/>', shot: '<circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2" fill="currentColor"/>' };
+const evIcon = e => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${EVI[e.kind] || EVI[e.type] || '<circle cx="10" cy="10" r="2.4" fill="currentColor"/>'}</svg>`;
 function events() {
   const evTeam = e => e.type === "intercepted" ? null : e.team || teamOf(e.from_player || e.player || "");
   const side = e => inP(evFrame(e)) && (VIEW === "both" || evTeam(e) === VIEW || (e.type === "intercepted" && (teamOf(e.from_player) === VIEW || teamOf(e.to_player) === VIEW)));
@@ -2224,7 +2312,7 @@ function events() {
   document.querySelectorAll("#evF button").forEach(b => { const n = D.events.filter(e => side(e) && EVF[b.dataset.f](e)).length; b.querySelector("em").textContent = n; b.classList.toggle("zero", !n); });
   $("evCount").textContent = n0 === D.events.length ? `${D.events.length} detected` : `${n0} shown · ${D.events.length} in the match`;
   $("events").innerHTML = D.events.map((e, i) => { if (!keep(e)) return ""; let [n, c] = TYPE[e.type] || [e.type, "--mute"]; if (e.kind) n = KINDNAME[e.kind] || n;
-    return `<li><button data-i="${i}"><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("") || `<li class="loading">Nothing of this kind in the clip.</li>`;
+    return `<li><button data-i="${i}"><span class="eic" style="color:var(${c})" aria-hidden="true">${evIcon(e)}</span><span class="tm">${fmt(evFrame(e))}</span><span class="ty"><i style="background:var(${c})"></i>${n}</span><span class="tx">${evText(e)}</span></button></li>`; }).join("") || `<li class="loading">Nothing of this kind in the clip.</li>`;
   $("events").onclick = ev => { const b = ev.target.closest("button"); if (b) pickEvent(+b.dataset.i); };
   if (evSel !== null && (!D.events[evSel] || !keep(D.events[evSel]))) {
     EV.pause();
@@ -4416,5 +4504,28 @@ load();
 
   // charts reveal when scrolled into view; printing shows them all
   addEventListener("beforeprint", () => document.querySelectorAll(".chart").forEach(c => c.classList.add("on")));
+})();
+// ---------- phones: open a pitch picture full screen, turned sideways (the long side of the pitch along the long side of the phone) ----------
+// The picture itself is moved into the viewer and back, so taps on shots, passes and events keep working there.
+(() => {
+  const HOSTS = "#cZone,#cNet,#shotMap,#goalFace,#defPitch,#evPitch,#shapeNums .chart,#passNums .ppitch";
+  const icon = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const view = document.createElement("div"); view.id = "sideView"; view.hidden = true; view.setAttribute("role", "dialog"); view.setAttribute("aria-label", "Full screen view");
+  view.innerHTML = `<div class="svIn"><div class="svTop"><b id="svT"></b><button class="svClose" type="button" aria-label="Close">${icon("M5 5l10 10M15 5L5 15")}</button></div><div class="svBody" id="svBody"></div></div>`;
+  document.body.appendChild(view);
+  let host = null, mark = null;
+  const close = () => { if (!host) return; if (mark.isConnected) mark.replaceWith(host); else host.remove(); host = mark = null; view.hidden = true; };
+  const open = h => { close(); host = h; mark = document.createComment("sideView"); h.replaceWith(mark); $("svBody").replaceChildren(h);
+    const s = h.querySelector(":scope > svg[aria-label]"); $("svT").textContent = s ? s.getAttribute("aria-label") : ""; view.hidden = false; view.querySelector(".svClose").focus(); };
+  view.querySelector(".svClose").onclick = close;
+  addEventListener("keydown", e => { if (e.key === "Escape" && host) close(); });
+  addEventListener("hashchange", close);
+  const add = () => document.querySelectorAll(HOSTS).forEach(h => {
+    if (!h.querySelector(":scope > svg") || h.querySelector(":scope > .sideBtn")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "sideBtn"; b.setAttribute("aria-label", "Open full screen, sideways"); b.innerHTML = icon("M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6");
+    b.onclick = e => { e.stopPropagation(); open(h); }; h.classList.add("sideHost"); h.appendChild(b); });
+  let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; add(); }); });
+  ["anSec", "eventReview"].forEach(id => $(id) && mo.observe($(id), { childList: true, subtree: true }));
+  add();
 })();
 </script>
