@@ -3522,7 +3522,11 @@ load();
     // Hover or tap one to see its path and where it crossed the goal line; tap again to watch it.
     const P = pitchSvg(4), Lh = D.length / 2, GW = 7.32 / 2, H = 2.44, SEL = "#f39a55";
     const onT = e => e.placement ? e.placement.on_target : e.on_target, aimY = e => e.placement ? e.placement.across : e.aim_y;
-    const ball = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e9eaec" stroke="#0b0c0f" stroke-width="${r * .1}"/><path d="M${x} ${y - r * .34} l${r * .32} ${r * .23} -${r * .12} ${r * .38} h-${r * .4} l-${r * .12} -${r * .38}z" fill="#1a1b1f"/>`;
+    // Goal ball icon: white disc, dark centre pentagon, five dark patches cut off at the rim.
+    const pent = (cx, cy, R, rot) => "M" + [0, 1, 2, 3, 4].map(k => { const t = rot + k * 2 * Math.PI / 5; return `${(cx + R * Math.sin(t)).toFixed(3)} ${(cy - R * Math.cos(t)).toFixed(3)}`; }).join(" L") + "z";
+    let ballN = 0;
+    const ball = (x, y, r) => { const id = "bclip" + (++ballN), rim = [0, 1, 2, 3, 4].map(k => { const t = Math.PI / 5 + k * 2 * Math.PI / 5; return pent(x + r * 1.1 * Math.sin(t), y - r * 1.1 * Math.cos(t), r * .4, t + Math.PI); }).join("");
+      return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="#f2f3f5"/><path d="${pent(x, y, r * .36, 0)}${rim}" fill="#121316" clip-path="url(#${id})"/>`; };
     let g = `<svg viewBox="${P.vb}" role="img" aria-label="Shot map">${P.turf}${P.lines}`;
     for (const sx of [-1, 1]) g += `<rect x="${sx > 0 ? Lh : -Lh - 1.6}" y="${-GW}" width="1.6" height="${2 * GW}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".3"/>`;
     S.forEach((e, i) => { const [x0, y0] = e.kick_xy || [0, 0], gx = e.goal === "right" ? Lh : -Lh, c = tcol(e.team), r = 1.35;
