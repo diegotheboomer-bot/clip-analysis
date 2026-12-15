@@ -3508,7 +3508,7 @@ load();
     const empty = !S.length;
     $("shotLead").closest(".chap").classList.toggle("emptyShots", empty);
     $("shotMap").parentElement.hidden = $("shotList").hidden = $("shotFigs").hidden = empty;
-    $("goalFace").hidden = !S.some(e => e.placement);
+    $("goalFace").hidden = !S.some(e => e.placement && e.placement.on_target);
     $("goalCaption").textContent = ($("goalFace").hidden ? "" : "Shot positions are shown from the shooter’s view. ") +
       "Both goal frames are traced from the video. The check compares the traced crossbar with the camera model.";
     goalStills();
@@ -3518,19 +3518,19 @@ load();
     }
     $("shotList").innerHTML = S.map((e, i) => `<li><button data-i="${i}"><span class="tm">${fmt(e.frame)}</span><span>${dotT(e.team)}<b>${shown(e.player || "")}</b> · ${e.dist} m out · ${(e.speed * 3.6).toFixed(0)} km/h</span><span class="m">${OUT[e.outcome] || e.outcome}</span></button></li>`).join("");
     $("shotList").querySelectorAll("button").forEach(b => b.onclick = () => { const e = S[+b.dataset.i]; playClip([{ a: e.frame - 15, b: e.frame + 45 }], 0, false); });
-    // Shot map: a dot where each shot was hit. Filled = on target, ring = off target, ball = goal.
+    // Shot map: a dot where each shot was hit. Solid = on target, hollow = off target, ball = goal.
     // Hover or tap one to see its path and where it crossed the goal line; tap again to watch it.
     const P = pitchSvg(4), Lh = D.length / 2, GW = 7.32 / 2, H = 2.44, SEL = "#f39a55";
     const onT = e => e.placement ? e.placement.on_target : e.on_target, aimY = e => e.placement ? e.placement.across : e.aim_y;
-    const ball = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#0b0c0f" stroke-width="${r * .18}"/><path d="M${x} ${y - r * .42} l${r * .4} ${r * .29} -${r * .15} ${r * .47} h-${r * .5} l-${r * .15} -${r * .47}z" fill="#0b0c0f"/>`;
+    const ball = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e9eaec" stroke="#0b0c0f" stroke-width="${r * .1}"/><path d="M${x} ${y - r * .34} l${r * .32} ${r * .23} -${r * .12} ${r * .38} h-${r * .4} l-${r * .12} -${r * .38}z" fill="#1a1b1f"/>`;
     let g = `<svg viewBox="${P.vb}" role="img" aria-label="Shot map">${P.turf}${P.lines}`;
     for (const sx of [-1, 1]) g += `<rect x="${sx > 0 ? Lh : -Lh - 1.6}" y="${-GW}" width="1.6" height="${2 * GW}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".3"/>`;
     S.forEach((e, i) => { const [x0, y0] = e.kick_xy || [0, 0], gx = e.goal === "right" ? Lh : -Lh, c = tcol(e.team), r = 1.35;
       g += `<g class="pop sh" data-i="${i}" style="transition-delay:${i * 50}ms;cursor:pointer"><line class="shl" x1="${x0}" y1="${-y0}" x2="${gx}" y2="${-aimY(e)}" stroke="${SEL}" stroke-width=".45" stroke-linecap="round" opacity="0"/>
         <circle cx="${x0}" cy="${-y0}" r="3" fill="transparent"/><circle class="shr" cx="${x0}" cy="${-y0}" r="${r + .9}" fill="none" stroke="${SEL}" stroke-width=".4" opacity="0"/>
-        ${e.outcome === "goal" ? ball(x0, -y0, r + .2) : `<circle cx="${x0}" cy="${-y0}" r="${r}" fill="${onT(e) ? c : "rgba(11,12,15,.6)"}" stroke="${c}" stroke-width=".42"/>`}</g>`; });
+        ${e.outcome === "goal" ? ball(x0, -y0, r + .2) : `<circle cx="${x0}" cy="${-y0}" r="${r}" fill="${onT(e) ? c : "none"}" stroke="${c}" stroke-width=".42"/>`}</g>`; });
     $("shotMap").innerHTML = g + "</svg>" + `<div class="legend dkey"><span><svg width="12" height="12" viewBox="-2 -2 4 4"><circle r="1.4" fill="#c9cdd3"/></svg>on target</span><span><svg width="12" height="12" viewBox="-2 -2 4 4"><circle r="1.4" fill="none" stroke="#c9cdd3" stroke-width=".45"/></svg>off target</span><span><svg width="13" height="13" viewBox="-2 -2 4 4">${ball(0, 0, 1.6)}</svg>goal</span><span class="m">tap a shot to see where it went</span></div>`;
-    // Goal view, as the shooter sees it (across flipped for the left goal), with the net drawn in depth.
+    // Goal view, as the shooter sees it (on-target shots only; off target ones are only on the shot map) (across flipped for the left goal), with the net drawn in depth.
     const gfx = e => (e.goal === "right" ? -1 : 1) * e.placement.across, bx = GW * .86, bt = -H * .8;
     let f = `<svg viewBox="-5 -3.2 10 3.7" role="img" aria-label="Where shots crossed the goal line">
       <line x1="-5" x2="5" y1="0" y2="0" stroke="rgba(255,255,255,.22)" stroke-width=".03"/>
@@ -3540,9 +3540,9 @@ load();
     for (const sx of [-1, 1]) for (let k = 1; k <= 4; k++) { const t = k / 5; f += `<line x1="${sx * (bx + (GW - bx) * t)}" y1="${bt + (-H - bt) * t}" x2="${sx * (bx + (GW - bx) * t)}" y2="0"/>`; }
     f += `<path d="M${-bx},0 V${bt} H${bx} V0 M${-GW},${-H} L${-bx},${bt} M${GW},${-H} L${bx},${bt}" stroke="rgba(255,255,255,.3)" stroke-width=".03"/></g>
       <path d="M${-GW},0 V${-H} H${GW} V0" fill="none" stroke="#f4f5f7" stroke-width=".13" stroke-linejoin="round" stroke-linecap="round"/>`;
-    S.forEach((e, i) => { if (!e.placement) return; const x = Math.max(-4.8, Math.min(4.8, gfx(e))), y = -Math.max(.16, Math.min(3.05, e.placement.height)), c = tcol(e.team);
+    S.forEach((e, i) => { if (!e.placement || !onT(e)) return; const x = Math.max(-4.8, Math.min(4.8, gfx(e))), y = -Math.max(.16, Math.min(3.05, e.placement.height)), c = tcol(e.team);
       f += `<g class="pop gf" data-i="${i}" style="transition-delay:${i * 50}ms;cursor:pointer"><circle class="shr" cx="${x}" cy="${y}" r=".33" fill="none" stroke="${SEL}" stroke-width=".06" opacity="0"/>
-        ${e.outcome === "goal" ? ball(x, y, .2) : `<circle cx="${x}" cy="${y}" r=".17" fill="${onT(e) ? c : "rgba(11,12,15,.6)"}" stroke="${c}" stroke-width=".05"/>`}</g>`; });
+        ${e.outcome === "goal" ? ball(x, y, .2) : `<circle cx="${x}" cy="${y}" r=".17" fill="${c}" stroke="${c}" stroke-width=".05"/>`}</g>`; });
     $("goalFace").innerHTML = f + '</svg><p class="rnote">Shooter’s view · 7.32 × 2.44 m</p>';
     let pick = null;
     const mark = i => { pick = i; document.querySelectorAll("#shotMap .sh, #goalFace .gf").forEach(m => { const on = +m.dataset.i === i;
