@@ -3,7 +3,7 @@
 <title>Hauk Match Replay</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
 <style>
 /* Look: dark glass. Panels are translucent over a still warm glow, one accent (Hauk orange) for state, the
    primary action and highlights. Motion is short and eases out; all of it is switched off for reduced motion. */
@@ -1921,6 +1921,63 @@ dialog.sq .slab .arr { display: none; }
 @media screen and (max-width:760px) and (prefers-reduced-motion:no-preference) {
   .app #nav a { transition:color .25s var(--ease) }
 }
+
+/* Plain look (owner, Dec 2026: "looks too AI"). Last word on style:
+   one sports-style font (Barlow, numbers in Barlow Semi Condensed), no monospace, no UPPERCASE spaced labels,
+   no numbered findings, no glass blur or gradient sheen, small radii, flat surfaces with hairlines. */
+:root { --font:"Barlow", system-ui, sans-serif; --mono:"Barlow", system-ui, sans-serif; --num:"Barlow Semi Condensed", "Barlow", sans-serif;
+  --r:10px; --ri:8px; --rc:8px; --afill:var(--a); --asheen:none }
+@media screen {
+  body { font-size:15px; font-variant-numeric:tabular-nums }
+  .app *, .app *::before, .app *::after { text-transform:none!important }
+  .app :is(.mlab,.ztab th,.sgrp,.vsx,.vhead .tools .tl,.ngroup,.sb .ft,.subh,.mhead .tt,.tops h4,.pcard h4,.mhead2 b,.eyebrow) { letter-spacing:0!important; font-family:var(--font)!important; font-size:13px!important; font-weight:500 }
+  .app :is(h1,h2,h3,h4) { letter-spacing:-.005em!important }
+  /* numbers: condensed, like a scoreboard */
+  .app :is(.hscore,.score,.kv,.fv,.time,.mrow b) { font-family:var(--num)!important; letter-spacing:0!important }
+  .finds li { grid-template-columns:minmax(0,1fr)!important }
+  .finds li::before { content:none!important; display:none!important }
+  /* flat: no blur, no glow, no gradient */
+  .app *:not(video):not(img) { -webkit-backdrop-filter:none!important; backdrop-filter:none!important }
+  .app :is(.panel,#kgrid,#mstats,#tops,#profile,#vsSec,#cmpSec,#eventsSec,.evside,.comparison,#pitchReplay,.summaryNotes,#chapBar,.dbar,#nav) { box-shadow:none!important; background-image:none!important }
+  .app :is(.recbtn,.iconbtn,.hlbtn,#heroWatch,.wbtn) { box-shadow:none!important; background-image:none!important }
+  .app #dock .dbar { background:#121316!important; border:1px solid var(--line2)!important }
+  /* report chapters: text tabs with an orange underline on every screen; solid so nothing shows through when it sticks */
+  #anSec #chapBar { background:var(--bg)!important; border:0!important; border-bottom:1px solid var(--line)!important; border-radius:0!important; padding:0!important; gap:24px!important; justify-content:flex-start!important; box-shadow:0 -14px 0 var(--bg)!important }
+  #anSec #chapBar .navPill { display:none!important }
+  #anSec .chapbar button { flex:none!important; width:auto!important; min-width:0!important; height:44px!important; padding:0!important; background:none!important; border:0!important; border-radius:0!important;
+    font:500 15px/44px var(--font)!important; color:var(--mute)!important; box-shadow:inset 0 -2px 0 transparent!important }
+  #anSec .chapbar button svg { display:none!important }
+  #anSec .chapbar button:hover { color:var(--ink2)!important }
+  #anSec .chapbar button[aria-pressed="true"] { background:none!important; color:var(--ink)!important; box-shadow:inset 0 -2px 0 var(--a)!important }
+  /* fewer explaining subtitles */
+  #camTitle span, #mapSub, .sumStand .lead, .fadedHint { display:none!important }
+}
+@media screen and (max-width:760px) {
+  /* tab bar: docked to the bottom edge, flat, no floating pill */
+  .app #nav { left:0!important; right:0!important; bottom:0!important; border-radius:0!important; border:0!important; border-top:1px solid var(--line2)!important;
+    background:#0b0c0e!important; padding:4px 8px calc(env(safe-area-inset-bottom, 0px) + 4px)!important }
+  .app #nav a { height:50px!important; min-height:50px!important; border-radius:0!important }
+  #navLens { display:none!important }
+  .app #nav a.on::after { color:var(--ink) }
+  .app .wrap { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 80px)!important }
+  /* report chapters: plain text tabs with an underline, no icon tiles */
+  #anSec #chapBar { gap:18px!important; border-bottom:1px solid var(--line)!important; margin-bottom:16px!important; padding:0 14px!important; box-shadow:none!important }
+  #anSec .chapbar button { width:auto!important; min-width:0!important; height:42px!important; padding:0!important; display:block!important; background:none!important; border:0!important;
+    border-radius:0!important; font:500 15px/42px var(--font)!important; color:var(--mute)!important; box-shadow:inset 0 -2px 0 transparent!important }
+  #anSec .chapbar button svg { display:none!important }
+  #anSec .chapbar button[aria-pressed="true"] { background:none!important; color:var(--ink)!important; box-shadow:inset 0 -2px 0 var(--a)!important }
+  /* thumb-sized targets (>= 40 px) and no text under 12 px */
+  #anSec .replaySwitch button, .app :is(.pseg,.seg) button { min-height:40px!important; min-width:40px }
+  #anSec :is(#chPrev,#chNext) { min-height:44px!important; display:inline-flex; align-items:center }
+  .app :is(.plink,#pPhotoBtn,#topWatch) { min-height:40px; display:inline-flex!important; align-items:center }
+  #squad input, .app .rosterTools input { min-height:40px!important; font-size:16px!important }
+  .app .ibtn { width:32px!important; height:32px!important }
+  .app #eventsSec .phead { padding:16px 16px 6px!important }
+  /* key numbers: no rings, just the number */
+  #kgrid .ktile .kring { display:none!important }
+  #kgrid .ktile:has(.kring) { display:block!important }
+  #kgrid .ktile .kv { font-size:24px!important }
+}
 </style>
 
 <div class="app">
@@ -3592,7 +3649,7 @@ load();
           hit += `<path d="${path}" fill="none" stroke="transparent" stroke-width="3"/>`; }
         g += `<g class="lk" data-k="${k}" style="cursor:pointer;transition:opacity .2s">${body}${hit}</g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = rad(id), [x, y] = avg[id], l = lbl(id);
-        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><g style="transition:opacity .2s"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .3}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" fill="${v ? ink : "#fff"}" font-size="${Math.max(size, r * .9)}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g></g>`; });
+        g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><g style="transition:opacity .2s"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .3}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" fill="${v ? ink : "#fff"}" font-size="${Math.max(size, r * .9)}" font-weight="700" font-family="Barlow, sans-serif">${l}</text></g></g>`; });
       $("netHow").textContent = "Larger circles mean more passes. Thicker lines show stronger links. Faint circles show players without a completed pass.";
       el.innerHTML = g + "</svg>";
       const hidden = all.length - lk.length;
@@ -3625,7 +3682,7 @@ load();
         const ux = mxv / m, uy = myv / m, ccx = x0 + cx / 2, ccy = y0 + cy / 2;
         g += `<g class="fz pop" data-k="${k}" style="transition-delay:${k * 40}ms;cursor:pointer"><rect x="${x0 + .3}" y="${y0 + .3}" width="${cx - .6}" height="${cy - .6}" rx="1" fill="${col}" fill-opacity="${.04 + .14 * c.n / mx}"/>
           <line x1="${ccx - ux * L / 2}" y1="${ccy - uy * L / 2}" x2="${ccx + ux * L / 2}" y2="${ccy + uy * L / 2}" stroke="${col}" stroke-opacity="${.35 + .65 * same}" stroke-width="${.5 + 1.1 * c.n / mx}" stroke-linecap="round" marker-end="url(#fl${team})"/>
-          <text x="${x0 + 1.2}" y="${y0 + size + .4}" font-size="${size}" fill="#f3f5f7" font-family="Geist Mono, monospace">${c.n}</text></g>`; });
+          <text x="${x0 + 1.2}" y="${y0 + size + .4}" font-size="${size}" fill="#f3f5f7" font-family="Barlow, sans-serif">${c.n}</text></g>`; });
       $("netHow").textContent = "The number shows passes from that area. Thicker arrows mean more passes.";
       el.innerHTML = g + "</svg>";
       $("netNote").textContent = `${ev.length} passes in ${C.length} of ${NX * NY} areas`;
@@ -3667,7 +3724,7 @@ load();
       tok.forEach((t, i) => { const l = lbl(t.id);
         g += many ? `<circle class="tk" data-id="${t.id}" cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}" style="cursor:pointer"/>`
           : `<g class="pop tk" data-id="${t.id}" style="transition-delay:${i * 40}ms;cursor:pointer"><circle cx="${t.x}" cy="${t.y}" r="${R}" fill="${col}"/>
-          <text x="${t.x}" y="${t.y}" dominant-baseline="central" text-anchor="middle" fill="${ink}" font-size="${size}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g>`; });
+          <text x="${t.x}" y="${t.y}" dominant-baseline="central" text-anchor="middle" fill="${ink}" font-size="${size}" font-weight="700" font-family="Barlow, sans-serif">${l}</text></g>`; });
       $("netHow").textContent = "Solid lines show completed passes. Red dashes show lost passes.";
       el.innerHTML = g + "</svg>";
       const ok = ev.filter(e => e.type === "pass").length; $("netNote").textContent = ev.length ? `${ok} completed · ${ev.length - ok} lost` : "no passes";
@@ -3726,7 +3783,7 @@ load();
     g += `<g stroke="rgba(255,255,255,.16)" stroke-width="1" stroke-dasharray="3 4" fill="none">` + [1, 2].map(i => `<path vector-effect="non-scaling-stroke" d="M${-Lh + i * zw} ${-Wh}V${Wh}M${-Lh} ${-Wh + i * zh}H${Lh}"/>`).join("") + `</g>`;
     cnt.forEach((row, cy) => row.forEach((c, cx) => { const x = -Lh + cx * zw, y = -Wh + cy * zh, v = pct(c);
       g += `<g class="zc pop" data-i="${cy},${cx}" style="transition-delay:${(cy * 3 + cx) * 45}ms"><rect x="${x}" y="${y}" width="${zw}" height="${zh}" fill="transparent"/>
-        ${v ? `<text x="${x + zw / 2}" y="${y + zh / 2}" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(3, size)}" font-weight="600" letter-spacing="-.05" fill="#fff" paint-order="stroke" stroke="rgba(8,8,10,.55)" stroke-width=".7" font-family="Geist, sans-serif" style="font-variant-numeric:tabular-nums">${v}%</text>` : ""}</g>`; }));
+        ${v ? `<text x="${x + zw / 2}" y="${y + zh / 2}" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(3, size)}" font-weight="600" letter-spacing="-.05" fill="#fff" paint-order="stroke" stroke="rgba(8,8,10,.55)" stroke-width=".7" font-family="Barlow, sans-serif" style="font-variant-numeric:tabular-nums">${v}%</text>` : ""}</g>`; }));
     const el = $("cZone"); el.innerHTML = g + '</svg><div class="thirds">' +
       thirds.map((c,i) => `<span><b>${pct(c)}%</b>${lab[0][i]}</span>`).join("") + "</div>";
     el.querySelectorAll(".zc").forEach(z => { const [cy, cx] = z.dataset.i.split(",").map(Number), c = cnt[cy][cx];
@@ -3750,9 +3807,9 @@ load();
     let g = svg(W, H);
     rows.forEach(([id, v], i) => { const y = 3 + i * rh, w = Math.max(v ? 3 : 0, (W - L - R) * v / mx), t = teamOf(id);
       g += `<g class="br" data-id="${id}" style="cursor:pointer"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/>
-        <text x="${L - 10}" y="${y + 13}" text-anchor="end" fill="#b3b8c0" font-size="11.5" font-family="Geist Mono, monospace">${shown(id).slice(0, 9)}</text>
+        <text x="${L - 10}" y="${y + 13}" text-anchor="end" fill="#b3b8c0" font-size="11.5" font-family="Barlow, sans-serif">${shown(id).slice(0, 9)}</text>
         <rect class="grow mk" style="transition-delay:${i * 28}ms" x="${L}" y="${y + 3}" width="${w}" height="${rh - 6}" rx="4" fill="${tcol(t)}"/>
-        <text class="fade" style="transition-delay:${300 + i * 28}ms" x="${L + w + 6}" y="${y + 13}" fill="#e7e9ec" font-size="11.5" font-family="Geist, sans-serif">${fv(v)}</text></g>`; });
+        <text class="fade" style="transition-delay:${300 + i * 28}ms" x="${L + w + 6}" y="${y + 13}" fill="#e7e9ec" font-size="11.5" font-family="Barlow, sans-serif">${fv(v)}</text></g>`; });
     const el = $("cBars"); el.innerHTML = g + "</svg>";
     el.querySelectorAll(".br").forEach(b => { const id = b.dataset.id, s = D.stats[id];
       b.onmousemove = ev => showTip(ev, `<b>${shown(id)}</b> <span class="m">${TN[teamOf(id)] || ""}</span><div>${(s.km * 1000).toFixed(0)} m · ${s.touches} touches · ${s.poss_s.toFixed(1)} s on ball</div><div>${s.passes} passes, ${s.completed} completed · ${s.received} received</div><div class="m">click to open profile</div>`);
@@ -3838,7 +3895,7 @@ load();
       rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => at[id].map(v => v.toFixed(2)).join(","));
         if (pts.length > 1) g += `<polyline class="fade" points="${pts.join(" ")}" fill="none" stroke="${LC}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
       ids.forEach((id,i) => { const [x, y] = labels[i], lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
-        g += `<g class="pop"><circle cx="${x}" cy="${y}" r="${size * (lab.length > 1 ? .96 : .76)}" fill="${col}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" font-size="${size}" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
+        g += `<g class="pop"><circle cx="${x}" cy="${y}" r="${size * (lab.length > 1 ? .96 : .76)}" fill="${col}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" font-size="${size}" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Barlow, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
       g += "</svg>" + direction(d0);
       const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
       return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back-line height</div></div></div>`; };
