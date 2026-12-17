@@ -1,0 +1,392 @@
+{
+  "about": "Hauk Cam final product, phase 1a component research. Units: mm, g, W, degC. verified = read in the manufacturer's own document (URL given); partly = some fields from secondary sources; unverified = secondary source, estimate or not found. Prices are what a page showed on 2026-12-16 and may be out of date.",
+  "components": [
+    {
+      "id": "som",
+      "slot": "compute (SoM)",
+      "part": "Radxa CM5 (RK3588S2), e.g. 8 GB RAM / 64 GB eMMC",
+      "chosen": true,
+      "why": "Only researched option that encodes two 4K30 streams: H.264/H.265 encode up to 8K@30 (about 995 Mpx/s; 2x 4K30 + a 1080p30 live stream is about 560 Mpx/s). 6 TOPS INT8 NPU. Two camera inputs. Module on a custom carrier, so the case is not tied to an SBC layout.",
+      "dimensions_mm": {"L": 56.0, "W": 41.0, "H_above_carrier": 4.7},
+      "dimensions_note": "56 x 41 from the official mechanical drawing (product brief rev 1.3, p.6); the same brief's text says 55 x 40. Height 4.7 mm is from the old Radxa wiki, not an official drawing (unverified). CNX lists 3 mm PCB (secondary).",
+      "mounting": "4 holes dia 2.6, pitch 33.0 x 48.0, 4.0 from the edges (official drawing).",
+      "connectors": "3x 100-pin board-to-board on the bottom side: one along a 41 mm edge (centre 20.6 from the left edge), two along the 56 mm edges. Connector part number and mated height not published (unverified; Hirose DF40 family spans 1.5-4.0 mm mated height).",
+      "heat_source": "SoC centre 16.5 from the left edge and 33.7 from the top edge (top view, official drawing); SoC package about 17 x 17 (JLCPCB listing of RK3588S, secondary).",
+      "interfaces": "CSI: 1x 2-lane MIPI D-PHY + 1x 4-lane MIPI D/C-PHY. USB: 2x USB2 host, 1x USB3 host, 1x USB3 OTG. PCIe: 2x PCIe 2.0 x1 (shared with USB3/SATA). GbE PHY, HDMI, eDP, DP.",
+      "mass_g": null,
+      "power_w": {"idle": 1.7, "typical_recording": null, "full_cpu_load": 11.0, "npu_plus_cpu_claim": [11.5, 14.2]},
+      "power_note": "No official figure. 1.7 W idle / 11 W full CPU load (stress-ng 45 min, performance governor) were measured on a Rock 5B board (RK3588, Ethernet + eMMC only) by bret.dk. 11.5-14.2 W 'total package power' with all NPU + CPU cores busy is a claim without a stated method (edgesiliconlab). Recording power (ISP + VPU) not found: MUST be measured on a CM5 + IO board.",
+      "supply": "Radxa CM5 IO board takes 5 V or 12 V (12 V recommended); module input 5 V per CNX (unverified).",
+      "operating_temp_c": [0, 50],
+      "operating_temp_note": "0-50 C 'recommended environmental temperature' quoted on the Radxa forum (staff reply), not in the brief: unverified. RK3588S datasheet ambient limit 80 or 85 C depending on revision (LKML discussion).",
+      "price": {"usd": 89.0, "note": "8 GB/64 GB launch price on Radxa's announcement; retail seen at 193.50 EUR incl. VAT (neven7)."},
+      "sources": [
+        "https://dl.radxa.com/cm5/radxa_cm5_product_brief_Revision_1.3.pdf",
+        "https://wiki.radxa.com/Rock5/CM5",
+        "https://www.cnx-software.com/2022/09/08/radxa-cm5-rockchip-rk3588s-module-raspberry-pi-cm4/",
+        "https://bret.dk/radxa-rock-5b-review-powerful-rk3588-sbc/",
+        "https://edgesiliconlab.com/rockchip-rk3588-sbcs-2026-edge-npu-clusters/",
+        "https://forum.radxa.com/t/radxa-cm5-enviromental-temperature/22668",
+        "https://docs.radxa.com/en/som/cm/cm5/hardware/hw-interface",
+        "https://radxa.com/blog/CM5-Official-Announcement",
+        "https://www.neven7.eu/p/radxa-cm5",
+        "https://jlcpcb.com/partdetail/RK3588S/C7422743",
+        "https://lkml.iu.edu/hypermail/linux/kernel/2503.3/00363.html"
+      ],
+      "verified": "partly"
+    },
+    {
+      "id": "som_alt",
+      "slot": "compute (alternative)",
+      "part": "NXP i.MX 8M Plus",
+      "chosen": false,
+      "why": "Rejected: hardware encoder is 1080p60 H.264/H.265 only, so it cannot record two 4K streams. NPU 2.3 TOPS.",
+      "sources": ["https://nxp.com/products/IMX8MPLUS", "https://www.nxp.com/assets/block-diagram/en/i.MX8MPLUS.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "carrier",
+      "slot": "carrier board (custom PCB, to be designed)",
+      "part": "Hauk carrier for CM5",
+      "chosen": true,
+      "needs": [
+        "3x 100-pin B2B sockets matching the CM5",
+        "MIPI CSI: camera A on the 4-lane D/C-PHY port, camera B on the 2-lane D-PHY port (see open question on 2-lane 4K30)",
+        "M.2 Key B socket for the cellular modem, mounting holes for both 3042 (LTE) and 3052 (5G) lengths",
+        "M.2 Key E 2230 socket for Wi-Fi (PCIe + USB2 for BT)",
+        "microSD socket (CM5 SDMMC)",
+        "USB-C PD sink + 2S charger (BQ25792) + system bucks (5 V for the CM5, 3.3 V / 3.7 V for the M.2 modules)",
+        "battery connector + fuel gauge / protection, NTC for the cells",
+        "buttons, LED for the light pipe, optional IMU",
+        "thermal pad contact areas for SoC and modem"
+      ],
+      "dimensions_mm": {"L": 75, "W": 65, "H_total_assembled": 11},
+      "dimensions_note": "ESTIMATE only (no layout exists): component areas CM5 2296 + M.2 3052 with socket ~1800 + M.2 2230 with socket ~800 + power/charger ~900 + microSD/USB-C ~320 mm2, plus ~40 % routing, two-sided. Thickness: 1.6 PCB (assumed) + 4.7 CM5 (unverified) + ~4.5 for M.2 module + socket on the other side (unverified).",
+      "verified": "unverified"
+    },
+    {
+      "id": "camera",
+      "slot": "camera x2 (sensor board + M12 lens)",
+      "part": "Leopard Imaging LI-IMX678-MIPI-118H",
+      "chosen": true,
+      "why": "Sony IMX678 STARVIS 2 1/1.8\" 8.4 MP (2 um pixels, much larger than the IMX708 in Camera Module 3), 118 deg HFOV M12 lens with IR cut, MIPI CSI-2, small board, no ISP (RK3588 ISP does it).",
+      "sensor": {"type": "Sony IMX678, 1/1.8\" (8.86 mm diagonal)", "active_px": [3856, 2176], "pixel_um": 2.0, "active_area_mm": [7.712, 4.352], "max_fps": "60 (12-bit) / 72 (10-bit) all-pixel per Sony", "lanes": "2, 4, 8 or 4x2 (Sony); module is 4-lane"},
+      "lens": {"efl_mm": 4.063, "f_number": 2.29, "hfov_deg": 118, "vfov_deg_estimate": [62.8, 66.6], "dfov_deg_estimate": [135.5, 140.2], "optical_distortion_pct": -28.1, "tv_distortion_pct": -9.3, "ir_cut_nm": 650, "mount": "M12 x 0.5"},
+      "dimensions_mm": {"board_L": 29.0, "board_W": 26.0, "pcb_t": 1.6, "back_components": 1.27, "lens_front_from_board_front": 27.48, "lens_barrel_dia": 16.0, "lens_collar_dia": 18.0},
+      "dimensions_note": "From the datasheet drawing: 29.00 +-0.2 x 26.00 +-0.2, PCB 1.60 +-0.16, lens front 27.48 +-0.3 above the board front face. VFOV/DFOV are NOT published: estimated in camera_geometry.py.",
+      "mounting": "4 corner holes on a 25.00 x 22.00 pitch (on the PCB) + 2 holes in the lens-holder flange on the horizontal centreline (spacing not dimensioned).",
+      "connectors": "I-PEX 20525-030E-02 (30-pin, 0.4 mm) on the back side along one 29 mm edge; FPC to the carrier. Supplies 3.3 V and 5.0 V.",
+      "mass_g": 17,
+      "power_w": {"typical": 0.6},
+      "operating_temp_c": null,
+      "operating_temp_note": "Datasheet says TBD.",
+      "price": {"usd": 299.0, "note": "Leopard product page (out of stock); X-On 328.90 USD."},
+      "sources": [
+        "https://mouser.com/datasheet/2/233/LI_IMX678_MIPI_118H_Datasheet-3420357.pdf",
+        "https://leopardimaging.com/product/robotics-cameras/cis-2-mipi-modules/i-pex-mipi-camera-modules/rolling-shutter-mipi-cameras/8-39mp-imx678/li-imx678-mipi-118h/",
+        "https://1stvision.com/cameras/sensor_specs/IMX678-AAQR_AAQR1_Flyer.pdf",
+        "https://www.xonelec.com/mpn/leopardimaging/liimx678mipi118h"
+      ],
+      "verified": "verified",
+      "open": "Linux driver for IMX678 on Rockchip not confirmed (a mainline driver patch was posted in 2026: https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2605.2/00273.html). 2-lane 4K30 mode for camera B: raw 3840x2160x30x10 bit = 2.49 Gbit/s = 1.24 Gbit/s per lane before overhead; needs the Sony mode table (NDA) and the RK3588 D-PHY lane limit (not checked)."
+    },
+    {
+      "id": "modem_lte",
+      "slot": "cellular modem (live stream)",
+      "part": "Quectel EM05-G (LTE Cat 4, M.2 3042 Key B)",
+      "chosen": true,
+      "why": "Global bands, 50 Mbit/s uplink peak is far above a 1080p live stream (a few Mbit/s); small; lower power than 5G.",
+      "dimensions_mm": {"L": 42.0, "W": 30.0, "H": 2.3},
+      "connectors": "M.2 Key B edge; three 2 x 2 mm RF receptacles (main, Rx-diversity, GNSS); mating plugs give 1.20 mm max mated height with 0.81 mm coax.",
+      "mass_g": 6.0,
+      "power_w": {"sleep": 0.008, "idle_usb_connected": 0.096, "max_tx_23dBm": 3.14},
+      "power_note": "EM05-E table (same family; EM05-G table not in that document version): data transfer at 23 dBm 787-952 mA at 3.3 V (B7 952 mA = 3.14 W); idle 25-29 mA with USB connected. No 'typical' streaming figure published: TX power falls with good signal.",
+      "supply": "3.135-4.4 V, 3.3 V typ.",
+      "operating_temp_c": [-30, 70],
+      "extended_temp_c": [-40, 85],
+      "price": null,
+      "sources": [
+        "https://quectel.com/content/uploads/sites/3/2024/07/Quectel_EM05_Series_LTE_Standard_Specification_V1.7.pdf",
+        "https://quectel.com/content/uploads/2024/02/Quectel_EM05_Hardware_Design_V1.2-2.pdf"
+      ],
+      "verified": "verified"
+    },
+    {
+      "id": "modem_5g",
+      "slot": "cellular modem (5G option, same M.2 Key B slot)",
+      "part": "Quectel RM520N-GL (M.2 3052)",
+      "chosen": false,
+      "why": "Option for a 5G SKU. Data-mode power not retrieved (Hardware Design V1.4 Table 43), so it cannot be budgeted yet.",
+      "dimensions_mm": {"L": 52.0, "W": 30.0, "H": 2.3},
+      "mass_g": 8.7,
+      "power_w": {"sleep": 0.017, "idle_usb2": 0.148, "idle_usb3": 0.222, "data": null},
+      "supply": "3.135-4.4 V, 3.7 V typ.",
+      "operating_temp_c": [-30, 75],
+      "extended_temp_c": [-40, 85],
+      "sources": ["https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7133/Quectel_RM520N_Series_5G_Specification_V1.3.pdf", "https://www.quectel.com/product/5g-rm520n-gl"],
+      "verified": "partly"
+    },
+    {
+      "id": "wifi",
+      "slot": "Wi-Fi 6 + BT (phone control, local preview)",
+      "part": "Radxa Wireless Module A8 (Realtek RTL8852BE, M.2 2230 Key E)",
+      "chosen": true,
+      "why": "Wi-Fi 6 + BT 5.2, sold and supported by Radxa for its RK3588 boards. PCIe for Wi-Fi, USB for BT.",
+      "dimensions_mm": {"L": 30.0, "W": 22.0, "H": 2.25},
+      "connectors": "2x I-PEX MHF4 (dual antenna).",
+      "power_w": {"tx_max": 2.84},
+      "power_note": "Radxa publishes no power. 860 mA TX at 3.3 V is from Advantech EWM-W179M2, another RTL8852BE M.2 module (indicative only).",
+      "operating_temp_c": [0, 70],
+      "sources": [
+        "https://dl.radxa.com/accessories/wireless-module/a8/radxa_wireless_module_a8_product_brief_Revision_1.5.pdf",
+        "https://docs.radxa.com/en/accessories/wireless-a8",
+        "https://www.mouser.com/datasheet/2/638/EWM_W179M2_DS_061723_20230619171906-3359061.pdf"
+      ],
+      "verified": "partly",
+      "alternative": {"part": "Intel Wi-Fi 6E AX210 (M.2 2230)", "dimensions_mm": [22, 30, 2.4], "mass_g": 2.83, "peak_w": 5.0, "operating_temp_c": [0, 80], "note": "5 W peak from ADLINK EWK-M2-AX210 datasheet; Rockchip driver support not checked.", "sources": ["https://www.intel.com/content/www/us/en/products/docs/wireless/wi-fi-6e-ax210-module-brief.html", "https://www.mouser.com/datasheet/3/966/1/20230511_EWK_M2_AX210_Series.pdf"]}
+    },
+    {
+      "id": "antenna_cell",
+      "slot": "cellular antennas x2 (main + diversity)",
+      "part": "Taoglas FXP14.24.0100B (5G/4G flexible PCB)",
+      "chosen": true,
+      "dimensions_mm": {"L": 70.0, "W": 20.0, "H": 0.1},
+      "connectors": "100 mm of 0.81 mm coax, I-PEX MHF4.",
+      "mounting": "Peel and stick (3M 467) on the inside of a plastic wall; Taoglas tested it on 2 mm ABS. Has its own ground plane (no connection to the main board ground needed).",
+      "keep_out": "No metal keep-out distance found in the datasheet: keep it away from the fin plate, battery and cables; confirm with Taoglas.",
+      "sources": ["https://www.taoglas.com/datasheets/FXP14.24.0100B.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "antenna_wifi",
+      "slot": "Wi-Fi antennas x2 (2x2 MIMO)",
+      "part": "Taoglas FXP830.07.0100C (2.4/5/6-7 GHz flexible PCB)",
+      "chosen": true,
+      "dimensions_mm": {"L": 42.0, "W": 7.0, "H": 0.5},
+      "dimensions_note": "42 x 7 from the datasheet; thickness printed as '.01mm' in the datasheet text and 0.5 mm on the product page: use 0.5 max.",
+      "connectors": "100 mm of 1.37 mm coax, I-PEX MHF I (U.FL). The A8 module has MHF4 sockets: an MHF4 version or adapter cable is needed (not checked).",
+      "performance": "Efficiency on 2 mm ABS: 79 % (2.4 GHz), 63.4 % (5 GHz), 70.7 % (6-7 GHz band).",
+      "sources": ["https://www.taoglas.com/datasheets/FXP830.07.0100C.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "cell",
+      "slot": "battery cell x4",
+      "part": "Samsung SDI INR21700-50E",
+      "chosen": true,
+      "dimensions_mm": {"dia_max": 21.25, "height_max": 70.8},
+      "mass_g": 69.5,
+      "electrical": {"capacity_mAh_min_0.2C": 4900, "capacity_mAh_min_1C": 4753, "nominal_V": 3.63, "charge_V": 4.2, "std_charge_A": 2.45, "std_charge_time_h": 4, "max_charge_A": 4.9, "max_cont_discharge_A": 9.8, "cutoff_V": 2.5, "ac_impedance_mohm": "<= 14.0 +-5.0", "cycle_life": ">= 80 % after 500 cycles"},
+      "operating_temp_c": {"charge": [0, 45], "discharge": [-20, 60]},
+      "price": {"usd": [4.95, 8.99], "note": "18650batterystore (two pages disagree), batteryjunction 7.59."},
+      "sources": ["https://shop.aceongroup.com/cdn/shop/files/RLII-CSI-1618_Samsung_50E_DATASHEET.pdf", "https://www.18650batterystore.com/products/samsung-50e"],
+      "verified": "verified"
+    },
+    {
+      "id": "battery_pack",
+      "slot": "swappable battery pack",
+      "part": "2S2P Samsung 50E (custom pack)",
+      "chosen": true,
+      "electrical": {"nominal_V": 7.26, "range_V": [5.0, 8.4], "capacity_Ah": 9.8, "energy_Wh": 71.1},
+      "why": "71.1 Wh is under the 100 Wh limit for carrying spare packs in cabin baggage without airline approval (IATA/FAA). 2S keeps currents low and lets one buck make 5 V.",
+      "dimensions_mm": {"flat_4_across_bare": [85.0, 70.8, 21.25], "flat_4_across_packed_estimate": [91, 80, 25], "square_2x2_bare": [42.5, 70.8, 42.5], "square_2x2_packed_estimate": [48, 80, 48]},
+      "dimensions_note": "Bare = cells only (datasheet max sizes). Packed = ESTIMATE adding nickel strip, insulation, a BMS board at one end (~4 mm) and 1.5 mm housing walls.",
+      "mass_g": {"cells": 278, "pack_estimate": 320},
+      "sources": ["https://www.iata.org/en/youandiata/travelers/batteries/", "https://www.faa.gov/hazmat/packsafe/airline-passengers-and-batteries"],
+      "verified": "partly"
+    },
+    {
+      "id": "charger",
+      "slot": "USB-C charger (2S)",
+      "part": "TI BQ25792 (1-4S buck-boost charger)",
+      "chosen": true,
+      "electrical": {"input_V": [3.6, 24], "input_abs_max_V": 30, "charge_A_max": 5.0, "efficiency_2s_3A": "96.5 % at 9 V in, 94.5 % at 15 V in (Mouser feature list)", "otg": "2.8-22 V USB PD PPS compliant"},
+      "why": "Covers 5-20 V USB-PD input, 2S at the cells' standard 4.9 A pack charge current.",
+      "open": "USB-PD sink controller, 2S protection and fuel gauge not chosen yet.",
+      "sources": ["https://www.ti.com/product/BQ25792", "https://ti.com/lit/gpn/BQ25792", "https://www.mouser.in/ti-bq25792-buck-boost-chargers"],
+      "verified": "partly"
+    },
+    {
+      "id": "usb_c",
+      "slot": "IP67 USB-C port (charge + data)",
+      "part": "GCT USB4725 (USB 3.2 Gen 2 Type-C receptacle, vertical SMT, IP67)",
+      "chosen": true,
+      "dimensions_mm": {"footprint_L": 11.40, "footprint_W": 7.50, "height": 6.55, "port_opening": [8.34, 2.56]},
+      "mounting": "Vertical: mating axis is perpendicular to its PCB, so its PCB sits parallel to the wall. Silicone gasket USBTJ-04 (60 Shore A), 30-40 % compression between panel and connector; panel reference thickness 1.30 in the drawing.",
+      "electrical": {"vbus_A": 5},
+      "operating_temp_c": [-40, 85],
+      "note": "IP67 means water does not pass the receptacle into the case; the open port itself gets wet. Charging should check for moisture.",
+      "sources": ["https://gct.co/files/drawings/usb4725.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "vent",
+      "slot": "pressure-equalising membrane vent",
+      "part": "Amphenol LTW VENT-PS1YBK-O8001 (M12 x 1.5, plastic, with nut)",
+      "chosen": true,
+      "dimensions_mm": {"total_length": 15.8, "thread_length": 10.0, "head_height_approx": 5.8, "o_ring": "10 x 2"},
+      "panel": "M12 x 1.5 hole, dia 14.30 +-0.20 polished seat with 60 +-2 deg countersink, wall up to 10.",
+      "performance": "IP68 / IP69K, oleophobic, > 550 ml/min at 70 mbar.",
+      "unknown": "Head across-flats not on the drawing (assume <= 16 mm).",
+      "sources": ["https://static.chipdip.ru/lib/641/DOC013641012.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "oring_main",
+      "slot": "main case seal (face seal)",
+      "part": "2.62 mm (AS568 -1xx) or 3.53 mm (-2xx) section, moulded to the case outline or vulcanised cord",
+      "chosen": true,
+      "groove_face_seal_mm": {
+        "W1.78": {"depth": [1.27, 1.37], "width_liquids": [2.57, 2.72], "squeeze_pct": [19, 32], "corner_r": [0.13, 0.38]},
+        "W2.62": {"depth": [1.88, 2.03], "width_liquids": [3.45, 3.61], "squeeze_pct": [20, 30], "corner_r": [0.13, 0.38]},
+        "W3.53": {"depth": [2.57, 2.72], "width_liquids": [4.50, 4.75], "squeeze_pct": [20, 30], "corner_r": [0.25, 0.64]}
+      },
+      "rule": "Water presses inward (external pressure): size the groove by its INSIDE diameter = O-ring mean ID (+1 %), so the ring sits against the inner groove wall (Parker).",
+      "sources": ["https://mfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "oring_window",
+      "slot": "lens window / door seals",
+      "part": "AS568 -0xx (1.78 mm section), e.g. 2-027 or 2-028 under a 40 mm window",
+      "chosen": true,
+      "sizes_mm": {"2-027": {"id": 33.05, "w": 1.78}, "2-028": {"id": 34.65, "w": 1.78}, "2-029": {"id": 37.82, "w": 1.78}},
+      "note": "Pick so the ring sits outside the window clear aperture and inside the glass edge; groove per oring_main W1.78.",
+      "sources": ["https://mfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "lens_window",
+      "slot": "sealed lens window x2",
+      "part": "Edmund Optics 40 mm dia x 2 mm N-BK7, VIS-NIR AR, lambda/4 (#23-411)",
+      "chosen": true,
+      "dimensions_mm": {"dia": 40.0, "t": 2.0},
+      "price": {"usd": 147.0},
+      "why": "The lens has a ~136-140 deg diagonal field (estimate), so a window even 3-5 mm in front of it needs a ~33 mm clear aperture (see COMPONENTS.md); 25 mm windows only work if the glass almost touches the lens.",
+      "alternatives": [
+        {"part": "Edmund #37-703 40 mm x 2 mm sapphire VIS-NIR AR (scratch resistant)", "price_usd": 362.0},
+        {"part": "Edmund #36-582 25 mm x 2.3 mm sapphire VIS-NIR AR", "price_usd": 139.0}
+      ],
+      "sources": [
+        "https://www.edmundoptics.com/p/40mm-dia-2mm-thick-vis-nir-coated-4-n-bk7-window/49113/",
+        "https://www.edmundoptics.com/p/40mm-diameter-vis-nir-ar-coated-sapphire-window/40141/",
+        "https://www.edmundoptics.com/p/25mm-diameter-vis-nir-ar-coated-sapphire-window/33632/"
+      ],
+      "verified": "partly",
+      "note": "Prices and stock from search snippets of the Edmund pages; catalogue optics are prototype parts, production would use custom-cut cover glass (not priced)."
+    },
+    {
+      "id": "lens_cover",
+      "slot": "replaceable outer lens cover x2",
+      "part": "Not an off-the-shelf part: clip-on or bayonet cover with its own glass/PC disc in front of the sealed window",
+      "chosen": false,
+      "note": "It is outside the seal, so it needs no O-ring; its aperture must clear the field cone (bigger than the inner window because it is further out).",
+      "verified": "unverified"
+    },
+    {
+      "id": "button",
+      "slot": "sealed buttons (power, record)",
+      "part": "C&K KSC11 sealed tact switch (IP67, 6.2 x 6.2 mm, 3.9 mm tall) under a silicone key",
+      "chosen": true,
+      "dimensions_mm": {"L": 6.2, "W": 6.2, "H": 3.9},
+      "force_N": [1.6, 3.2, 5.0],
+      "note": "Data from the C&K product page via search; the Littelfuse/C&K PDF could not be downloaded (access denied). Two barriers: the switch is IP67 itself and the silicone key seals the wall.",
+      "alternative": {"part": "Omron B3F-1000 (not sealed) behind a sealed silicone membrane", "dimensions_mm": [6.0, 6.0, 4.3], "force_N": 0.98, "life": 1000000, "source": "https://engineering.purdue.edu/ece477/Archive/2008/Spring/S08-Grp12/datasheets/B3F-1000.pdf"},
+      "sources": ["https://www.ckswitches.com/products/switches/product-details/Tactile/KSC11", "https://www.mouser.ca/ck-ksc-tact-switches"],
+      "verified": "partly"
+    },
+    {
+      "id": "light_pipe",
+      "slot": "status LED light pipe",
+      "part": "VCC LCS series moisture-sealed rigid light pipe (e.g. LCS_052_CTP, 0.520\" long, clear)",
+      "chosen": true,
+      "dimensions_mm": {"panel_hole_dia": [7.95, 8.55], "panel_t": [0.8, 3.18], "lengths_in": [0.32, 0.52, 0.72, 0.92, 1.12, 1.32, 1.77], "min_centres": 12.7},
+      "performance": "NEMA 6P / IP67, EPDM seal, 60 deg viewing angle, nut torque max 1.8 lb-in.",
+      "operating_temp_c": [-40, 102],
+      "alternative": "Bivar LC4-X.XXX-F9PX67PR flexible IP67 light pipe, M10 x 1.0 thread, panel 1.5-6 mm, min bend radius 31 mm (datasheet PDF not downloaded).",
+      "sources": ["https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7559/39076.pdf", "https://www.mouser.com/datasheet/2/50/LC4_X_XXX_F9PX67PR-3001908.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "storage",
+      "slot": "removable storage behind a sealed door",
+      "part": "Molex 104031-0811 microSD socket (push-pull, detect switch) + microSD card",
+      "chosen": true,
+      "dimensions_mm": {"socket": [11.95, 11.4, 1.57], "socket_height_molex": 1.42, "card": [11.0, 15.0, 1.0]},
+      "dimensions_note": "Molex/SnapEDA say 1.42 mm height, RS says 11.95 x 11.4 x 1.57 overall. Card size from Sony/Transcend card specs.",
+      "power_w": {"max": 0.83, "note": "250 mA max operating current at 3.3 V in one vendor's microSD 3.0 datasheet; SD spec power limit not verified."},
+      "data": "Example: 2 x 25 Mbit/s H.265 = 22.5 GB per hour (our choice of bitrate, not a spec).",
+      "sources": [
+        "https://s3.amazonaws.com/snapeda/datasheet/104031-0811_Molex,_LLC.pdf",
+        "https://uk.rs-online.com/web/p/memory-card-connectors/8967560",
+        "https://cdn.transcend-info.com/products/images/modelpic/948/Transcend-microSDXC_SDHC300S.pdf",
+        "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/697/PSFUSDxxxxCxxx_A1_MicroSD3.0.pdf"
+      ],
+      "verified": "partly"
+    },
+    {
+      "id": "insert_quarter",
+      "slot": "1/4\"-20 tripod insert",
+      "part": "E-Z LOK FL-420-HI (brass, flanged, heat-stake/ultrasonic)",
+      "chosen": true,
+      "dimensions_mm": {"overall_length": 14.05, "head_t": 1.35, "head_dia": 9.53, "pilot_dia": 7.92, "insert_dia": 8.66, "hole_dia": 8.00},
+      "sources": ["https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6347/FL-420-HI.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "insert_3_8",
+      "slot": "3/8\"-16 tripod insert",
+      "part": "E-Z LOK FL-316-HI (brass, flanged, heat-stake/ultrasonic)",
+      "chosen": true,
+      "dimensions_mm": {"overall_length": 14.30, "head_t": 1.60, "head_dia": 14.00, "pilot_dia": 11.81, "insert_dia": 12.55, "hole_dia": 11.91},
+      "standard": "ISO 1222:2010 camera tripod connection: 1/4-20 UNC or 3/8-16 UNC. No thread-depth requirement found.",
+      "sources": ["https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6347/FL-316-HI.pdf", "https://www.wikipedia.org/wiki/ISO_1222"],
+      "verified": "verified",
+      "note": "Boss wall around the inserts not given in these datasheets: get the E-Z LOK/PEM boss guide before CAD. A tapped aluminium mount plate is an alternative."
+    },
+    {
+      "id": "screws",
+      "slot": "case screws into plastic bosses",
+      "part": "EJOT PT / DELTA PT thread-forming screws (e.g. 3.0 mm)",
+      "chosen": true,
+      "rules": {"boss_od": "2 x d1", "hole": "0.8 x d1 (up to 0.88 x d1)", "engagement": ">= 2 x d1 (EVO PT)", "counterbore": "1.05 x d1", "pc_blends_hole": "0.86-0.89 x d (Covestro)"},
+      "example_3mm": {"hole": 2.4, "boss_od": 6.0, "engagement_min": 6.0},
+      "note": "Use brass inserts + machine screws for anything opened often.",
+      "sources": [
+        "https://www.ejot.de/medias/sys_master/Industry_Flyer/Industry_Flyer/h11/hc7/9331662782494/EJOT-DELTA-PT-Flyer-08.23-en.pdf",
+        "https://www.industrie.ejot.de/medias/sys_master/Industry_Flyer/Industry_Flyer/hd3/hbc/9334340976670/EJOT-EVO-PT-Flyer-08.23-en.pdf",
+        "https://solutions.covestro.com/-/media/covestro/solution-center/whitepapers/self-tapping-screws-for-thermoplastics.pdf"
+      ],
+      "verified": "partly"
+    },
+    {
+      "id": "thermal_pad",
+      "slot": "thermal pad SoC/modem to spreader",
+      "part": "Laird Tflex 700",
+      "chosen": true,
+      "properties": {"k_W_mK": 5.0, "thickness_mm": [0.5, 5.0], "step_mm": 0.25, "hardness_shore00": 78},
+      "operating_temp_c": [-40, 200],
+      "alternative": {"part": "Bergquist Gap Pad TGP 3500ULM", "k_W_mK": 3.5, "thickness_mm": [0.508, 3.175], "operating_temp_c": [-60, 200], "source": "https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-3500ULM-en_GL.pdf"},
+      "sources": ["https://static.chipdip.ru/lib/322/DOC011322923.pdf"],
+      "verified": "verified"
+    },
+    {
+      "id": "spreader_material",
+      "slot": "heat spreader / external fin plate material",
+      "part": "Die-cast aluminium A380 (or ADC12) fin plate; machined 6061 or copper spreader",
+      "chosen": true,
+      "properties": {"A380_k_W_mK": 96, "6061_T6_k_W_mK": 167},
+      "note": "A380 96 W/mK at 298 K from a peer-reviewed review; 6061-T6 167 W/mK only from a secondary blog (MatWeb not checked).",
+      "sources": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC10144406/", "https://machining-custom.com/blog/aluminum-thermal-conductivity.html"],
+      "verified": "partly"
+    },
+    {
+      "id": "ip67",
+      "slot": "target rating",
+      "part": "IEC 60529 IP67",
+      "definition": "6 = dust-tight; 7 = temporary immersion, standard test 1 m for 30 min.",
+      "sources": ["https://new.abb.com/low-voltage/products/conduit-fittings/pma/technical-information/tested-and-certified-excellence-in-cable-protection/ingress-protection-for-static-applications", "https://www.bopla.de/en/technical-data/technical-information/protection-classification/ip-67"],
+      "verified": "partly"
+    }
+  ]
+}

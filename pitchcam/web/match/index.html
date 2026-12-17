@@ -390,7 +390,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .ztab td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.04); } .ztab td small { color: var(--mute); margin-left: 4px; }
 .ztab i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; } .ztab th i { border-radius: 50%; }
 .ztab .m { color: var(--mute); font-family: var(--mono); font-size: 12px; }
-.ppitch svg { display: block; width: 100%; height: auto; } .pa:hover line:nth-child(2) { stroke-width: .9; }
+.ppitch svg { display: block; width: 100%; height: auto; } .pa:hover path:nth-child(2) { stroke-width: .9; }
 .pcard .pnums { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
 .few { font-size: 12px; color: var(--mute); margin: -2px 0 2px; }
 @media (max-width: 900px) { .ntiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .int2 { grid-template-columns: 1fr; } }
@@ -625,8 +625,8 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .pfbar { grid-column:1/-1; display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--mute) } .pfbar small { font-size:12px }
 .cmpmore { display:flex; justify-content:space-between; align-items:center; margin:12px 20px 18px; gap:10px }
 /* ── premium layer: one floating dock for every filter + search, hover cards, moments carousel ──
-   Motion rules: 150-350 ms, one spring curve for things that grow under the pointer, nothing loops. */
-:root { --spring: cubic-bezier(.34, 1.4, .64, 1); --glass: rgba(18,19,22,.74); }
+   Motion rules: 150-350 ms, one calm ease (no spring, no overshoot), nothing loops. */
+:root { --spring: var(--ease); --glass: rgba(18,19,22,.74); }   /* calm motion: no spring or overshoot anywhere */
 .topbar .viewf, #perA, #perE { display: none !important; }
 .dock { position: sticky; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40; justify-self: center; display: grid; justify-items: center; margin-top: 8px;
   transition: transform .32s var(--ease), opacity .22s; }
@@ -692,7 +692,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
   .dfbtn span { display: none; }
   .dbar.fopen > .seg, .dbar.fopen > #dsep1 { display: none; }
 }
-/* cards grow a little under the pointer (spring), their picture zooms; press pushes them back */
+/* cards: a quiet lift under the pointer is switched off in the Design v3 layer below; press pushes them back */
 .pl, .kpi, .clip, .mcard { transition: transform .3s var(--spring), box-shadow .3s var(--ease), border-color .2s, background .2s !important; will-change: transform; }
 .pl:hover { transform: translateY(-3px) scale(1.03) !important; box-shadow: 0 18px 30px -18px rgba(0,0,0,.9); z-index: 1; }
 .pl .av { transition: transform .35s var(--spring); } .pl:hover .av { transform: scale(1.08); }
@@ -1136,7 +1136,7 @@ dialog.sq .slab .arr { display: none; }
 #anSec .chapbar .navPill {
   position:absolute; left:0; top:0; z-index:-1; border-radius:999px; pointer-events:none;
   background:linear-gradient(160deg,#ffffff1c,#ffffff0a); box-shadow:inset 0 0 0 1px #ffffff20,0 6px 18px -8px #0009;
-  transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),height .3s;
+  transition:transform .4s var(--ease),width .4s var(--ease),height .3s;
 }
 #anSec .chapbar button:focus-visible {outline:2px solid var(--a2);outline-offset:-2px}
 #anSec .passSwitch,#anSec [hidden]:not(.cnav) {display:none}
@@ -1496,7 +1496,7 @@ dialog.sq .slab .arr { display: none; }
   .app #nav a.on {box-shadow:none;background:none}
   #navLens {position:absolute;top:0;left:0;z-index:-1;background:linear-gradient(165deg,#ffffff29,#ffffff0b);
     box-shadow:inset 0 0 0 1px #ffffff20,inset 0 1px 0 #ffffff17,0 4px 11px #0003;border-radius:28px;pointer-events:none;
-    transition:transform .48s cubic-bezier(.3,1.35,.45,1),width .42s var(--ease)}
+    transition:transform .35s var(--ease),width .35s var(--ease)}
   .app:not(:has(#anSec.on)) #rpPrint {display:none}
   .app .page:not(#anSec) {padding-top:24px;gap:22px;grid-template-columns:minmax(0,1fr)}
   .app .page[data-page=match] {padding-top:0}
@@ -1769,6 +1769,158 @@ dialog.sq .slab .arr { display: none; }
     background:#0b0c0ecc; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:inset 0 0 0 1px #ffffff2e }
   .sideBtn svg { width:16px; height:16px }
 }
+
+/* ===== Design v3: one language on desktop and phone (the tokens of the phone prototype) =====
+   Type: 24 page title · 15 section heading · 14 body · 12 small · 20 stat number.
+   Radius: 22 cards · 14 pictures and tiles · 12 controls. Motion: the site ease only, no spring, no overshoot.
+   Lists (players, events, highlights, findings, standouts) are rows in one card split by hairlines, no bubbles.
+   Colour rule unchanged: controls neutral, teams in the measured kit colours, orange only for play / selection /
+   record, red only for a lost ball. */
+:root { --spring: var(--ease); --r:22px; --ri:14px; --rc:12px }
+@media screen {
+  .app { --caption:12px }
+  /* calm motion: nothing grows or bounces under the pointer */
+  .pl:hover, .kpi:hover, .clip:hover, .mcard:hover { transform:none!important }
+  .pl:hover .av { transform:none }
+  #navLens { transition:transform .35s var(--ease)!important; border-radius:var(--rc) }
+  /* one radius system */
+  .app :is(#kgrid,#squad .srow,#cmpSec,#mstats,#tops,#profile,#vsSec,#eventsSec,.evside,.panel) { border-radius:var(--r)!important }
+  #anSec :is(.comparison,#pitchReplay,.summaryNotes,.chap.on) { border-radius:var(--r) }
+  .app :is(.mcard,.mthumb,.vidbox,.mapbox,.clip,.clip .th) { border-radius:var(--ri) }
+  #anSec :is(.chart,.ppitch) svg, #evPitch svg { border-radius:var(--ri) }
+  .app :is(.allbtn,.backbtn,.see,.menubtn,.cmpbtn,.rosterTools select,.ghostbtn,#heroWatch,#heroAn,#sqCmp,.hlbtn,.wbtn,.gbtn) { border-radius:var(--rc)!important }
+  .app .seg:not(#viewSeg) { border-radius:var(--rc); padding:3px }
+  .app .seg:not(#viewSeg) button { border-radius:9px }
+  .app .seg .ind, .app .pseg button { border-radius:9px }
+  .app .pseg { border-radius:var(--rc) }
+  /* one type scale */
+  .page .ptitle h1, .app .ptitle h1 { font-size:24px!important; font-weight:600; letter-spacing:-.025em }
+  .app :is(.chd h3,.shead h2,.phead h2,.mshead h2,.evHead h2,.hlhead), #anSec :is(.rtext h2,.rtext h3,.introLine h3,.summaryHeading,.replayTitle h3,.compareTitle h3,.pcard h4,.shp2 h4) { font-size:15px!important; font-weight:600!important; letter-spacing:-.01em!important; line-height:1.3 }
+  #anSec .lead { font-size:14px; line-height:1.45 }
+  #kgrid .ktile .kv { font-size:20px!important; font-weight:600; letter-spacing:-.02em }
+  #kgrid .ktile .kv small { font-size:12px }
+  #kgrid .kk { font-size:12px }
+  /* head-to-head: numbers either side, a thin split bar in the two kit colours under them (no dimming) */
+  .mbar, .fig .fbar { height:4px; gap:3px }
+  .mbar i, .fig .fbar i { opacity:1!important; border-radius:2px; min-width:3px }
+  :is(.mbar,.fig .fbar).none i { background:var(--c3, #1c1d22)!important }
+  #anSec .fv .lo { color:var(--ink2); font-weight:450 }
+  /* events: the same small icons everywhere, no coloured dots or pills */
+  #events button .eic { display:grid; place-items:center; width:16px; height:16px }
+  #events button .eic svg { width:16px; height:16px }
+  #events button .ty i { display:none }
+  /* moments: tag is plain text with its icon over the picture, no pill */
+  .app .mtag { background:none!important; box-shadow:none!important; border:0!important; padding:0!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; text-shadow:0 1px 6px #000c }
+  /* a picture turned upright on a phone keeps its width in check and sits in the middle */
+  svg.up { display:block; width:100%!important; max-width:340px; height:auto; margin:0 auto }
+  .pitchDir .u { display:none }
+  :has(> svg.up) > .pitchDir { text-align:center!important }
+  :has(> svg.up) > .pitchDir .f { display:none }
+  :has(> svg.up) > .pitchDir .u { display:inline }
+  #anSec .thirds { margin-top:10px }
+  #anSec .thirds span { font-size:12px; color:var(--mute) }
+  #anSec .thirds b { font-size:17px; font-weight:600; color:var(--ink) }
+}
+@media screen and (max-width:760px) {
+  /* header: logo and plain icons; the four pages move to a floating tab bar at the bottom */
+  .app > .side { grid-template-columns:auto 1fr auto; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; transform:none!important; filter:none!important }
+  .app #nav { position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); z-index:80; display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:0; padding:5px; margin:0; border-radius:var(--r); background:rgba(15,16,19,.88); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.12); box-shadow:0 14px 34px rgba(0,0,0,.6); justify-self:stretch }
+  .app #nav :is(.ngroup,.ext,.n) { display:none!important }
+  .app #nav a { width:auto!important; height:52px; min-height:52px; padding:0!important; margin:0; display:grid!important; justify-items:center; align-content:center; gap:4px;
+    font-size:0!important; color:var(--mute)!important; border-radius:17px; background:none!important; box-shadow:none!important; transition:color .25s }
+  .app #nav a::after { content:attr(data-short); font:500 11px/1 var(--font); letter-spacing:0 }
+  .app #nav a.on { color:var(--ink)!important }
+  .app #nav a svg { width:20px!important; height:20px!important; color:inherit }
+  .app #nav a.on svg { color:inherit; stroke:currentColor }
+  #navLens { border-radius:17px!important; background:rgba(255,255,255,.1)!important; box-shadow:none!important }
+  .app .wrap { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 96px)!important; scroll-padding-block-end:96px }
+  .app .reportTools :is(#rpPrint,#moreReport summary) { background:none!important; border:0!important; box-shadow:none!important; width:40px; height:40px; color:var(--ink2) }
+  /* team filter, period and search: one row at the top of each page (the bottom belongs to the tab bar) */
+  .app #dock { position:relative!important; inset:auto!important; bottom:auto!important; left:auto!important; right:auto!important; transform:none!important; opacity:1!important; visibility:visible!important;
+    width:auto!important; max-width:none!important; justify-self:stretch!important; display:block!important; padding:0!important; background:none!important; border:0!important; box-shadow:none!important;
+    margin:14px 0 0; z-index:30; pointer-events:auto }
+  .app #dock .dbar { position:relative; width:100%; max-width:none; display:flex; align-items:center; gap:8px; padding:0; margin:0; border:0!important; border-radius:0; background:none!important; box-shadow:none!important;
+    -webkit-backdrop-filter:none!important; backdrop-filter:none!important; transform:none!important }
+  .app #dock .dsep { display:none }
+  .app #dock #viewSeg { flex:1; min-width:0; display:flex; padding:3px; border-radius:var(--rc); background:var(--c2); border:1px solid var(--line) }
+  .app #dock #viewSeg button { flex:1 1 0; min-width:0; height:34px; padding:0 6px; border-radius:9px; font-size:13px; gap:6px; justify-content:center }
+  .app #dock #viewSeg button[data-view="both"] { font-size:13px; gap:6px }
+  .app #dock #viewSeg button[data-view="both"] .dots { display:none }
+  .app #dock #viewSeg .ind { border-radius:9px }
+  .app #dock :is(.dfbtn,.dsearch) { height:42px; min-width:42px; border-radius:var(--rc); background:var(--c2); border:1px solid var(--line); justify-content:center }
+  .app #dock .dfbtn { width:42px; padding:0 }
+  .app #dock .dsearch { width:42px; padding:0 12px }
+  .app #dock.q .dsearch { width:100% }
+  .app #dock .dres { top:calc(100% + 8px); bottom:auto; left:0; width:100%; transform:translateY(-6px); transform-origin:50% 0; z-index:90 }
+  .app #dock.q .dres { transform:none }
+  .app #dock .dfil.open { flex:1; min-width:0 }
+  .app #dock .dfil.open .dchips { flex:1; min-width:0 }
+  /* plain back button: arrow and label */
+  .app .backbtn { width:auto!important; height:40px!important; min-height:40px; padding:0 8px 0 0!important; gap:4px!important; border-radius:0!important; background:none!important; border:0!important; box-shadow:none!important; color:var(--ink2) }
+  .app .backbtn span { position:static!important; width:auto!important; height:auto!important; overflow:visible!important; clip:auto!important; font-size:14px }
+  /* key numbers: small ring (36 px) for real percentages only, the number beside it */
+  #kgrid .ktile:has(.kring) { display:grid!important; grid-template-columns:36px minmax(0,1fr); column-gap:10px; align-content:center }
+  #kgrid .ktile:has(.kring) > :not(.kring) { grid-column:2 }
+  #kgrid .ktile .kring { display:block!important; position:static!important; grid-column:1; grid-row:1 / span 3; align-self:center; width:36px!important; height:36px!important }
+  #kgrid .kring text { display:none }
+  #kgrid .ktile .kv { font-size:20px!important }
+  /* report: chapter strip of icon tiles, the selected one white */
+  #anSec #chapBar { position:static!important; display:flex; gap:8px; margin:0 -14px 14px!important; padding:0 14px!important; max-width:none; border:0!important; border-radius:0!important;
+    background:none!important; box-shadow:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; overflow-x:auto; scrollbar-width:none }
+  #anSec #chapBar::-webkit-scrollbar { display:none }
+  #anSec #chapBar .navPill { display:none!important }
+  #anSec .chapbar button { flex:none!important; width:76px; min-width:76px!important; height:64px!important; padding:0 4px!important; display:grid!important; align-content:center; justify-items:center; gap:6px!important;
+    font:500 12px/1.1 var(--font)!important; letter-spacing:0!important; color:var(--ink2)!important; border-radius:var(--ri)!important; background:var(--c1)!important; border:1px solid var(--line)!important; overflow:hidden; text-overflow:ellipsis }
+  #anSec .chapbar button svg { width:18px!important; height:18px!important; fill:currentColor }
+  #anSec .chapbar button[aria-pressed="true"] { background:var(--ink)!important; color:#0b0b0c!important; border-color:var(--ink)!important }
+  #anSec .lead .more { display:none }
+  #anSec .rtext h2 { font-size:24px!important; font-weight:600!important; letter-spacing:-.025em!important }
+  /* lists: rows in one card, hairlines between, plain icons and times */
+  .app #eventsSec { background:var(--c1)!important; border:1px solid var(--line)!important; border-radius:var(--r)!important; padding:0!important; overflow:hidden }
+  .app #eventsSec .evHead { padding:16px 16px 6px }
+  #events { display:block!important; gap:0!important; margin:0; padding:0 }
+  #events li { border-top:1px solid var(--line) }
+  #events li:first-child { border-top:0 }
+  #events button { display:grid!important; grid-template-columns:16px minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:center; width:100%; margin:0;
+    padding:13px 16px!important; border:0!important; border-radius:0!important; background:none!important; box-shadow:none!important; min-height:0 }
+  #events button .eic { grid-row:1 / 3; grid-column:1; width:16px!important; height:16px!important; border-radius:0!important; background:none!important }
+  #events button .eic svg { width:16px!important; height:16px!important }
+  #events button .ty { grid-column:2; grid-row:1; font-size:14px; font-weight:600; color:var(--ink) }
+  #events button .tx { grid-column:2; grid-row:2; font-size:12px!important; color:var(--mute) }
+  #events button .tm { grid-column:3; grid-row:1 / 3; padding:0!important; border-radius:0!important; background:none!important; font:12px var(--mono)!important; color:var(--mute)!important }
+  #events button.on { background:var(--c2)!important; box-shadow:inset 2px 0 0 var(--a)!important }
+  .app :is(.ptitle,.evtools) { margin-inline:2px }
+  /* key findings and standouts: hairline rows */
+  #anSec #sumFinds { gap:0!important }
+  #anSec #sumFinds li { padding:12px 0; border-top:1px solid var(--line); margin:0; background:none; border-radius:0; box-shadow:none }
+  #anSec #sumFinds li:first-child { border-top:0 }
+  .app :is(#sumStand,#tops .tlist) .sline { border-radius:0!important; background:none!important; box-shadow:none!important; border:0!important; border-top:1px solid var(--line)!important; padding:12px 0!important }
+  .app :is(#sumStand,#tops .tlist) .sline:first-child { border-top:0!important }
+  /* player stats: the label gets the whole first line, the bar sits under it */
+  #profile .sl { grid-template-columns:minmax(0,1fr) auto auto!important; row-gap:6px }
+  #profile .sl .k { grid-column:1; white-space:normal; overflow:visible }
+  #profile .sl .bar { grid-column:1 / -1; grid-row:2 }
+  /* highlights: rows with a small picture, time and a download button */
+  #clips { display:block!important; background:var(--c1); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; padding:0!important; grid-auto-columns:auto!important }
+  #clips .clip { display:grid!important; grid-template-columns:22px 64px minmax(0,1fr) 36px; align-items:center; gap:12px; width:auto!important; aspect-ratio:auto!important; height:auto!important;
+    padding:10px 12px 10px 14px; border-radius:0!important; background:none!important; box-shadow:none!important; border:0!important; border-top:1px solid var(--line)!important; overflow:visible }
+  #clips .clip:first-child { border-top:0!important }
+  #clips .clip .pick { position:static!important; grid-column:1; grid-row:1; margin:0; inset:auto!important }
+  #clips .clip .th { position:relative!important; inset:auto!important; grid-column:2; grid-row:1; width:64px!important; height:40px!important; border-radius:10px!important; overflow:hidden }
+  #clips .clip .meta { position:static!important; inset:auto!important; grid-column:3; grid-row:1; background:none!important; padding:0!important; display:grid!important; gap:2px; text-align:left }
+  #clips .clip .meta .k { font-size:14px; font-weight:600; color:var(--ink) }
+  #clips .clip .meta .k i { display:none }
+  #clips .clip .meta .t { font:12px var(--mono); color:var(--mute); background:none!important; padding:0!important }
+  #clips .clip .dl { position:static!important; inset:auto!important; grid-column:4; grid-row:1; width:36px; height:36px; background:none!important; box-shadow:none!important; border:0!important; color:var(--ink2); opacity:1!important }
+  /* one card style: no glass gradients on phones */
+  .app :is(#kgrid,#squad .srow,#cmpSec,#mstats,#tops,#profile,#vsSec,.evside) { background:var(--c1)!important; border:1px solid var(--line)!important; box-shadow:none!important }
+  #anSec :is(.comparison,#pitchReplay,.summaryNotes) { background:var(--c1)!important; border:1px solid var(--line)!important; box-shadow:none!important }
+}
+@media screen and (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  .app #nav a { transition:color .25s var(--ease) }
+}
 </style>
 
 <div class="app">
@@ -1776,10 +1928,10 @@ dialog.sq .slab .arr { display: none; }
   <div class="logo"><img src="hauk-wordmark.svg" alt="Hauk"></div>
   <nav class="nav" id="nav" aria-label="Match pages"><span aria-hidden="true" id="navLens"></span>
     <div class="ngroup">This match</div>
-    <a href="#match" data-p="match" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
-    <a href="#analysis" data-p="analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Match report</a>
-    <a href="#players" data-p="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.2.1 3.8 1.4 4.5 3.9"/></svg>Players<span class="n" id="nSquad">–</span></a>
-    <a href="#events" data-p="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events<span class="n" id="nEv">–</span></a>
+    <a href="#match" data-p="match" data-short="Overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+    <a href="#analysis" data-p="analysis" data-short="Report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Match report</a>
+    <a href="#players" data-p="players" data-short="Players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.2.1 3.8 1.4 4.5 3.9"/></svg>Players<span class="n" id="nSquad">–</span></a>
+    <a href="#events" data-p="events" data-short="Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events<span class="n" id="nEv">–</span></a>
     <div class="ngroup">About Hauk</div>
     <a href="vision/" class="ext" data-ext><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Analyse a clip</a>
     <a href="app/" class="ext" data-ext><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>App demo</a>
@@ -2272,7 +2424,7 @@ function kpis() {
   const head = both ? `<div class="mhead2"><span>${dot("A")}${TN.A}</span><b>Match stats</b><span>${TN.B}${dot("B")}</span></div>` : `<div class="mhead2 one"><span>${dot(VIEW)}${TF[VIEW]}</span><b>Match stats</b></div>`;
   $("mstats").innerHTML = head + (both ? MROWS.map(([k, val, f, sub]) => { const a = val(T.A), b = val(T.B), tot = a + b;
       return `<div class="mrow2"><span class="va ${a >= b ? "lead" : ""}"><b>${f(a)}</b><small>${sub(T.A)}</small></span><span class="mk">${k}</span><span class="vb ${b >= a ? "lead" : ""}"><b>${f(b)}</b><small>${sub(T.B)}</small></span>
-        <span class="mbar"><i class="${a >= b ? "lead" : ""}" style="flex-grow:${tot ? a / tot : .5};background:var(--tA)"></i><i class="${b >= a ? "lead" : ""}" style="flex-grow:${tot ? b / tot : .5};background:var(--tB)"></i></span></div>`; }).join("")
+        <span class="mbar${tot ? "" : " none"}"><i class="${a >= b ? "lead" : ""}" style="flex-grow:${tot ? a / tot : .5};background:var(--tA)"></i><i class="${b >= a ? "lead" : ""}" style="flex-grow:${tot ? b / tot : .5};background:var(--tB)"></i></span></div>`; }).join("")
     : `<div class="mtiles2">` + MROWS.map(([k, val, f, sub]) => `<div><span>${k}</span><b>${f(val(T[VIEW]))}</b><small>${sub(T[VIEW]) || "&nbsp;"}</small></div>`).join("") + "</div>")
     + `<p class="cnote" hidden title="Challenges won = kept the ball under a challenge or won it in a tackle (loose-ball duels not counted). High-speed running uses the professional 19.8 km/h line; there is no agreed one for amateur football.">From the tracking of this clip · hover for definitions</p>`;
   // standout players: the leader per measure, one click to their page
@@ -2332,19 +2484,134 @@ $("evF").addEventListener("click", ev => { const b = ev.target.closest("button")
 let evSel = null;
 const evWhere = e => { if (e.from_xy) return e.from_xy; const p = e.player, f = evFrame(e), i = lerpIdx(frames, f)[0], r = p && D.pos[i][p]; return r ? [r[1], r[2]] : null; };
 const evClip = e => ({ a: evFrame(e), b: e.arrive || e.end || evFrame(e) + 20, k: (TYPE[e.type] || [e.type])[0] });
+// ---------- one way to draw a pitch, a pass and a crowd of circles, used by every pitch on the site ----------
+// Every pitch looks like the main 2D map: dark fill, outline with rounded corners (1.2 m), thin white lines.
+// Markings in metres: x along the length, y across, (0, 0) = centre spot, Laws of the Game sizes on the measured pitch.
+// Every line ends on another line: both boxes start and end on the goal line, each penalty arc ends exactly on the
+// edge of the box (radius 9.15 m from a spot 11 m out meets the 16.5 m line 7.31 m either side of the middle).
+const PEN_DY = Math.sqrt(9.15 * 9.15 - 5.5 * 5.5), PITCH_RX = 1.2;
+function pitchMarkPath(Lh, Wh) {
+  const f = v => +v.toFixed(3), P = p => `${f(p[0])} ${f(p[1])}`, r = PITCH_RX;
+  // the short arc from p1 to p2 around c (cross product picks the sweep, so it works on both ends)
+  const arc = (c, p1, p2, rr) => { const cr = (p1[0] - c[0]) * (p2[1] - c[1]) - (p1[1] - c[1]) * (p2[0] - c[0]); return `M${P(p1)}A${rr} ${rr} 0 0 ${cr > 0 ? 1 : 0} ${P(p2)}`; };
+  const bw = Math.min(Wh - r, 20.16), gw = Math.min(Wh - r, 9.16);
+  let d = `M${P([-Lh + r, -Wh])}H${f(Lh - r)}A${r} ${r} 0 0 1 ${P([Lh, -Wh + r])}V${f(Wh - r)}A${r} ${r} 0 0 1 ${P([Lh - r, Wh])}H${f(-Lh + r)}A${r} ${r} 0 0 1 ${P([-Lh, Wh - r])}V${f(-Wh + r)}A${r} ${r} 0 0 1 ${P([-Lh + r, -Wh])}Z`
+    + ` M0 ${f(-Wh)}V${f(Wh)} M9.15 0A9.15 9.15 0 1 1 -9.15 0A9.15 9.15 0 1 1 9.15 0`;
+  for (const s of [-1, 1]) { const gx = s * Lh;
+    d += `M${P([gx, -bw])}H${f(gx - s * 16.5)}V${f(bw)}H${f(gx)} M${P([gx, -gw])}H${f(gx - s * 5.5)}V${f(gw)}H${f(gx)}`
+      + arc([gx - s * 11, 0], [gx - s * 16.5, -PEN_DY], [gx - s * 16.5, PEN_DY], 9.15); }
+  return d;
+}
+// the pitch surface: the same rounded outline, filled
+const pitchTurfSvg = (Lh, Wh) => `<rect x="${-Lh}" y="${-Wh}" width="${2 * Lh}" height="${2 * Wh}" rx="${PITCH_RX}" fill="var(--pitchfill)"/>`;
+// SVG markings: one path, one stroke width on screen (non-scaling) wherever the picture is shown
+function pitchMarksSvg(Lh, Wh, alpha = .24) {
+  return `<path class="pmk" d="${pitchMarkPath(Lh, Wh)}" fill="none" stroke="rgba(255,255,255,${alpha})" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="butt" vector-effect="non-scaling-stroke"/>`
+    + `<g fill="rgba(255,255,255,${Math.min(.6, alpha + .14)})"><circle r=".32"/><circle cx="${-Lh + 11}" r=".32"/><circle cx="${Lh - 11}" r=".32"/></g>`;
+}
+// canvas: M(x, y) maps pitch metres to canvas pixels (any turn or flip), s = pixels per metre
+const arcPts = (cx, cy, r, a0, a1, n = 24) => { let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  return Array.from({ length: n + 1 }, (_, k) => [cx + r * Math.cos(a0 + da * k / n), cy + r * Math.sin(a0 + da * k / n)]); };
+function pitchOutlinePts(Lh, Wh) {   // rounded rectangle, corners as short arcs
+  const r = PITCH_RX, H = Math.PI / 2;
+  return [...arcPts(Lh - r, -Wh + r, r, -H, 0, 6), ...arcPts(Lh - r, Wh - r, r, 0, H, 6), ...arcPts(-Lh + r, Wh - r, r, H, Math.PI, 6), ...arcPts(-Lh + r, -Wh + r, r, Math.PI, Math.PI + H, 6)];
+}
+function pitchSurfaceCanvas(g, M, Lh, Wh, fill) { g.beginPath(); pitchOutlinePts(Lh, Wh).forEach((p, i) => { const [x, y] = M(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fillStyle = fill; g.fill(); }
+function pitchMarksCanvas(g, M, s, Lh, Wh, lw, col, spot) {
+  const line = (pts, close) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = M(p[0], p[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); if (close) g.closePath(); g.stroke(); };
+  const bw = Math.min(Wh - PITCH_RX, 20.16), gw = Math.min(Wh - PITCH_RX, 9.16), pa = Math.atan2(PEN_DY, 5.5);
+  g.save(); g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "butt";
+  line(pitchOutlinePts(Lh, Wh), true);
+  line([[0, -Wh], [0, Wh]]);
+  { const [cx, cy] = M(0, 0); g.beginPath(); g.arc(cx, cy, 9.15 * s, 0, 2 * Math.PI); g.stroke(); }
+  for (const e of [-1, 1]) { const gx = e * Lh;
+    line([[gx, -bw], [gx - e * 16.5, -bw], [gx - e * 16.5, bw], [gx, bw]]);
+    line([[gx, -gw], [gx - e * 5.5, -gw], [gx - e * 5.5, gw], [gx, gw]]);
+    line(arcPts(gx - e * 11, 0, 9.15, e < 0 ? -pa : Math.PI + pa, e < 0 ? pa : Math.PI - pa)); }
+  g.fillStyle = spot || col;
+  for (const p of [[0, 0], [-Lh + 11, 0], [Lh - 11, 0]]) { const [x, y] = M(p[0], p[1]); g.beginPath(); g.arc(x, y, Math.max(1.2 * lw, .32 * s), 0, 2 * Math.PI); g.fill(); }
+  g.restore();
+}
+// A pass as a gentle curve from p0 to p2. It bends to the right of the direction of travel, so A->B and B->A are two
+// separate curves; it starts r0 and ends r2 away from the two points (the edge of the player circles plus a small gap)
+// and bends the other way when that runs through fewer of the other circles ([x, y, r] in `others`). `cut` ends the
+// line a little before the tip so the arrowhead covers its end. Same numbers for SVG and canvas (y down in both).
+function passCurve(p0, p2, r0 = 0, r2 = 0, others = [], k = .15, cut = 0, side = 1, fixed = false) {
+  const dx = p2[0] - p0[0], dy = p2[1] - p0[1], d = Math.hypot(dx, dy); if (d < r0 + r2 + cut + .05 * d || d < 1e-6) return null;
+  const nx = -dy / d, ny = dx / d, dist = (q, p) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const make = sd => {
+    const c = [(p0[0] + p2[0]) / 2 + sd * nx * d * k, (p0[1] + p2[1]) / 2 + sd * ny * d * k];
+    const B = t => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p2[1]];
+    const from0 = r => { if (!r) return 0; let a = 0, b = 1; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; dist(B(m), p0) < r ? a = m : b = m; } return b; };
+    const from2 = r => { if (!r) return 1; let a = 0, b = 1; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; dist(B(m), p2) < r ? b = m : a = m; } return a; };
+    const t0 = from0(r0), tt = from2(r2), t1 = from2(r2 + cut);
+    let hits = 0; for (let i = 1; i < 24; i++) { const q = B(t0 + (tt - t0) * i / 24); if (others.some(o => dist(q, o) < o[2])) hits++; }
+    // control point of the piece of the curve between t0 and t1 (de Casteljau blossom)
+    const q = [0, 1].map(j => (1 - t0) * (1 - t1) * p0[j] + ((1 - t0) * t1 + t0 * (1 - t1)) * c[j] + t0 * t1 * p2[j]);
+    const tx = 2 * (1 - tt) * (c[0] - p0[0]) + 2 * tt * (p2[0] - c[0]), ty = 2 * (1 - tt) * (c[1] - p0[1]) + 2 * tt * (p2[1] - c[1]), tl = Math.hypot(tx, ty) || 1;
+    return { hits, side: sd, a: B(t0), c: q, b: B(t1), tip: B(tt), ux: tx / tl, uy: ty / tl, at: B };
+  };
+  const R = make(side); if (fixed || !others.length || !R.hits) return R;
+  const Lf = make(-side); return Lf.hits < R.hits ? Lf : R;
+}
+const q2 = v => +v.toFixed(2);
+const curvePath = C => `M${q2(C.a[0])} ${q2(C.a[1])}Q${q2(C.c[0])} ${q2(C.c[1])} ${q2(C.b[0])} ${q2(C.b[1])}`;
+// arrowhead at the tip of a curve: length h, half width w
+function headPts(C, h, w) { const [x, y] = C.tip, bx = x - C.ux * h, by = y - C.uy * h; return [[x, y], [bx - C.uy * w, by + C.ux * w], [bx + C.uy * w, by - C.ux * w]]; }
+const headPath = (C, h, w) => "M" + headPts(C, h, w).map(p => `${q2(p[0])} ${q2(p[1])}`).join("L") + "Z";
+function curveCanvas(g, C) { g.beginPath(); g.moveTo(C.a[0], C.a[1]); g.quadraticCurveTo(C.c[0], C.c[1], C.b[0], C.b[1]); }
+function headCanvas(g, C, h, w) { const P = headPts(C, h, w); g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.fill(); }
+// push circles ({x, y, r}) apart until none overlap (gap between edges), moving each as little as possible
+function spreadApart(P, gap = 0, iters = 60, box = null) {
+  for (let k = 0; k < iters; k++) { let moved = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], need = a.r + b.r + gap, dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy);
+      if (dd >= need) continue; const ux = dd ? dx / dd : 1, uy = dd ? dy / dd : 0, m = (need - dd) / 2 + 1e-3;
+      a.x -= ux * m; a.y -= uy * m; b.x += ux * m; b.y += uy * m; moved = true; }
+    if (box) for (const p of P) { p.x = Math.max(box[0] + p.r, Math.min(box[2] - p.r, p.x)); p.y = Math.max(box[1] + p.r, Math.min(box[3] - p.r, p.y)); }
+    if (!moved) break; }
+  return P;
+}
+// Phones: a flat pitch picture is turned upright with the team attacking up, so it fills the width of the screen.
+// Its children move into one turned group (their click and hover handlers stay); texts are turned back so they stay
+// upright. The full-screen sideways view and printing use the flat picture.
+const PHONE_MQ = matchMedia("(max-width:760px)");
+function uprightPitch(svg, d) {
+  if (!svg) return; svg.dataset.dir = d > 0 ? 1 : -1;
+  if (svg.dataset.up || !PHONE_MQ.matches || matchMedia("print").matches || svg.closest("#sideView")) return;
+  const [x, y, w, h] = svg.getAttribute("viewBox").split(/[ ,]+/).map(Number), a = d > 0 ? -90 : 90, NS = "http://www.w3.org/2000/svg", gT = document.createElementNS(NS, "g");
+  gT.setAttribute("transform", `rotate(${a})`); gT.dataset.turn = "";
+  [...svg.childNodes].forEach(n => { if (n.nodeName !== "defs") gT.appendChild(n); });
+  svg.appendChild(gT);
+  svg.dataset.flat = svg.getAttribute("viewBox");
+  // rotate(-90) takes (x, y) to (y, -x); rotate(90) takes it to (-y, x)
+  svg.setAttribute("viewBox", a < 0 ? `${y} ${-(x + w)} ${h} ${w}` : `${-(y + h)} ${x} ${h} ${w}`);
+  gT.querySelectorAll("text").forEach(t => { t.dataset.tf = t.getAttribute("transform") || ""; t.setAttribute("transform", `rotate(${-a} ${t.getAttribute("x") || 0} ${t.getAttribute("y") || 0})`); });
+  svg.dataset.up = a; svg.classList.add("up");
+}
+function flattenPitch(svg) {
+  const gT = svg && svg.dataset.up && svg.querySelector(":scope > g[data-turn]"); if (!gT) return;
+  gT.querySelectorAll("text").forEach(t => { if (t.dataset.tf) t.setAttribute("transform", t.dataset.tf); else t.removeAttribute("transform"); delete t.dataset.tf; });
+  while (gT.firstChild) svg.insertBefore(gT.firstChild, gT);
+  gT.remove(); svg.setAttribute("viewBox", svg.dataset.flat); delete svg.dataset.up; delete svg.dataset.flat; svg.classList.remove("up");
+}
 function evPitch(keep = evKeep) {
-  const L = D.length / 2, Wd = D.width / 2, pad = 3, cs = getComputedStyle(document.documentElement), tc = { A: cs.getPropertyValue("--tA").trim() || "#eef0f2", B: cs.getPropertyValue("--tB").trim() || "#8b9099" },
-    col = e => e.type === "intercepted" ? "#ff4d5e" : tc[e.team || teamOf(e.from_player || e.player || "")] || "#9aa0a8", mk = c => "evA" + c.replace(/\W/g, "");
-  let g = `<svg viewBox="${-L - pad} ${-Wd - pad} ${D.length + 2 * pad} ${D.width + 2 * pad}" role="img" aria-label="Events on the pitch"><defs>
-${[tc.A, tc.B, "#ff4d5e", "#f39a55"].map(c => `<marker id="${mk(c)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,1 L10,5 L0,9z" fill="${c}"/></marker>`).join("")}</defs>
-    <rect x="${-L}" y="${-Wd}" width="${D.length}" height="${D.width}" rx="1" fill="var(--pitchfill)"/>
-    <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".3"><rect x="${-L}" y="${-Wd}" width="${D.length}" height="${D.width}" rx="1"/><line x1="0" y1="${-Wd}" x2="0" y2="${Wd}"/><circle r="9.15"/>
-    <path d="M${-L},-20.16 H${-L + 16.5} V20.16 H${-L}"/><path d="M${L},-20.16 H${L - 16.5} V20.16 H${L}"/></g>`;
-  D.events.forEach((e, i) => { if (!keep(e)) return; const on = evSel === i, dim = evSel !== null && !on ? .3 : 1, c = on ? "#f39a55" : col(e);
-    if (e.from_xy && e.to_xy) { const [x1, y1] = [e.from_xy[0], -e.from_xy[1]], [x2, y2] = [e.to_xy[0], -e.to_xy[1]];
-      g += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="4"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${on ? .9 : .55}" stroke-linecap="round" marker-end="url(#${mk(c)})" ${e.type === "intercepted" ? 'stroke-dasharray="1.4 1"' : ""}/><circle cx="${x1}" cy="${y1}" r="${on ? 1.1 : .8}" fill="${c}"/></g>`; }
-    else { const w = evWhere(e); if (!w) return;
-      g += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><circle cx="${w[0]}" cy="${-w[1]}" r="3" fill="transparent"/><circle cx="${w[0]}" cy="${-w[1]}" r="${on ? 1.9 : 1.4}" fill="none" stroke="${on ? "#f39a55" : "#9aa0a8"}" stroke-width=".5"/></g>`; } });
+  const L = D.length / 2, Wd = D.width / 2, cs = getComputedStyle(document.documentElement), tc = { A: cs.getPropertyValue("--tA").trim() || "#eef0f2", B: cs.getPropertyValue("--tB").trim() || "#8b9099" },
+    col = e => e.type === "intercepted" ? "#ff4d5e" : tc[e.team || teamOf(e.from_player || e.player || "")] || "#9aa0a8";
+  let g = `<svg viewBox="${-L - 3} ${-Wd - 3} ${D.length + 6} ${D.width + 6}" role="img" aria-label="Events on the pitch">${pitchTurfSvg(L, Wd)}${pitchMarksSvg(L, Wd)}`;
+  // start dots first, spread so none sit on top of another; each pass then curves from the edge of its dot
+  const items = [];
+  D.events.forEach((e, i) => { if (!keep(e)) return; const on = evSel === i;
+    if (e.from_xy && e.to_xy) items.push({ e, i, on, x: e.from_xy[0], y: -e.from_xy[1], r: on ? 1.1 : .8, to: [e.to_xy[0], -e.to_xy[1]] });
+    else { const w = evWhere(e); if (w) items.push({ e, i, on, x: w[0], y: -w[1], r: on ? 1.9 : 1.4 }); } });
+  spreadApart(items, .25, 30);
+  let lines = "", dots = "";
+  for (const it of items) { const { e, i, on } = it, dim = evSel !== null && !on ? .3 : 1, c = on ? "#f39a55" : col(e);
+    if (it.to) { const w = on ? .9 : .55, C = passCurve([it.x, it.y], it.to, it.r + .45, 0, [], .14, 1.1);
+      if (C) lines += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><path d="${curvePath(C)}" fill="none" stroke="transparent" stroke-width="4"/><path d="${curvePath(C)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${e.type === "intercepted" ? 'stroke-dasharray="1.4 1"' : ""}/><path d="${headPath(C, 1.7, .85)}" fill="${c}"/></g>`;
+      dots += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><circle cx="${q2(it.x)}" cy="${q2(it.y)}" r="${it.r}" fill="${c}"/></g>`; }
+    else dots += `<g class="evm" data-i="${i}" opacity="${dim}" style="cursor:pointer"><circle cx="${q2(it.x)}" cy="${q2(it.y)}" r="3" fill="transparent"/><circle cx="${q2(it.x)}" cy="${q2(it.y)}" r="${it.r - .25}" fill="none" stroke="${on ? "#f39a55" : "#9aa0a8"}" stroke-width=".5"/></g>`; }
+  g += lines + dots;
   $("evPitch").innerHTML = g + "</svg>";
   $("evPitch").onclick = ev => { const m = ev.target.closest(".evm"); if (m) pickEvent(+m.dataset.i); };
 }
@@ -2453,22 +2720,14 @@ function vPitch(c) {   // u across the pitch, v along it (v > 0 = attacking end,
   const W = c.width, H = c.height, pad = W * .06, s = Math.min((W - 2 * pad) / D.width, (H - 2 * pad) / D.length);
   return { s, q: (u, v) => [W / 2 + u * s, H / 2 - v * s], pt: (x, y, d) => [W / 2 - d * y * s, H / 2 - d * x * s] };
 }
-function vLines(g, c, P, alpha = .22) {
-  const L = D.length, Wm = D.width, { q, s } = P, lw = c.width / 340;
-  g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = lw;
-  { const [x0, y0] = q(-Wm / 2, L / 2); g.beginPath(); g.roundRect(x0, y0, Wm * s, L * s, 1.2 * s); g.stroke(); }
-  for (const e of [-1, 1]) { const [cx, cy] = q(0, e * (L / 2 - 11)); g.beginPath(); const a0 = Math.asin(5.5 / 9.15); g.arc(cx, cy, 9.15 * s, e > 0 ? a0 : Math.PI + a0, e > 0 ? Math.PI - a0 : 2 * Math.PI - a0); g.stroke();   // only the D outside the box
-    g.fillStyle = `rgba(255,255,255,${alpha + .1})`; g.beginPath(); g.arc(cx, cy, .35 * s, 0, 7); g.fill(); }
-  g.beginPath(); g.moveTo(...q(-Wm / 2, 0)); g.lineTo(...q(Wm / 2, 0)); g.stroke();
-  g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
-  for (const e of [-1, 1]) for (const [dd, hw] of [[16.5, 20.16], [5.5, 9.16]]) {   // open boxes: the goal line is already drawn by the outline
-    g.beginPath(); g.moveTo(...q(-hw, e * L / 2)); g.lineTo(...q(-hw, e * (L / 2 - dd))); g.lineTo(...q(hw, e * (L / 2 - dd))); g.lineTo(...q(hw, e * L / 2)); g.stroke(); }
+function vLines(g, c, P, alpha = .22) {   // markings of the upright pitch: u across (= pitch y), v along (= pitch x)
+  pitchMarksCanvas(g, (x, y) => P.q(y, x), P.s, D.length / 2, D.width / 2, Math.max(1, c.width / 340), `rgba(255,255,255,${alpha})`, `rgba(255,255,255,${alpha + .12})`);
 }
 function vBase(g, c, P) {
   g.clearRect(0, 0, c.width, c.height);
   const L = D.length, Wm = D.width, [x0, y0] = P.q(-Wm / 2, L / 2);
   // surface = exactly the pitch outline: a padded slab showed as a second frame next to the touchline when zoomed
-  g.beginPath(); g.roundRect(x0, y0, Wm * P.s, L * P.s, 1.2 * P.s); g.fillStyle = css("--pitchfill"); g.fill();
+  pitchSurfaceCanvas(g, (x, y) => P.q(y, x), L / 2, Wm / 2, css("--pitchfill")); void x0; void y0;
   vLines(g, c, P);
 }
 // ---------- every per-player number in one place (profile + two-player comparison) ----------
@@ -2742,37 +3001,33 @@ function passes(p) {
   if (passView !== "got") for (const e of gave) list.push({ e, col: GIVE, w: 5, other: e.to_player, mineAtStart: true, lost: e.type !== "pass" });
   if (passView !== "gave") for (const e of got) list.push({ e, col: GOT, w: 3, other: e.from_player, mineAtStart: false, lost: false });
   c._segs = [];
-  const K = c.width / 640;
-  // straight lines (a ground pass travels straight); each keeps a small lane to its right so a pass out and a pass back sit side by side
-  const geo = it => { const d = attackDir(t, it.e.frame), [X0, Y0] = P.pt(it.e.from_xy[0], it.e.from_xy[1], d), [X1, Y1] = P.pt(it.e.to_xy[0], it.e.to_xy[1], d);
-    const L = Math.hypot(X1 - X0, Y1 - Y0) || 1, lx = -(Y1 - Y0) / L * 5 * K, ly = (X1 - X0) / L * 5 * K, x0 = X0 + lx, y0 = Y0 + ly, x1 = X1 + lx, y1 = Y1 + ly;
-    return { x0, y0, x1, y1, mx: (x0 + x1) / 2, my: (y0 + y1) / 2 }; };
-  const bez = (G, u) => { const v = 1 - u; return [v * v * G.x0 + 2 * v * u * G.mx + u * u * G.x1, v * v * G.y0 + 2 * v * u * G.my + u * u * G.y1]; };
-  for (const it of list) { it.G = geo(it); const pts = []; for (let i = 0; i <= 8; i++) pts.push(bez(it.G, i / 8));
-    for (let i = 0; i < 8; i++) c._segs.push([...pts[i], ...pts[i + 1], it.e]); }
+  const K = c.width / 640, R = 19 * K, RM = 8 * K, h = 15 * K;
+  // circles first: one white dot per spot of this player (touches within 10 px merged), one token per pass for the
+  // other player; all spread apart so none overlap, each as close as possible to its real spot
+  const mine = [], toks = [];
+  for (const it of list) { const d = attackDir(t, it.e.frame), A0 = P.pt(it.e.from_xy[0], it.e.from_xy[1], d), A1 = P.pt(it.e.to_xy[0], it.e.to_xy[1], d), [mx, my] = it.mineAtStart ? A0 : A1, [ox, oy] = it.mineAtStart ? A1 : A0;
+    let m = mine.find(q => Math.hypot(q.x0 - mx, q.y0 - my) < 10 * K); if (!m) mine.push(m = { x: mx, y: my, x0: mx, y0: my, r: RM });
+    it.m = m; it.tok = { x: ox, y: oy, r: R, it }; toks.push(it.tok); }
+  spreadApart([...mine, ...toks], 3 * K, 60, [0, 0, c.width, c.height]);
+  const circles = [...mine, ...toks];
   const dim = passHover ? (it => it.e !== passHover) : (() => false);
-  // lines
-  for (const it of list) { const G = it.G, faded = dim(it), col = passHover === it.e ? HOT : it.col; it.c = col;
-    const gr = g.createLinearGradient(G.x0, G.y0, G.x1, G.y1); gr.addColorStop(0, col + "40"); gr.addColorStop(1, col);
+  // passes: curves from the edge of one circle to the edge of the other, bending to the right of travel (a pass and
+  // the pass back are two curves), the other way if that crosses fewer circles; arrowhead at the receiver
+  for (const it of list) { const [s0, s1] = it.mineAtStart ? [it.m, it.tok] : [it.tok, it.m];
+    it.C = passCurve([s0.x, s0.y], [s1.x, s1.y], s0.r + 4 * K, s1.r + 4 * K, circles.filter(q => q !== s0 && q !== s1).map(q => [q.x, q.y, q.r + 2 * K]), .16, it.lost ? 0 : h * .6);
+    if (!it.C) continue; const C = it.C, sp = t => { const v = 1 - t; return [v * v * C.a[0] + 2 * v * t * C.c[0] + t * t * C.b[0], v * v * C.a[1] + 2 * v * t * C.c[1] + t * t * C.b[1]]; };
+    const pts = []; for (let i = 0; i <= 8; i++) pts.push(sp(i / 8)); for (let i = 0; i < 8; i++) c._segs.push([...pts[i], ...pts[i + 1], it.e]); }
+  for (const it of list) { const C = it.C, col = passHover === it.e ? HOT : it.col; it.c = col; if (!C) continue; const faded = dim(it);
+    const gr = g.createLinearGradient(C.a[0], C.a[1], C.b[0], C.b[1]); gr.addColorStop(0, col + "40"); gr.addColorStop(1, col);
     g.save(); g.globalAlpha = faded ? .15 : 1; g.lineCap = "round"; g.lineWidth = (faded ? 2.5 : it.w) * K;
     if (it.lost) g.setLineDash([12 * K, 9 * K]);
-    g.strokeStyle = gr; g.beginPath(); g.moveTo(G.x0, G.y0); g.quadraticCurveTo(G.mx, G.my, G.x1, G.y1); g.stroke();
-    const ex = G.mx, ey = G.my;   // arrow follows the curve's direction where it lands
-    g.setLineDash([]); g.shadowBlur = 0;
-    const ang = Math.atan2(G.y1 - ey, G.x1 - ex), h = 16 * K;   // arrow head, or an X where the ball was lost
+    g.strokeStyle = gr; curveCanvas(g, C); g.stroke(); g.setLineDash([]);
     g.fillStyle = col; g.strokeStyle = col;
-    if (it.lost) { g.lineWidth = 4 * K; g.beginPath(); g.moveTo(G.x1 - 9 * K, G.y1 - 9 * K); g.lineTo(G.x1 + 9 * K, G.y1 + 9 * K); g.moveTo(G.x1 + 9 * K, G.y1 - 9 * K); g.lineTo(G.x1 - 9 * K, G.y1 + 9 * K); g.stroke(); }
-    else { g.beginPath(); g.moveTo(G.x1, G.y1); g.lineTo(G.x1 - h * Math.cos(ang - .45), G.y1 - h * Math.sin(ang - .45)); g.lineTo(G.x1 - h * Math.cos(ang + .45), G.y1 - h * Math.sin(ang + .45)); g.closePath(); g.fill(); }
+    if (it.lost) { const [x, y] = C.tip, a = 7 * K; g.lineWidth = 3.5 * K; g.beginPath(); g.moveTo(x - a, y - a); g.lineTo(x + a, y + a); g.moveTo(x + a, y - a); g.lineTo(x - a, y + a); g.stroke(); }   // X where the ball was lost
+    else headCanvas(g, C, h, h * .48);
     g.restore(); }
-  // this player's touches: one white dot per spot
-  const mine = [];
-  for (const it of list) { const [x, y] = it.mineAtStart ? [it.G.x0, it.G.y0] : [it.G.x1, it.G.y1]; if (!mine.some(m => Math.hypot(m[0] - x, m[1] - y) < 10 * K)) mine.push([x, y]); }
-  for (const [x, y] of mine) { g.beginPath(); g.arc(x, y, 8 * K, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 * K; g.strokeStyle = "rgba(5,5,6,.9)"; g.stroke(); }
-  // the other player's token, nudged back along its line if it would overlap another token or a touch dot
-  const R = 19 * K, placed = mine.map(([x, y]) => [x, y, 12 * K]);
-  for (const it of list) { const G = it.G; let u = it.mineAtStart ? 1 : 0, pos = bez(G, u);
-    for (let k = 0; k < 6 && placed.some(([x, y, r]) => Math.hypot(x - pos[0], y - pos[1]) < r + R + 3 * K); k++) { u += it.mineAtStart ? -.12 : .12; pos = bez(G, Math.max(0, Math.min(1, u))); }
-    placed.push([pos[0], pos[1], R]);
+  for (const m of mine) { g.beginPath(); g.arc(m.x, m.y, RM, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3 * K; g.strokeStyle = "rgba(5,5,6,.9)"; g.stroke(); }
+  for (const it of list) { const pos = [it.tok.x, it.tok.y];
     const id = it.other || "?", label = nameOf(id) ? nameOf(id).slice(0, 3) : (teamOf(id) === t ? id.replace(/^[AB]/, "") : id);   // opponents keep their team letter
     g.save(); g.globalAlpha = dim(it) ? .25 : 1;
     g.beginPath(); g.arc(pos[0], pos[1], R, 0, 7); g.fillStyle = "rgba(10,11,13,.92)"; g.fill(); g.lineWidth = (it.mineAtStart ? 3 : 2) * K; g.strokeStyle = it.c; g.stroke();
@@ -2825,21 +3080,14 @@ let MARKBALL = null;   // set by the marking script: ball position from the owne
 function ballAt(f) { const mb = MARKBALL && MARKBALL(f); if (mb) return mb; return rawBall(f); }
 function rawBall(f) { const [i, j, u] = lerpIdx(D.bk, f), P = D.bs || D.bk.map(k => D.ball[k]), a = P[i], b = P[j]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
 
+let mapSpots = {};   // where each player was drawn last (after nudging overlapping circles apart), for clicks
 function draw() {
   if (!D) return;
   const c = $("pitch"), g = c.getContext("2d"), { vert, W, H, s, X, Y } = geom(), L = D.length, Wm = D.width, z = view.z * 12.3 / s;   // marker sizes are tied to the pitch scale (a circle is about 2 m wide unzoomed)
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = css("--turf"); g.fillRect(0, 0, c.width, c.height);   // canvas background (outside the rounded turf)
   baseTf(g); g.transform(view.z, 0, 0, view.z, W / 2 - view.z * view.px, H / 2 - view.z * view.py);
-  g.beginPath(); g.roundRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s, 1.2 * s); g.fillStyle = css("--pitchfill"); g.fill();   // surface ends exactly on the lines
-  g.strokeStyle = css("--chalk"); g.lineWidth = 1.5 / z;
-  g.beginPath(); g.roundRect(X(-L / 2), Y(Wm / 2), L * s, Wm * s, 1.2 * s); g.stroke();
-  for (const sg of [-1, 1]) { g.fillStyle = css("--chalk"); g.beginPath(); g.arc(X(sg * (L / 2 - 11)), Y(0), .35 * s, 0, 7); g.fill(); }
-  g.beginPath(); g.moveTo(X(0), Y(Wm / 2)); g.lineTo(X(0), Y(-Wm / 2)); g.stroke();
-  g.beginPath(); g.arc(X(0), Y(0), 9.15 * s, 0, 7); g.stroke();
-  for (const sg of [-1, 1]) {
-    for (const [d, h] of [[16.5, 20.16], [5.5, 9.16]]) { const x0 = X(sg * L / 2), x1 = X(sg * (L / 2 - d)); g.beginPath(); g.moveTo(x0, Y(h)); g.lineTo(x1, Y(h)); g.lineTo(x1, Y(-h)); g.lineTo(x0, Y(-h)); g.stroke(); }
-    g.beginPath(); g.arc(X(sg * (L / 2 - 11)), Y(0), 9.15 * s, sg > 0 ? Math.PI - .93 : -.93, sg > 0 ? Math.PI + .93 : .93); g.stroke();
-  }
+  pitchSurfaceCanvas(g, (x, y) => [X(x), Y(y)], L / 2, Wm / 2, css("--pitchfill"));   // surface ends exactly on the lines
+  pitchMarksCanvas(g, (x, y) => [X(x), Y(y)], s, L / 2, Wm / 2, 1.5 / z, css("--chalk"));
   const f = fNow;
   // pass arrows: all, the selected player's, or the one in flight now
   for (const e of D.events) {
@@ -2848,38 +3096,40 @@ function draw() {
     if (!(showPasses || live || (selected && (e.from_player === selected || e.to_player === selected)))) continue;
     if (mapTeam !== "all" && teamOf(e.from_player) !== mapTeam && teamOf(e.to_player) !== mapTeam) continue;
     const col = e.type === "pass" ? (teamOf(e.from_player) === "A" ? css("--tA") : css("--tB")) : css("--hot");
-    arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z);
+    arrow(g, X(e.from_xy[0]), Y(e.from_xy[1]), X(e.to_xy[0]), Y(e.to_xy[1]), col, live ? 1 : .55, 2 / z, e.type !== "pass");
   }
   // ball trail (last 1.5 s)
   if (showTrail) {
     g.lineWidth = 2 / z; g.lineCap = "round";
     for (let k = 0; k < 45; k += 3) { const p = ballAt(f - k - 3), q = ballAt(f - k); g.strokeStyle = `rgba(255,255,255,${.35 * (1 - k / 45)})`; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke(); }
   }
-  // players, blended between samples
-  const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j];
+  // players, blended between samples; circles that would overlap are nudged apart on screen (as little as possible)
+  const [i, j, u] = lerpIdx(frames, f), A = D.pos[i], B = D.pos[j], hid = holderAt(f), rr = 24 / z;
+  const dots = Object.keys(A).filter(id => teamOf(id) !== "R" && (mapTeam === "all" || teamOf(id) === mapTeam)).map(id => { const a = A[id], b = B[id] || a;
+    return { id, a, x: X(a[1] + (b[1] - a[1]) * u), y: Y(a[2] + (b[2] - a[2]) * u), r: rr + (id === hid ? 6 / z : 0) }; });
+  spreadApart(dots, 2 / z, 12);
+  const spot = mapSpots = Object.fromEntries(dots.map(d => [d.id, d]));
   if (showLines && window.teamLines) for (const t of ["A", "B"]) {   // each line of players joined across the pitch, under the players
     if (mapTeam !== "all" && t !== mapTeam) continue;
-    const at = id => { const a = A[id], b = B[id] || a; return a ? [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] : null; };
+    const at = id => spot[id] ? [spot[id].x, spot[id].y] : null;
     const K = KIT[t] || KIT.A; g.globalAlpha = .8; g.lineJoin = "round"; g.lineCap = "round";
     for (const ids of teamLines(t, f)) { const pts = ids.map(at).filter(Boolean).sort((p, q) => p[1] - q[1]); if (pts.length < 2) continue;
-      g.beginPath(); pts.forEach((p, n) => n ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])));
+      g.beginPath(); pts.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
       g.strokeStyle = K.edge; g.lineWidth = 6 / z; g.stroke();   // outline in the kit's edge colour: a dark kit stays visible on the dark pitch
       g.strokeStyle = K.fill; g.lineWidth = 3 / z; g.stroke(); }
     g.globalAlpha = 1;
   }
   g.font = `700 ${19 / z}px Geist, Inter, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  const hid = holderAt(f); let hxy = null;
-  for (const id of Object.keys(A).sort((p, q) => (p === hid) - (q === hid))) {   // holder drawn last, on top
-    if (teamOf(id) === "R") continue;   // referee is not shown on the map
-    if (mapTeam !== "all" && teamOf(id) !== mapTeam) continue;
-    const a = A[id], b = B[id] || a, x = a[1] + (b[1] - a[1]) * u, y = a[2] + (b[2] - a[2]) * u, t = teamOf(id), k = KIT[t] || KIT.A, r = 24 / z;   // same size on screen at any zoom, so zooming in spreads players apart
+  let hxy = null;
+  for (const d of dots.sort((p, q) => (p.id === hid) - (q.id === hid))) {   // holder drawn last, on top
+    const id = d.id, a = d.a, t = teamOf(id), k = KIT[t] || KIT.A, r = rr, px = d.x, py = d.y;   // same size on screen at any zoom, so zooming in spreads players apart
     g.globalAlpha = a[3] ? .45 : 1;
-    if (id === hid) { hxy = [x, y, r]; g.beginPath(); g.arc(X(x), Y(y), r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
-    if (id === selected) { g.beginPath(); g.arc(X(x), Y(y), r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
-    g.beginPath(); g.arc(X(x), Y(y), r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
-    if (id.startsWith("GK")) { g.beginPath(); g.arc(X(x), Y(y), r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
+    if (id === hid) { hxy = [px, py, r]; g.beginPath(); g.arc(px, py, r + 6 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 3.5 / z; g.stroke(); }
+    if (id === selected) { g.beginPath(); g.arc(px, py, r + 8 / z, 0, 7); g.strokeStyle = css("--a"); g.lineWidth = 4 / z; g.stroke(); }
+    g.beginPath(); g.arc(px, py, r, 0, 7); g.fillStyle = k.fill; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = k.edge; g.stroke();
+    if (id.startsWith("GK")) { g.beginPath(); g.arc(px, py, r - 4 / z, 0, 7); g.lineWidth = 1.5 / z; g.strokeStyle = k.ink; g.stroke(); }
     const lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""); g.font = `800 ${(lab.length > 1 ? 19 : 23) / z}px Geist, Inter, system-ui, sans-serif`;
-    g.fillStyle = k.ink; g.save(); g.translate(X(x), Y(y)); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
+    g.fillStyle = k.ink; g.save(); g.translate(px, py); if (vert) g.rotate(Math.PI / 2); g.fillText(lab, 0, 1.5 / z); g.restore();
     g.globalAlpha = 1;
   }
   // ball: white with a dark edge and a soft ring so it stands out on the black pitch
@@ -2896,12 +3146,15 @@ function shirt(g, cx, cy, r, fill, edge) {   // a simple football shirt: body, s
   g.lineTo(11, 15); g.lineTo(-11, 15); g.lineTo(-11, -3); g.lineTo(-13, 0); g.lineTo(-19, -4); g.lineTo(-13, -12); g.closePath();
   g.fillStyle = fill; g.fill(); g.lineWidth = 1.6; g.strokeStyle = edge; g.stroke(); g.restore();
 }
-function arrow(g, x0, y0, x1, y1, col, alpha, lw = 2) {
-  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0); if (L < 4) return;
-  g.globalAlpha = alpha; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = "round";
-  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - 9 * Math.cos(a), y1 - 9 * Math.sin(a)); g.stroke();
-  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a - .4), y1 - (9 + 2.5 * lw) * Math.sin(a - .4)); g.lineTo(x1 - (9 + 2.5 * lw) * Math.cos(a + .4), y1 - (9 + 2.5 * lw) * Math.sin(a + .4)); g.closePath(); g.fill();
-  g.beginPath(); g.arc(x0, y0, 1.5 + lw, 0, 7); g.fill(); g.globalAlpha = 1;
+// a pass on the 2D map: a curve bending to the right of travel (a pass back is a second curve beside it), from a small
+// dot at the passer's spot to an arrowhead at the receiver's spot; lost passes are dashed
+function arrow(g, x0, y0, x1, y1, col, alpha, lw = 2, lost = false) {
+  const h = 7 + 2.5 * lw, C = passCurve([x0, y0], [x1, y1], 2.5 + lw, 0, [], .14, h * .6); if (!C) return;
+  g.save(); g.globalAlpha = alpha; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = "round";
+  if (lost) g.setLineDash([4 * lw, 3 * lw]);
+  curveCanvas(g, C); g.stroke(); g.setLineDash([]);
+  headCanvas(g, C, h, h * .45);
+  g.beginPath(); g.arc(x0, y0, 1.5 + lw, 0, 7); g.fill(); g.restore();
 }
 let lastHud = -1;
 function hud(f) {
@@ -3020,7 +3273,7 @@ pm.addEventListener("click", ev => {
   const { X, Y } = geom(), [bx, by] = toBase(ev), { W, H } = geom();
   const mx = (bx - W / 2) / view.z + view.px, my = (by - H / 2) / view.z + view.py;
   const [i] = lerpIdx(frames, fNow); let best = null, bd = 26 * geom().s / 12.3 / view.z;
-  for (const id in D.pos[i]) { if (id === "REF") continue; const q = D.pos[i][id], d = Math.hypot(X(q[1]) - mx, Y(q[2]) - my); if (d < bd) { bd = d; best = id; } }
+  for (const id in D.pos[i]) { if (id === "REF") continue; const q = D.pos[i][id], sp = mapSpots[id], d = sp ? Math.hypot(sp.x - mx, sp.y - my) : Math.hypot(X(q[1]) - mx, Y(q[2]) - my); if (d < bd) { bd = d; best = id; } }
   if (best) select(best, true);
 });
 try { if (localStorage.getItem("hauk.orient") === "v") setOrient("v"); } catch {}
@@ -3038,6 +3291,12 @@ const PAGES = ["match", "analysis", "players", "player", "events", "compare"], s
 let page = null, watchFrom = null;
 const parseHash = () => { const [p, a] = location.hash.slice(1).split("/"); return PAGES.includes(p) ? [p, a ? decodeURIComponent(a) : null] : ["match", null]; };
 const PAGE_NAME = { match: "Overview", analysis: "Match report", players: "Players", events: "Events", compare: "Compare" };
+// phones: the team filter, period and search sit at the top of the page, the bottom belongs to the tab bar
+const dockHome = $("dock").parentNode;
+function placeDock() { const d = $("dock"), top = $("top");
+  if (PHONE_MQ.matches) { const first = top.querySelector(":scope > .page"); if (d.nextElementSibling !== first) top.insertBefore(d, first); }
+  else if (d.parentNode !== dockHome || d.nextElementSibling) dockHome.appendChild(d); }
+PHONE_MQ.addEventListener("change", placeDock); placeDock();
 function placeNavLens() {
   const active = $("nav").querySelector("a.on");
   if (!active) return;
@@ -3209,15 +3468,24 @@ load();
       for (let i = 0; i < pk.length; i++) if (Math.abs(pk[i] - f) <= half) { if (pv[i] === "A") a++; else if (pv[i] === "B") b++; }
       pts.push([f, a + b ? (a - b) / (a + b) : 0, a, b]); }
     const X = f => L + iw * f / (N - 1), Y = v => mid - v * ih / 2;
-    const area = (sign) => `M${X(0)},${mid} ` + pts.map(([f, v]) => `L${X(f)},${Y(sign > 0 ? Math.max(0, v) : Math.min(0, v))}`).join(" ") + ` L${X(N - 1)},${mid}Z`;
-    const line = "M" + pts.map(([f, v]) => `${X(f)},${Y(v)}`).join(" L");
+    // one smooth curve around the middle line (monotone cubic: it never swings past the values either side of it);
+    // the area above the line is filled in Team A's colour, below in Team B's
+    const xs = pts.map(p => X(p[0])), ys = pts.map(p => Y(p[1])), n = xs.length;
+    const sl = xs.slice(1).map((x, i) => (ys[i + 1] - ys[i]) / ((x - xs[i]) || 1));
+    const m = ys.map((_, i) => i === 0 ? sl[0] || 0 : i === n - 1 ? sl[n - 2] || 0 : sl[i - 1] * sl[i] <= 0 ? 0 : 2 / (1 / sl[i - 1] + 1 / sl[i]));
+    let line = `M${xs[0].toFixed(1)},${ys[0].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) { const h = (xs[i + 1] - xs[i]) / 3;
+      line += `C${(xs[i] + h).toFixed(1)},${(ys[i] + m[i] * h).toFixed(1)} ${(xs[i + 1] - h).toFixed(1)},${(ys[i + 1] - m[i + 1] * h).toFixed(1)} ${xs[i + 1].toFixed(1)},${ys[i + 1].toFixed(1)}`; }
+    const shape = `${line} L${xs[n - 1].toFixed(1)},${mid} L${xs[0].toFixed(1)},${mid}Z`;
+    const area = sign => `<path class="fade" d="${shape}" fill="url(#${sign > 0 ? "gA" : "gB"})" clip-path="url(#${sign > 0 ? "fcA" : "fcB"})"/>`;
     let g = svg(W, H) + `<defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TA()}" stop-opacity=".55"/><stop offset="1" stop-color="${TA()}" stop-opacity=".05"/></linearGradient>
-      <linearGradient id="gB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${TB()}" stop-opacity=".45"/><stop offset="1" stop-color="${TB()}" stop-opacity=".04"/></linearGradient></defs>`;
+      <linearGradient id="gB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${TB()}" stop-opacity=".45"/><stop offset="1" stop-color="${TB()}" stop-opacity=".04"/></linearGradient>
+      <clipPath id="fcA"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="fcB"><rect x="0" y="${mid}" width="${W}" height="${H - mid}"/></clipPath></defs>`;
     for (const v of [1, .5, -.5, -1]) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
     g += `<text class="ax" x="${L - 8}" y="${Y(1) + 4}" text-anchor="end">A</text><text class="ax" x="${L - 8}" y="${Y(-1) + 4}" text-anchor="end">B</text>`;
-    g += `<path class="fade" d="${area(1)}" fill="url(#gA)"/><path class="fade" d="${area(-1)}" fill="url(#gB)"/>`;
+    g += area(1) + area(-1);
     g += `<line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" stroke="rgba(255,255,255,.25)"/>`;
-    g += `<path class="draw" d="${line}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/>`;
+    g += `<path class="draw" d="${line}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
     for (let s = 0; s <= sec(N); s += (W < 700 ? 10 : 5)) g += `<text class="ax" x="${X(s * D.fps)}" y="${H - 8}" text-anchor="middle">${mmss(s).replace(/\.0$/, "")}</text>`;
     D.events.forEach((e, i) => { const f = e.frame ?? e.start, c = e.type === "intercepted" ? css("--hot") : e.type === "contested" ? "#8a9099" : tcol(e.team);
       g += `<rect class="pop" style="transition-delay:${400 + i * 40}ms" x="${X(f) - 2}" y="${H - B + 6}" width="4" height="10" rx="2" fill="${c}"/>`; });
@@ -3240,16 +3508,11 @@ load();
   }
 
   // pitch outline in a viewBox of the real pitch (x along length, y across), 1 unit = 1 m
-  function pitchSvg(pad = 4) { const Lh = D.length / 2, Wh = D.width / 2, st = D.length / 12;
-    const stripes = "";
+  function pitchSvg(pad = 4, alpha) { const Lh = D.length / 2, Wh = D.width / 2, px = pad, py = pad;
     const id = "pc" + Math.random().toString(36).slice(2, 7);
-    return { vb: `${-Lh - pad} ${-Wh - pad} ${D.length + 2 * pad} ${D.width + 2 * pad}`, clip: id,
-      turf: `<rect x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" rx="1.2" fill="var(--pitchfill)"/>${stripes}`,
-      lines: `<g fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".32"><rect x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" rx="1.2"/>
-        <line x1="0" y1="${-Wh}" x2="0" y2="${Wh}"/><circle r="9.15"/><path d="M${-Lh},-20.16 H${-Lh + 16.5} V20.16 H${-Lh}"/><path d="M${Lh},-20.16 H${Lh - 16.5} V20.16 H${Lh}"/>
-        <path d="M${-Lh},-9.16 H${-Lh + 5.5} V9.16 H${-Lh}"/><path d="M${Lh},-9.16 H${Lh - 5.5} V9.16 H${Lh}"/>
-        <path d="M${-Lh + 16.5},-7.31 A9.15,9.15 0 0 1 ${-Lh + 16.5},7.31"/><path d="M${Lh - 16.5},-7.31 A9.15,9.15 0 0 0 ${Lh - 16.5},7.31"/></g>
-        <g fill="rgba(255,255,255,.3)"><circle r=".35"/><circle cx="${-Lh + 11}" r=".35"/><circle cx="${Lh - 11}" r=".35"/></g>` }; }
+    return { vb: `${-Lh - px} ${-Wh - py} ${D.length + 2 * px} ${D.width + 2 * py}`, clip: id, px, py,
+      turf: pitchTurfSvg(Lh, Wh),
+      lines: pitchMarksSvg(Lh, Wh, alpha) }; }
 
   // ── 2. pass network ────────────────────────────────────────────────
   // Shape view follows how analysts draw pass networks (mplsoccer / Soccermatics): each player at the average spot
@@ -3260,13 +3523,16 @@ load();
   // comet lines so it doesn't turn into a knot, and hovering one player shows only their passes.
   let netMin = "auto", netWho = "all";
   // Convert the minimum screen type size to pitch units, including on narrow screens.
-  function pitchType(el, columns = 1) {
-    const width = (el.clientWidth - (columns - 1) * 28) / columns;
-    return (matchMedia("(max-width:760px)").matches ? 12.5 : 13.5) * (D.length + 2) / Math.max(240, width || 320);
+  // up = the picture is turned upright on phones: then the pitch width runs across the screen (at most UP_W px wide)
+  const UP_W = 340;
+  function pitchType(el, columns = 1, up = false) {
+    const width = (el.clientWidth - (columns - 1) * 28) / columns, phone = PHONE_MQ.matches;
+    if (up && phone) return 12.5 * (D.width + 2) / Math.max(200, Math.min(UP_W, width || 320));
+    return (phone ? 12.5 : 13.5) * (D.length + 2) / Math.max(240, width || 320);
   }
-  const direction = d => `<div class="pitchDir" style="text-align:${d > 0 ? "right" : "left"}">${d > 0 ? "Attacking →" : "← Attacking"}</div>`;
+  const direction = d => `<div class="pitchDir" style="text-align:${d > 0 ? "right" : "left"}"><span class="f">${d > 0 ? "Attacking →" : "← Attacking"}</span><span class="u">Attacking ↑</span></div>`;
   function net(team = "A", mode = "top") {
-    const el = $("cNet"), size = pitchType(el), col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", bad = "#ff4d5e", Lh = D.length / 2, Wh = D.width / 2;
+    const el = $("cNet"), size = pitchType(el, 1, true), col = tcol(team), ink = lum(col) > .5 ? "#141416" : "#fff", bad = "#ff4d5e", Lh = D.length / 2, Wh = D.width / 2;
     let g = `<svg viewBox="${pitchSvg(1).vb}" role="img" aria-label="Pass network for ${TN[team]}">${pitchSvg().turf}${pitchSvg().lines}`;
     $("netHow").textContent = "";
     const num = id => id.startsWith("GK") ? "GK" : id.replace(/\D/g, ""), lbl = num;   // shirt-slot number only: typed names made the circles crowded
@@ -3310,9 +3576,21 @@ load();
         }
         ids.forEach(clampNode);
       }
-      lk.forEach(([k, list], i) => { const [p, q] = k.split("|"), w = list.length / mxL;
-        g += `<g class="lk" data-k="${k}" style="cursor:pointer;transition:opacity .2s"><line class="draw" x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="${col}" stroke-opacity="${.3 + .6 * w}" stroke-width="${.3 + 1.7 * w}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/>
-          <line x1="${avg[p][0]}" y1="${avg[p][1]}" x2="${avg[q][0]}" y2="${avg[q][1]}" stroke="transparent" stroke-width="3"/></g>`; });
+      // one curve per direction, so A->B and B->A sit side by side; each runs from circle edge to circle edge with an
+      // arrowhead at the receiver, width by passes. Both curves of a pair bend the other way together when that
+      // crosses fewer other circles, so they always stay on opposite sides of each other.
+      const cntD = (a, b) => link[[a, b].sort().join("|")].filter(e => e.from_player === a).length;
+      const mxD = Math.max(1, ...lk.flatMap(([k]) => { const [p, q] = k.split("|"); return [cntD(p, q), cntD(q, p)]; }));
+      const others = (a, b) => ids.filter(id => id !== a && id !== b).map(id => [avg[id][0], avg[id][1], rad(id) + .3]);
+      lk.forEach(([k, list], i) => { const [p, q] = k.split("|"), dirs = [[p, q], [q, p]].map(([a, b]) => [a, b, cntD(a, b)]).filter(d => d[2]);
+        const geo = (sd, fix) => dirs.map(([a, b, n]) => { const sw = .3 + 1.5 * n / mxD, hl = 1.15 + .9 * sw;
+          return { n, sw, hl, C: passCurve(avg[a], avg[b], rad(a) + .45, rad(b) + .45, others(a, b), .16, hl * .6, sd, fix) }; });
+        const hitsOf = sd => geo(sd, true).reduce((t, d) => t + (d.C ? d.C.hits : 0), 0), side = hitsOf(1) <= hitsOf(-1) ? 1 : -1;
+        let body = "", hit = "";
+        for (const d of geo(side, true)) { if (!d.C) continue; const op = .35 + .6 * d.n / mxD, path = curvePath(d.C);
+          body += `<path class="draw" d="${path}" fill="none" stroke="${col}" stroke-opacity="${op.toFixed(2)}" stroke-width="${d.sw.toFixed(2)}" stroke-linecap="round" style="animation-delay:${150 + i * 50}ms"/><path class="fade" d="${headPath(d.C, d.hl, d.hl * .5)}" fill="${col}" fill-opacity="${op.toFixed(2)}"/>`;
+          hit += `<path d="${path}" fill="none" stroke="transparent" stroke-width="3"/>`; }
+        g += `<g class="lk" data-k="${k}" style="cursor:pointer;transition:opacity .2s">${body}${hit}</g>`; });
       ids.sort((a, b) => inv(a) - inv(b)).forEach((id, i) => { const v = inv(id), r = rad(id), [x, y] = avg[id], l = lbl(id);
         g += `<g class="pop nd" data-id="${id}" style="transition-delay:${i * 40}ms;cursor:pointer"><g style="transition:opacity .2s"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${v ? 1 : .3}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" fill="${v ? ink : "#fff"}" font-size="${Math.max(size, r * .9)}" font-weight="700" font-family="Geist, sans-serif">${l}</text></g></g>`; });
       $("netHow").textContent = "Larger circles mean more passes. Thicker lines show stronger links. Faint circles show players without a completed pass.";
@@ -3358,7 +3636,7 @@ load();
       const ev = passes, many = ev.length > 20;
       $("netDesc").textContent = many
         ? "Every pass from where it was played to where it was received; the bright end is the receiver. Red dashed = lost. Pick a player below to see only their passes; click a pass to watch."
-        : "Every pass as a straight line from passer to receiver; circles are the players where they played or got the ball. Red dashed = lost to the other team. Hover a pass for details, click to watch.";
+        : "Every pass as a curve from passer to receiver; circles are the players where they played or got the ball. Red dashed = lost to the other team. Hover a pass for details, click to watch.";
       // Few passes: one circle per player per spot (same player within 6 m merged) so a short chain shows circles
       // joined by curves, not a pile of arrowheads. Many passes: comets, and a small dot per passer spot.
       const R = many ? .9 : Math.max(1.9, size * .96), tok = [], tokAt = (id, x, y) => { let t = tok.find(k => k.id === id && Math.hypot(k.sx / k.n - x, k.sy / k.n - y) < 6);
@@ -3370,19 +3648,18 @@ load();
         const p = tok[i], q = tok[j], dx = q.x - p.x, dy = q.y - p.y, dd = Math.hypot(dx, dy) || .01, need = 2 * R + .5;
         if (dd < need) { const k = (need - dd) / 2 / dd; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; } }
       let defs = "", lines = "";
-      legs.forEach((l, i) => { const X0 = l.a.x, Y0 = l.a.y, X1 = l.b ? l.b.x : l.x1, Y1 = l.b ? l.b.y : l.y1, d = Math.hypot(X1 - X0, Y1 - Y0) || 1,
-          lx = -(Y1 - Y0) / d * .45, ly = (X1 - X0) / d * .45, x0 = X0 + lx, y0 = Y0 + ly, x1 = X1 + lx, y1 = Y1 + ly;   // straight, like a ball on the ground; 0.45 m lane so A->B and B->A don't overlap
-        const ux = (x1 - x0) / d, uy = (y1 - y0) / d, bend = 0;
-        const mx = (x0 + x1) / 2 - uy * bend, my = (y0 + y1) / 2 + ux * bend;
-        const t0 = Math.hypot(mx - x0, my - y0) || 1, t1 = Math.hypot(x1 - mx, y1 - my) || 1, trim = many ? .3 : R + .5;
-        const sx = x0 + (mx - x0) / t0 * (many ? 0 : R + .4), sy = y0 + (my - y0) / t0 * (many ? 0 : R + .4);
-        const ex = x1 - (x1 - mx) / t1 * (l.b ? trim : 1.2), ey = y1 - (y1 - my) / t1 * (l.b ? trim : 1.2), hx = (x1 - mx) / t1, hy = (y1 - my) / t1;
-        const c = l.lost ? bad : col, gid = `ng${i}${team}`, p = `M${sx},${sy} Q${mx},${my} ${ex},${ey}`;
-        defs += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}"><stop offset="0" stop-color="${c}" stop-opacity="${many ? 0 : .25}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+      const circ = many ? [] : tok.map(t => [t.x, t.y, R + .3]);
+      legs.forEach((l, i) => { const X1 = l.b ? l.b.x : l.x1, Y1 = l.b ? l.b.y : l.y1, hl = 1.5;
+        // a curve to the right of travel (a pass back is a second curve), circle edge to circle edge, other side if that crosses fewer circles
+        const C = passCurve([l.a.x, l.a.y], [X1, Y1], many ? 0 : R + .4, l.b && !many ? R + .5 : 0, circ.filter(q => !(q[0] === l.a.x && q[1] === l.a.y) && !(l.b && q[0] === l.b.x && q[1] === l.b.y)), .16, l.lost || many ? 0 : hl * .6)
+          || { a: [l.a.x, l.a.y], c: [(l.a.x + X1) / 2, (l.a.y + Y1) / 2], b: [X1, Y1], tip: [X1, Y1], ux: 1, uy: 0 };
+        const [sx, sy] = C.a, [ex, ey] = C.b, [x1, y1] = C.tip;
+        const c = l.lost ? bad : col, gid = `ng${i}${team}`, p = curvePath(C);
+        defs += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${q2(sx)}" y1="${q2(sy)}" x2="${q2(ex)}" y2="${q2(ey)}"><stop offset="0" stop-color="${c}" stop-opacity="${many ? 0 : .25}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
         const head = l.lost
-          ? `<path d="M${x1 - .9},${y1 - .9} L${x1 + .9},${y1 + .9} M${x1 - .9},${y1 + .9} L${x1 + .9},${y1 - .9}" stroke="${bad}" stroke-width=".55" stroke-linecap="round"/>`
-          : many ? `<circle cx="${ex}" cy="${ey}" r=".45" fill="${c}"/>`
-          : `<path d="M${ex},${ey} L${ex - hx * 1.5 - hy * .8},${ey - hy * 1.5 + hx * .8} L${ex - hx * 1.5 + hy * .8},${ey - hy * 1.5 - hx * .8}z" fill="${c}"/>`;
+          ? `<path d="M${q2(x1 - .9)},${q2(y1 - .9)} L${q2(x1 + .9)},${q2(y1 + .9)} M${q2(x1 - .9)},${q2(y1 + .9)} L${q2(x1 + .9)},${q2(y1 - .9)}" stroke="${bad}" stroke-width=".55" stroke-linecap="round"/>`
+          : many ? `<circle cx="${q2(x1)}" cy="${q2(y1)}" r=".45" fill="${c}"/>`
+          : `<path d="${headPath(C, hl, .8)}" fill="${c}"/>`;
         lines += `<g class="lk" data-i="${i}" style="cursor:pointer;transition:opacity .2s"${many ? ` opacity=".45"` : ""}>${many ? "" : `<path d="${p}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="1.6" stroke-linecap="round" class="fade"/>`}
           <path class="${l.lost ? "fade" : "draw"}" d="${p}" fill="none" stroke="url(#${gid})" stroke-width="${many ? .4 : .6}" stroke-linecap="round"${l.lost ? ` stroke-dasharray="1.2 .9"` : ""} style="animation-delay:${150 + Math.min(i, 30) * 40}ms"/>
           <g class="fade">${head}</g><path d="${p}" fill="none" stroke="transparent" stroke-width="${many ? 2 : 4}"/></g>`; });
@@ -3412,6 +3689,7 @@ load();
         t.onmousemove = m => { fadeAll(mine); showTip(m, `<b>${shown(id)}</b><div>${s2.passes || 0} passes made · ${s2.received || 0} received</div><div class="m">click to open profile</div>`); };
         t.onmouseleave = () => { fadeAll(); hideTip(); }; t.onclick = () => { hideTip(); select(id, true); }; });
     }
+    uprightPitch(el.querySelector(":scope > svg"), attackDir(team, passes[0].frame));
     watch(el);
   }
 
@@ -3440,19 +3718,17 @@ load();
     cg.putImageData(im, 0, 0);
     const zw = D.length / 3, zh = D.width / 3, pct = c => tot ? Math.round(100 * c / tot) : 0, lab = [["Left third", "Middle third", "Right third"], ["top channel", "centre", "bottom channel"]];
     const size = pitchType($("cZone"));
-    let g = `<svg viewBox="${-Lh - 1} ${-Wh - 1} ${D.length + 2} ${D.width + 9}" role="img" aria-label="Where the ball was">${P.turf}
-      <g clip-path="url(#${P.clip})"><image href="${cv.toDataURL()}" x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" preserveAspectRatio="none" class="fade" style="image-rendering:auto;filter:blur(.6px)"/></g>${P.lines}`;
-    // zone dividers (dashed) + labels
-    g += `<g stroke="rgba(255,255,255,.16)" stroke-width=".25" stroke-dasharray="1 1">` + [1, 2].map(i => `<line x1="${-Lh + i * zw}" x2="${-Lh + i * zw}" y1="${-Wh}" y2="${Wh}"/><line x1="${-Lh}" x2="${Lh}" y1="${-Wh + i * zh}" y2="${-Wh + i * zh}"/>`).join("") + `</g>`;
+    // thirds shaded on the pitch by their share of the ball, the ball's density on top, 3 x 3 shares in the cells
+    const PZ1 = pitchSvg(1), clip = `<clipPath id="${PZ1.clip}"><rect x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" rx="${PITCH_RX}"/></clipPath>`;
+    let g = `<svg viewBox="${PZ1.vb}" role="img" aria-label="Where the ball was"><defs>${clip}</defs>${P.turf}<g clip-path="url(#${PZ1.clip})">`
+      + thirds.map((c, i) => `<rect class="fade" x="${-Lh + i * zw}" y="${-Wh}" width="${zw}" height="${D.width}" fill="rgb(${base})" fill-opacity="${(.02 + .2 * c / tot).toFixed(3)}"/>`).join("")
+      + `<image href="${cv.toDataURL()}" x="${-Lh}" y="${-Wh}" width="${D.length}" height="${D.width}" preserveAspectRatio="none" class="fade" style="image-rendering:auto;filter:blur(.6px)"/></g>${P.lines}`;
+    g += `<g stroke="rgba(255,255,255,.16)" stroke-width="1" stroke-dasharray="3 4" fill="none">` + [1, 2].map(i => `<path vector-effect="non-scaling-stroke" d="M${-Lh + i * zw} ${-Wh}V${Wh}M${-Lh} ${-Wh + i * zh}H${Lh}"/>`).join("") + `</g>`;
     cnt.forEach((row, cy) => row.forEach((c, cx) => { const x = -Lh + cx * zw, y = -Wh + cy * zh, v = pct(c);
       g += `<g class="zc pop" data-i="${cy},${cx}" style="transition-delay:${(cy * 3 + cx) * 45}ms"><rect x="${x}" y="${y}" width="${zw}" height="${zh}" fill="transparent"/>
-        ${v ? `<text x="${x + zw / 2}" y="${y + zh / 2 + 1.2}" text-anchor="middle" font-size="${Math.max(3, size)}" font-weight="600" letter-spacing="-.05" fill="#fff" paint-order="stroke" stroke="rgba(8,8,10,.55)" stroke-width=".7" font-family="Geist, sans-serif" style="font-variant-numeric:tabular-nums">${v}%</text>` : ""}</g>`; }));
-    // thirds totals under the pitch
-    thirds.forEach((c, i) => { const x = -Lh + i * zw, w = (zw - 2) * pct(c) / 100;
-      g += `<rect x="${x + 1}" y="${Wh + 5.2}" width="${zw - 2}" height="1.6" rx=".8" fill="rgba(255,255,255,.08)"/><rect class="grow" x="${x + 1}" y="${Wh + 5.2}" width="${w}" height="1.6" rx=".8" fill="rgb(${base})"/>
-        `; });
+        ${v ? `<text x="${x + zw / 2}" y="${y + zh / 2}" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(3, size)}" font-weight="600" letter-spacing="-.05" fill="#fff" paint-order="stroke" stroke="rgba(8,8,10,.55)" stroke-width=".7" font-family="Geist, sans-serif" style="font-variant-numeric:tabular-nums">${v}%</text>` : ""}</g>`; }));
     const el = $("cZone"); el.innerHTML = g + '</svg><div class="thirds">' +
-      thirds.map((c,i) => `<span>${lab[0][i]}<b>${pct(c)}%</b></span>`).join("") + "</div>";
+      thirds.map((c,i) => `<span><b>${pct(c)}%</b>${lab[0][i]}</span>`).join("") + "</div>";
     el.querySelectorAll(".zc").forEach(z => { const [cy, cx] = z.dataset.i.split(",").map(Number), c = cnt[cy][cx];
       z.onmousemove = ev => showTip(ev, `<b>${lab[0][cx]}, ${lab[1][cy]}</b><div>${tot ? (100 * c / tot).toFixed(1) : 0}% of ${who === "all" ? "the clip" : TN[who] + "'s possession"}</div><div class="m">≈ ${(c * (D.bk[1] - D.bk[0]) / D.fps).toFixed(1)} s</div>`);
       z.onmouseleave = hideTip; });
@@ -3546,9 +3822,8 @@ load();
       const P = {}; ids.forEach(id => P[id] = [ph[k][id][0] / ph[k][id][2], ph[k][id][1] / ph[k][id][2]]); ids.sort((a, b) => P[a][0] - P[b][0]);
       const cuts = lineCuts(ids.map(id => P[id][0])), rows = [];
       let c = 0; ids.forEach((id, m) => { while (c < cuts.length && m >= cuts[c]) c++; (rows[c] = rows[c] || []).push(id); });
-      const size = pitchType($("shapeNums"), matchMedia("(max-width:760px)").matches ? 1 : 2);
-      // Separate crowded labels only. The line endpoints and all measurements
-      // still use the original average positions.
+      const size = pitchType($("shapeNums"), matchMedia("(max-width:760px)").matches ? 1 : 2, true);
+      // Separate crowded circles only; all measurements still use the original average positions.
       const labels = ids.map(id => P[id].map(sx));
       for (let it = 0; it < 12; it++) for (let i=0;i<labels.length;i++) for (let j=i+1;j<labels.length;j++) {
         const a=labels[i], b=labels[j], dx=b[0]-a[0], dy=b[1]-a[1], dist=Math.hypot(dx,dy);
@@ -3558,7 +3833,9 @@ load();
         a[0]-=x; a[1]-=y; b[0]+=x; b[1]+=y;
       }
       const S = pitchSvg(1); let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[team]} average shape, ${title.toLowerCase()}">${S.turf}${S.lines}`;
-      rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => P[id].map(v => sx(v).toFixed(2)).join(","));
+      // lines join the circles where they are drawn (after spreading), so every line meets the middle of its circles
+      const at = Object.fromEntries(ids.map((id, i) => [id, labels[i]]));
+      rows.forEach(r => { const pts = r.slice().sort((a, b) => P[a][1] - P[b][1]).map(id => at[id].map(v => v.toFixed(2)).join(","));
         if (pts.length > 1) g += `<polyline class="fade" points="${pts.join(" ")}" fill="none" stroke="${LC}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; });
       ids.forEach((id,i) => { const [x, y] = labels[i], lab = id.startsWith("GK") ? "GK" : id.replace(/\D/g, "");
         g += `<g class="pop"><circle cx="${x}" cy="${y}" r="${size * (lab.length > 1 ? .96 : .76)}" fill="${col}"/><text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" font-size="${size}" font-weight="700" fill="${lum(col) > .5 ? "#141416" : "#fff"}" font-family="Geist, sans-serif">${lab}</text><title>${shown(id)}</title></g>`; });
@@ -3566,7 +3843,7 @@ load();
       const A = acc[k], m = v => n[k] ? (v / n[k]).toFixed(0) + " m" : "–";
       return `<div class="shp2">${head}<div class="chart" style="padding:0">${g}</div>${secs < 8 ? `<div class="few">Only ${secs.toFixed(0)} s of play: a rough picture, not a pattern.</div>` : ""}<div class="nums3"><div><b>${m(A[0])}</b>width</div><div><b>${m(A[1])}</b>length</div><div><b>${m(A[2])}</b>back-line height</div></div></div>`; };
     const el = $("shapeNums"); el.innerHTML = card("w", "With the ball") + card("o", "Without the ball");
-    el.querySelectorAll(".chart").forEach(watch);
+    el.querySelectorAll(".chart").forEach(ch => { uprightPitch(ch.querySelector(":scope > svg"), d0); watch(ch); });
   }
 
   // ── 7. passing: direction against the attack, length, final third ──
@@ -3583,18 +3860,21 @@ load();
         if (dx > 0) fwdM += dx; if (e.to_xy[0] * d > D.length / 6) third++; });
       const n = ps.length, att = n + lost.length, seg = (k, lab, bg, ink) => c[k] ? `<span style="flex:${c[k]};background:${bg};color:${ink}" title="${lab}: ${c[k]}">${Math.round(100 * c[k] / n)}%</span>` : "";
       // pitch: completed passes as arrows (lighter for forward), lost ones dashed red; same orientation as the 2D map
-      const S = pitchSvg(1), col = ["#e8ebef", "#a9b0ba", "#676e79"], mk = "pm" + t;
-      let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[t]} passes"><defs>${[0, 1, 2, 3].map(k => `<marker id="${mk}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="${k < 3 ? col[k] : "#ff4d5e"}"/></marker>`).join("")}</defs>${S.turf}${S.lines}`;
+      const S = pitchSvg(1), col = ["#e8ebef", "#a9b0ba", "#676e79"];
+      let g = `<svg viewBox="${S.vb}" role="img" aria-label="${TN[t]} passes">${S.turf}${S.lines}`;
       let plotted = 0;
-      const arrow = (e, k, i) => { plotted++; const [x1, y1] = [e.from_xy[0], -e.from_xy[1]], [x2, y2] = [e.to_xy[0], -e.to_xy[1]];
-        return `<g class="pa pop" style="transition-delay:${200 + i * 40}ms;cursor:pointer" data-f="${e.frame}" data-a="${e.arrive || e.frame + 30}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="3"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${k < 3 ? col[k] : "#ff4d5e"}" stroke-width=".55" ${k === 3 ? 'stroke-dasharray="1.2 .9"' : ""} marker-end="url(#${mk}${k})" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r=".7" fill="${k < 3 ? col[k] : "#ff4d5e"}"/><title>${mmss(sec(e.frame))} ${e.from_player} → ${e.to_player}${k === 3 ? " (lost)" : ""}, ${Math.round(e.metres || Math.hypot(x2 - x1, y2 - y1))} m</title></g>`; };
+      const todo = [], arrow = (e, k, i) => { plotted++; todo.push({ e, k, i, x: e.from_xy[0], y: -e.from_xy[1], r: .7 }); return ""; };
+      // passes as curves from a small dot where they were played (dots spread so none overlap) to an arrowhead
+      const drawAll = () => { spreadApart(todo, .2, 30); return todo.map(({ e, k, i, x, y }) => { const c = k < 3 ? col[k] : "#ff4d5e", x2 = e.to_xy[0], y2 = -e.to_xy[1];
+        const C = passCurve([x, y], [x2, y2], 1.05, 0, [], .14, 1), d = C ? curvePath(C) : `M${q2(x)} ${q2(y)}L${q2(x2)} ${q2(y2)}`;
+        return `<g class="pa pop" style="transition-delay:${200 + i * 40}ms;cursor:pointer" data-f="${e.frame}" data-a="${e.arrive || e.frame + 30}"><path d="${d}" fill="none" stroke="transparent" stroke-width="3"/><path d="${d}" fill="none" stroke="${c}" stroke-width=".55" ${k === 3 ? 'stroke-dasharray="1.2 .9"' : ""} stroke-linecap="round"/>${C ? `<path d="${headPath(C, 1.6, .8)}" fill="${c}"/>` : ""}<circle cx="${q2(x)}" cy="${q2(y)}" r=".7" fill="${c}"/><title>${mmss(sec(e.frame))} ${e.from_player} → ${e.to_player}${k === 3 ? " (lost)" : ""}, ${Math.round(e.metres || Math.hypot(e.to_xy[0] - e.from_xy[0], e.to_xy[1] - e.from_xy[1]))} m</title></g>`; }).join(""); };
       const pf = PF || (ps.length + lost.length > 40 ? "fwd" : "all"), showK = k => pf === "all" || (pf === "fwd" ? k === 0 : pf === "lost" ? k === 3 : false);
-      ps.forEach((e, i) => { if (showK(kind.get(e)) || (pf === "third" && e.to_xy[0] * attackDir(t, e.frame) > D.length / 6)) g += arrow(e, kind.get(e), i); }); lost.forEach((e, i) => { if (showK(3)) g += arrow(e, 3, n + i); });
+      ps.forEach((e, i) => { if (showK(kind.get(e)) || (pf === "third" && e.to_xy[0] * attackDir(t, e.frame) > D.length / 6)) g += arrow(e, kind.get(e), i); }); lost.forEach((e, i) => { if (showK(3)) g += arrow(e, 3, n + i); }); g += drawAll();
       const d0 = attackDir(t, ps[0] ? ps[0].frame : 0);
       g += "</svg>" + direction(d0);
       const stat = (v, lab, extra = "") => `<div><b>${v}</b>${lab}${extra}</div>`;
       return `<div class="pcard" data-side="${t}"><h4><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--t${t})"></i>${TF[t]}</h4>
-        ${plotted ? `<div class="ppitch">${g}</div>` : '<p class="noPlay">No passes match this filter.</p>'}` +
+        ${plotted ? `<div class="ppitch" data-d="${d0}">${g}</div>` : '<p class="noPlay">No passes match this filter.</p>'}` +
         (n ? `<div class="dirbar">${seg(0, "Forward", col[0], "#111")}${seg(1, "Sideways", col[1], "#111")}${seg(2, "Back", col[2], "#fff")}</div>
         <div class="dirkey"><span><i style="background:${col[0]}"></i>Forward ${c[0]}</span><span><i style="background:${col[1]}"></i>Sideways ${c[1]}</span><span><i style="background:${col[2]}"></i>Back ${c[2]}</span><span><i style="background:#ff4d5e"></i>Lost ${lost.length}</span></div>
         <div class="pnums">${stat(`${n}/${att}`, "completed")}${stat(att ? Math.round(100 * n / att) + "%" : "–", "accuracy")}${stat((len / n).toFixed(0) + " m", "average length")}
@@ -3605,7 +3885,7 @@ load();
     syncPassTeam();
     $("passNums").querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { PF = b.dataset.pf === "auto" ? null : b.dataset.pf; passing(); });
     $("passNums").querySelectorAll("[data-f]").forEach(b => b.onclick = () => playClip([{ a: +b.dataset.f, b: +b.dataset.a }], 0, false));
-    $("passNums").querySelectorAll(".ppitch").forEach(watch);
+    $("passNums").querySelectorAll(".ppitch").forEach(pp => { uprightPitch(pp.querySelector(":scope > svg"), +pp.dataset.d); watch(pp); });
     const n = D.events.filter(e => e.type === "pass").length;
     $("passNote").textContent = "Select a pass to watch it. Dashed red lines show lost passes.";
   }
@@ -3639,13 +3919,14 @@ load();
   let CH = "summary";
   const pct = v => Math.round(v) + "%", both2 = (a, b) => a + b ? a / (a + b) : .5;
   const dotT = t => `<i style="background:var(--t${t})"></i>`;
-  // one figure: label, both teams' values, a split bar (or one team's value when the filter shows one team)
+  // one figure: label, both teams' values, a thin split bar in the two kit colours (each team's share of the two
+  // numbers; grey when both are 0), or one team's value when the filter shows one team
   function fig(label, a, b, f = v => v, note = "") {
     const ab = VIEW === "both", tie = f(a) === f(b), hiA = tie || a >= b, hiB = tie || b >= a;
     const single = VIEW === "B" ? b : a;
     return `<div class="fig"><div class="fl"><span>${label}</span>${note ? `<small>${note}</small>` : ""}</div>
       <div class="fv"><span class="${ab && !hiA ? "lo" : ""}">${dotT(ab ? "A" : VIEW)}${f(ab ? a : single)}</span>${ab ? `<span class="${!hiB ? "lo" : ""}">${f(b)}${dotT("B")}</span>` : ""}</div>
-      ${ab ? `<div class="fbar"><i style="flex-grow:${both2(a, b)};background:var(--tA);opacity:${hiA ? 1 : .35}"></i><i style="flex-grow:${1 - both2(a, b)};background:var(--tB);opacity:${hiB ? 1 : .35}"></i></div>` : ""}</div>`;
+      ${ab ? `<div class="fbar${a + b ? "" : " none"}"><i style="flex-grow:${both2(a, b)};background:var(--tA)"></i><i style="flex-grow:${1 - both2(a, b)};background:var(--tB)"></i></div>` : ""}</div>`;
   }
   // share of ball time in each third, seen from Team A's attack (own third, middle, A's attacking third)
   function territory() { const th = [0, 0, 0]; D.bk.forEach(k => { if (!inP(k)) return; const v = D.ball[k][0] * attackDir("A", k) + D.length / 2; th[Math.min(2, Math.max(0, Math.floor(v / (D.length / 3))))]++; });
@@ -3677,15 +3958,17 @@ load();
     const [i, j, u] = lerpIdx(frames, mapFrame), positions = D.pos[i];
     // Match the Overview interpolation between neighbouring samples only.
     const blend = frames[j] - frames[i] <= D.step && inP(frames[j]) ? u : 0;
+    const shown = [];
     for (const [id, node] of markers) {
       const row = positions[id], seen = row && inP(frames[i]) && mapFrame - frames[i] <= D.step;
       node.style.display = seen ? "" : "none";
       if (!seen) continue;
       const next = D.pos[j][id] || row;
-      const x = row[1] + (next[1] - row[1]) * blend, y = row[2] + (next[2] - row[2]) * blend;
-      node.setAttribute("transform", `translate(${x} ${-y})`);
+      shown.push({ node, x: row[1] + (next[1] - row[1]) * blend, y: -(row[2] + (next[2] - row[2]) * blend), r: 1.75 });
       node.style.opacity = row[3] || (blend && next[3]) ? .45 : 1;
     }
+    spreadApart(shown, .15, 8);   // markers that would overlap are nudged apart, as little as possible
+    for (const m of shown) m.node.setAttribute("transform", `translate(${m.x.toFixed(2)} ${m.y.toFixed(2)})`);
     const key = D.bk.length && D.bk[lerpIdx(D.bk, mapFrame)[0]];
     const ball = D.bk.length && inP(key) && mapFrame - key <= D.step && D.ball[key];
     mapBall.style.display = ball ? "" : "none";
@@ -3704,8 +3987,8 @@ load();
     if (!(start < end)) return;
     mapSeek.min = start;
     mapSeek.max = end;
-    film.style.setProperty("--field-ratio", (D.length + 2) / (D.width + 2));
-    const P = pitchSvg(1);
+    const P = pitchSvg(1, .34);
+    film.style.setProperty("--field-ratio", (D.length + 2 * P.px) / (D.width + 2 * P.py));
     const ids = Object.keys(D.stats).filter(id => id !== "REF" && inView(teamOf(id)));
     const players = ids.map(id => `<g class="mapPlayer" fill="${tcol(teamOf(id))}" stroke="#080b10" stroke-width=".34">
       <title>${id}</title>${teamOf(id) === "A" ? '<circle r="1.48"/>' : '<path d="M0 -1.86 1.8 1.42H-1.8Z" stroke-linejoin="round"/>'}</g>`);
@@ -3789,7 +4072,7 @@ load();
     const F = { A: formation("A"), B: formation("B") }, ter = territory(), sh = EVP().filter(e => e.type === "shot");
     const hi = T.A.poss >= T.B.poss ? "A" : "B", lo = hi === "A" ? "B" : "A";
     if($("rpSub")) $("rpSub").textContent = `${TF.A} v ${TF.B} · from the tracking of ${Math.round(secs)} s of play · ${ids.length} players tracked`;
-    $("sumLead").innerHTML = `<b>${TN[hi]}</b> had more of the ball (${pct(T[hi].poss)} to ${pct(T[lo].poss)}). Most play was in the ${ter[1] >= Math.max(ter[0], ter[2]) ? "middle third" : ter[2] > ter[0] ? `final third of ${TN.B}` : `final third of ${TN.A}`}.${sh.length ? ` ${sh.length} shot${sh.length > 1 ? "s" : ""} detected in this clip.` : ""}`;
+    $("sumLead").innerHTML = `<b>${TN[hi]}</b> had more of the ball (${pct(T[hi].poss)} to ${pct(T[lo].poss)}).<span class="more"> Most play was in the ${ter[1] >= Math.max(ter[0], ter[2]) ? "middle third" : ter[2] > ter[0] ? `final third of ${TN.B}` : `final third of ${TN.A}`}.${sh.length ? ` ${sh.length} shot${sh.length > 1 ? "s" : ""} detected in this clip.` : ""}</span>`;
     const fm = t => { const w = F[t].w.txt, o = F[t].o.txt; return w && o ? (w === o ? `a <b>${w}</b>` : `<b>${w}</b> with the ball and <b>${o}</b> without it`) : w ? `<b>${w}</b> with the ball` : o ? `<b>${o}</b> without the ball` : null; };
     // Give each aggregate an actual example from the clip, never an invented timestamp.
     function example(keys, matches) {
@@ -3844,11 +4127,11 @@ load();
     const card = (t, k, lab) => { const x = F[t][k]; return `<div class="form"><div class="ft">${dotT(t)}${TN[t]} · ${lab}</div><div class="fn">${x.txt || "–"}</div><small>${x.txt ? `${x.n} outfield players · ${Math.round(x.secs)} s` : `not enough time ${k === "w" ? "with" : "without"} the ball`}</small></div>`; };
     $("formCards").innerHTML = shownTeams().map(t => card(t, "w", "with the ball") + card(t, "o", "without")).join("");
     const t = tv(st.s), x = F[t];
-    $("shapeLead").innerHTML = x.w.txt || x.o.txt ? `<b>${TN[t]}</b> ${x.w.txt ? `set up as a <b>${x.w.txt}</b> with the ball` : ""}${x.w.txt && x.o.txt ? " and " : ""}${x.o.txt ? `dropped into a <b>${x.o.txt}</b> without it` : ""}. Lines come from the average positions, split where the gaps are biggest.` : `Not enough play in this clip to read ${TN[t]}'s shape.`;
+    $("shapeLead").innerHTML = x.w.txt || x.o.txt ? `<b>${TN[t]}</b> ${x.w.txt ? `set up as a <b>${x.w.txt}</b> with the ball` : ""}${x.w.txt && x.o.txt ? " and " : ""}${x.o.txt ? `dropped into a <b>${x.o.txt}</b> without it` : ""}.<span class="more"> Lines come from the average positions, split where the gaps are biggest.</span>` : `Not enough play in this clip to read ${TN[t]}'s shape.`;
   }
   function leads() {
     const T = teamNums(), ter = territory(), hi = T.A.poss >= T.B.poss ? "A" : "B";
-    $("possLead").innerHTML = `<b>${TN[hi]}</b> had the ball ${pct(T[hi].poss)} of the time. The line shows who had it, moment by moment; click it to jump the video there.`;
+    $("possLead").innerHTML = `<b>${TN[hi]}</b> had the ball ${pct(T[hi].poss)} of the time.<span class="more"> The line shows who had it, moment by moment; click it to jump the video there.</span>`;
     $("zoneLead").innerHTML = `${pct(ter[2])} of the time in ${TN.B}'s third, ${pct(ter[1])} in the middle, ${pct(ter[0])} in ${TN.A}'s third.`;
     $("passLead").innerHTML = `<b>${TN.A}</b> ${T.A.comp}/${T.A.att} · <b>${TN.B}</b> ${T.B.comp}/${T.B.att} completed.<span hidden> Forward = within 45° of straight at goal. Click a pass to watch it.</span>`;
     $("physLead").innerHTML = `${TN.A} covered <b>${T.A.km.toFixed(2)} km</b>, ${TN.B} <b>${T.B.km.toFixed(2)} km</b>.`;
@@ -3858,7 +4141,7 @@ load();
   function shots() {
     const S = EVP().filter(e => e.type === "shot"), n = t => S.filter(e => e.team === t).length, on = t => S.filter(e => e.team === t && (e.placement ? e.placement.on_target : e.on_target)).length;
     $("shotFigs").innerHTML = fig("Shots", n("A"), n("B")) + fig("On target", on("A"), on("B"));
-    $("shotLead").innerHTML = S.length ? `${S.length} shot${S.length > 1 ? "s" : ""}: ${TN.A} ${n("A")}, ${TN.B} ${n("B")}. Each line runs from where it was hit to where it crossed the goal line.`
+    $("shotLead").innerHTML = S.length ? `${S.length} shot${S.length > 1 ? "s" : ""}: ${TN.A} ${n("A")}, ${TN.B} ${n("B")}.<span class="more"> Each line runs from where it was hit to where it crossed the goal line.</span>`
       : "No shots detected in this clip.";
     const empty = !S.length;
     $("shotLead").closest(".chap").classList.toggle("emptyShots", empty);
@@ -3881,8 +4164,9 @@ load();
     const BALL_IMG = "data:image/png;base64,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";
     const ball = (x, y, r) => `<image href="${BALL_IMG}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}"/>`;
     let g = `<svg viewBox="${P.vb}" role="img" aria-label="Shot map">${P.turf}${P.lines}`;
-    for (const sx of [-1, 1]) g += `<rect x="${sx > 0 ? Lh : -Lh - 1.6}" y="${-GW}" width="1.6" height="${2 * GW}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".3"/>`;
-    S.forEach((e, i) => { const [x0, y0] = e.kick_xy || [0, 0], gx = e.goal === "right" ? Lh : -Lh, c = tcol(e.team), r = 1.35;
+    // shot spots spread so no two circles overlap (each stays as close as possible to where it was hit)
+    const spots = spreadApart(S.map(e => { const [x, y] = e.kick_xy || [0, 0]; return { x, y: -y, r: 1.6 }; }), .2, 40);
+    S.forEach((e, i) => { const x0 = spots[i].x, y0 = -spots[i].y, gx = e.goal === "right" ? Lh : -Lh, c = tcol(e.team), r = 1.35;
       g += `<g class="pop sh" data-i="${i}" style="transition-delay:${i * 50}ms;cursor:pointer"><line class="shl" x1="${x0}" y1="${-y0}" x2="${gx}" y2="${-aimY(e)}" stroke="${SEL}" stroke-width=".45" stroke-linecap="round" opacity="0"/>
         <circle cx="${x0}" cy="${-y0}" r="3" fill="transparent"/><circle class="shr" cx="${x0}" cy="${-y0}" r="${r + .9}" fill="none" stroke="${SEL}" stroke-width=".4" opacity="0"/>
         ${e.outcome === "goal" ? ball(x0, -y0, r + .2) : `<circle cx="${x0}" cy="${-y0}" r="${r}" fill="${onT(e) ? c : "none"}" stroke="${c}" stroke-width=".42"/>`}</g>`; });
@@ -3932,7 +4216,7 @@ load();
   function defending() {
     const T = teamNums(), I = EVP().filter(e => e.type === "intercepted"), C = EVP().filter(e => e.type === "contested"), kinds = k => C.filter(e => e.kind === k).length;
     $("defFigs").innerHTML = fig("Interceptions", T.A.inter, T.B.inter) + fig("Challenges won", T.A.duels, T.B.duels);
-    $("defLead").innerHTML = `${I.length} interception${I.length === 1 ? "" : "s"} and ${C.length} challenge${C.length === 1 ? "" : "s"}: ${kinds("shielding")} shielding, ${kinds("tackle")} tackle${kinds("tackle") === 1 ? "" : "s"}, ${kinds("loose")} loose-ball duel${kinds("loose") === 1 ? "" : "s"}. A challenge is won by the team that has the ball afterwards.`;
+    $("defLead").innerHTML = `${I.length} interception${I.length === 1 ? "" : "s"} and ${C.length} challenge${C.length === 1 ? "" : "s"}: ${kinds("shielding")} shielding, ${kinds("tackle")} tackle${kinds("tackle") === 1 ? "" : "s"}, ${kinds("loose")} loose-ball duel${kinds("loose") === 1 ? "" : "s"}.<span class="more"> A challenge is won by the team that has the ball afterwards.</span>`;
     const list = [...I, ...C].sort((a, b) => evFrame(a) - evFrame(b));
     $("defPitch").parentElement.hidden = $("defFigs").hidden = $("defList").hidden = !list.length;
     if (!list.length) {
@@ -3945,7 +4229,9 @@ load();
     const clip = e => ({ a: evFrame(e) - 15, b: (e.arrive || e.end || evFrame(e)) + 30 });
     $("defList").querySelectorAll("button").forEach(b => b.onclick = () => playClip([clip(list[+b.dataset.i])], 0, false));
     const P = pitchSvg(1); let g = `<svg viewBox="${P.vb}" role="img" aria-label="Where the ball was won and fought for">${P.turf}${P.lines}`;
-    list.forEach((e, i) => { const w = e.type === "intercepted" ? e.to_xy : evWhere(e); if (!w) return; const x = w[0], y = -w[1], t = tm(e), c = t ? tcol(t) : "#9aa0a8";
+    const spot = list.map(e => { const w = e.type === "intercepted" ? e.to_xy : evWhere(e); return w ? { x: w[0], y: -w[1], r: 1.7 } : null; });
+    spreadApart(spot.filter(Boolean), .2, 40);   // markers never sit on top of each other
+    list.forEach((e, i) => { if (!spot[i]) return; const x = spot[i].x, y = spot[i].y, t = tm(e), c = t ? tcol(t) : "#9aa0a8";
       const mk = e.type === "intercepted" ? `<path d="M${x},${y - 1.6} L${x + 1.6},${y} L${x},${y + 1.6} L${x - 1.6},${y}z" fill="${c}"/>`
         : e.kind === "tackle" ? `<path d="M${x - 1.2},${y - 1.2} L${x + 1.2},${y + 1.2} M${x - 1.2},${y + 1.2} L${x + 1.2},${y - 1.2}" stroke="${c}" stroke-width=".55" stroke-linecap="round"/>`
         : e.kind === "shielding" ? `<circle cx="${x}" cy="${y}" r="1.3" fill="none" stroke="${c}" stroke-width=".5"/>` : `<circle cx="${x}" cy="${y}" r=".8" fill="${c}"/>`;
@@ -4514,8 +4800,8 @@ load();
   view.innerHTML = `<div class="svIn"><div class="svTop"><b id="svT"></b><button class="svClose" type="button" aria-label="Close">${icon("M5 5l10 10M15 5L5 15")}</button></div><div class="svBody" id="svBody"></div></div>`;
   document.body.appendChild(view);
   let host = null, mark = null;
-  const close = () => { if (!host) return; if (mark.isConnected) mark.replaceWith(host); else host.remove(); host = mark = null; view.hidden = true; };
-  const open = h => { close(); host = h; mark = document.createComment("sideView"); h.replaceWith(mark); $("svBody").replaceChildren(h);
+  const close = () => { if (!host) return; if (mark.isConnected) { mark.replaceWith(host); host.querySelectorAll("svg[data-dir]").forEach(sv => uprightPitch(sv, +sv.dataset.dir)); } else host.remove(); host = mark = null; view.hidden = true; };
+  const open = h => { close(); host = h; mark = document.createComment("sideView"); h.replaceWith(mark); $("svBody").replaceChildren(h); h.querySelectorAll("svg[data-up]").forEach(flattenPitch);
     const s = h.querySelector(":scope > svg[aria-label]"); $("svT").textContent = s ? s.getAttribute("aria-label") : ""; view.hidden = false; view.querySelector(".svClose").focus(); };
   view.querySelector(".svClose").onclick = close;
   addEventListener("keydown", e => { if (e.key === "Escape" && host) close(); });
