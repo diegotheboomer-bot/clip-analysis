@@ -545,6 +545,8 @@ def split_on_kit(pts, min_run=5):
 
 MIN_PLAYER_CONF = 0.45  # average detector confidence below which a track is not a player (players average ~0.85; a player
                         # half hidden behind another can average ~0.5, so 0.55 threw real players away)
+MIN_KEEPER_CONF = 0.3   # keepers stand at the far ends, where the picture is smallest and softest (11 Dec match: the left
+                        # keeper averaged 0.45 and vanished). A keeper is already held to one colour near one goal.
 SLOTS = {"team_a": 10, "team_b": 10, "keeper_a": 1, "keeper_b": 1, "referee": 1}  # 11 a side + 1 referee
 
 
@@ -718,7 +720,7 @@ def slot_tracking(rows, fps, n_frames, W):
             step = np.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); lim = MAX_SPEED / fps
             if step > lim:
                 X[i] = X[i - 1] + (X[i] - X[i - 1]) * lim / step; Y[i] = Y[i - 1] + (Y[i] - Y[i - 1]) * lim / step
-        gap = np.abs(span[:, None] - fr[None, :]).min(axis=1)
+        gap = nearest_gap(span, fr)
         for f, x, y, g in zip(span, X, Y, gap):
             pos.setdefault(int(f), []).append({"id": sid, "role": role, "x": float(x), "y": float(y), "est": bool(g > 3)})
 
@@ -735,7 +737,7 @@ def slot_tracking(rows, fps, n_frames, W):
             cobs[int(f) - bf[0]] = ((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2); csig[int(f) - bf[0]] = 0.05 * h_px
         cen = kalman_smooth(bframes / fps, cobs, csig, accel=3.0 * h_px / 1.8) if len(bframes) > 1 else cobs
         bw = np.interp(bframes, bf, bb[:, 2] - bb[:, 0]); bh = np.interp(bframes, bf, bb[:, 3] - bb[:, 1])
-        bgap = np.abs(bframes[:, None] - bf[None, :]).min(axis=1)
+        bgap = nearest_gap(bframes, bf)
         nxt = np.searchsorted(bf, bframes); prv = np.clip(nxt - 1, 0, len(bf) - 1)
         for i, f in enumerate(bframes):
             if bgap[i] <= 2:
@@ -821,6 +823,15 @@ def fix_swaps(slots, role, fps, review):
             review.append({"frame": int(cut), "slots": names, "action": "swapped", "margin": round(float(margin), 3)})
         elif margin > -SWAP_MARGIN:
             review.append({"frame": e_, "slots": names, "action": "unsure", "margin": round(float(margin), 3)})
+
+
+def nearest_gap(frames, seen):
+    """Frames from each of `frames` to the nearest frame in `seen` (sorted). Same result as the full
+    |frames x seen| table, without building it (a 28 min half made that table ~9 GB)."""
+    seen = np.sort(np.asarray(seen)); i = np.searchsorted(seen, frames).clip(1, len(seen) - 1) if len(seen) > 1 else np.zeros(len(frames), int)
+    if len(seen) == 1:
+        return np.abs(np.asarray(frames) - seen[0])
+    return np.minimum(np.abs(frames - seen[i - 1]), np.abs(frames - seen[i]))
 
 
 def kalman_smooth(t_s, xy, sigma, accel=3.0):
@@ -912,7 +923,7 @@ def track(video, points_file, kits_file):
         mean_conf = float(np.mean([r["conf"] for r in piece["pts"]]))
         for r in piece["pts"]:
             r["role"] = piece["role"]
-            if r["id"] is not None and mean_conf < MIN_PLAYER_CONF:
+            if r["id"] is not None and mean_conf < (MIN_KEEPER_CONF if piece["role"].startswith("keeper") else MIN_PLAYER_CONF):
                 r["role"] = "none"   # the football model is unsure all along: a coach, steward or passer-by
             if r["id"] is None and piece["role"] != "referee":
                 r["role"] = "none"   # the general model only supplies the referee (our model ignores him)
