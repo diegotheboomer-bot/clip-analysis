@@ -243,6 +243,10 @@ def main():
     ap.add_argument("--lens", default="auto", help="'auto', 'none', or a fisheye focal length in pixels")
     ap.add_argument("--width", type=int, default=3840, help="panorama width before cropping")
     ap.add_argument("--seconds", type=float, help="only stitch this many seconds")
+    ap.add_argument("--calib-seconds", type=float, help="line the cameras up using only this many seconds after --start (light changes over a long match blur the empty-pitch picture)")
+    ap.add_argument("--calib-at", type=float, help="start of the line-up window, seconds into the left video (default: --start)")
+    ap.add_argument("--fast", action="store_true", help="one fixed join (found on the empty pitch) instead of a new join each frame around players: several times faster, players crossing the join can look cut")
+    ap.add_argument("--start", type=float, default=0, help="skip this many seconds at the start of both videos (e.g. while the camera is still being set up)")
     ap.add_argument("--still", help="also save one stitched frame as an image")
     a = ap.parse_args()
 
@@ -264,14 +268,16 @@ def main():
         if off is None or conf < 2:
             sys.exit("Could not line up the audio. Pass --offset (seconds the right video is ahead).")
         print(f"Audio sync: right video is {off:+.3f}s ahead (match strength {conf:.1f})", flush=True)
-    sA, sB = max(0, -off), max(0, off)
+    sA, sB = max(0, -off) + a.start, max(0, off) + a.start
     length = min(durA - sA, durB - sB)
     if a.seconds:
         length = min(length, a.seconds)
 
     # Empty-pitch pictures: the median over many moments removes the moving players.
-    span = min(durA - sA, durB - sB)
-    pairs = [(frame_at(a.left, sA + span * (i + 0.5) / 25), frame_at(a.right, sB + span * (i + 0.5) / 25)) for i in range(25)]
+    span = min(durA - sA, durB - sB, a.calib_seconds or 1e9)
+    cA = sA if a.calib_at is None else a.calib_at
+    cB = cA + (sB - sA)
+    pairs = [(frame_at(a.left, cA + span * (i + 0.5) / 25), frame_at(a.right, cB + span * (i + 0.5) / 25)) for i in range(25)]
     pairs = [p for p in pairs if p[0] is not None and p[1] is not None]
     bgA = np.median(np.stack([p[0] for p in pairs]), axis=0).astype(np.uint8)
     bgB = np.median(np.stack([p[1] for p in pairs]), axis=0).astype(np.uint8)
@@ -322,6 +328,38 @@ def main():
 
     prev = None
     n_total = int(length * fps)
+    if a.fast:
+        # Same join rule as below (a new join each frame, routed where both cameras agree, i.e. around players, kept
+        # close to last frame's join so it doesn't jump), but cheaper: fixed-point remaps, the join is searched at half
+        # resolution, and only the overlap band is blended. Outside the band each pixel always comes from one camera.
+        fm = [cv2.convertMaps(X, Y, cv2.CV_16SC2) for X, Y in cmaps]
+        lut = np.stack([np.clip(np.arange(256) * g, 0, 255) for g in gain], 1).astype(np.uint8)[:, None, :]
+        b0, b1 = max(0, c0 - 4), min(ow, c1 + 4)
+        takeA = (((colgrid < c0) & mA) | ~mB)[..., None]  # outside the band
+        out_h = np.ascontiguousarray(outside[::2, ::2])
+        bcol = np.arange(b0, b1)[None, :]
+        mAb, mBb = mA[:, b0:b1], mB[:, b0:b1]
+        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+            if n >= n_total:
+                break
+            A = cv2.remap(fa, fm[0][0], fm[0][1], cv2.INTER_LINEAR)
+            B = cv2.LUT(cv2.remap(fb, fm[1][0], fm[1][1], cv2.INTER_LINEAR), lut)
+            out = np.where(takeA, A, B)
+            gA = cv2.cvtColor(A[::2, c0:c1:2], cv2.COLOR_BGR2GRAY); gB = cv2.cvtColor(B[::2, c0:c1:2], cv2.COLOR_BGR2GRAY)
+            cost = cv2.GaussianBlur(cv2.absdiff(gA, gB).astype(np.float32), (0, 0), 1.5) + out_h[:gA.shape[0], :gA.shape[1]]
+            seam_h = dp_seam(cost, prev, lam=0.3)
+            prev = seam_h
+            seam = np.repeat(seam_h * 2 + c0, 2)[:oh]
+            useA = ((bcol < seam[:, None]) & mAb) | ~mBb
+            w3 = cv2.blur(useA.astype(np.float32), (5, 5))[..., None]
+            out[:, b0:b1] = (A[:, b0:b1] * w3 + B[:, b0:b1] * (1 - w3)).astype(np.uint8)
+            if n == 0 and a.still:
+                cv2.imwrite(a.still, out)
+            enc.stdin.write(out.tobytes())
+            if n % int(fps * 5) == 0:
+                print(f"  {n / fps:.0f}s / {length:.0f}s", flush=True)
+        enc.stdin.close(); enc.wait(); print("Saved", a.out)
+        return
     for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
         if n >= n_total:
             break
