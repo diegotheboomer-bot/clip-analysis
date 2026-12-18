@@ -163,6 +163,11 @@ def white_line_pixels(background):
     return np.c_[xs, ys].astype(np.float64)
 
 
+def on_line(name):
+    """Points only known to lie somewhere on a line (any number: halfway_near_2, near_touchline_3, ...)."""
+    return name.startswith(("halfway_near", "near_touchline"))
+
+
 def calibrate(points, geo, background=None):
     """Fit one ground-plane homography per camera plus the unknown pitch length and width.
 
@@ -175,12 +180,12 @@ def calibrate(points, geo, background=None):
     ncam = geo.maps.shape[0]
     obs = [[(n, px) for n, s in zip(names, seen) for c, px in s if c == cam] for cam in range(ncam)]
     for cam, o in enumerate(obs):
-        if len([n for n, _ in o if n != "halfway_near"]) < 4:
+        if len([n for n, _ in o if not on_line(n)]) < 4:
             sys.exit(f"Camera {cam + 1} sees only {len(o)} marked points; it needs at least 4. Mark more points on its side.")
 
     def init_H(o, L=100, W=64):
-        src = np.float64([px for n, px in o if n != "halfway_near"])
-        dst = np.float64([landmark_xy(n, L, W) for n, _ in o if n != "halfway_near"])
+        src = np.float64([px for n, px in o if not on_line(n)])
+        dst = np.float64([landmark_xy(n, L, W) for n, _ in o if not on_line(n)])
         H, _ = cv2.findHomography(src, dst)
         return (H / H[2, 2]).ravel()[:8]
 
@@ -194,8 +199,10 @@ def calibrate(points, geo, background=None):
             for n, px in o:
                 q = H @ np.r_[px, 1]
                 q = q[:2] / q[2]
-                if n == "halfway_near":
+                if n.startswith("halfway_near"):
                     r.append(q[0])  # only known to be on the halfway line
+                elif n.startswith("near_touchline"):
+                    r.append(q[1] + W / 2)  # only known to be on the near touchline (its corner can be hidden)
                 else:
                     r.extend(q - landmark_xy(n, L, W))
         return np.array(r)
