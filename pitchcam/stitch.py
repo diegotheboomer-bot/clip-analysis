@@ -212,9 +212,39 @@ def warp(f, XY):
 
 # ---------- seam ----------
 
+try:  # optional: compiles the join search to machine code (~100x faster than the numpy loop below)
+    import numba
+
+    @numba.njit(cache=True)
+    def _dp_nb(cost, prev, lam):
+        h, w = cost.shape
+        acc = np.empty(w, np.float32); nxt = np.empty(w, np.float32); back = np.zeros((h, w), np.int8)
+        for c in range(w):
+            acc[c] = cost[0, c] + lam * abs(c - prev[0])
+        for r in range(1, h):
+            for c in range(w):
+                b = acc[c]; k = 0
+                if c > 0 and acc[c - 1] < b:
+                    b = acc[c - 1]; k = -1
+                if c < w - 1 and acc[c + 1] < b:
+                    b = acc[c + 1]; k = 1
+                back[r, c] = k
+                nxt[c] = b + cost[r, c] + lam * abs(c - prev[r])
+            acc, nxt = nxt, acc
+        x = np.empty(h, np.int64); x[h - 1] = np.argmin(acc)
+        for r in range(h - 1, 0, -1):
+            x[r - 1] = x[r] + back[r, x[r]]
+        return x
+except ImportError:
+    numba = None
+
+
 def dp_seam(cost, prev, lam):
     """Cheapest top-to-bottom path (moves at most 1px sideways per row), kept near last frame's path."""
     h, w = cost.shape
+    if numba is not None:
+        p = np.zeros(h, np.int64) if prev is None else np.asarray(prev, np.int64)
+        return _dp_nb(np.ascontiguousarray(cost, np.float32), p, np.float32(lam if prev is not None else 0))
     if prev is not None:
         cost = cost + lam * np.abs(np.arange(w, dtype=np.float32)[None, :] - prev[:, None])
     acc = cost[0].copy()
@@ -335,7 +365,7 @@ def main():
         fm = [cv2.convertMaps(X, Y, cv2.CV_16SC2) for X, Y in cmaps]
         lut = np.stack([np.clip(np.arange(256) * g, 0, 255) for g in gain], 1).astype(np.uint8)[:, None, :]
         b0, b1 = max(0, c0 - 4), min(ow, c1 + 4)
-        takeA = (((colgrid < c0) & mA) | ~mB)[..., None]  # outside the band
+        takeA = ((((colgrid < c0) & mA) | ~mB) * 255).astype(np.uint8)  # outside the band
         out_h = np.ascontiguousarray(outside[::2, ::2])
         bcol = np.arange(b0, b1)[None, :]
         mAb, mBb = mA[:, b0:b1], mB[:, b0:b1]
@@ -344,7 +374,6 @@ def main():
                 break
             A = cv2.remap(fa, fm[0][0], fm[0][1], cv2.INTER_LINEAR)
             B = cv2.LUT(cv2.remap(fb, fm[1][0], fm[1][1], cv2.INTER_LINEAR), lut)
-            out = np.where(takeA, A, B)
             gA = cv2.cvtColor(A[::2, c0:c1:2], cv2.COLOR_BGR2GRAY); gB = cv2.cvtColor(B[::2, c0:c1:2], cv2.COLOR_BGR2GRAY)
             cost = cv2.GaussianBlur(cv2.absdiff(gA, gB).astype(np.float32), (0, 0), 1.5) + out_h[:gA.shape[0], :gA.shape[1]]
             seam_h = dp_seam(cost, prev, lam=0.3)
@@ -352,7 +381,10 @@ def main():
             seam = np.repeat(seam_h * 2 + c0, 2)[:oh]
             useA = ((bcol < seam[:, None]) & mAb) | ~mBb
             w3 = cv2.blur(useA.astype(np.float32), (5, 5))[..., None]
-            out[:, b0:b1] = (A[:, b0:b1] * w3 + B[:, b0:b1] * (1 - w3)).astype(np.uint8)
+            band = (A[:, b0:b1] * w3 + B[:, b0:b1] * (1 - w3)).astype(np.uint8)
+            out = B
+            cv2.copyTo(A, takeA, out)  # in place, much cheaper than building a new frame
+            out[:, b0:b1] = band
             if n == 0 and a.still:
                 cv2.imwrite(a.still, out)
             enc.stdin.write(out.tobytes())
