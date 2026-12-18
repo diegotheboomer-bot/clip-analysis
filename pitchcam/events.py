@@ -80,7 +80,7 @@ def ball_on_pitch(video, points_file, dets_file):
     import cv2
     Hs, L, W = pitchmap.calibrate(pts, geo, cv2.imread(f"{base}.background.jpg"))
     dets = json.loads(Path(dets_file).read_text())
-    tr = balltrack.track(dets, players=balltrack.load_players(f"{base}.tracks.jsonl"))
+    tr = balltrack.track_long(dets, players=balltrack.load_players(f"{base}.tracks.jsonl"))
     out, pix = {}, {}
     for f, (x, y, conf, est) in sorted(tr.items()):
         seen = geo.to_camera([(x, y)])[0]

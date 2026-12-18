@@ -172,6 +172,49 @@ def track(dets, step=3, players=None):
     return result
 
 
+WINDOW = 1800       # frames (1 min at 30 fps): a long video is tracked in windows of this length. Fixed spots are then
+                    # judged per minute (a ball resting at a kick-off isn't a "fixed object" for the whole half), and one
+                    # stretch where the ball is lost can't cost the rest of the match.
+OVERLAP = 150       # frames each window shares with the next; the join is made in the middle of the shared part
+
+
+def _track_window(args, min_scans=20):
+    """The best chain may cover only part of the window (the ball was lost for a few seconds): track the parts
+    before and after it the same way, so every stretch of play gets its own chain."""
+    dets, step, players = args
+    if len(dets) < min_scans:
+        return {}
+    out = track(dets, step, players)
+    if not out:
+        return out
+    a, b = min(out), max(out)
+    for part in ({f: v for f, v in dets.items() if int(f) < a}, {f: v for f, v in dets.items() if int(f) > b}):
+        out.update(_track_window((part, step, players), min_scans))
+    return out
+
+
+def track_long(dets, step=3, players=None, procs=4):
+    """track() for a whole match: overlapping windows, run in parallel, joined in the middle of each overlap."""
+    frames = sorted(int(f) for f in dets)
+    if not frames or frames[-1] - frames[0] <= 2 * WINDOW:
+        return track(dets, step, players)
+    starts = list(range(frames[0], frames[-1], WINDOW - OVERLAP))
+    jobs = []
+    for a in starts:
+        sub = {f: v for f, v in dets.items() if a <= int(f) < a + WINDOW}
+        pl = {f: v for f, v in players.items() if a - 3 <= f < a + WINDOW + 3} if players else None
+        jobs.append((sub, step, pl))
+    from multiprocessing import Pool
+    with Pool(procs) as pool:
+        parts = pool.map(_track_window, jobs)
+    out = {}
+    for k, (a, part) in enumerate(zip(starts, parts)):
+        lo = a + OVERLAP // 2 if k else -1
+        hi = a + WINDOW - OVERLAP // 2 if k < len(starts) - 1 else float("inf")
+        out.update({f: v for f, v in part.items() if lo <= f < hi})
+    return out
+
+
 def boxes_per_frame(dets, path, max_gap=12):
     """One tight ball box for every video frame, for drawing. The detector only runs on every 3rd frame, so the
     positions in between are interpolated along the tracked path (the clip is processed offline, so the box can use
