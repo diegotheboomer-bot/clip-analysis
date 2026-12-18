@@ -423,12 +423,26 @@ def kits(video, points_file, groups=7):
 MAX_SPEED = 9.0  # m/s, faster than any amateur sprint: a dot can never jump further than this allows
 
 
-def label_detections(rows, centres, labels):
-    """Role of each detection from its shirt-colour group (noisy per detection; tracks vote later)."""
+KEEPER_ZONE = 25.0   # m from the halfway line; a shared keeper colour beyond this counts as that end's keeper
+KEEPER_EDGE = 3.0    # m inside the touchline; closer than this a keeper-coloured person is bench staff, not a keeper
+
+
+def label_detections(rows, centres, labels, keeper_left=None, W=None):
+    """Role of each detection from its shirt-colour group (noisy per detection; tracks vote later).
+
+    When both keepers wear the same colour the kit file labels that group "keeper" and names the role of the
+    keeper at the left goal ("keeper_left"): such detections are then split by which end they stand in. Staff in
+    the same colour along the touchline are dropped (keepers stay near their goal)."""
     X = np.float32([r["desc"] for r in rows])
     grp = np.argmin(((X[:, None, :] - centres[None]) ** 2).sum(-1), axis=1)
+    other = {"keeper_a": "keeper_b", "keeper_b": "keeper_a"}
     for r, g in zip(rows, grp):
         r["role"] = labels.get(str(int(g)), "none")
+        if r["role"] == "keeper":
+            if keeper_left is None or abs(r["x"]) < KEEPER_ZONE or abs(r["y"]) > W / 2 - KEEPER_EDGE:
+                r["role"] = "none"
+            else:
+                r["role"] = keeper_left if r["x"] < 0 else other[keeper_left]
     return [r for r in rows if r["role"] != "none"]
 
 
@@ -886,7 +900,7 @@ def track(video, points_file, kits_file):
     # a labelling file may carry its own group centres (a new kits run orders the groups differently)
     centres = np.float32(kit["centres"]) if "centres" in kit else np.load(f"{base}.kits/groups.npz")["centres"]
     rows = add_descriptors(video, rows, background)
-    rows = label_detections(rows, centres, labels)
+    rows = label_detections(rows, centres, labels, kit.get("keeper_left"), W)
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
