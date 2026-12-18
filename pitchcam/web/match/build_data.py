@@ -159,6 +159,7 @@ def add_shots(ev, L, W, base):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("points"); ap.add_argument("dets"); ap.add_argument("-o", required=True)
+    ap.add_argument("--no-photos", action="store_true", help="skip player photos (long videos: slots are not fixed people)")
     a = ap.parse_args(); base = Path(a.video).with_suffix("")
     ball, L, W = E.ball_on_pitch(a.video, a.points, a.dets)
     players = E.load_players(f"{base}.positions.csv")
@@ -203,7 +204,7 @@ def main():
         if e["type"] == "shot":
             e["kick_xy"] = [round(v, 1) for v in smooth[min(smooth, key=lambda g: abs(g - e["frame"]))]]
     goals = add_shots(ev, L, W, base)
-    photos = player_photos(a.video, a.points, rows, Path(a.o).parent / "photos")
+    photos = {} if a.no_photos else player_photos(a.video, a.points, rows, Path(a.o).parent / "photos")
     out = dict(fps=E.FPS, photos=photos, step=STEP, length=round(L, 1), width=round(W, 1), frames=frames[-1] + 1,
                note="Test clip, 29 s. Positions from the Hauk Cam player pipeline; events from events.py (test version, not checked against an answer key).",
                positions={str(f): v for f, v in pos.items()},

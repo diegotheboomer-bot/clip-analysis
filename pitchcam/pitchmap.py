@@ -430,7 +430,8 @@ KEEPER_EDGE = 3.0    # m inside the touchline; closer than this a keeper-coloure
 def label_detections(rows, centres, labels, keeper_left=None, W=None):
     """Role of each detection from its shirt-colour group (noisy per detection; tracks vote later).
 
-    When both keepers wear the same colour the kit file labels that group "keeper" and names the role of the
+    A label like "keeper_b@right" keeps that colour only in that end (a keeper colour shared with officials or
+    bench staff). When both keepers wear the same colour the kit file labels that group "keeper" and names the role of the
     keeper at the left goal ("keeper_left"): such detections are then split by which end they stand in. Staff in
     the same colour along the touchline are dropped (keepers stay near their goal)."""
     X = np.float32([r["desc"] for r in rows])
@@ -438,6 +439,10 @@ def label_detections(rows, centres, labels, keeper_left=None, W=None):
     other = {"keeper_a": "keeper_b", "keeper_b": "keeper_a"}
     for r, g in zip(rows, grp):
         r["role"] = labels.get(str(int(g)), "none")
+        if "@" in r["role"]:   # e.g. "keeper_b@right": that keeper's colour, accepted only in that end of the pitch
+            role, end = r["role"].split("@")
+            at_end = abs(r["x"]) >= KEEPER_ZONE and abs(r["y"]) <= W / 2 - KEEPER_EDGE and (r["x"] < 0) == (end == "left")
+            r["role"] = role if at_end else "none"
         if r["role"] == "keeper":
             if keeper_left is None or abs(r["x"]) < KEEPER_ZONE or abs(r["y"]) > W / 2 - KEEPER_EDGE:
                 r["role"] = "none"
