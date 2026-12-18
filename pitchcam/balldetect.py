@@ -39,10 +39,13 @@ class BallModel:
             out.append([float(x0 + cx / 2), float(y0 + cy / 2), float(w / 2), float(h / 2), float(c[i])])
         return out
 
-    def scan(self, img):
-        """Whole pitch: tiles across the pitch band (the sky and the near touchline rows are skipped like in training)."""
+    def scan(self, img, x_from=0, x_to=None):
+        """Tiles across the pitch band from x_from to x_to (the sky and the near touchline rows are skipped like in
+        training). The default is the full width: an old fixed start at x=1300 (right for the first test panorama)
+        left the whole left third of the 11 Dec pitch unscanned."""
         H, W = img.shape[:2]
-        xs = list(range(1300, W - TILE, STRIDE)) + [W - TILE]
+        x_to = W if x_to is None else min(x_to, W)
+        xs = list(range(x_from, x_to - TILE, STRIDE)) + [x_to - TILE]
         ys = [100, H - TILE]
         return [d for y0 in ys for x0 in xs for d in self.tile(img, x0, y0)]
 
@@ -56,6 +59,8 @@ class BallModel:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("model"); ap.add_argument("out"); ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--x-from", type=int, default=0, help="left edge of the scanned band (the first test panorama used 1300)")
+    ap.add_argument("--x-to", type=int, help="right edge of the scanned band (default: full width)")
     a = ap.parse_args()
     m = BallModel(a.model); cap = cv2.VideoCapture(a.video)
     res, f, n, t0 = {}, -1, 0, time.time()
@@ -65,7 +70,7 @@ def main():
             break
         if f < a.start or f % 3 != 1:
             continue
-        res[f] = m.scan(img); n += 1
+        res[f] = m.scan(img, a.x_from, a.x_to); n += 1
         if n % 500 == 0:
             json.dump(res, open(a.out, "w")); print(n, f, f"{time.time() - t0:.0f}s", flush=True)
     json.dump(res, open(a.out, "w")); print("DONE", n)
