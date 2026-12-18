@@ -2395,7 +2395,7 @@ async function load() {
   smoothBall(); speeds();
   $("t").max = D.frames - 1;
   $("clock").innerHTML = `0:00.0 <span>/ ${fmt(D.frames - 1)}</span>`;
-  $("foot").textContent = `Test clip · automatic tracking · labels are tracking IDs`;
+  $("foot").textContent = D.halves ? `Full match · automatic tracking · player labels are tracking slots, not fixed people` : `Test clip · automatic tracking · labels are tracking IDs`;
   names(); perBar(); kpis(); events(); table(); squad(); versus(); ticks(); fitCanvas(); draw(); measureKits(); route();
 }
 
