@@ -20,7 +20,7 @@ MIN_CONF = 0.03
 class BallModel:
     def __init__(self, path):
         import onnxruntime as ort
-        self.sess = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+        self.sess = ort.InferenceSession(path, providers=[p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in ort.get_available_providers()])
         self.inp = self.sess.get_inputs()[0].name
 
     def tile(self, img, x0, y0):
@@ -66,7 +66,7 @@ def main():
         if f < a.start or f % 3 != 1:
             continue
         res[f] = m.scan(img); n += 1
-        if n % 10 == 0:
+        if n % 500 == 0:
             json.dump(res, open(a.out, "w")); print(n, f, f"{time.time() - t0:.0f}s", flush=True)
     json.dump(res, open(a.out, "w")); print("DONE", n)
 
