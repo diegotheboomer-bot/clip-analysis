@@ -276,6 +276,8 @@ def main():
     ap.add_argument("--calib-seconds", type=float, help="line the cameras up using only this many seconds after --start (light changes over a long match blur the empty-pitch picture)")
     ap.add_argument("--calib-at", type=float, help="start of the line-up window, seconds into the left video (default: --start)")
     ap.add_argument("--fast", action="store_true", help="one fixed join (found on the empty pitch) instead of a new join each frame around players: several times faster, players crossing the join can look cut")
+    ap.add_argument("--line", help="straight join instead of one that moves around players: 'X,TILT,BLEND' in panorama pixels "
+                    "(join at column X on the top row, X+TILT on the bottom row, blended over BLEND pixels); implies --fast")
     ap.add_argument("--start", type=float, default=0, help="skip this many seconds at the start of both videos (e.g. while the camera is still being set up)")
     ap.add_argument("--still", help="also save one stitched frame as an image")
     a = ap.parse_args()
@@ -358,6 +360,33 @@ def main():
 
     prev = None
     n_total = int(length * fps)
+    if a.line:
+        # Fixed straight join chosen by a person (e.g. on the join-setting page): two remaps and one blend per frame.
+        lx, lt, lw = (float(v) for v in a.line.split(","))
+        fm = [cv2.convertMaps(X, Y, cv2.CV_16SC2) for X, Y in cmaps]
+        lut = np.stack([np.clip(np.arange(256) * g, 0, 255) for g in gain], 1).astype(np.uint8)[:, None, :]
+        sx = lx + lt * np.arange(oh)[:, None] / oh
+        t = np.clip((colgrid - sx + lw / 2) / max(lw, 1e-6), 0, 1) if lw > 0 else (colgrid >= sx).astype(np.float32)
+        t = np.where(~mA, 1, np.where(~mB, 0, t)).astype(np.float32)  # never take a camera where it has no picture
+        band = np.nonzero(((t > 0) & (t < 1)).any(0))[0]
+        b0, b1 = (int(band.min()), int(band.max()) + 1) if len(band) else (0, 0)
+        tB = t[:, b0:b1, None]
+        takeB = ((t >= 0.5) * 255).astype(np.uint8)
+        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+            if n >= n_total:
+                break
+            A = cv2.remap(fa, fm[0][0], fm[0][1], cv2.INTER_LINEAR)
+            B = cv2.LUT(cv2.remap(fb, fm[1][0], fm[1][1], cv2.INTER_LINEAR), lut)
+            mix = (A[:, b0:b1] * (1 - tB) + B[:, b0:b1] * tB).astype(np.uint8) if b1 > b0 else None
+            out = A
+            cv2.copyTo(B, takeB, out)
+            if mix is not None:
+                out[:, b0:b1] = mix
+            enc.stdin.write(out.tobytes())
+            if n % int(fps * 5) == 0:
+                print(f"  {n / fps:.0f}s / {length:.0f}s", flush=True)
+        enc.stdin.close(); enc.wait(); print("Saved", a.out)
+        return
     if a.fast:
         # Same join rule as below (a new join each frame, routed where both cameras agree, i.e. around players, kept
         # close to last frame's join so it doesn't jump), but cheaper: fixed-point remaps, the join is searched at half
