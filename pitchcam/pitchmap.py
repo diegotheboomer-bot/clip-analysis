@@ -163,9 +163,26 @@ def white_line_pixels(background):
     return np.c_[xs, ys].astype(np.float64)
 
 
+LINE_POINTS = ("halfway_near", "halfway_line", "near_touchline", "far_touchline", "left_goal_line", "right_goal_line",
+               "left_box_front", "right_box_front")
+
+
 def on_line(name):
-    """Points only known to lie somewhere on a line (any number: halfway_near_2, near_touchline_3, ...)."""
-    return name.startswith(("halfway_near", "near_touchline"))
+    """Points only known to lie somewhere on a pitch line (any number: near_touchline_3, halfway_line_2, ...)."""
+    return name.startswith(LINE_POINTS)
+
+
+def line_resid(name, q, L, W):
+    """Distance (m) from pitch position q to the line a traced point belongs to."""
+    if name.startswith(("halfway_near", "halfway_line")):
+        return q[0]
+    if name.startswith("near_touchline"):
+        return q[1] + W / 2
+    if name.startswith("far_touchline"):
+        return q[1] - W / 2
+    side = -1 if name.startswith("left") else 1
+    x = side * L / 2 - (side * BOX_DEPTH if "_box_" in name else 0)
+    return q[0] - x
 
 
 def calibrate(points, geo, background=None):
@@ -199,10 +216,8 @@ def calibrate(points, geo, background=None):
             for n, px in o:
                 q = H @ np.r_[px, 1]
                 q = q[:2] / q[2]
-                if n.startswith("halfway_near"):
-                    r.append(q[0])  # only known to be on the halfway line
-                elif n.startswith("near_touchline"):
-                    r.append(q[1] + W / 2)  # only known to be on the near touchline (its corner can be hidden)
+                if on_line(n):
+                    r.append(line_resid(n, q, L, W))  # only known to lie on that line (corners can be hidden)
                 else:
                     r.extend(q - landmark_xy(n, L, W))
         return np.array(r)
