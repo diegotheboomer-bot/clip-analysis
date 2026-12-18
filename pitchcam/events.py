@@ -380,8 +380,8 @@ def shot_check(ball, f_kick, L, W):
     y_at = y + vy * t
     if abs(y_at) > GOAL_W / 2 + SHOT_POST_MARGIN:
         return None
-    return dict(goal="right" if gx > 0 else "left", speed=round(speed, 1), dist=round(abs(gx - x), 1),
-                on_target=abs(y_at) <= GOAL_W / 2, aim_y=round(y_at, 1))
+    return dict(goal="right" if gx > 0 else "left", speed=round(float(speed), 1), dist=round(float(abs(gx - x)), 1),
+                on_target=bool(abs(y_at) <= GOAL_W / 2), aim_y=round(float(y_at), 1))
 
 
 def events(ball, players, L, W, feet=None):
