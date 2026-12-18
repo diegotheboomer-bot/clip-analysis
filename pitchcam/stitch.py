@@ -77,6 +77,27 @@ def reader(path, start, w, h):
         p.kill()
 
 
+def synced(frames, start, fps, sync, margin):
+    """Right-camera frames re-paired to the left camera when the cameras drift apart in time.
+    `sync` = rows of (seconds into the left video, frames the right camera is ahead from then on); `frames` must
+    start `margin` frames before the plain --offset pairing so the reader can also step back."""
+    from collections import deque
+    t, k = sync[:, 0], sync[:, 1].astype(int)
+    buf, have = deque(maxlen=2 * margin + 2), -1
+    it = iter(frames)
+    n = 0
+    while True:
+        i = np.searchsorted(t, start + n / fps, side="right") - 1
+        want = n + margin + (k[max(i, 0)])
+        while have < want:
+            f = next(it, None)
+            if f is None:
+                return
+            buf.append(f); have += 1
+        yield buf[max(0, len(buf) - 1 - (have - want))]
+        n += 1
+
+
 # ---------- lens ----------
 
 def fisheye_maps(f, size):
@@ -278,6 +299,8 @@ def main():
     ap.add_argument("--fast", action="store_true", help="one fixed join (found on the empty pitch) instead of a new join each frame around players: several times faster, players crossing the join can look cut")
     ap.add_argument("--line", help="straight join instead of one that moves around players: 'X,TILT,BLEND' in panorama pixels "
                     "(join at column X on the top row, X+TILT on the bottom row, blended over BLEND pixels); implies --fast")
+    ap.add_argument("--sync", help="file of 'SECONDS FRAMES' rows: from SECONDS into the left video on, the right camera is "
+                    "FRAMES frames ahead of --offset (for cameras that drift apart, e.g. dropped frames)")
     ap.add_argument("--start", type=float, default=0, help="skip this many seconds at the start of both videos (e.g. while the camera is still being set up)")
     ap.add_argument("--still", help="also save one stitched frame as an image")
     a = ap.parse_args()
@@ -360,6 +383,12 @@ def main():
 
     prev = None
     n_total = int(length * fps)
+    readB = lambda: reader(a.right, sB, wB, hB)
+    if a.sync:
+        sync = np.loadtxt(a.sync, ndmin=2)
+        margin = int(np.abs(sync[:, 1]).max()) + 2
+        back = min(margin / fps, sB)
+        readB = lambda: synced(reader(a.right, sB - back, wB, hB), sA, fps, sync, int(round(back * fps)))
     if a.line:
         # Fixed straight join chosen by a person (e.g. on the join-setting page): two remaps and one blend per frame.
         lx, lt, lw = (float(v) for v in a.line.split(","))
@@ -372,7 +401,7 @@ def main():
         b0, b1 = (int(band.min()), int(band.max()) + 1) if len(band) else (0, 0)
         tB = t[:, b0:b1, None]
         takeB = ((t >= 0.5) * 255).astype(np.uint8)
-        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), readB())):
             if n >= n_total:
                 break
             A = cv2.remap(fa, fm[0][0], fm[0][1], cv2.INTER_LINEAR)
@@ -398,7 +427,7 @@ def main():
         out_h = np.ascontiguousarray(outside[::2, ::2])
         bcol = np.arange(b0, b1)[None, :]
         mAb, mBb = mA[:, b0:b1], mB[:, b0:b1]
-        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+        for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), readB())):
             if n >= n_total:
                 break
             A = cv2.remap(fa, fm[0][0], fm[0][1], cv2.INTER_LINEAR)
@@ -421,7 +450,7 @@ def main():
                 print(f"  {n / fps:.0f}s / {length:.0f}s", flush=True)
         enc.stdin.close(); enc.wait(); print("Saved", a.out)
         return
-    for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), reader(a.right, sB, wB, hB))):
+    for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), readB())):
         if n >= n_total:
             break
         A = warp(fa, cmaps[0])
