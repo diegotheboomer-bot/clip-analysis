@@ -85,6 +85,10 @@ class Geometry:
         self.step = int(g["step"])
         self.size = tuple(int(v) for v in g["size"])
         self.lens_f = float(g["lens_f"])
+        # Optional measured lens (focal + fisheye k1..k4) used only for pitch maths; the stitch's own lens_f stays as
+        # it is, because the stitch maps already turn panorama pixels into raw camera pixels.
+        self.pitch_f = float(g["pitch_lens_f"]) if "pitch_lens_f" in g.files else self.lens_f
+        self.pitch_k = np.float64(g["pitch_lens_k"]) if "pitch_lens_k" in g.files else np.zeros(4)
         self.maps = g["maps"]  # [camera, x/y, rows, cols] at 1/step resolution
 
     def to_camera(self, pts):
@@ -118,11 +122,11 @@ class Geometry:
         return out
 
     def undistort(self, P):
-        if not self.lens_f:
+        if not self.pitch_f:
             return P
         w, h = self.size
-        K = np.array([[self.lens_f, 0, w / 2], [0, self.lens_f, h / 2], [0, 0, 1]])
-        return cv2.fisheye.undistortPoints(P[:, None].astype(np.float64), K, np.zeros(4), P=K)[:, 0]
+        K = np.array([[self.pitch_f, 0, w / 2], [0, self.pitch_f, h / 2], [0, 0, 1]])
+        return cv2.fisheye.undistortPoints(P[:, None].astype(np.float64), K, self.pitch_k, P=K)[:, 0]
 
 
 def landmark_xy(name, L, W):
