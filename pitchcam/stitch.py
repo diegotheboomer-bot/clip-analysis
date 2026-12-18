@@ -301,6 +301,8 @@ def main():
                     "(join at column X on the top row, X+TILT on the bottom row, blended over BLEND pixels); implies --fast")
     ap.add_argument("--sync", help="file of 'SECONDS FRAMES' rows: from SECONDS into the left video on, the right camera is "
                     "FRAMES frames ahead of --offset (for cameras that drift apart, e.g. dropped frames)")
+    ap.add_argument("--pts", nargs=2, metavar=("LEFT_PTS", "RIGHT_PTS"),
+                    help="the recorder's camN_pts.txt files: pair frames by their real capture times (exact, handles dropped frames)")
     ap.add_argument("--start", type=float, default=0, help="skip this many seconds at the start of both videos (e.g. while the camera is still being set up)")
     ap.add_argument("--still", help="also save one stitched frame as an image")
     a = ap.parse_args()
@@ -384,8 +386,22 @@ def main():
     prev = None
     n_total = int(length * fps)
     readB = lambda: reader(a.right, sB, wB, hB)
-    if a.sync:
+    sync = None
+    if a.pts:
+        # The mp4s are written at a constant frame rate, so frame i sits at i/fps in the file even if the camera
+        # dropped frames. The pts files hold each frame's real capture time (seconds since that camera's first frame).
+        tA, tB = (np.loadtxt(f, comments="#", ndmin=1) for f in a.pts)
+        tB = tB - off  # same clock as the left camera (off = how far the right video is ahead)
+        jB = np.clip(np.searchsorted(tB, tA), 1, len(tB) - 1)
+        jB -= (tA - tB[jB - 1]) < (tB[jB] - tA)  # nearest right frame for each left frame
+        iA = np.arange(len(tA))
+        k = jB - (iA + int(round((sB - sA) * fps)))  # frames beyond the plain --offset pairing
+        ch = np.r_[0, np.nonzero(np.diff(k))[0] + 1]
+        sync = np.c_[iA[ch] / fps, k[ch]]
+        print(f"Pairing by capture time: right camera {k.min():+d} to {k.max():+d} frames off the plain pairing", flush=True)
+    elif a.sync:
         sync = np.loadtxt(a.sync, ndmin=2)
+    if sync is not None:
         margin = int(np.abs(sync[:, 1]).max()) + 2
         back = min(margin / fps, sB)
         readB = lambda: synced(reader(a.right, sB - back, wB, hB), sA, fps, sync, int(round(back * fps)))
