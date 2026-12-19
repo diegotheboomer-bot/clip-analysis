@@ -156,7 +156,7 @@ function overview(T,all=false) {
 function realMatch() {
   return `<section class="archive panel real"><div class="panelHead"><h2>Full match analysed</h2><span class="pill ok">Real recording</span></div>
     <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg">${icon("play",14)}</span>
-      <span class="grow"><b>White v Red</b><small>Ibercup · 11 Dec 2026 · both halves · recorded with Hauk Cam</small></span>${icon("right")}</a></section>`;
+      <span class="grow"><b>White v Red</b><small>Ibercup · 11 Dec 2026 · full match</small></span>${icon("right")}</a></section>`;
 }
 function bindOverview() {
   if (!$("rf")) return;
