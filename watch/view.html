@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Match video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -32,9 +35,9 @@ header .t span{font-size:12px;color:var(--mut)}
 .zoom{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 .zoom video.on{opacity:1}
-.mark{position:absolute;right:3.2%;bottom:5%;height:clamp(10px,3.6%,22px);opacity:.82;pointer-events:none;transition:bottom .25s}
-.ui .mark{bottom:calc(5% + 46px)}
-.over{position:absolute;inset:auto 0 0;padding:28px 12px 10px;display:flex;align-items:center;gap:8px;background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:0;transition:opacity .25s;pointer-events:none}
+.mark{position:absolute;right:var(--mr,3%);bottom:var(--mb,5%);height:var(--mh,16px);opacity:.82;pointer-events:none;transition:bottom .25s}
+.ui .mark{bottom:calc(var(--mb,5%) + 46px)}
+.over{position:absolute;inset:auto 0 0;padding:28px 12px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:0;transition:opacity .25s;pointer-events:none}
 .ui .over{opacity:1;pointer-events:auto}
 .over .tm{font:500 14px var(--num);color:#e8e8ea;margin-right:auto;white-space:nowrap}
 .ob{width:36px;height:36px;border-radius:9px;display:grid;place-items:center}
@@ -47,7 +50,19 @@ header .t span{font-size:12px;color:var(--mut)}
 .zchip.show{opacity:1}
 .spin{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sp .8s linear infinite;pointer-events:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-.stage.fs{position:fixed;inset:0;z-index:50;border-radius:0;aspect-ratio:auto;width:100vw;height:100dvh}
+/* full screen (button, or automatic when a phone is turned sideways): video fills the screen, controls float on it */
+.stage.fs{position:fixed;inset:0;z-index:50;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh;margin:0}
+html.lock,html.lock body{overflow:hidden;height:100%}
+.fs.cover .zoom video{object-fit:cover}
+.fs .over{flex-wrap:wrap;row-gap:0;padding:40px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.fs.ui .mark{bottom:calc(var(--mb,5%) + 96px)}
+.slot{flex:0 0 100%;display:none}
+.fs .slot{display:block}
+.fs .slot .bar{margin:0}
+.fs .slot .bar .rail{background:rgba(255,255,255,.22)}
+.fsonly{display:none}
+.fs .fsonly{display:grid}
+.fs .ob{width:44px;height:44px}
 
 /* timeline */
 .bar{position:relative;height:44px;margin-top:6px;touch-action:none;cursor:pointer}
@@ -110,7 +125,6 @@ header .t span{font-size:12px;color:var(--mut)}
 
 footer{color:var(--mut);font-size:12px;padding-block:30px calc(24px + env(safe-area-inset-bottom))}
 @media(max-width:480px){.stage{border-radius:0;margin-inline:calc(-1*max(16px,env(safe-area-inset-left)))}.hw{display:none}}
-@media(orientation:landscape) and (max-height:500px){header{display:none}.stage{border-radius:0;max-height:100dvh;aspect-ratio:auto;height:100dvh;margin-inline:calc(-1*max(16px,env(safe-area-inset-left)))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -128,10 +142,13 @@ footer{color:var(--mut);font-size:12px;padding-block:30px calc(24px + env(safe-a
     <div class="spin" id="spin" hidden></div>
     <button class="big" id="big" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></button>
     <div class="over">
+      <div class="slot" id="slot"></div>
       <button class="ob" id="pp" aria-label="Play"><svg viewBox="0 0 24 24" id="ppi"><path d="M7 4l13 8-13 8z"/></svg></button>
       <button class="ob" id="bk" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
       <button class="ob" id="fw" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
       <span class="tm" id="tm">0:00</span>
+      <button class="ob fsonly" id="fitb" aria-label="Fill screen"><svg viewBox="0 0 24 24" id="fiti"></svg></button>
+      <button class="ob fsonly" id="fclip" aria-label="Make a clip"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></button>
       <button class="ob" id="fsb" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
     </div>
   </div>
@@ -261,7 +278,7 @@ bar.addEventListener("pointermove", e => { if (drag) move(e); });
 bar.addEventListener("pointerup", () => { drag = null; $("tip").hidden = true; });
 bar.addEventListener("pointercancel", () => { drag = null; $("tip").hidden = true; });
 function move(e) {
-  const t = tAt(e); $("tip").hidden = false; $("tip").style.left = tx(t); $("tip").textContent = fmt(t);
+  wake(); const t = tAt(e); $("tip").hidden = false; $("tip").style.left = tx(t); $("tip").textContent = fmt(t);
   if (drag === "a") { st.a = Math.min(t, st.b - 1); edUI(); seek(st.a, false); }
   else if (drag === "b") { st.b = Math.max(t, st.a + 1); edUI(); seek(st.b, false); }
   else seek(t);
@@ -281,16 +298,57 @@ function wake() { stage.classList.add("ui"); clearTimeout(hideT); if (!V().pause
 function toggle() { if (!D) return; if (!V().dataset.src) { seek(0, true); return; } V().paused ? V().play().catch(() => {}) : V().pause(); }
 $("pp").onclick = toggle; $("big").onclick = toggle;
 $("bk").onclick = () => seek(now() - 10); $("fw").onclick = () => seek(now() + 10);
+/* full screen: a real one where the browser allows it (not on iPhone), always the full-window layout */
+const FS_IN = '<path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/>';
+const FS_OUT = '<path d="M7 4h2v5H4V7h3zm8 0h2v3h3v2h-5zM4 15h5v5H7v-3H4zm11 0h5v2h-3v3h-2z"/>';
+const sideways = matchMedia("(orientation: landscape) and (max-height: 520px)");
+let fsBtn = false, fill = true;
+try { fill = localStorage.getItem("hauk.fill") !== "0"; } catch {}
+function fitIcon() {
+  $("fiti").innerHTML = fill ? '<path d="M4 4h16v16H4z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 9h8v6H8z" fill="#fff"/>'
+                             : '<path d="M4 4h16v16H4z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M6 6h12v12H6z" fill="#fff"/>';
+  $("fitb").setAttribute("aria-label", fill ? "Fit whole picture" : "Fill screen");
+}
+function layout() {
+  const on = fsBtn || sideways.matches || !!document.fullscreenElement;
+  stage.classList.toggle("fs", on); stage.classList.toggle("cover", fill && view === "follow");
+  document.documentElement.classList.toggle("lock", on);
+  if (on && bar.parentNode !== $("slot")) $("slot").appendChild(bar);
+  if (!on && bar.parentNode === $("slot")) stage.after(bar);
+  $("fsb").querySelector("svg").innerHTML = on ? FS_OUT : FS_IN;
+  $("fsb").setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+  fitIcon(); Z.s = 1; Z.x = Z.y = 0; applyZ(); wake(); placeMark();
+}
+/* the logo sits on the picture's own bottom-right corner, wherever the picture is drawn (fit leaves black bars) */
+function placeMark() {
+  const r = stage.getBoundingClientRect(), v = V();
+  const a = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : (view === "wide" ? 1920 / 490 : 16 / 9);
+  let w = r.width, h = r.height;
+  if (!stage.classList.contains("cover") || !stage.classList.contains("fs")) { if (w / h > a) w = h * a; else h = w / a; }
+  else { if (w / h > a) h = w / a; else w = h * a; }
+  const gx = Math.max(0, (r.width - w) / 2), gy = Math.max(0, (r.height - h) / 2);
+  const vw = Math.min(w, r.width), vh = Math.min(h, r.height);
+  stage.style.setProperty("--mh", Math.round(Math.max(10, Math.min(24, vh * 0.04))) + "px");
+  stage.style.setProperty("--mr", Math.round(gx + vw * 0.03) + "px");
+  stage.style.setProperty("--mb", Math.round(gy + vh * 0.05) + "px");
+}
+addEventListener("resize", placeMark);
+vids.forEach(v => v.addEventListener("loadedmetadata", placeMark));
 $("fsb").onclick = () => {
   const on = !stage.classList.contains("fs");
-  if (on && stage.requestFullscreen) stage.requestFullscreen().catch(() => stage.classList.add("fs"));
-  else if (!on && document.fullscreenElement) document.exitFullscreen();
-  else stage.classList.toggle("fs", on);
+  fsBtn = on;
+  if (on) { stage.requestFullscreen?.().catch(() => {}); try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {} }
+  else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); try { screen.orientation?.unlock?.(); } catch {} }
+  layout();
 };
+$("fitb").onclick = () => { fill = !fill; try { localStorage.setItem("hauk.fill", fill ? "1" : "0"); } catch {} layout(); };
+$("fclip").onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); fsBtn = false; layout(); if (!editing) openEd(); };
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) fsBtn = false; layout(); });
+sideways.addEventListener?.("change", () => { if (!sideways.matches) fsBtn = false; layout(); });
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
   if (e.key === " ") { e.preventDefault(); toggle(); }
-  if (e.key === "Escape") stage.classList.remove("fs");
+  if (e.key === "Escape" && fsBtn) $("fsb").click();
   if (e.key === "f") $("fsb").click();
 });
 
@@ -306,7 +364,7 @@ function zoomAt(px, py, k) { const s0 = Z.s, s1 = clamp(s0 * k, 1, 4); Z.x = px 
 stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * .002)); }, { passive: false });
 const pts = new Map(); let pinch = null, lastTap = 0, moved = false;
 stage.addEventListener("pointerdown", e => {
-  if (e.target.closest("button")) return;
+  if (e.target.closest("button,.bar")) return;
   pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; wake();
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; }
 });
@@ -324,7 +382,7 @@ stage.addEventListener("pointermove", e => {
 });
 const up = e => {
   pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
-  if (e.type !== "pointerup" || moved || e.target.closest("button")) return;
+  if (e.type !== "pointerup" || moved || e.target.closest("button,.bar")) return;
   const t = performance.now();
   if (t - lastTap < 300) { Z.s = 1; Z.x = Z.y = 0; applyZ(); lastTap = 0; }
   else { lastTap = t; if (e.pointerType !== "mouse") { stage.classList.contains("ui") && !V().paused ? stage.classList.remove("ui") : wake(); } else toggle(); }
@@ -339,7 +397,7 @@ function seg(id, val, on) {
 }
 function setHalf(hh, t = 0, play) { h = hh; seg("halfSeg", h, v => setHalf(+v)); marks(); seek(t, play); }
 function setView(v) {
-  const t = now(); view = v; stage.classList.toggle("wide", v === "wide"); Z.s = 1; Z.x = Z.y = 0; applyZ();
+  const t = now(); view = v; stage.classList.toggle("wide", v === "wide"); layout();
   vids.forEach(x => { x.pause(); x.removeAttribute("src"); x.dataset.src = ""; x.load(); });
   seek(t);
 }
@@ -470,7 +528,7 @@ Promise.all([fetch("summary.json").then(r => r.json()), fetch("media.json").then
   $("teams").textContent = `${D.names.A} v ${D.names.B}`; $("ev").textContent = D.title;
   document.title = `${D.names.A} v ${D.names.B} · Hauk`;
   seg("viewSeg", view, setView);
-  renderClips(); setHalf(0, 0, false); applyZ(); wake();
+  renderClips(); setHalf(0, 0, false); layout();
   requestAnimationFrame(loop);
 }).catch(() => { $("teams").textContent = "The match didn't load"; });
 }
