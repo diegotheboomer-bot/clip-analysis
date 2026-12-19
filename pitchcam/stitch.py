@@ -305,6 +305,7 @@ def main():
                     help="the recorder's camN_pts.txt files: pair frames by their real capture times (exact, handles dropped frames)")
     ap.add_argument("--start", type=float, default=0, help="skip this many seconds at the start of both videos (e.g. while the camera is still being set up)")
     ap.add_argument("--still", help="also save one stitched frame as an image")
+    ap.add_argument("--crf", type=int, default=20, help="video quality (lower = better and bigger; 14-16 for a file that is cut again later)")
     a = ap.parse_args()
 
     wA, hA, fps, durA = probe(a.left)
@@ -379,7 +380,7 @@ def main():
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{ow}x{oh}", "-r", f"{fps}", "-i", "-",
          "-ss", f"{sA:.3f}", "-t", f"{length:.3f}", "-i", a.left, "-map", "0:v", "-map", "1:a?",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(a.crf), "-pix_fmt", "yuv420p", "-c:a", "aac",
          "-movflags", "+faststart", "-shortest", a.out],
         stdin=subprocess.PIPE)
 
@@ -443,6 +444,22 @@ def main():
         out_h = np.ascontiguousarray(outside[::2, ::2])
         bcol = np.arange(b0, b1)[None, :]
         mAb, mBb = mA[:, b0:b1], mB[:, b0:b1]
+        # The two cameras differ in brightness near the join (lens vignetting, separate auto exposure), so a sharp
+        # join shows as a light/dark line. Fine detail keeps the sharp join (no ghosted players); only the smooth
+        # brightness is faded from one camera to the other across the whole overlap.
+        ramp = np.clip((c1 - bcol) / max(c1 - c0, 1), 0, 1).astype(np.float32)
+        wide = np.broadcast_to(ramp * ramp * (3 - 2 * ramp), mAb.shape)  # 1 = camera A's brightness, 0 = B's
+        wide = np.where(~mAb, 0, np.where(~mBb, 1, wide)).astype(np.float32)[..., None]
+        LOW = 8  # brightness is measured on a 1/8 size picture, smoothed over ~50 px
+        bh, bw = oh, b1 - b0
+        sm = (max(bw // LOW, 1), max(bh // LOW, 1))
+        mAs = cv2.GaussianBlur(cv2.resize(mAb.astype(np.float32), sm, interpolation=cv2.INTER_AREA), (0, 0), 6)
+        mBs = cv2.GaussianBlur(cv2.resize(mBb.astype(np.float32), sm, interpolation=cv2.INTER_AREA), (0, 0), 6)
+
+        def low(img, msk, ms):
+            s = cv2.GaussianBlur(cv2.resize(img.astype(np.float32) * msk[..., None], sm, interpolation=cv2.INTER_AREA), (0, 0), 6)
+            return s / np.maximum(ms, 1e-3)[..., None]
+        diff_ema = None
         for n, (fa, fb) in enumerate(zip(reader(a.left, sA, wA, hA), readB())):
             if n >= n_total:
                 break
@@ -455,7 +472,13 @@ def main():
             seam = np.repeat(seam_h * 2 + c0, 2)[:oh]
             useA = ((bcol < seam[:, None]) & mAb) | ~mBb
             w3 = cv2.blur(useA.astype(np.float32), (5, 5))[..., None]
-            band = (A[:, b0:b1] * w3 + B[:, b0:b1] * (1 - w3)).astype(np.uint8)
+            Ab, Bb = A[:, b0:b1], B[:, b0:b1]
+            # brightness gap between the cameras; capped so a player seen in one camera only can't leave a smudge,
+            # and eased over ~1 s so it doesn't flicker
+            d = np.clip(low(Ab, mAb, mAs) - low(Bb, mBb, mBs), -90, 90)
+            diff_ema = d if diff_ema is None else 0.9 * diff_ema + 0.1 * d
+            dfull = cv2.resize(diff_ema, (bw, bh), interpolation=cv2.INTER_LINEAR)
+            band = np.clip(Ab * w3 + Bb * (1 - w3) + dfull * (wide - w3), 0, 255).astype(np.uint8)
             out = B
             cv2.copyTo(A, takeA, out)  # in place, much cheaper than building a new frame
             out[:, b0:b1] = band

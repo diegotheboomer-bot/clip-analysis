@@ -88,8 +88,19 @@ def main():
     ap.add_argument("--ball-dets", required=True); ap.add_argument("-o", required=True)
     ap.add_argument("--frames", type=int, default=0, help="only the first N frames (a quick test)")
     ap.add_argument("--no-video", action="store_true", help="data files only")
+    ap.add_argument("--from-chunks", help="re-encode only: take the follow path from this earlier output (no re-tracking)")
+    ap.add_argument("--follow", default=f"{FOLLOW[0]}x{FOLLOW[1]}", help="follow cam size WxH (keep 16:9: the path is cut for it)")
+    ap.add_argument("--wide-w", type=int, default=WIDE_W, help="wide view width")
+    ap.add_argument("--crf", default="21,23", help="quality follow,wide (lower = better, bigger)")
+    ap.add_argument("--maxrate", default="2000k,1500k", help="bitrate caps follow,wide")
     a = ap.parse_args()
     out = Path(a.o); out.mkdir(parents=True, exist_ok=True)
+    fsize = tuple(int(v) for v in a.follow.split("x"))
+    crf_f, crf_w = (int(v) for v in a.crf.split(","))
+    rate_f, rate_w = a.maxrate.split(",")
+    if a.from_chunks:
+        render(a.video, a.from_chunks, out, fsize, a.wide_w, crf_f, crf_w, rate_f, rate_w, a.frames)
+        return
 
     base, L, W, rows, pos, hidden, fps = pitchmap.track(a.video, a.points, a.kits)
     cap = cv2.VideoCapture(a.video)
@@ -137,23 +148,41 @@ def main():
     if a.no_video:
         return
 
-    ww, wh = WIDE_W, round(ph * WIDE_W / pw / 2) * 2
-    fo = encoder("follow", *FOLLOW, fps, 21, "2000k", out)
-    wo = encoder("wide", ww, wh, fps, 23, "1500k", out)
+    encode(cap, path, n, fps, pw, ph, out, fsize, a.wide_w, crf_f, crf_w, rate_f, rate_w)
+
+
+def encode(cap, path, n, fps, pw, ph, out, fsize, wide_w, crf_f, crf_w, rate_f, rate_w):
+    ww, wh = wide_w, round(ph * wide_w / pw / 2) * 2
+    fo = encoder("follow", *fsize, fps, crf_f, rate_f, out)
+    wo = encoder("wide", ww, wh, fps, crf_w, rate_w, out)
     for f in range(n):
         ok, fr = cap.read()
         if not ok:
             break
         x0, y0, w = path[f]
-        s = FOLLOW[0] / w
+        s = fsize[0] / w
         M = np.float32([[s, 0, -x0 * s], [0, s, -y0 * s]])
-        fo.stdin.write(cv2.warpAffine(fr, M, FOLLOW, flags=cv2.INTER_LINEAR).tobytes())
-        wo.stdin.write(cv2.resize(fr, (ww, wh), interpolation=cv2.INTER_AREA).tobytes())
+        # cubic: the crop is enlarged slightly at 1080p, linear would soften it
+        fo.stdin.write(cv2.warpAffine(fr, M, fsize, flags=cv2.INTER_CUBIC if s > 1 else cv2.INTER_AREA).tobytes())
+        wo.stdin.write((fr if (ww, wh) == (pw, ph) else cv2.resize(fr, (ww, wh), interpolation=cv2.INTER_AREA)).tobytes())
         if f % 3000 == 0:
             print(f"frame {f}/{n}", flush=True)
     for e in (fo, wo):
         e.stdin.close(); e.wait()
     print("done", flush=True)
+
+
+def render(video, chunk_dir, out, fsize, wide_w, crf_f, crf_w, rate_f, rate_w, frames=0):
+    """Re-encode the videos with the follow path saved in an earlier run (same crop, so the overlay data still fits)."""
+    info = json.loads((Path(chunk_dir) / "info.json").read_text())
+    path = []
+    for k in range(info["chunks"]):
+        p = json.loads((Path(chunk_dir) / f"chunk_{k:03d}.json").read_text())["path"]
+        path += [p[i:i + 3] for i in range(0, len(p), 3)]
+    cap = cv2.VideoCapture(video)
+    pw, ph = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    n = min(len(path), frames or len(path))
+    encode(cap, path, n, info["fps"], pw, ph, out, fsize, wide_w, crf_f, crf_w, rate_f, rate_w)
 
 
 if __name__ == "__main__":
