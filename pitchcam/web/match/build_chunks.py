@@ -22,6 +22,7 @@ import balltrack  # noqa: E402
 import pitchmap  # noqa: E402
 from followcam import gauss_smooth, MIN_W_FRAC, MAX_W_FRAC, CONTEXT_R, SMOOTH_S, MAX_PAN, LOOK_UP  # noqa: E402
 
+PRESET = "medium"            # x264 speed/size trade-off; "slow" packs ~10% more picture into the same size
 CHUNK_S = 120                 # s per piece: at the follow cam's top bitrate this stays under the 32 MB file cap
 FOLLOW = (1280, 720)          # follow cam size: the crop is ~1000-1500 px of panorama, so more would only upscale
 WIDE_W = 1920                 # wide view width (height keeps the panorama's shape)
@@ -73,7 +74,7 @@ def camera_path(n, fps, pw, ph, ball, feet):
 def encoder(name, w, h, fps, crf, maxrate, out):
     return subprocess.Popen([
         "ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
-        "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-maxrate", maxrate, "-bufsize", f"{2 * int(maxrate[:-1])}k",
+        "-c:v", "libx264", "-preset", PRESET, "-crf", str(crf), "-maxrate", maxrate, "-bufsize", f"{2 * int(maxrate[:-1])}k",
         "-pix_fmt", "yuv420p", "-g", str(int(2 * fps)),   # a keyframe every 2 s: quick seeking on phones
         "-force_key_frames", f"expr:gte(t,n_forced*{CHUNK_S})", "-f", "segment", "-segment_time", str(CHUNK_S),
         # without the delta, B-frame timestamps put the first cut one keyframe (2 s) late (checked 19 Dec)
