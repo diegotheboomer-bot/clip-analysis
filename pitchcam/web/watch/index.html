@@ -326,7 +326,11 @@ function ballAt(fl, f, gap, sc) {
 
 /* ---------- video ---------- */
 const V = () => vids[act];
-const CF = () => D.halves[S.h].chunk_frames;
+const CF = () => D.halves[S.h].chunk_frames;   // frames per overlay data file
+/* first frame of each video piece: normally k * chunk_frames, but media.json can list the real cut points */
+const VS = h => (M && M.starts && M.starts["h" + (h + 1)]) || Array.from({length: D.halves[h].chunks}, (_, k) => k * D.halves[h].chunk_frames);
+const vkFor = (h, f) => Math.max(0, bis(VS(h), f) - 1);
+const dataNear = (h, f) => { const k = Math.floor(f / D.halves[h].chunk_frames); chunk(h, k); if (k + 1 < D.halves[h].chunks && f - k * D.halves[h].chunk_frames > D.halves[h].chunk_frames - 450) chunk(h, k + 1); };
 const srcFor = (h, k, vw) => M && M["h" + (h + 1)] && M["h" + (h + 1)][vw] ? M["h" + (h + 1)][vw][k] : null;
 function apply(v) { const p = v._pend; if (!p) return; v._pend = null; try { v.currentTime = p.t; } catch (e) {} if (p.play) v.play().catch(() => {}); else v.pause(); }
 vids.forEach(v => {
@@ -347,8 +351,8 @@ function show() { vids.forEach((v, i) => { v.classList.toggle("on", i === act); 
 function goto(h, f, play) {
   if (!D) return;
   S.h = h; f = clamp(Math.round(f), 0, D.halves[h].frames - 1);
-  const cf = CF(), k = Math.floor(f / cf), vw = S.view === "follow" ? "follow" : "wide", t = (f - k * cf) / D.fps;
-  chunk(h, k); if (k + 1 < D.halves[h].chunks) chunk(h, k + 1);
+  const k = vkFor(h, f), vw = S.view === "follow" ? "follow" : "wide", t = (f - VS(h)[k]) / D.fps;
+  dataNear(h, f);
   S.f = f; dirty = true;
   const src = srcFor(h, k, vw);
   if (!src) { cur = {h, k, vw}; msg(M ? "This part of the video isn't up yet. The map and stats still work." : "Video is not available here. The map and stats still work."); ui(); return; }
@@ -364,7 +368,7 @@ function preloadNext() {
   const nk = cur.k + 1; if (!D || nk >= D.halves[cur.h].chunks) return;
   const src = srcFor(cur.h, nk, cur.vw), o = vids[1 - act];
   if (src && o.dataset.src !== src) { o.dataset.src = src; o.preload = "auto"; o.src = src; o._pend = {t: 0, play: false}; }
-  chunk(cur.h, nk);
+  dataNear(cur.h, VS(cur.h)[nk]);
 }
 function onEnded(e) {
   if (e.target !== V()) return;
@@ -372,11 +376,11 @@ function onEnded(e) {
   if (nk < D.halves[cur.h].chunks) {
     const src = srcFor(cur.h, nk, cur.vw), o = vids[1 - act];
     if (o.dataset.src === src) { act = 1 - act; cur.k = nk; o._pend = null; try { o.currentTime = 0; } catch (x) {} o.play().catch(() => {}); show(); }
-    else goto(cur.h, nk * CF(), true);
+    else goto(cur.h, VS(cur.h)[nk], true);
   } else if (cur.h === 0) goto(1, 0, true);
   ui();
 }
-const frameNow = () => { const v = V(), t = (vfcOK && !v.paused && mediaT != null) ? mediaT : v.currentTime; return cur.k * CF() + Math.round(t * D.fps); };
+const frameNow = () => { const v = V(), t = (vfcOK && !v.paused && mediaT != null) ? mediaT : v.currentTime; return VS(cur.h)[cur.k] + Math.round(t * D.fps); };
 function toggle() { if (!D) return; const v = V(); if (!v.dataset.src) { goto(S.h, S.f, true); return; } if (v.paused) v.play().catch(() => {}); else v.pause(); }
 function skip(s) { if (!D) return; goto(S.h, S.f + s * D.fps); const el = $(s < 0 ? "skL" : "skR"); el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 350); }
 
@@ -385,7 +389,7 @@ const ov = $("ov"), octx = ov.getContext("2d");
 function fit(cv) { const r = cv.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [r.width, r.height, d]; }
 function drawOverlay() {
   const [bw, bh, d] = fit(ov); octx.setTransform(d, 0, 0, d, 0, 0); octx.clearRect(0, 0, bw, bh);
-  const c = ready.get(cur.h + "-" + cur.k); if (!c || !D) return;
+  if (!D) return; const c = ready.get(cur.h + "-" + Math.floor(S.f / CF())); if (!c) return;
   const off = clamp(S.f - c.f0, 0, c.n - 1), pi = off * 3, x0 = c.path[pi], y0 = c.path[pi + 1], cw = c.path[pi + 2];
   const pano = D.halves[cur.h].pano, sc = $("sc");
   let sx, sy, ox = 0, oy = 0;
@@ -448,7 +452,7 @@ function drawMap() {
   const [w, h, d] = sizePitch(mapC); mctx.setTransform(d, 0, 0, d, 0, 0); mctx.clearRect(0, 0, w, h);
   const s = Math.min((w - 12) / D.length, (h - 12) / D.width); pitchLines(mctx, w, h, D.length, D.width, s);
   const X = x => w / 2 + x * s, Y = y => h / 2 - y * s;
-  const c = ready.get(cur.h + "-" + cur.k); if (!c) return;
+  const c = ready.get(S.h + "-" + Math.floor(S.f / CF())); if (!c) return;
   const off = clamp(S.f - c.f0, 0, c.n - 1), ps = blend(c.pf, c.P, off, 7);
   mctx.font = "600 10px Barlow, sans-serif"; mctx.textAlign = "center"; mctx.textBaseline = "bottom";
   if (ps) for (const [si, p] of ps) {
@@ -588,7 +592,7 @@ function halfUI() { setHalf(S.h); lastSec = -1; drawStrip(); }
 function clock() {
   const sec = Math.floor(S.f / D.fps);
   if (!dragging) $("head").style.left = S.f / D.halves[S.h].frames * 100 + "%";
-  if (sec === lastSec) return; lastSec = sec;
+  if (sec === lastSec) return; lastSec = sec; dataNear(S.h, S.f);
   $("clk").textContent = fmt(sec); $("chip").textContent = HL[S.h] + " · " + fmt(sec);
   $("scrub").setAttribute("aria-valuetext", HL[S.h] + " " + fmt(sec));
   markMoment();

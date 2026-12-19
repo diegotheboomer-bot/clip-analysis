@@ -76,6 +76,8 @@ def encoder(name, w, h, fps, crf, maxrate, out):
         "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-maxrate", maxrate, "-bufsize", f"{2 * int(maxrate[:-1])}k",
         "-pix_fmt", "yuv420p", "-g", str(int(2 * fps)),   # a keyframe every 2 s: quick seeking on phones
         "-force_key_frames", f"expr:gte(t,n_forced*{CHUNK_S})", "-f", "segment", "-segment_time", str(CHUNK_S),
+        # without the delta, B-frame timestamps put the first cut one keyframe (2 s) late (checked 19 Dec)
+        "-segment_time_delta", f"{0.5 / fps:.4f}",
         "-reset_timestamps", "1", "-segment_format", "mp4", "-segment_format_options", "movflags=+faststart",
         str(out / f"{name}_%03d.mp4")], stdin=subprocess.PIPE)
 
