@@ -7,7 +7,7 @@
 <style>
 /* Same look as the match report (web/match): Barlow, near-black page and pitches, hairlines, small radii.
    Colour rule: controls neutral; teams in their measured kit colours; orange only for play, playhead, ball and selection. */
-:root{color-scheme:dark;--bg:#060709;--c1:#0f1013;--c2:#15161a;--c3:#1c1d22;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+:root{color-scheme:dark;--bg:#060709;--c1:#0f1013;--c2:#15161a;--c3:#1c1d22;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.106);
   --ink:#f4f5f7;--ink2:#a9aeb6;--mut:#80858e;--acc:#f28c28;--turf:#0b0c0e;--chalk:rgba(255,255,255,.22);
   --A:#e7e9ec;--B:#c94a44;--num:"Barlow Semi Condensed",Barlow,sans-serif;--safe:env(safe-area-inset-top,0px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -62,14 +62,14 @@ video.on{opacity:1}
 
 /* controls: square-ish buttons, segments with equal-width options */
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:10px 4px}
-.ib{width:40px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--c2);border:1px solid var(--line)}
+.ib{width:40px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--c2);border:1px solid var(--edge)}
 .ib svg{width:18px;height:18px;fill:currentColor}
 .ib.pp{background:var(--acc);border-color:var(--acc);color:#140a02}
 .clock{font:600 17px var(--num);margin-right:auto;white-space:nowrap;padding-left:4px}
-.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:8px;background:var(--c1);border:1px solid var(--line);gap:2px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:8px;background:var(--c2);border:1px solid var(--edge);gap:2px}
 .seg button{height:30px;padding:0 12px;border-radius:6px;color:var(--ink2);font-weight:500;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
-.seg button[aria-pressed=true]{background:var(--c3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
-.tog{height:36px;padding:0 12px;border-radius:8px;background:var(--c1);border:1px solid var(--line);color:var(--ink2);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{background:#24252b;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 2px rgba(0,0,0,.4)}
+.tog{height:36px;padding:0 12px;border-radius:8px;background:var(--c2);border:1px solid var(--edge);color:var(--ink2);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px}
 .tog::before{content:"";width:8px;height:8px;border-radius:2px;border:1px solid currentColor}
 .tog[aria-pressed=true]{color:var(--ink)}
 .tog[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
@@ -82,7 +82,8 @@ video.on{opacity:1}
 
 /* tabs */
 .tabs{position:sticky;top:calc(var(--safe) + var(--stageH,0px));z-index:15;display:flex;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs button{flex:1;height:44px;color:var(--mut);font-weight:500;font-size:14px;position:relative}
+.tabs button,.tabs a{flex:1;height:44px;color:var(--mut);font-weight:500;font-size:14px;position:relative;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.tabs a::after{content:"";width:5px;height:5px;margin-left:5px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs button[aria-selected=true]::after{content:"";position:absolute;left:20%;right:20%;bottom:-1px;height:2px;background:var(--acc)}
 .pane{padding-block:20px 36px}
@@ -115,6 +116,7 @@ canvas.pc{display:block;width:100%;background:var(--turf)}
 .chips button[aria-pressed=true]{background:var(--c3);color:var(--ink);border-color:var(--line2)}
 .chips em{font-style:normal;color:var(--mut);margin-left:5px;font-family:var(--num)}
 .mh{font-size:12px;color:var(--mut);padding:16px 0 4px}
+.mi:last-child{border-bottom:0}
 .mi{display:grid;grid-template-columns:3.2em 10px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;min-height:48px;padding:5px 8px;margin:0 -8px;border-radius:6px;width:calc(100% + 16px);border-bottom:1px solid var(--line)}
 .mi:hover{background:var(--c1)}
 .mi.on{background:var(--c2)}
@@ -133,6 +135,7 @@ canvas.pc{display:block;width:100%;background:var(--turf)}
 table.pl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .pl th{font-weight:500;color:var(--mut);font-size:12px;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 .pl th:first-child,.pl td:first-child{text-align:left}
+.pl tr:last-child td{border-bottom:0}
 .pl td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--num);font-size:15px}
 .pl td:first-child{font-family:Barlow,sans-serif;font-size:14px}
 .pl td.km{width:40%}
@@ -140,6 +143,22 @@ table.pl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .kmb i{display:block;height:3px;flex:none}
 .ft{color:var(--mut);font-size:12px;padding-block:8px 40px;border-top:1px solid var(--line)}
 .warn{color:var(--ink2);font-size:13px;margin-top:26px;padding:10px 0 0;border-top:1px solid var(--line)}
+
+/* panels: the match report's cards (dark fill, thin light edge, 10 px corners) */
+.card{display:block;background:var(--c1);border:1px solid var(--edge);border-radius:10px;padding:14px 16px;margin-top:12px}
+.card h3{margin:0 0 2px}
+.card .cap:last-child{margin-bottom:0}
+.card.flush{padding:2px 16px}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chd .seg button{height:28px;padding:0 10px;font-size:13px}
+a.more{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+a.more span{flex:1}
+a.more b{display:block;font-weight:600}
+a.more small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+a.more svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a.more:hover{border-color:var(--line2)}
+.pl a{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.pl tr:hover td{background:rgba(255,255,255,.02)}
 
 /* wide screens: video left (sticky), panels right */
 @media(min-width:1000px){
@@ -210,39 +229,40 @@ table.pl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
     <button data-t="moments" aria-selected="false">Moments</button>
     <button data-t="map" aria-selected="false">Map</button>
     <button data-t="players" aria-selected="false">Players</button>
+    <a href="report/#analysis">Report</a>
   </nav>
   <main class="gut">
     <section class="pane" id="p-summary">
       <h2 class="lead" id="lead">Loading the match…</h2>
       <p class="sub" id="leadSub"></p>
-      <div class="seg" id="sumSeg"><button data-v="all" aria-pressed="true">Match</button><button data-v="0" aria-pressed="false">1st half</button><button data-v="1" aria-pressed="false">2nd half</button></div>
-      <div class="h2h" id="h2h"></div>
-      <h3>Where the ball was</h3>
-      <p class="cap" id="thCap"></p>
-      <div id="thirds"></div>
-      <h3>Team shape</h3>
-      <p class="cap" id="shCap"></p>
-      <div id="shape"></div>
-      <div class="h2h" id="shapeRows"></div>
+      <div class="card">
+        <div class="chd"><h3>Head to head</h3><div class="seg" id="sumSeg"><button data-v="all" aria-pressed="true">Match</button><button data-v="0" aria-pressed="false">1st</button><button data-v="1" aria-pressed="false">2nd</button></div></div>
+        <div class="h2h" id="h2h"></div>
+      </div>
+      <div class="card"><h3>Where the ball was</h3><p class="cap" id="thCap"></p><div id="thirds"></div></div>
+      <div class="card"><h3>Team shape</h3><p class="cap" id="shCap"></p><div id="shape"></div><div class="h2h" id="shapeRows"></div></div>
+      <a class="card more" href="report/#analysis"><span><b>Full match report</b><small>Shape, possession, passing, shots, defending, physical, player profiles</small></span><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
       <p class="warn" id="warn"></p>
     </section>
     <section class="pane" id="p-moments" hidden>
       <div class="chips" id="mchips"></div>
-      <div id="mlist"></div>
+      <div class="card flush" id="mlist"></div>
     </section>
     <section class="pane" id="p-map" hidden>
       <div class="seg" id="mapSeg"><button data-v="live" aria-pressed="true">Live</button><button data-v="heat" aria-pressed="false">Heatmap</button></div>
-      <div id="liveBox"><p class="cap" id="mapCap" style="margin-top:12px">Moves with the video.</p><canvas class="pc" id="map"></canvas></div>
-      <div id="heatBox" hidden>
-        <div class="row2" style="padding-top:12px"><div class="seg" id="heatTeam"></div><div class="seg" id="heatHalf"><button data-v="all" aria-pressed="true">Match</button><button data-v="0" aria-pressed="false">1st</button><button data-v="1" aria-pressed="false">2nd</button></div></div>
+      <div id="liveBox" class="card"><p class="cap" id="mapCap">Moves with the video.</p><canvas class="pc" id="map"></canvas></div>
+      <div id="heatBox" class="card" hidden>
+        <div class="row2" style="padding-top:0"><div class="seg" id="heatTeam"></div><div class="seg" id="heatHalf"><button data-v="all" aria-pressed="true">Match</button><button data-v="0" aria-pressed="false">1st</button><button data-v="1" aria-pressed="false">2nd</button></div></div>
         <canvas class="pc" id="heat"></canvas>
         <p class="cap" id="heatCap"></p>
       </div>
     </section>
     <section class="pane" id="p-players" hidden>
       <div class="seg" id="plTeam"></div>
-      <p class="cap" style="margin-top:12px">Labels are tracking slots, not fixed people: over a half one label can pass from one player to another, so these totals are rough.</p>
+      <div class="card">
+      <p class="cap">Labels are tracking slots, not fixed people: over a half one label can pass from one player to another, so these totals are rough. Tap a slot for its full profile.</p>
       <div class="scroll"><table class="pl" id="pl"></table></div>
+      </div>
     </section>
   </main>
   <footer class="ft gut" id="ft">Automatic tracking by Hauk Cam.</footer>
@@ -788,10 +808,16 @@ function renderPlayers() {
   const t = S.plT, rows = Object.entries(D.stats).filter(([k]) => teamOf(k) === t).sort((a, b) => (a[0].startsWith("GK") ? 0 : 1) - (b[0].startsWith("GK") ? 0 : 1) || (b[1].km || 0) - (a[1].km || 0));
   const mx = Math.max(...rows.map(([, s]) => s.km || 0)) || 1, col = COL[t];
   $("pl").innerHTML = `<thead><tr><th>Slot</th><th>Distance</th><th>Passes</th><th>Won</th><th>Touches</th></tr></thead><tbody>` +
-    rows.map(([k, s]) => `<tr><td><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</td><td class="km"><span class="kmb">${(s.km || 0).toFixed(1)}<i style="width:${Math.round(56 * (s.km || 0) / mx)}px;background:${col}"></i></span></td><td>${s.passes ? `${s.completed}/${s.passes}` : "–"}</td><td>${s.won || 0}</td><td>${s.touches || 0}</td></tr>`).join("") + "</tbody>";
+    rows.map(([k, s]) => `<tr><td><a href="report/#player/${encodeURIComponent(k)}"><span class="dot" style="background:${colOf(k)}"></span>${esc(k)}</a></td><td class="km"><span class="kmb">${(s.km || 0).toFixed(1)}<i style="width:${Math.round(56 * (s.km || 0) / mx)}px;background:${col}"></i></span></td><td>${s.passes ? `${s.completed}/${s.passes}` : "–"}</td><td>${s.won || 0}</td><td>${s.touches || 0}</td></tr>`).join("") + "</tbody>";
 }
 
 /* ---------- start ---------- */
+// #f<frame>: frames counted over both halves (the report links here to play a moment)
+function fromHash() {
+  const m = /^#f(\d+)$/.exec(location.hash); if (!m || !D) return false;
+  let f = +m[1], h = 0; if (f >= D.halves[0].frames) { f -= D.halves[0].frames; h = 1; }
+  goto(h, f, true); return true;
+}
 function teamSeg(id, key, on) {
   $(id).innerHTML = ["A", "B"].map(t => `<button data-v="${t}" aria-pressed="${S[key] === t}"><span class="dot" style="background:${COL[t]}"></span>${esc(D.names[t])}</button>`).join("");
   seg(id, S[key], v => { S[key] = v; on(); });
@@ -819,7 +845,8 @@ Promise.all([fetch("summary.json").then(r => r.json()), fetch("media.json").then
   renderSummary(); renderChips(); renderMoments(); renderPlayers();
   layoutView(); halfUI();
   if (!M) msg("Video is not available here. The map and stats still work.");
-  goto(0, 0, false);
+  if (!fromHash()) goto(0, 0, false);
+  addEventListener("hashchange", fromHash);
   requestAnimationFrame(loop);
 }).catch(err => { $("lead").textContent = "The match data did not load."; $("leadSub").textContent = String(err); });
 }
