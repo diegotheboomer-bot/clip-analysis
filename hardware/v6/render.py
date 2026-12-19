@@ -15,19 +15,23 @@ def draw(name,W):
     for key,(verts,faces) in meshes.items():
         vert=verts.copy()
         if name=='exploded':
-            vert+=motion[key]
-            if key in ['Crown','Louvre-1','Louvre1'] or key.startswith('Ink'):vert[:,2]+=24
-            if key in ['Key','Switch','LED']:vert[:,2]+=48
-            if key in ['Keel','Grip'] or key.startswith('Close_'):vert[:,2]-=26
-            if key in ['Bank','BankPlug']:vert[:,2]-=10 if key=='Bank' else 34
-            if key=='Visor':vert[:,2]+=25
-            if key.startswith(('Glass','Lip','Seal','Accent','Bezel')):vert[:,2]+=17
+            dz=0
+            if key.startswith(('Crown','Ink','Accent','Seal','Glass','Socket3','Acoustic','USB_C','PortSeal','Cap')):dz=75
+            elif key in ('Switch','LED','Key'):dz=119
+            elif key in ('Keel','Breather','BMS','Gland0','Belt','HatchInsert'):dz=-50
+            elif key.startswith(('HatchInsert','TopPad')):dz=-50
+            elif key.startswith(('Hatch','Grip','Tripod')):dz=-142
+            elif key.startswith(('Cell','Pad')):dz=-102
+            elif key.startswith('Close_'):dz=-84
+            elif key.startswith('Foam'):dz=-38
+            elif key=='Fan':dz=13
+            vert[:,2]+=dz
         if name=='cutaway' and key in ('Key','Switch','LED','Locknut') or (name=='cutaway' and key.startswith('Ink')):continue
         if name=='cutaway' and key=='Crown':
             import cadquery as cq
             solid=max((v for v in cq.importers.importStep('HaukSix.step').solids().vals() if v.Center().z>40),key=lambda x:x.Volume())
             assert solid.Center().z>40
-            solid=solid.intersect(cq.Workplane('XY').box(260,240,100).translate((0,78,32)).val())
+            solid=solid.intersect(cq.Workplane('XY').box(260,240,100).translate((0,78,15)).val())
             vs,fs=solid.tessellate(.045,.1)
             vert=np.array([v.toTuple() for v in vs])
             faces=np.array(fs)
@@ -36,7 +40,13 @@ def draw(name,W):
         vn=np.zeros_like(vert)
         for i in range(3):np.add.at(vn,faces[:,i],normal)
         ns.append(norm(vn)[faces]);tris.append(vs)
-        cs.extend([list(bytes.fromhex(colors[key]))]*len(vs))
+        paint=np.tile(list(bytes.fromhex(colors[key])),(len(vs),1))
+        if key=='Crown':
+            x,y,z=(vs.mean(1)-([0,0,75] if name=='exploded' else [0,0,0])).T
+            x=np.abs(x)
+            face=np.where(x<10.21,-100+19/.84339-np.sqrt(np.maximum(0,361-x*x)),-100+x*.63707)
+            paint[(y<face-.04)&(x<78)]=[22,27,34]
+        cs.extend(paint)
         glass.extend([1 if key.startswith('Glass') else 0]*len(vs))
     xyz=np.concatenate(tris).astype('f'); ns=np.concatenate(ns).astype('f')
     cs=np.array(cs,'f');glass=np.array(glass)
@@ -76,8 +86,7 @@ def draw(name,W):
         # Coated window and lens reflections, projected on the actual discs
         g=glass[idx]>0
         if g.any():
-            q=pos[g]; sign=np.sign(q[:,0]); d=(q[:,0]-sign*32)/.8434; h=q[:,2]-59.5-(17 if name=='exploded' else 0)
-            if name=='exploded':d-=sign*29*.637
+            q=pos[g]; sign=np.sign(q[:,0]); d=(q[:,0]-sign*32)/.8434; h=q[:,2]-48.5-(75 if name=='exploded' else 0)
             rad=np.hypot(d,h)
             gloss=np.exp(-((h-.36*d-6)/2)**2)
             v=11+np.sin(rad*2.7)*3+np.exp(-((rad-8)/.25)**2)*31+np.exp(-((rad-4)/.26)**2)*21
@@ -87,7 +96,7 @@ def draw(name,W):
     if name=='cutaway':
         pen=ImageDraw.Draw(img)
         font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(W*.017))
-        for pts,label,color in [([(-114,3,52),(-68,5,55),(-30,9,65),(0,10,84)],'IN',(0,130,177)), ([(0,10,72),(34,9,61),(68,6,66),(114,3,73)],'OUT',(228,104,16))]:
+        for pts,label,color in [([(-101,3,43),(-68,5,45),(-30,9,52),(0,10,67)],'IN',(0,130,177)), ([(0,10,54),(34,9,48),(68,6,49),(101,3,57)],'OUT',(228,104,16))]:
             line=list(map(proj,pts))
             pen.line(line,fill=color,width=int(W*.005))
             tip=np.array(line[-1]);vec=norm(tip-line[-2])*W*.017
