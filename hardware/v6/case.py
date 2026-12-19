@@ -8,7 +8,7 @@ import sys
 
 # Procurement dimensions. All hole patterns, connectors and component heights provisional.
 PCB=(100,72,1.6); BOARD_AT=(0,12,34); BOARD_HOLES=(92,64)
-SINK=(54,44,14); FAN=(40,40,10); CHIP_HEIGHT=3
+SINK=(54,44,20); FAN=(40,40,7); CHIP_HEIGHT=3
 CAM=(32,32,1.6); CAM_HOLES=(26,26); LENS_D=16; LENS_DEPTH=18
 HFOV=75; OVERLAP=10; ASPECT=16/9; PUPIL_RADIUS=3; PUPIL_SETBACK=1.5
 FPC_LENGTH=150; FPC_ENDS=5; FPC_RADIUS=4; FPC_WIDTH=11; FPC_THICK=.35; FPC_PINS=31; FPC_PITCH=.3
@@ -20,11 +20,11 @@ WIRE_RADIUS=1.35 # 2.7 OD jacket, check selected 16–18 AWG pair
 BOARD_PLUG=(16,11,7); USB_D=3.6
 MIC=(16,10,9); MIC_AT=(0,60,45); MIC_PLUG=(12,13,7)
 BUTTON_D=19; BUTTON_DEPTH=33; CAP_D=23; BUTTON_Y=-35
-INSERT_D=10; INSERT_H=7.6; THREAD_D=6.35; STUD_PROJECTION=7; LEAD=.55
+HUB_D=9.4; THREAD_DEPTH=7.0; THREAD_D=6.35; STUD_PROJECTION=7; LEAD=.55
 M3_INSERT=(4.6,6); M25_INSERT=(3.8,5); M2_INSERT=(3.2,4)
 # Estimated dry masses g, including mounting hardware in grouped estimates
-MASSES=dict(cells=280,rock=85,sink=45,fan=20,camera=20,button=32,pd=15,mic=8)
-MOUNT=(-2,-2); NYLON_G_CC=1.01
+MASSES=dict(cells=280,rock=85,sink=57,fan=20,camera=20,button=32,pd=15,mic=8)
+MOUNT=(0,-2); NYLON_G_CC=1.01
 # Envelope
 HALF=88; NOSE=100; BACK=68; HEIGHT=72; WALL=2.3; SPLIT=28
 EYE_X=32; EYE_Z=48.5; YAW=(HFOV-OVERLAP)/2
@@ -104,7 +104,7 @@ add('Breather',yc(0,68,13,4,.65),RUBBER)
 for j,x in enumerate([-13]):
     lo=lo.cut(yc(x,-38,17,3.5,8))
     add('Gland'+str(j),yc(x,-36,17,3.45,3).cut(yc(x,-37,17,3,6)),BLACK)
-for j,(x,y) in enumerate([(x,y) for x in (-50,50) for y in (-32,4,40)]):
+for j,(x,y) in enumerate([(x,y) for x in (-50,50) for y in (-32,18,40)]):
     lo=lo.union(zc(x,y,5,4,7)).cut(zc(x,y,4.6,2.3,8))
     add('HatchInsert'+str(j),ring(x,y,4.6,1.55,2.3,6),GOLD)
     hatch=hatch.cut(zc(x,y,-1,1.65,7)).cut(zc(x,y,-1,2.95,3))
@@ -117,11 +117,33 @@ for i in range(4):
     add('Cell'+str(i),yc((i-1.5)*pw/4,PACK_Y-pd/2,5.2+ph/2,ph/2,pd),BLUE,(0,0,-29),mass=MASSES['cells']/4)
 add('BMS',box((-60,4,16),(BMS[2],BMS[0],BMS[1])),GREEN,mass=10)
 lo=lo.union(box((-64,4,12),(3,49,21)))
-# Metal thread recessed in the bottom boss
+# Removable structural keel crossmember, machined as one piece with the tapped hub.
+# Four independent flush countersunk fixings. No contact with hatch or hatch hardware.
 mx,my=MOUNT
-hatch=hatch.union(zc(mx,my,-5.1,20,8).edges('<Z').fillet(3)).cut(zc(mx,my,-5.6,INSERT_D/2,INSERT_H+.75))
-add('Tripod',ring(mx,my,-5.1,THREAD_D/2,INSERT_D/2,INSERT_H),GOLD,(0,0,-43),mass=5)
-add('Grip',ring(mx,my,-5.3,6,16,.2),BLACK,(0,0,-44))
+BAR_T=2.65; BAR_BASE=-.45; BAR_TOP=BAR_BASE+BAR_T
+FIXINGS=[(x,y) for x in [-70,70] for y in [-7,5]]
+bridge=box((mx,my,BAR_BASE+BAR_T/2),(154,26,BAR_T),5)
+bridge=bridge.union(zc(mx,my,BAR_BASE,HUB_D/2,THREAD_DEPTH))
+bridge=bridge.cut(zc(mx,my,-1,THREAD_D/2,10))
+hatch=hatch.cut(box((0,my,.825),(120,27,3.65))).cut(zc(mx,my,0,6,6))
+# Radial silicone wiper in the hatch bore. It seals against the hub, not the tripod foot.
+add('Wiper',ring(mx,my,2.7,HUB_D/2,6,1.05),RUBBER)
+for side in (-1,1):
+    lo=lo.union(box((side*66.75,my,3.05),(27.5,32,4.1),2))
+lo=lo.cut(box((0,my,.825),(155,27,3.65),5))
+# Preserve screwdriver tunnels through the new reinforcement.
+for x,y in SEAM:
+    if abs(x)>75:lo=lo.cut(zc(x,y,-1,3.45,SPLIT-5))
+for j,(x,y) in enumerate(FIXINGS):
+    # Local pads stand proud of the recessed floor and carry the bridge.
+    seat=zc(x,y,BAR_TOP,5.6,8.5)
+    lo=lo.union(seat).cut(zc(x,y,1,2.3,8.2))
+    add('KeelInsert'+str(j),ring(x,y,BAR_TOP,1.55,2.3,6),GOLD)
+    bridge=bridge.cut(zc(x,y,-1,1.7,5)).cut(cq.Solid.makeCone(3.2,1.7,1.5,(x,y,BAR_BASE)))
+    bolt=zc(x,y,1,1.5,6.65).union(cq.Workplane(obj=cq.Solid.makeCone(3,1.5,1.5,(x,y,-.35))))
+    add('BridgeBolt'+str(j),bolt,STEEL,(0,0,-68))
+add('KeelBridge',bridge,STEEL,(0,0,-54),mass=bridge.val().Volume()*.00281)
+add('Grip',ring(mx,my,-.65,5,12,.2),BLACK,(0,0,-55))
 add('Hatch',hatch,WHITE,(0,0,-43),True)
 
 print('Optics',flush=True)
@@ -188,9 +210,9 @@ for x in np.linspace(-SINK[0]/2+1,SINK[0]/2-1,14):
 add('Sink',sink,STEEL,(0,0,8),mass=MASSES['sink'])
 fz=thermal+SINK[2]
 fan=box((X,Y,fz+FAN[2]/2),FAN,3).cut(zc(X,Y,fz-1,18,14))
-rotor=zc(X,Y,fz+1,7,8)
+rotor=zc(X,Y,fz+1,7,FAN[2]-2)
 for angle in range(0,360,45):
-    rotor=rotor.union(box((10,2,0),(13,5,4),2).rotate((0,0,0),(0,0,1),angle).translate((X,Y,fz+5)))
+    rotor=rotor.union(box((10,2,0),(13,5,4),2).rotate((0,0,0),(0,0,1),angle).translate((X,Y,fz+FAN[2]/2)))
 add('Fan',fan.union(rotor),BLACK,(0,0,18),mass=MASSES['fan'])
 # Charge module above left rear PCB margin and sealed rear bulkhead
 add('IP2368',box((-52,19,51),CHARGER,2),GREEN,mass=16)
@@ -218,19 +240,19 @@ add('AcousticMembrane',box((0,65.35,45),(15,.3,7)),RUBBER)
 hi=hi.union(box((0,69,50),(26,6,2.6),2).union(box((0,71,47.5),(26,2,5),.8)))
 
 print('Ducts and detailing',flush=True)
-# Three downward-facing rain sheds per side. Inside mouths are above their exits.
+# Recessed rounded mouths. Each passage climbs 4.5 mm inside a thickened wall.
+# The lower baffle drains towards the mouth. The inner and outer slots have no
+# shared horizontal sight line. Leave the lower screw towers clear.
 for s,base in [(-1,39),(1,45)]:
-    vent=None
+    back=box((s*(HALF-4.9),3,base+11),(8,44,24),1.2)
+    hi=hi.union(back)
     for level in range(3):
         h=base+6.6*level
-        hi=hi.cut(box((s*HALF,3,h+1.6),(10,40,3.2)))
-        q=cq.Workplane('XZ',origin=(0,25,0)).polyline([(HALF,h+5.6),(HALF+4,h+1.5),(HALF+4,h-1.6),(HALF+2.6,h-1.6),(HALF+2.6,h+.6),(HALF,h+3.45)]).close().extrude(44)
-        vent=q if vent is None else vent.union(q)
-    for y in [-18.1,24.1]:
-        vent=vent.union(box((HALF+1.6,y,base+8.5),(4.2,1.8,19.8)))
-    if s<0:vent=vent.mirror('YZ')
-    vent=vent.edges('|Y').filter(lambda e:abs(e.Center().x-s*(HALF+4))<.1 and e.Length()>10).fillet(.62)
-    hi=hi.union(vent.translate((-s*.4,0,0)))
+        # Sheared capsule swept from the external face to the plenum
+        mouth=(cq.Workplane('YZ',origin=(s*HALF,3,h+1.6)).slot2D(40,3.2).val())
+        duct=cq.Solid.extrudeLinear(mouth.translate((s,0,-.52)),[],(-s*11,0,5.72))
+        hi=hi.cut(duct)
+
 # Grip flutes in the PA12 sides
 for s in [-1,1]:
     for j in range(7):
@@ -330,9 +352,9 @@ def check():
     corner=PUPIL_RADIUS+d*tan(radians(HFOV/2))*hypot(1,1/ASPECT)
     print('Coverage / overlap deg',HFOV+2*YAW,HFOV-2*YAW,'window corner clearance mm',CLEAR_D/2-corner)
     sweep=slab(pw,pd,-20,46.2,1).val()
-    obs=sum(overlap(sweep,p) for k,p in parts.items() if not k.startswith(('Cell','Pad','Grip','Hatch','Tripod')))
+    obs=sum(overlap(sweep,p) for k,p in parts.items() if not k.startswith(('Cell','Pad','Grip','Hatch','Wiper','KeelBridge','BridgeBolt')))
 
-    engagement=min(STUD_PROJECTION-.2,INSERT_H)-LEAD
+    engagement=min(STUD_PROJECTION-.2,THREAD_DEPTH)-LEAD
     print('Battery removal','obstruction mm3',obs,'flex routes mm',ribbons,'usable thread mm',engagement)
     print("balance offset",dist(com[:2],MOUNT))
     assert not bad and obs<1e-5 and corner<CLEAR_D/2 and max(ribbons)<FPC_LENGTH and engagement>=6
@@ -349,6 +371,7 @@ def save():
             print(k,'watertight',mesh.is_watertight,'volume',mesh.volume)
             assert mesh.is_volume
     asm.save('HaukSix.step')
+    parts['KeelBridge'].exportStep('KeelBridge.step')
 if __name__=='__main__':
     if '--mesh' in sys.argv:
         import pickle

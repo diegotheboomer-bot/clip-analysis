@@ -19,8 +19,10 @@ def draw(name,W):
             if key.startswith(('Crown','Ink','Accent','Seal','Glass','Socket3','Acoustic','USB_C','PortSeal','Cap')):dz=75
             elif key in ('Switch','LED','Key'):dz=119
             elif key in ('Keel','Breather','BMS','Gland0','Belt','HatchInsert'):dz=-50
-            elif key.startswith(('HatchInsert','TopPad')):dz=-50
-            elif key.startswith(('Hatch','Grip','Tripod')):dz=-142
+            elif key.startswith(('HatchInsert','TopPad','KeelInsert')):dz=-50
+            elif key.startswith(('Hatch','Wiper')):dz=-142
+            elif key in ('Grip','KeelBridge'):dz=-168
+            elif key.startswith('BridgeBolt'):dz=-182
             elif key.startswith(('Cell','Pad')):dz=-102
             elif key.startswith('Close_'):dz=-84
             elif key.startswith('Foam'):dz=-38
