@@ -146,11 +146,17 @@ function overview(T,all=false) {
   const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at));
   const up=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at));
   const schedule=upcoming(up,T,all);
-  return teamHeader(T,all?"Matches":"Overview") + (all?schedule:
+  return teamHeader(T,all?"Matches":"Overview") + realMatch() + (all?schedule:
     `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`) +
     (played.length?(!all?season(played,T):"")+archive(played,T,all):"") +
     `<footer>${HK.demo?"Demo club · Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser · Recording and invitations are simulated."}
     <a href="index.html#home">${icon("phone",14)}Phone demo</a></footer>`;
+}
+// The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
+function realMatch() {
+  return `<section class="archive panel real"><div class="panelHead"><h2>Full match analysed</h2><span class="pill ok">Real recording</span></div>
+    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg">${icon("play",14)}</span>
+      <span class="grow"><b>White v Red</b><small>Ibercup · 11 Dec 2026 · full match</small></span>${icon("right")}</a></section>`;
 }
 function bindOverview() {
   if (!$("rf")) return;
