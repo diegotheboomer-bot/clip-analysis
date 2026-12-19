@@ -64,7 +64,7 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .panel,.cover {border-radius:var(--radius);background:linear-gradient(135deg,#18191c,#131416);box-shadow:inset 0 1px #ffffff05;border:1px solid var(--line)}
 .cover {position:relative;isolation:isolate;overflow:hidden;padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:316px; background:#101513}
 .cover::before,.cover::after {content:"";position:absolute;inset:0;z-index:-1}
-.cover::before {background:url(ground.webp) 77% 50% /cover;animation:arrive 1.1s var(--ease);transition:transform 1.4s var(--ease)}
+.cover::before {content:none}
 .cover:hover::before {transform:scale(1.025)}
 .cover::after {background:linear-gradient(90deg,rgba(5,8,10,.91),rgba(7,11,11,.59) 35%,transparent 77%),linear-gradient(0deg,#0709098a,transparent 65%)}
 .cover h2 {max-width:80%;overflow-wrap:anywhere}
@@ -144,7 +144,7 @@ dialog[open] {animation:in .28s var(--ease)}
 dialog::backdrop {background:#030408ad;backdrop-filter:blur(10px)}
 .setupTop {justify-content:space-between}
 .setupTop h2 {font-size:25.8px}
-#identity {padding:22px;gap:15px;margin:18px 0 22px;background:linear-gradient(90deg,#090b0df0,#090b0d33),url(ground.webp) center 38%/cover;border-radius:16px}
+#identity {padding:22px;gap:15px;margin:18px 0 22px;background:#15161a;border-radius:16px}
 #identity b {font-weight:580;font-size:21.3px;letter-spacing:-.03em}
 #identity span {font-size:14.6px;color:#d0d1d2}
 .fields {display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}

@@ -1,129 +1,70 @@
-/* Hauk club surfaces. Keep the footage itself clear and the text layer still. */
+/* Hauk club surfaces: flat. Plain black page, solid panels with a hairline, no photos or gradients behind content,
+   small radii. Loaded last on the club, join and phone pages, so it overrides the older glass styles. */
 :root {
-  --frost:blur(22px) saturate(135%);
-  --rim:inset 0 1px 0 #ffffff27,inset 1px 0 0 #ffffff0a,inset 0 -1px 0 #ffffff0c;
-  --depth:var(--rim),0 12px 32px -14px #0008;
-  --surface:linear-gradient(132deg,#ffffff17,#ffffff04 36%,#ffffff02 78%,#ffffff0d),#10151c75;
-  --glass-edge:#ffffff2b;
-  --line:#ffffff1a;
-  --mute:#b5bac1;
-  --ink2:#ced1d6;
-  --radius:24px;
+  --bg:#000; --c1:#0d0e10; --c2:#15161a; --c3:#1d1f23;
+  --line:#ffffff14; --line2:#ffffff22; --mute:#9a9ea6; --ink2:#c9ccd2; --ink:#f4f5f7;
+  --a:#f28c28; --a2:#ffab5c; --afill:#f28c28;
+  --radius:12px; --surface:var(--c1); --frost:none; --rim:none; --depth:none;
 }
-body.clubPage,body.joinPage,body.phonePage {
-  isolation:isolate;
-  background:#080b0f;
-  position:relative;
+body,body.clubPage,body.joinPage,body.phonePage {background:#000;isolation:auto}
+body::before,body::after {content:none;display:none}
+.mast {background:#000;border-bottom:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* panels */
+.clubPage .panel,main .card,main .glass,.joinPage .card,.phonePage .body>.card,.modal .card,dialog#settings,.menu .pop,
+.panel,.cover,.card {
+  background:var(--c1);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
-/* One still stadium backdrop for the whole page. */
-body::before,body::after {
-  content:"";
-  pointer-events:none;
-  position:absolute;
-  inset:0 0 auto;
-  height:max(100%,100svh);
-  z-index:-1;
+.menu .pop,.modal .card,dialog#settings {background:var(--c2);border-color:var(--line2)}
+.modal,dialog#settings::backdrop {background:#000000b3;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* latest-match card: no stadium picture behind it */
+.cover,.clubPage .cover {background:var(--c1);border:1px solid var(--line);min-height:0}
+.cover::before,.cover::after {content:none;display:none}
+.clubPage .cover .kicker {border:0;background:none;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.kicker i {box-shadow:none;animation:none}
+#identity {background:var(--c2);border:1px solid var(--line);border-radius:10px}
+
+/* buttons and controls: flat, same height everywhere */
+.btn,.pickTeam summary,.setupLink,.clubPage .btn,.phonePage .btn,.joinPage .btn,.tools .btn:not(.main) {
+  background:var(--c2);border:1px solid var(--line2);box-shadow:none;border-radius:8px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
-body::before {
-  background:linear-gradient(180deg,rgba(6,9,13,.4),#090e148c 40%,#090c11 99%),
-    url(ground.webp) 70% 0 / cover no-repeat;
-  filter:saturate(.38) blur(12px);
-}
-body::after {
-  background:radial-gradient(ellipse 42% 52% at 91% 36%,#ff873728,transparent),
-    radial-gradient(ellipse 62% 65% at 14% 48%,#5f9bce2e,transparent),
-    linear-gradient(110deg,#090b10a6,#090d131a 62%,#11121846);
-}
-.mast {
-  background:#0c0f1559;
-  -webkit-backdrop-filter:var(--frost);
-  backdrop-filter:var(--frost);
-  border-bottom:1px solid #ffffff16;
-}
-.clubPage .panel,main .card,main .glass,.joinPage .card,.phonePage .body>.card,
-.modal .card,dialog#settings,.menu .pop {
-  background:var(--surface);
-  border:1px solid var(--glass-edge);
-  box-shadow:var(--depth);
-  -webkit-backdrop-filter:var(--frost);
-  backdrop-filter:var(--frost);
-}
-.clubPage .cover,.matchIntro,#identity {
-  border:1px solid #ffffff33;
-  box-shadow:var(--depth);
-}
-.cover::after {box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px #ffffff12}
-.clubPage .cover::before {opacity:.97}
-.clubPage .cover .kicker {
-  border:1px solid #ffffff27;
-  border-radius:99px;
-  padding:7px 12px;
-  font-size:11px;
-  letter-spacing:.09em;
-  background:linear-gradient(138deg,#ffffff27,#ffffff08);
-  box-shadow:var(--rim);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
-}
-.vsBoard {margin-top:23px}
-.clubPage .btn,.pickTeam summary,.setupLink,.fixture time,.phonePage .btn,.joinPage .btn {
-  border-color:#ffffff30;
-  background:linear-gradient(145deg,#ffffff1e,#ffffff0a);
-  box-shadow:var(--rim),0 3px 8px #0002;
-}
-.clubPage .cover .btn:not(.watch) {background:linear-gradient(144deg,#ffffff30,#ffffff0f);border-color:#ffffff45}
-.clubPage .watch {background:linear-gradient(#fff,#eaeef0);color:#101317}
-.clubPage .btn.main,.phonePage .btn.main,.joinPage .btn.main {
-  background:linear-gradient(173deg,#ffb26a 0%,#ff903b 51%,#fc8029 100%);
-  border-color:#ffb57380;
-  box-shadow:inset 0 1px 1px #ffe4c9a1,inset 0 -1px 2px #b0441773,0 6px 21px -7px #ff7b32a1;
-}
-nav {padding:4px;background:#0b0c103f;box-shadow:inset 0 0 0 1px #ffffff16;border-radius:99px}
-nav a {color:#ced0d5;border-radius:99px}
-/* the active tab's glass is drawn by the sliding .navPill (club.js), not by the link itself */
-.navPill {
-  border-radius:99px;
-  background:linear-gradient(135deg,#ffffff27,#ffffff0c);
-  box-shadow:var(--rim),inset 0 0 0 1px #ffffff15,0 2px 6px #0003;
-}
-.avatar {box-shadow:var(--rim)}
-.fixture small,.matchName small,.summary small,.summary>div,#library article:not([hidden]) {color:#c3c8ce}
-.pitchIcon {color:#919aa4}
-.goalBars i+i {background:#869097}
-.results .res {box-shadow:inset 0 1px #ffffff21}
-.res.W {background:#24b58133;color:#8ef6c1}
-.res.L {background:#db3c3c38;color:#ffaba6}
-.pickTeam summary,.tools .btn:not(.main) {
-  -webkit-backdrop-filter:blur(16px);
-  backdrop-filter:blur(16px);
-}
-.modal,dialog#settings::backdrop {
-  background:#02050a69;
-  -webkit-backdrop-filter:blur(9px);
-  backdrop-filter:blur(9px);
-}
-.modal .card,dialog#settings,.menu .pop {
-  --surface:linear-gradient(145deg,#ffffff16,#ffffff03 45%,#ffffff09),#11151c9e;
-  --frost:blur(32px) saturate(140%);
-}
-.menu .pop {background-color:#171b22ed}
-.phonePage .phone .body>.card {background-color:#090d145e}
+.clubPage .cover .btn:not(.watch) {background:var(--c2);border-color:var(--line2)}
+.clubPage .watch,.watch {background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
+.btn.main,.clubPage .btn.main,.phonePage .btn.main,.joinPage .btn.main {background:var(--a);border-color:var(--a);color:#140a02;box-shadow:none}
+.btn:hover,.pickTeam summary:hover {transform:none;background-color:var(--c3)}
+.clubPage .btn.main:hover,.btn.main:hover {background:var(--a2)}
+.avatar {background:var(--c3);box-shadow:none}
+.fixture time {background:var(--c2);border:1px solid var(--line);box-shadow:none;border-radius:8px}
 dialog#settings input,dialog#settings select,.modal input,.modal select,.joinPage input {
-  background-color:#03060b4d;
-  border-color:#ffffff29;
-  box-shadow:inset 0 2px 3px #0003,0 1px #ffffff0b;
+  background:#000;border:1px solid var(--line2);box-shadow:none;border-radius:8px;
 }
-input::placeholder {color:#a6abb2}
-option {background:#1b2028}
-.phonePage .phone {background:transparent;--mute:#b6bcc6}
-.phonePage .top {text-shadow:0 1px 5px #000}
-@media(min-width:1051px) {
-  .phonePage:not(.settingUp) .phone {background:#0b101668}
-}
+input::placeholder {color:#7d828a}
+option {background:var(--c2)}
+
+/* top navigation: one flat pill that is exactly the size of the tab it sits on */
+nav {padding:3px;background:var(--c1);box-shadow:none;border:1px solid var(--line);border-radius:10px}
+nav a {color:var(--mute);border-radius:7px}
+nav a[aria-current=page] {color:var(--ink)}
+.navPill {border-radius:7px;background:var(--c3);box-shadow:none}
+
+/* small pieces */
+.res {border-radius:6px}
+.results .res {box-shadow:none}
+.res.W {background:#1f3a2c;color:#8fe3b5}
+.res.L {background:#3d1d1d;color:#ffaba6}
+.pill {border-radius:6px}
+.fixture small,.matchName small,.summary small,.summary>div,#library article:not([hidden]) {color:var(--ink2)}
+.goalBars i+i {background:#5b5f66}
+.shot img {filter:none}
+.batt .body i {box-shadow:none}
+
 @media(hover:hover) {
-  .panel,.btn,.fixture time {transition:box-shadow .3s ease,border-color .3s ease,transform .28s var(--ease)}
-  .clubPage .panel:hover {border-color:#ffffff38}
-  .fixture:hover time,.btn:hover {box-shadow:inset 0 1px 1px #ffffff5c,0 3px 16px #0002}
+  .panel,.btn,.fixture time {transition:border-color .2s ease,background-color .2s ease}
+  .clubPage .panel:hover {border-color:var(--line2)}
+  .fixture:hover time,.btn:hover {box-shadow:none}
 }
 @media(max-width:1050px) {
   nav {margin-inline:auto;order:3;grid-column:1/-1}
@@ -131,20 +72,11 @@ option {background:#1b2028}
   .account {justify-self:end}
 }
 @media(max-width:680px) {
-  :root {--radius:21px;--frost:blur(14px) saturate(125%)}
+  :root {--radius:10px}
   nav {width:100%;padding:3px}
   nav a {justify-content:center;flex:auto;padding-inline:4px}
-  .mast {background:#0c10196b}
-  .phonePage::before {opacity:.68}
-  body::before {background-position:76% 0}
-  .clubPage .cover .kicker {font-size:10px;padding:6px 10px}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  body::before {opacity:.25}
-  :root {--surface:linear-gradient(120deg,#292e36,#161a20)}
-}
-@media(prefers-reduced-transparency:reduce) {
-  body::before,body::after {display:none}
-  .clubPage .panel,main .card,main .glass,.joinPage .card,.phonePage .body>.card,
-  .modal .card,dialog#settings,.menu .pop,.mast {background:#16191f}
-}
+/* the pill slides without overshoot, so it is never bigger than the tab it lands on */
+.navPill {transition:transform .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+nav a {border-radius:7px}
+:root {--spring:cubic-bezier(.2,.8,.2,1)}
