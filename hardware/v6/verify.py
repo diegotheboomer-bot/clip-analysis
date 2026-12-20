@@ -34,7 +34,7 @@ for i in range(4):
     accessible(c.yc(p.x,65.6,p.z,2.4,80),['Door','Keel','Crown'])
 for side,key in [(-1,'L'),(1,'R')]:
     for u in (-1,1):
-        accessible(c.eye(c.zc(u*13,10,-100,2.25,81.3),side),
+        accessible(c.eye(c.zc(u*13,15,-100,2.25,81.3),side),
                    ['Crown','Carrier'+key,'Camera'+key])
         for v in [-1,1]:
             accessible(c.eye(c.yc(u*13,c.plane+c.CAM[2]+1.6,v*13,2.25,80),side),
@@ -107,3 +107,29 @@ accessible(plate,c.parts)
 for x,y in c.SEAM:
     assert c.overlap(plate.val(),c.zc(x,y,-c.pt,3.2,c.pt+1).val())<1e-5
 print('Plate gauge mm',c.PLATE,'clear. Solid web mm',thick,'grooves',2*c.count+1)
+
+# Camera stays installed. With the Keel and bottom stops removed, withdraw
+# the shim first, then the glazing. Sweep the entire rectangular stack.
+for sign,eye in [(-1,'L'),(1,'R')]:
+    stack=c.block(0,c.WINDOW_Y+(c.wt+c.SHIM)/2,-20,c.ww,c.wt+c.SHIM,c.wh+40)
+    accessible(c.eye(stack,sign),[k for k in c.parts if k not in
+               ['Glass'+eye,'Preload'+eye,'Stop'+eye,'Keel','Belt','FoamSeal']
+               and c.bounds(c.parts[k]).zmax>c.SPLIT])
+    # At both edges of the compressed seal and at the back pressure shim.
+    for y,r in [(c.LIP_Y,13.15),(c.WINDOW_Y,13.15),(c.BACK_Y,10.5)]:
+        cone=c.PUPIL_RADIUS+(c.FRONT_GAP+c.PUPIL_SETBACK-y)*slope*np.hypot(1,1/c.ASPECT)
+        assert cone<r,(eye,y,cone,r)
+print('Both window withdrawal sweeps and seal apertures clear')
+for a,b in combinations(c.gauges,2):
+    assert c.overlap(c.gauges[a][0],c.gauges[b][0])<1e-5,(a,b)
+print('Distinct connector clearances',list(c.gauges))
+
+# Distances from rigid housings to printed plastic, excluding mating hardware.
+for name in ['PowerElbow','BoardStraight','ChargerPlug','PanelPlug','MicPlug',
+             'MicHeader','XTPlug','XTSocket','FanHeader','CameraSocket-1',
+             'CameraSocket1','RibbonSocket-1','RibbonSocket1']:
+    if name not in c.parts:continue
+    nearest=min((c.parts[name].distance(c.parts[k]),k) for k in c.printed)
+    assert nearest[0]>=.5-1e-6,(name,nearest)
+    print(name,'to printed plastic mm',round(nearest[0],3),nearest[1])
+assert c.parts['PanelPlug'].distance(c.parts['Sink'])>2

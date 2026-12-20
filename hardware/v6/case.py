@@ -12,7 +12,10 @@ SINK=(54,44,20); FAN=(40,40,10); CHIP_HEIGHT=3
 CAM=(32,32,1.6); CAM_HOLES=(26,26); LENS_D=16; LENS_DEPTH=18
 HFOV=75; OVERLAP=10; ASPECT=16/9; PUPIL_RADIUS=3; PUPIL_SETBACK=1.5
 FPC_LENGTH=150; FPC_ENDS=5; FPC_RADIUS=4; FPC_WIDTH=11; FPC_THICK=.35; FPC_PINS=31; FPC_PITCH=.3
-WINDOW_D=25; WINDOW_T=2; CLEAR_D=21.4; FRONT_GAP=1.2
+WINDOW=(30,30,1.5); SLOT_SIDE=.6; GASKET=.8; SHIM=.6
+CLEAR_D=26; LIP_Y=4.05; RIM=1.6; GAP=.8
+WINDOW_Y=LIP_Y+GASKET; BACK_Y=WINDOW_Y+WINDOW[2]+SHIM
+FRONT_GAP=WINDOW_Y+WINDOW[2]+GAP
 PACK=(86,76,22); PACK_Y=5; CELL_Z=6.95  # wrapped, protected, including BMS
 TRAY_W=92; SLOT_W=38; SLIDE=113; FIT=.6; DOOR_Y=60.8
 XT30=(30,9,11); BAY_FLOOR=4.8; CEILING=29.25
@@ -20,8 +23,12 @@ MIN_DETAIL=.8
 CHARGER=(40,30,8); FUSE=(30,10,10); PORT_RADIUS=7
 WIRE_RADIUS=1.35 # 2.7 OD jacket, check selected 16–18 AWG pair
 
-BOARD_PLUG=(16,11,7); USB_D=3.6
-MIC=(16,10,9); MIC_AT=(0,60,45); MIC_PLUG=(12,13,7)
+USB_BODY=(40,12,7); USB_BEND=20; USB_D=3.6
+BOARD_90=(19,12,8); BOARD_PORT=(51,-17,41)
+BOARD_MODE='adapter' if '--adapter' in sys.argv else 'elbow'
+MIC=(16,10,9); MIC_AT=(-7,56,45); MIC_HEADER=(10,6,6)
+FAN_HEADER=(7,5,6); FLEX_SOCKET=(13,4,2); CAM_SOCKET=(13,2,3); XT_TAIL=14
+LOOP_AT=(42,24,62); LOOP_RADIUS=11; LOOP_HEIGHT=6
 BUTTON_D=19; BUTTON_DEPTH=33; CAP_D=23; BUTTON_Y=-35
 PLATE = (50, 38, 10)  # PLACEHOLDER mm (length X, width Y, thickness Z). Measure before printing.
 PAD_DEPTH=.5; EDGE_GAP=1.0; GROOVE_DEPTH=.3; GROOVE_WIDTH=1.2; GROOVE_STEP=6
@@ -29,7 +36,7 @@ MIN_FLOOR=3.0
 M3_INSERT=(4.6,6); M25_INSERT=(3.8,5); M2_INSERT=(3.2,4)
 # Estimated dry masses g, including mounting hardware in grouped estimates
 MASSES=dict(cells=280,rock=85,sink=57,fan=20,camera=20,button=32,pd=15,mic=8)
-MOUNT=(-1.4,.6); PRINT_G_CC=1.01
+MOUNT=(-1.5,.4); PRINT_G_CC=1.01
 # Envelope
 HALF=88; NOSE=100; BACK=68; HEIGHT=72; WALL=2.3; SPLIT=31.2
 EYE_X=32; EYE_Z=48.5; YAW=(HFOV-OVERLAP)/2
@@ -162,36 +169,49 @@ print('Optics',flush=True)
 camera_y=-NOSE+EYE_X*m
 def eye(obj,s):
     return obj.rotate((0,0,0),(0,0,1),s*YAW).translate((s*EYE_X,camera_y,EYE_Z))
-seat=WINDOW_D/2+.24
+ww,wh,wt=WINDOW
 plane=FRONT_GAP+LENS_DEPTH
 for s,k in [(-1,'L'),(1,'R')]:
     def local(q):return eye(q,s)
     def forward(n):return (s*n*sin(a),-n*cos(a),0)
-    # Rear-loaded glazing. Integral front lip and seat.
-    collar=yc(0,-WINDOW_T-1.6,0,18,WINDOW_T+3.4).edges('<Y').fillet(.65)
-    hi=hi.union(local(collar))
-    hi=hi.cut(local(yc(0,-7,0,CLEAR_D/2,12))).cut(local(yc(0,-WINDOW_T,0,seat,7)))
-
-    add('Glass'+k,local(yc(0,-WINDOW_T,0,WINDOW_D/2,WINDOW_T)), '304254',forward(29))
-    add('Seal'+k,local(yr(WINDOW_D/2,seat,-WINDOW_T,WINDOW_T)),RUBBER,forward(29))
-
-    add('Accent'+k,local(yr(15.15,16.9,-WINDOW_T-1.71,.11)),ORANGE,forward(36))
+    assert ww>=30 and wh>=30 and BACK_Y<=7.15, 'Resize frame, stops and mounting rails for larger stock'
+    # Blind internal slide. The loading mouth stays behind the seam gasket.
+    # The window slides upward first. A removable frame shim supplies seal preload.
+    outer=ww+2*SLOT_SIDE+3.2
+    frame=block(0,(BACK_Y+1.6)/2,0,outer,BACK_Y+1.6,wh+4.4)
+    collar=yc(0,-RIM,0,18,RIM+3).edges('<Y').fillet(.65)
+    hi=hi.union(local(frame.union(collar)))
+    hi=hi.cut(local(yc(0,-4,0,CLEAR_D/2,LIP_Y+4)))
+    hi=hi.cut(local(yc(0,LIP_Y,0,14.7,GASKET)))
+    hi=hi.cut(local(yc(0,BACK_Y,0,10.5,3)))
+    slot=block(0,WINDOW_Y+(wt+SHIM)/2,-5,ww+2*SLOT_SIDE,wt+SHIM,wh+10)
+    hi=hi.cut(local(slot))
+    # Clear the inner edge of the main seal flange, retaining the entire sealing land.
+    hi=hi.cut(local(block(0,5.75,-17,ww+1.2,2.4,6)))
+    add('Glass'+k,local(block(0,WINDOW_Y+wt/2,0,ww,wt,wh)), '304254',(0,0,-39))
+    add('Seal'+k,local(yr(13.15,14.65,LIP_Y,GASKET)),RUBBER,(0,0,-39))
+    shim=block(0,BACK_Y-SHIM/2,0,ww,SHIM,wh).cut(yc(0,5,0,11.3,4))
+    add('Preload'+k,local(shim),DARK,(0,0,-39))
+    # Captive when the Keel is closed.
+    lo=lo.union(local(block(0,6.1,-19,20,3.8,6)))
+    add('Stop'+k,local(block(0,5.9,-16.45,19,2,2.9)),RUBBER,(0,0,-45))
+    add('Accent'+k,local(yr(15.15,16.9,-RIM-.11,.11)),ORANGE,forward(36))
     # M12 barrel, dark optical train
     add('Lens'+k,local(yc(0,FRONT_GAP,0,LENS_D/2,LENS_DEPTH)),BLUE,forward(-8),mass=6)
-    carrier=box((0,plane-2.1,0),(33,4.2,33)).cut(yc(0,13,0,9,10))
+    carrier=box((0,plane-2.1,0),(33,4.2,33)).cut(yc(0,plane-6,0,9,10))
     board=box((0,plane+CAM[2]/2,0),(CAM[0],CAM[2],CAM[1]))
     for j,(u,v) in enumerate([(u,v) for u in (-1,1) for v in (-1,1)]):
         x,z=u*CAM_HOLES[0]/2,v*CAM_HOLES[1]/2
         board=board.cut(yc(x,plane-1,z,1.17,6))
-        carrier=carrier.cut(yc(x,plane-5,z,1.6,6))
         if v<0:
-            carrier=carrier.union(box((x,11,-15),(6,8,4))).cut(zc(x,10,-19,1.15,8))
-            rail=box((x,7.3,-9.2),(6,11.4,6.4)).cut(zc(x,10,-14,1.6,6))
+            carrier=carrier.union(box((x,17,-15),(6,9,4))).cut(zc(x,15,-19,1.15,8))
+            rail=box((x,12.7,-9.2),(6,11,6.4)).cut(zc(x,15,-14,1.6,6))
             hi=hi.union(local(rail))
-            add(f'FootSeal{k}{j}',local(ring(x,10,-13,1.65,2.65,FIT)),RUBBER)
-            add(f'FootNut{k}{j}',local(ring(x,10,-13,1.05,1.6,4)),GOLD)
-            add(f'FootBolt{k}{j}',local(zc(x,10,-17,1,8).union(zc(x,10,-18.7,1.9,1.7))),STEEL,(0,0,-18))
+            add(f'FootSeal{k}{j}',local(ring(x,15,-13,1.65,2.65,FIT)),RUBBER)
+            add(f'FootNut{k}{j}',local(ring(x,15,-13,1.05,1.6,4)),GOLD)
+            add(f'FootBolt{k}{j}',local(zc(x,15,-17,1,8).union(zc(x,15,-18.7,1.9,1.7))),STEEL,(0,0,-18))
 
+        carrier=carrier.cut(yc(x,plane-5,z,1.6,6))
         add(f'CamNut{k}{j}',local(yc(x,plane-4,z,1.6,4).cut(yc(x,plane-5,z,1.05,6))),GOLD)
         add(f'CamBolt{k}{j}',local(yc(x,plane+CAM[2]-5,z,1,5).union(yc(x,plane+CAM[2],z,1.85,1.6))),STEEL,forward(-17))
     add('Carrier'+k,local(carrier),DARK,forward(-9),True)
@@ -228,8 +248,9 @@ for angle in range(0,360,45):
     rotor=rotor.union(box((10,2,0),(13,5,4),2).rotate((0,0,0),(0,0,1),angle).translate((X,Y,fz+FAN[2]/2)))
 add('Fan',fan.union(rotor),BLACK,(0,0,18),mass=MASSES['fan'])
 # Charge module above left rear PCB margin and sealed rear bulkhead
-add('IP2368',box((-52,19,51),CHARGER,2),GREEN,mass=16)
-hi=hi.union(box((-52,19,62.5),(32,6,15)))
+# Edge-mounted charger with rear-facing socket.
+add('IP2368',box((-60,-21,51),(CHARGER[2],CHARGER[0],CHARGER[1]),1),GREEN,mass=16)
+hi=hi.union(block(-60,-17,68,8,18,4))
 # Capsule recess with finger access on the inboard side.
 def pocket(y,w,h,d):
     return block(-31,y,54,w,d,h).edges('|Y').fillet(h/2-.1)
@@ -238,9 +259,35 @@ hi=hi.cut(pocket(67,25,19,6)).cut(yc(-33,59,54,PORT_RADIUS+.2,9))
 add('USB_C',yc(-33,49,54,PORT_RADIUS,15),STEEL,mass=9)
 add('PortSeal',yc(-33,64,54,9,.8),RUBBER)
 add('Cap',yc(-33,64.8,54,9,3.2).edges('>Y').fillet(.8),BLACK)
-add('Fuse',box((58,-9,48),FUSE,1),RUBBER,mass=8)
-hi=hi.union(box((58,-9,61.5),(24,5,17)))
-add('PDplug',box((50+BOARD_PLUG[0]/2,8,40),BOARD_PLUG,1),BLACK)
+add('Fuse',box((58,-9,52),FUSE,1),RUBBER,mass=8)
+hi=hi.union(box((58,-9,64),(24,5,14)))
+# Rigid housings and reserved service volumes. These are gauges, not extra parts.
+gauges={}
+def reserve(name,obj,exclude):
+    gauges[name]=(obj.val(),exclude)
+ul,uw,uh=USB_BODY
+def usb(name,x,y,z,direction,vertical=False):
+    # Clock the panel coupler 90 degrees so its overmould clears the sink.
+    width,height=(uh,uw) if vertical else (uw,uh)
+    add(name,block(x,y+direction*ul/2,z,width,ul,height),BLACK,mass=6)
+    reserve(name,block(x,y+direction*(ul+USB_BEND/2),z,width,USB_BEND,height),[name,'PanelLink'])
+usb('PanelPlug',-33,49,54,-1,vertical=True)
+usb('ChargerPlug',-60,-1,51,1)
+bx,by,bz=BOARD_PORT
+exit_x=bx+10
+mouth=by+BOARD_90[1]/2
+add('PowerElbow',block(bx+BOARD_90[0]/2,by,bz,*BOARD_90),BLACK,mass=6)
+out=mouth+(ul if BOARD_MODE=='adapter' else 0)
+if BOARD_MODE=='adapter':
+    add('BoardStraight',block(exit_x,mouth+ul/2,bz,uw,ul,uh),BLACK,mass=5)
+reserve('BoardPower',block(exit_x,out+USB_BEND/2,bz,uw,USB_BEND,uh),
+        ['Fused','Return','PowerElbow','BoardStraight'])
+# Downward-open channels from roof. Tuck spare thin harness in clear loop area.
+for x in (53.5,68.5):
+    hi=hi.union(block(x,13,53,1.6,9,34))
+for x in (-67.5,-52.5):
+    hi=hi.union(block(x,16,57,1.6,7,26))
+reserve('Slack',zc(LOOP_AT[0],LOOP_AT[1],LOOP_AT[2]-LOOP_HEIGHT/2,LOOP_RADIUS,LOOP_HEIGHT),[])
 
 # Sealed panel switch
 hi=hi.cut(zc(0,BUTTON_Y,HEIGHT-8,BUTTON_D/2+.2,12))
@@ -250,8 +297,12 @@ add('LED',ring(0,BUTTON_Y,HEIGHT,7,8.35,.95),ORANGE,(0,0,67))
 add('Key',zc(0,BUTTON_Y,HEIGHT,7,1).edges('>Z').fillet(.55),DARK,(0,0,67))
 # Bonded USB microphone in a cradle under rear rain brow
 add('Mic',box(MIC_AT,MIC,1),BLACK)
-add('MicPlug',box((0,48.5,45),MIC_PLUG),DARK)
-hi=hi.union(box((0,61,39.3),(21,12,2.4),1))
+mic_x=MIC_AT[0]+MIC[0]/2
+add('MicPlug',block(mic_x+ul/2,56,45,ul,uw,uh),DARK,mass=6)
+reserve('MicPlug',block(mic_x+ul+USB_BEND/2,56,45,USB_BEND,uw,uh),['MicPlug','MicWire'])
+add('MicHeader',block(33,40,37.35,*MIC_HEADER),BLACK)
+add('FanHeader',block(34,11,37.35,*FAN_HEADER),BLACK)
+hi=hi.union(box((-5,61,39.3),(21,12,2.4),1))
 for x in [-5,-2.5,0,2.5,5]:hi=hi.cut(yc(x,64,45,.77,7))
 add('AcousticMembrane',box((0,65.35,45),(15,.3,7)),RUBBER)
 print('Ducts and detailing',flush=True)
@@ -310,26 +361,28 @@ for side in [-1,1]:
     lead('Pigtail'+str(side),[(34,43,zz),(34,48,zz),(30,52,zz),(15,52,zz)],WIRE_RADIUS)
     motion['Pigtail'+str(side)]=pull
     lead('CaseLead'+str(side),[(-15,52,zz),(-31,52,zz),(-38,48,zz),(-56,48,zz),(-56,35,zz),(-59,33,zz),(-59,29,zz)],WIRE_RADIUS)
-    lead('ChargeLead'+str(side),[(-63+side*1.38,29,16),(-63+side*1.38,32,16),(-63+side*1.38,32,47)],1.2)
+    lead('ChargeLead'+str(side),[(-63+side*1.38,29,16),(-63+side*1.38,32,16),(-63+side*1.38,32,32),(-61+side*1.38,21,32),(-61+side*1.38,0,32),(-61+side*1.38,-4,33),(-61+side*1.38,-4,36)],1.2)
 lead('BatteryPositive',[(-57.5,-12,20),(-55,-12,20),(-53,-12,23),(-53,-44,23),(0,-44,23),(0,-41,38)],WIRE_RADIUS)
-lead('Switched',[(7,-35,38),(11,-35,33),(38,-35,33),(40,-27,48),(40,-9,48),(43,-9,48)],WIRE_RADIUS)
-lead('Fused',[(73,-9,48),(74.5,-9,48),(74.5,8,41),(66,8,41)],WIRE_RADIUS)
-lead('Return',[(-57.5,-18,11),(-55.6,-18,11),(-55.6,-44,11),(61,-44,11),(68,-32,14),(70,8,38),(66,8,38)],WIRE_RADIUS)
-lead('PanelLink',[(-33,49,54),(-33,39,54),(-36,37,51),(-36,34,51)],1.9)
-lead('FanWire',[(21,10,fz+4),(33,10,57),(34,11,37)],.8)
-lead('MicWire',[(0,42,45),(0,39,45),(-30,39,44),(-32,40,37)],1.5)
-
+lead('Switched',[(7,-35,38),(11,-38,31.5),(38,-38,31.5),(40,-27,52),(40,-9,52),(43,-9,52)],WIRE_RADIUS)
+turn=out+15
+lead('Fused',[(73,-9,52),(75,-9,52),(75,turn,48),(67,turn,42.5),(61,turn-5,42.5),(61,out,42.5)],WIRE_RADIUS)
+lead('Return',[(-57.5,-18,11),(-55.6,-18,11),(-55.6,-44,11),(61,-44,11),(70,-32,14),(72,turn,37),(66,turn,39.5),(61,turn-5,39.5),(61,out,39.5)],WIRE_RADIUS)
+lead('PanelLink',[(-33,49-ul,54),(-33,-2,54),(-38,-8,54),(-45,-8,54),(-49,-2,54),(-49,26,54),(-50,34,54),(-53,46,54),(-57,49,54),(-60,46,51),(-60,ul-1,51)],USB_D/2)
+lead('FanWire',[(21,10,fz+4),(33,10,57),(34,11,44),(34,11,40.35)],.8)
+lead('MicWire',[(mic_x+ul,56,45),(51,56,45),(56,51,48),(56,45,50),(52,38,53),(41,34,53),(33,34,49),(33,40,44),(33,40,40.35)],USB_D/2)
 ribbons=[]
 for s in [-1,1]:
+    # Outer edge of the yawed connector controls the free ribbon start.
+    add('CameraSocket'+str(s),eye(block(s*8,plane+CAM[2]+CAM_SOCKET[1]/2,-.5,*CAM_SOCKET),s),DARK)
     # centerline of installed run, with service loop left above header
-    start=camera_y+(plane+CAM[2])/cos(a)+(24+FPC_WIDTH/2-EYE_X)*m+.3
+    start=camera_y+(plane+CAM[2]+CAM_SOCKET[1])/cos(a)+(24+FPC_WIDTH/2-EYE_X)*m+.3
     from math import pi
-    R=FPC_RADIUS; half=FPC_THICK/2; top=64.5; end=-19
-    y0=-55; a1=y0+R; a2=a1+2*R; a3=a2+2*R; a4=a3+2*R
+    R=FPC_RADIUS; half=FPC_THICK/2; top=64.5; end=-14
+    y0=-46.5; a1=y0+R; a2=a1+2*R; a3=a2+2*R; a4=a3+2*R
     exit_y=a4+R
     fixed=(y0-start)+4*pi*R+(top-48-R)+(top-37-R)+end-exit_y
     low=top-(FPC_LENGTH-FPC_ENDS-fixed)/2
-    assert start<y0 and exit_y<end and 35<low<top
+    assert start<y0 and exit_y<end and 35<low<top,(start,y0,exit_y,end,low)
     ribbons.append(fixed+2*(top-low))
     # Offset the centre path on both sides to maintain actual thickness through bends.
     def arc(Y,Z,degrees,r):
@@ -347,6 +400,13 @@ for s in [-1,1]:
         wire=wire.lineTo(*seq[-1])
     wire=wire.close().extrude(FPC_WIDTH)
     add('FPC'+str(s),wire,'bd7136')
+    add('RibbonSocket'+str(s),block(s*24,end+FLEX_SOCKET[1]/2,36.35,*FLEX_SOCKET),BLACK)
+    reserve('Flex'+str(s),block(s*24,end-2,37,13,4,3),['FPC'+str(s),'RibbonSocket'+str(s)])
+for i,side in enumerate((-1,1)):
+    reserve('XT'+str(i),block(side*(XT30[0]+XT_TAIL)/2,52,20,XT_TAIL,7,7),
+            [('CaseLead' if side<0 else 'Pigtail')+str(k) for k in (-1,1)])
+reserve('MicHeader',block(33,40,44.35,10,6,8),['MicWire'])
+reserve('FanHeader',block(34,11,45.35,7,6,10),['FanWire'])
 print('Intersections',flush=True)
 from functools import cache
 @cache
@@ -364,11 +424,16 @@ def check():
             v=overlap(parts[k],parts[t])
             print(f'{k},{t},{v:.6f}',file=f)
             if v>1e-5:bad.append((k,t,v));print('CLASH',k,t,v,parts[k].intersect(parts[t]).Center(),flush=True)
+    for key,(g,skip) in gauges.items():
+        for name,obj in parts.items():
+            if name in skip:continue
+            v=overlap(g,obj)
+            if v>1e-5:bad.append(key);print('BLOCKED',key,name,v,flush=True)
     total=sum(grams.values())
     com=sum(np.array(parts[n].Center().toTuple())*w for n,w in grams.items())/total
     print(len(parts),"solids/groups,",len(parts)*(len(parts)-1)//2,"pairs,",len(bad),"collisions")
     print('Mass estimate g',round(total,1),'centroid mm',com,'mount',MOUNT)
-    d=PUPIL_SETBACK+FRONT_GAP+WINDOW_T+1.71
+    d=PUPIL_SETBACK+FRONT_GAP+RIM+.11
     corner=PUPIL_RADIUS+d*tan(radians(HFOV/2))*hypot(1,1/ASPECT)
     print('Coverage / overlap deg',HFOV+2*YAW,HFOV-2*YAW,'window corner clearance mm',CLEAR_D/2-corner)
     # Sweep each moving solid's conservative bounding prism after unplugging.
