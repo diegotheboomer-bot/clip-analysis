@@ -25,6 +25,26 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - **Case (4 Dec):** printing **`hardware/camera_case_v4.*` (design B)**. All parts are ordered (2x Camera Module 3 **Wide** still arriving). Measured by the owner: Pi 5 87.8 x 56.3 x 18.0 (no heatsink), power bank 104.7 x 68.4 x **19.3** (listing said 13.1, so the body is 62 mm tall and everything above the bank moved up 6 mm), USB-C socket body 20.6 / flange 27.7 (hole 21.2). Camera holes 21 x 12.5 and lens offset 6.15 mm above the hole-pattern middle come from the official Camera Module 3 Wide drawing. Still unmeasured: Pi height with the passive heatsink (~4 mm spare above the Pi), acrylic disc (assumed 25 x 2). Screws M2.5 (Pi/tray), M2 (cameras), M3 self-tapping, pilot 2.6 (lid, no heat-set inserts). Seal: cure-in-place silicone (bead in the groove, cling film on the lid tongue, 24 h, cut the nozzle to ~2 mm). Mount: SmallRig ball head + Arca plate on the 1/4" nut. Printed by a paid print service (not the A1 mini any more), ASA preferred, PETG fallback: current files `HaukCam_case_v7_print_service.zip` on the owner's school Drive (https://drive.google.com/file/d/1OAOyggxDd-hdq6NPERzpq72sJB3FHZGh/view, public link; lid face-down, not rotated, needs a 195 mm bed; PRINT_SPEC.txt inside; earlier Drive zips v1-v6 are wrong or superseded (v4 Pi hit the side wall, v5 cameras upside down, v6 same STLs but print notes missed supports; v5-v7 A1 mini zips trashed); Pi USB/Ethernet end goes on the USB-C socket side; inside the socket use a 90-degree USB-C plug, owner to delete). Rebuild: export STLs with OpenSCAD, lid face-down = `rotate([180,0,0]) import(lid.stl)`. Specs in `hardware/MEASUREMENTS.md`, `PRINT_SPEC_v4.md`. The Blender "Hauk Cam R4" design stays outside the repo (owner's choice).
 - **Not in git (rebuild if missing):** the test panorama. Source clips are "Video Project.mp4" (left) and "Video Project 1.mp4" (right) on the owner's Drive. `python3 pitchcam/stitch.py left.mp4 right.mp4 -o pano5.mp4` with default options reproduces it (sync +1.035 s, lens f=984, 3590x962, ~862 frames; verified against the ball clicks). Working files in the cloud session scratch space are wiped between sessions.
 
+## Session handoff (20 Dec 2026): hardware v2 direction, Veo teardown facts
+
+- **Veo Cam 3 (verified):** Veo's certification plan PDF (support.veo.com article attachment 46891682311569) lists Jetson
+  TX2 NX (4 GB Wi-Fi model, "8 GB" 5G model, unresolved), 4S1P / 4S2P (<100 Wh) Li-ion with BMS, Telit FN990 5G,
+  Silex SX-PCEAC2 Wi-Fi, 65 W USB-PD charger. Teardown photo (everpc.net) ribbons read "CamFlex-334-v4" (likely Sony
+  IMX334, 1/1.8", 2.0 um); both cameras on one machined aluminium block, ~40-45 deg outward each; lens bezel reportedly
+  "100 deg FOV, 4K HDR, 30 FPS"; 5G battery reportedly INR18650-30Q 4S2P ~86 Wh. Job ads: stitching runs on the camera
+  (GStreamer, CUDA/Vulkan), AI in the cloud. Veo has no FCC ID filings (grantee 2A3GW only).
+- **Our direction:** RK3588 (prototype ROCK 5B+ 4 GB, ~EUR 99 on AliExpress, out of stock 20 Dec; 8 GB at EUR 244 is
+  too much). Cameras: Radxa Camera 4K (IMX415, 75 deg stock lens, M12) with ~100 deg horizontal M12 lenses for the
+  prototype; product target IMX678 (STARVIS 2, same size/pixel as Veo's IMX334). No IMX678 MIPI module with confirmed
+  ROCK 5B+ support found; only Khadas Edge2 (US$339) + Khadas K-CM678-1 (~EUR 59, lens 151 deg H, needs a swap) is
+  official. Final product: RK3588 compute module on our own carrier, IMX678 boards with a vendor RK3588 driver,
+  moulded case; unit cost estimate ~EUR 290-500 at 1k units (estimate, no quotes yet).
+- **Coverage geometry (own calc, 105x68 m, camera on halfway line):** 2x100 deg needs the camera ~5+ m back to see
+  the near touchline fully; 1 m from the touchline at 6-8 m height needs ~120 deg per camera tilted ~35-40 deg down.
+  The v6 case (codex/case-v6, latest 5730906) aims +-32.5 deg (140 deg total): must change to ~+-40 deg for 100 deg lenses.
+- **Case v6 (Codex):** 6 STLs, ~350 g solid ASA, owner prints in white SUNLU ASA on an Elegoo Centauri Carbon 2 (no
+  CANVAS, so orange accents = separate parts). Straight USB-C into the board does not fit (needs 90 deg plug).
+
 ## Session handoff (19 Dec 2026, night): customer page, seam fix, full-quality video
 
 - **Customer page** `pitchcam/web/watch/view.html` (live: `watch/view.html` on gh-pages; full HTML document, Pages adds no skeleton): clean video only (no boxes), ball-following Follow / Wide, pinch/drag zoom, landscape = full screen with Fill/Fit, clip editor + "Your clips" (localStorage `hauk.clips.v1`), export records the zoomed picture + Hauk logo with MediaRecorder (MP4 if the browser can, else WebM). Real-iPhone export not tested yet.
@@ -133,6 +153,10 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - Physics rules the owner cares about: players never vanish or teleport (11 v 11 + 1 referee, fixed slots); a hidden
   player is behind whoever is in front of them; the ball only changes direction when kicked, touched or bouncing.
 - Kit colours differ per match, so nothing about kit colours may be hard-coded.
+- **Every recommendation must be the best path to the final commercial product** (hardware, software, services). Give the
+  full cost up front: every part needed to make it actually work (cooling, storage, cables, power, mounts, tools,
+  subscriptions), not just the headline item. If a cheaper prototype choice differs from the final product, say so and
+  what switching later costs. Never reveal a required extra cost afterwards.
 
 ## Hard rules
 
