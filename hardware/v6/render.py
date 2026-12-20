@@ -6,24 +6,26 @@ from embreex.mesh_construction import TriangleMesh
 from scipy.ndimage import gaussian_filter
 with open('/tmp/hauk6-mesh','rb') as f: meshes,colors,motion=pickle.load(f)
 def norm(a):return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1.e-10)
-views={'front':(.365,-1,.39),'rear':(-.7,1,.48),'side':(1,0,.13),'bottom':(.32,-.54,-1),'exploded':(.52,-1,.42),'cutaway':(.15,-.55,1)}
+views={'service':(-1,.85,.67),'front':(.365,-1,.39),'rear':(-.7,1,.48),'side':(1,0,.13),'bottom':(.32,-.54,-1),'exploded':(1,.68,.57),'cutaway':(.15,-.55,1)}
 def draw(name,W):
     rng=np.random.default_rng(42)
-    H=int(W*(1.04 if name=='exploded' else .75))
+    H=int(W*(.9 if name=='exploded' else .75))
     f=norm(np.array(views[name])); r=norm(np.cross([0,0,1],f)); u=np.cross(f,r)
     tris=[];ns=[];cs=[];glass=[]
     for key,(verts,faces) in meshes.items():
         vert=verts.copy()
+        if name=='service':
+            if key.startswith(('Cell','Pad','Cassette','Contact')):vert[:,1]+=82
+            elif key.startswith(('Door','Breather')) and not key.startswith('DoorInsert'):continue
         if name=='exploded':
             dz=0
             if key.startswith(('Crown','Ink','Accent','Seal','Glass','Socket3','Acoustic','USB_C','PortSeal','Cap')):dz=75
             elif key in ('Switch','LED','Key'):dz=119
-            elif key in ('Keel','Breather','BMS','Gland0','Belt','HatchInsert'):dz=-50
-            elif key.startswith(('HatchInsert','TopPad','KeelInsert')):dz=-50
-            elif key.startswith(('Hatch','Wiper')):dz=-142
-            elif key in ('Grip','KeelBridge'):dz=-168
-            elif key.startswith('BridgeBolt'):dz=-182
-            elif key.startswith(('Cell','Pad')):dz=-102
+            elif key.startswith(('Keel','BMS','Gland','Belt','TopPad','DoorInsert')):dz=-50
+            elif key.startswith(('Cell','Pad','Cassette','Contact','Door','Breather')):
+                vert[:,1]+=motion[key][1]
+                dz=-50
+            elif key in ('Grip','TripodInsert'):dz=-72
             elif key.startswith('Close_'):dz=-84
             elif key.startswith('Foam'):dz=-38
             elif key=='Fan':dz=13
