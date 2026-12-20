@@ -13,8 +13,10 @@ CAM=(32,32,1.6); CAM_HOLES=(26,26); LENS_D=16; LENS_DEPTH=18
 HFOV=75; OVERLAP=10; ASPECT=16/9; PUPIL_RADIUS=3; PUPIL_SETBACK=1.5
 FPC_LENGTH=150; FPC_ENDS=5; FPC_RADIUS=4; FPC_WIDTH=11; FPC_THICK=.35; FPC_PINS=31; FPC_PITCH=.3
 WINDOW_D=25; WINDOW_T=2; CLEAR_D=21.4; FRONT_GAP=1.2
-PACK=(84,70,21); BMS=(50,20,5); PACK_Y=4; CELL_GAP=6.4; CELL_Z=5.7
-TRAY_W=93.4; SLOT_W=20; SLIDE=113; FIT=.6; DOOR_Y=68.5
+PACK=(86,76,22); PACK_Y=5; CELL_Z=6.95  # wrapped, protected, including BMS
+TRAY_W=92; SLOT_W=38; SLIDE=113; FIT=.6; DOOR_Y=60.8
+XT30=(30,9,11); BOSS_BASE=-1.65; BOSS_TOP=6.35; CEILING=29.25
+MIN_DETAIL=.8
 CHARGER=(40,30,8); FUSE=(30,10,10); PORT_RADIUS=7
 WIRE_RADIUS=1.35 # 2.7 OD jacket, check selected 16–18 AWG pair
 
@@ -25,7 +27,7 @@ HUB_D=9.5; THREAD_DEPTH=7.1; THREAD_D=6.35; STUD_PROJECTION=7; LEAD=.55
 M3_INSERT=(4.6,6); M25_INSERT=(3.8,5); M2_INSERT=(3.2,4)
 # Estimated dry masses g, including mounting hardware in grouped estimates
 MASSES=dict(cells=280,rock=85,sink=57,fan=20,camera=20,button=32,pd=15,mic=8)
-MOUNT=(-1.6,-.4); NYLON_G_CC=1.01
+MOUNT=(-1.4,.6); NYLON_G_CC=1.01
 # Envelope
 HALF=88; NOSE=100; BACK=68; HEIGHT=72; WALL=2.3; SPLIT=31.2
 EYE_X=32; EYE_Z=48.5; YAW=(HFOV-OVERLAP)/2
@@ -70,12 +72,16 @@ print('Building shell',flush=True)
 shell=hull(0).cut(hull(WALL))
 lo=shell.intersect(box((0,0,SPLIT-75),(300,300,150)))
 hi=shell.intersect(box((0,0,SPLIT+75),(300,300,150)))
-lo=lo.union(band(1,4.6,SPLIT-4,4)).cut(band(1.45,3.05,SPLIT-.8,2))
-hi=hi.union(band(1,4.6,SPLIT,3.5))
-add('FoamSeal',band(1.6,2.75,SPLIT-.8,.8),RUBBER,(0,0,-12))
-# Visible orange reveal, bonded in a shallow rebate
+# Pull the main seal forward across the rear bulkhead, independent of the door.
+def land(d,t,z,h):
+    def inset(r):
+        return profile(r,z,z+h).intersect(box((0,-89-r,z+h/2),(220,300,h+2)))
+    return inset(d).cut(inset(d+t))
+lo=lo.union(land(1,4.6,SPLIT-4,4))
+hi=hi.union(land(1,4.6,SPLIT,3.5)).union(box((0,61.5,32.95),(112,10,3.5)).intersect(profile(1,31,35)))
+add('FoamSeal',land(1.6,2.75,SPLIT-.8,.8),RUBBER,(0,0,-12))
 lo=lo.cut(band(0,1.05,SPLIT-2,2))
-add('Belt',band(0,1,SPLIT-1.95,1.9).cut(box((0,66,30),(112,10,6))),ORANGE,(0,0,-18))
+add('Belt',band(0,1,SPLIT-1.95,1.9).cut(box((0,68,30),(111.2,12,6))),ORANGE,(0,0,-18))
 for i,(x,y) in enumerate(SEAM):
     # webs connect each boss to the wall
     dx,dy=(0,9) if y>50 else ((4 if x>0 else -4,-8) if y<-50 else (9 if x>0 else -9,0))
@@ -91,56 +97,57 @@ print('Battery',flush=True)
 pw,pd,ph=PACK
 def block(x,y,z,w,d,h):
     return box((x,y,z),(w,d,h))
-tunnel=block(0,16,16,99,104,28)
-lo=lo.union(tunnel).union(block(0,63.5,15.5,111,10,30))
-lo=lo.cut(block(0,21,15.4,94.8,110,24.8))
-# Closed native floor. The insert bore stops below the top of the ribbed boss.
+# Thick rear jamb and blind insert load path. Continuous roof above the tray.
+skin=hull(0)
+lo=lo.union(block(0,12,16,99,96,29.2))
+lo=lo.union(block(0,61,15.3,114,14,30.6).intersect(skin))
+lo=lo.cut(block(0,21,(CEILING+4.8)/2,94,110,CEILING-4.8))
+lo=lo.cut(block(0,70,17.4,111.2,20,30).edges('|Y').fillet(2.6))
 mx,my=MOUNT
-lo=lo.union(zc(mx,my,-.4,17,3.35))
-# Scallop the blind boss to preserve the two inner cells' sliding clearance.
-boss=zc(mx,my,2,7.6,5.9)
+lo=lo.union(zc(mx,my,BOSS_BASE,17,4))
+lo=lo.union(zc(mx,my,2,8,BOSS_TOP-2))
 for sign in (-1,1):
-    boss=boss.cut(yc(sign*(pw/8+CELL_GAP/2),-12,CELL_Z+ph/2,ph/2+FIT,24))
-lo=lo.union(boss)
-for sign in (-1,1):
-    lo=lo.union(block(mx,sign*10,3.6,4,19,6.6))
-    lo=lo.union(block(sign*24,0,2.7,46,5,1.0))
-lo=lo.cut(zc(mx,my,-1,HUB_D/2,THREAD_DEPTH+.8))
-add('TripodInsert',ring(mx,my,-.4,THREAD_D/2,HUB_D/2,THREAD_DEPTH),GOLD,(0,0,-12),mass=4)
-add('Grip',ring(mx,my,-.6,5,16,.2),BLACK,(0,0,-14))
-# Side guides on the cassette. Open slot clears fixed boss and longitudinal ribs.
+    lo=lo.union(block(mx,sign*11,5,4,19,2.2))
+    lo=lo.union(block(sign*10,0,5,15,5,2.2))
+lo=lo.cut(zc(mx,my,BOSS_BASE-1,HUB_D/2,THREAD_DEPTH+1.1))
+add('TripodInsert',ring(mx,my,BOSS_BASE,THREAD_D/2,HUB_D/2,THREAD_DEPTH),GOLD,(0,0,-12),mass=4)
+add('Grip',ring(mx,my,BOSS_BASE-.2,5,16,.2),BLACK,(0,0,-14))
 pull=(0,SLIDE,0)
-tray=block(0,12,4.55,TRAY_W,89,1.5).cut(block(0,0,5,SLOT_W,85,5))
+tray=block(0,5.4,6,TRAY_W,77.2,1.2).cut(block(0,0,6,SLOT_W,100,6))
 for sign in (-1,1):
-    tray=tray.union(block(sign*46,12,13,1.4,89,17))
-    tray=tray.union(block(sign*25,40.5,12,42,2,15))
-tray=tray.union(block(0,55,10,55,3,12)).cut(block(0,55,11,26,6,6))
+    tray=tray.union(block(sign*45,5.4,12,2,77.2,13))
+    add('Pad'+str(sign),block(sign*32,5,6.775,21,74,.35),RUBBER,pull)
+# Open at the front for the boss. Finger pull below the connector.
+tray=tray.union(block(0,45,9,92,3,7)).union(block(0,50,6.4,48,10,1.8))
+tray=tray.cut(block(0,50,6,29,5,6))
 add('Cassette',tray,BLACK,pull,True)
-for i in range(4):
-    x=(i-1.5)*pw/4+(-1 if i<2 else 1)*CELL_GAP/2
-    add('Cell'+str(i),yc(x,PACK_Y-pd/2,CELL_Z+ph/2,ph/2,pd),BLUE,pull,mass=MASSES['cells']/4)
-    add('Pad'+str(i),block(x,4,5.5,8,66,.4),RUBBER,pull)
-    add('TopPad'+str(i),block(x,4,27.25,8,66,1.1),RUBBER)
-# Allow for a keyed pack connector including balance and temperature contacts.
-# The separate pins and signal conductors are not resolved here.
-lo=lo.cut(yc(-13,-37,17,3.6,5))
-add('Gland',yc(-13,-36,17,3.55,2).cut(yc(-13,-37,17,3,5)),BLACK)
-add('Contact',block(-15,-32.5,17,17,3,10),GOLD,pull)
-add('BMS',box((-60,4,16),(BMS[2],BMS[0],BMS[1])),GREEN,mass=10)
-lo=lo.union(box((-64,4,12),(3,49,21)))
-# Rear four-screw compression door, seal inside screw pattern.
-door=block(0,70.8,15.3,110,3,29).edges('|Y').fillet(2)
-door=door.cut(yc(0,68,16,1.6,6))
-add('Breather',yc(0,72.3,16,4,.65),RUBBER,(0,160,0))
-seal=block(0,68.9,15.4,98,.8,28).cut(block(0,69,15.4,95,3,25))
+add('Pack',block(0,PACK_Y,CELL_Z+ph/2,pw,pd,ph).edges('|Y').fillet(8),BLUE,pull,mass=300)
+# XT30 pair across the bay. Case lead unplugs and folds out before withdrawal.
+for sign,label in [(-1,'Socket'),(1,'Plug')]:
+    add('XT'+label,block(sign*XT30[0]/4,52,20,XT30[0]/2,*XT30[1:]).edges('|X').fillet(1), 'ffb12b',pull if sign==1 else (0,0,0))
+lo=lo.cut(block(-49,48,20,8,7,9))
+add('Gland',block(-48.25,48,20,2.5,7,9).cut(block(-48,48,20,5,4,7)),BLACK)
+# Insulated inline distribution and source protection envelope, outside the bay.
+add('Junction',block(-61.5,4,16,8,50,16),BLACK,mass=10)
+# Compression door trimmed directly to the outer surface including the corner radii.
+door=block(0,DOOR_Y+5,16.8,110,10,27.6).edges('|Y').fillet(2).intersect(skin)
+door=door.cut(band(0,1.05,SPLIT-2,2))
+add('DoorBelt',band(0,1,SPLIT-1.95,1.35).intersect(block(0,66,30,110,10,6)),ORANGE,(0,160,0))
+door=door.cut(yc(0,59,16,1.6,12)).cut(yc(0,66.8,16,4.3,4))
+add('Breather',yc(0,66.8,16,4,1.1),RUBBER,(0,160,0))
+seal=block(0,60.4,16.95,97,.8,26.7).cut(block(0,60,17,94,3,24.6))
 add('DoorSeal',seal,RUBBER,(0,155,0))
-for i,(x,z) in enumerate([(x,z) for x in (-52,52) for z in (6,24)]):
-    lo=lo.cut(yc(x,61,z,2.3,9))
-    door=door.cut(yc(x,69,z,1.7,5))
-    add('DoorInsert'+str(i),yc(x,62.5,z,2.3,6).cut(yc(x,62,z,1.55,7)),GOLD)
-    add('DoorScrew'+str(i),yc(x,62.3,z,1.5,10).union(yc(x,72.3,z,2.75,2)),STEEL,(0,175,0))
+for i,(x,z) in enumerate([(x,z) for x in (-51,51) for z in (8,24)]):
+    lo=lo.cut(yc(x,53,z,2.3,9))
+    door=door.cut(yc(x,60,z,1.7,10)).cut(yc(x,64, z,3.05,6))
+    add('DoorInsert'+str(i),yc(x,54,z,2.3,6).cut(yc(x,53,z,1.55,9)),GOLD)
+    add('DoorScrew'+str(i),yc(x,54,z,1.5,10).union(yc(x,64,z,2.75,1.6)),STEEL,(0,175,0))
 for side in [-1,1]:
-    add('DoorStop'+str(side),block(side*20,62.9,10,10,12.8,10),RUBBER,(0,160,0))
+    def strip(w,h):
+        return block(side*51,69,16,w,6,h).edges('|Y').fillet(w/2-.01)
+    door=door.cut(strip(6.4,23.4))
+    add('DoorTrim'+str(side),strip(6.2,23.2).intersect(skin),BLACK,(0,178,0))
+    add('DoorStop'+str(side),block(side*35,53.65,9,9,14.3,6),RUBBER,(0,160,0))
 add('Door',door,WHITE,(0,160,0),True)
 
 print('Optics',flush=True)
@@ -215,28 +222,30 @@ add('Fan',fan.union(rotor),BLACK,(0,0,18),mass=MASSES['fan'])
 # Charge module above left rear PCB margin and sealed rear bulkhead
 add('IP2368',box((-52,19,51),CHARGER,2),GREEN,mass=16)
 hi=hi.union(box((-52,19,62.5),(32,6,15)))
-hi=hi.cut(yc(-33,63,55,PORT_RADIUS+.2,9))
-add('USB_C',yc(-33,49,55,PORT_RADIUS,19),STEEL,mass=9)
-add('PortSeal',yc(-33,68,55,9,.7),RUBBER)
-add('Cap',yc(-33,68.7,55,9,3).edges('>Y').fillet(1),BLACK)
+# Capsule recess with finger access on the inboard side.
+def pocket(y,w,h,d):
+    return block(-31,y,54,w,d,h).edges('|Y').fillet(h/2-.1)
+hi=hi.union(pocket(64.5,29,23,7))
+hi=hi.cut(pocket(67,25,19,6)).cut(yc(-33,59,54,PORT_RADIUS+.2,9))
+add('USB_C',yc(-33,49,54,PORT_RADIUS,15),STEEL,mass=9)
+add('PortSeal',yc(-33,64,54,9,.8),RUBBER)
+add('Cap',yc(-33,64.8,54,9,3.2).edges('>Y').fillet(.8),BLACK)
 add('Fuse',box((58,-9,48),FUSE,1),RUBBER,mass=8)
 hi=hi.union(box((58,-9,61.5),(24,5,17)))
 add('PDplug',box((50+BOARD_PLUG[0]/2,8,40),BOARD_PLUG,1),BLACK)
 
 # Sealed panel switch
 hi=hi.cut(zc(0,BUTTON_Y,HEIGHT-8,BUTTON_D/2+.2,12))
-add('Switch',zc(0,BUTTON_Y,HEIGHT-BUTTON_DEPTH,BUTTON_D/2,BUTTON_DEPTH).union(ring(0,BUTTON_Y,HEIGHT,8.35,CAP_D/2,2).edges('>Z').fillet(.65)),BLACK,(0,0,67),mass=MASSES['button'])
+add('Switch',zc(0,BUTTON_Y,HEIGHT-BUTTON_DEPTH,BUTTON_D/2,BUTTON_DEPTH).union(ring(0,BUTTON_Y,HEIGHT,8.35,CAP_D/2,.9).edges('>Z').fillet(.65)),BLACK,(0,0,67),mass=MASSES['button'])
 add('Locknut',ring(0,BUTTON_Y,HEIGHT-WALL-4,9.55,12,4),STEEL,(0,0,18))
-add('LED',ring(0,BUTTON_Y,HEIGHT,7,8.35,2.1),ORANGE,(0,0,67))
-add('Key',zc(0,BUTTON_Y,HEIGHT,7,2.25).edges('>Z').fillet(.55),DARK,(0,0,67))
+add('LED',ring(0,BUTTON_Y,HEIGHT,7,8.35,.95),ORANGE,(0,0,67))
+add('Key',zc(0,BUTTON_Y,HEIGHT,7,1).edges('>Z').fillet(.55),DARK,(0,0,67))
 # Bonded USB microphone in a cradle under rear rain brow
 add('Mic',box(MIC_AT,MIC,1),BLACK)
 add('MicPlug',box((0,48.5,45),MIC_PLUG),DARK)
 hi=hi.union(box((0,61,39.3),(21,12,2.4),1))
 for x in [-5,-2.5,0,2.5,5]:hi=hi.cut(yc(x,64,45,.77,7))
 add('AcousticMembrane',box((0,65.35,45),(15,.3,7)),RUBBER)
-hi=hi.union(box((0,69,50),(26,6,2.6),2).union(box((0,71,47.5),(26,2,5),.8)))
-
 print('Ducts and detailing',flush=True)
 # Recessed rounded mouths. Each passage climbs 4.5 mm inside a thickened wall.
 # The lower baffle drains towards the mouth. The inner and outer slots have no
@@ -251,10 +260,10 @@ for s,base in [(-1,39),(1,45)]:
         duct=cq.Solid.extrudeLinear(mouth.translate((s,0,-.52)),[],(-s*11,0,5.72))
         hi=hi.cut(duct)
 
-# Grip flutes in the PA12 sides
+# Grip flutes in the shell sides
 for s in [-1,1]:
     for j in range(7):
-        tool=box((s*(HALF+.71),-14+5.6*j,15),(2.3,2.4,14)).edges().fillet(1.09)
+        tool=box((s*(HALF+.3),-14+5.6*j,15),(2.3,2.4,14)).edges().fillet(1.09)
         lo=lo.cut(tool.rotate((0,-14+5.6*j,15),(1,-14+5.6*j,15),-19))
 # Brand mark from original path contours, with the SVG y transform accounted for
 from shapely.geometry import Polygon
@@ -267,12 +276,13 @@ logo=(outer-c1-c2).union(trace(paths[1]))
 for g in getattr(logo,'geoms',[logo]):
     def stamp(curve,h,z):
         return cq.Workplane('XY',origin=(0,0,z)).polyline(list(curve.coords)[:-1]).close().extrude(h)
-    tool=stamp(g.exterior,1,HEIGHT-.65)
+    tool=stamp(g.exterior,1,HEIGHT-.8)
     for hole in g.interiors: tool=tool.cut(stamp(hole,3,HEIGHT-1))
     hi=hi.cut(tool)
-    add('Ink'+str(len(parts)),tool.intersect(box((0,10,HEIGHT-.6),(90,90,.1))),RUBBER,(0,0,52))
+    add('Ink'+str(len(parts)),tool.intersect(box((0,10,HEIGHT-.75),(90,90,.1))),RUBBER,(0,0,52))
 # Ensure the full seal path is open after the bosses have been added
-lo=lo.cut(band(1.45,3.05,SPLIT-.8,2))
+lo=lo.cut(band(0,1.05,SPLIT-2,2))
+lo=lo.cut(land(1.45,3.05,SPLIT-.8,2))
 lo=lo.intersect(box((0,0,SPLIT-FIT-75),(300,300,150)))
 assert lo.val().Volume()>60000
 add('Keel',lo,WHITE,(0,0,-45),True)
@@ -288,13 +298,16 @@ def lead(name,points,r):
 # Paired power harness. Model both insulated conductors, positive via the switch and fuse.
 for side in [-1,1]:
     z=17+side*1.38
-    lead('PackLead'+str(side),[(-13,-34,z),(-13,-40,z),(-60,-40,z),(-60,-21,z)],WIRE_RADIUS)
-    lead('ChargeLead'+str(side),[(-60+side*1.38,29,16),(-60+side*1.38,32,16),(-60+side*1.38,32,47)],1.2)
+    zz=20+side*1.5
+    lead('Pigtail'+str(side),[(34,43,zz),(34,48,zz),(30,52,zz),(15,52,zz)],WIRE_RADIUS)
+    motion['Pigtail'+str(side)]=pull
+    lead('CaseLead'+str(side),[(-15,52,zz),(-31,52,zz),(-38,48,zz),(-56,48,zz),(-56,35,zz),(-59,33,zz),(-59,29,zz)],WIRE_RADIUS)
+    lead('ChargeLead'+str(side),[(-63+side*1.38,29,16),(-63+side*1.38,32,16),(-63+side*1.38,32,47)],1.2)
 lead('BatteryPositive',[(-57.5,-12,20),(-55,-12,20),(-53,-12,23),(-53,-44,23),(0,-44,23),(0,-41,38)],WIRE_RADIUS)
 lead('Switched',[(7,-35,38),(11,-35,33),(38,-35,33),(40,-27,48),(40,-9,48),(43,-9,48)],WIRE_RADIUS)
 lead('Fused',[(73,-9,48),(74.5,-9,48),(74.5,8,41),(66,8,41)],WIRE_RADIUS)
 lead('Return',[(-57.5,-18,11),(-55.6,-18,11),(-55.6,-44,11),(61,-44,11),(68,-32,14),(70,8,38),(66,8,38)],WIRE_RADIUS)
-lead('PanelLink',[(-33,49,55),(-33,39,55),(-36,37,51),(-36,34,51)],1.9)
+lead('PanelLink',[(-33,49,54),(-33,39,54),(-36,37,51),(-36,34,51)],1.9)
 lead('FanWire',[(21,10,fz+4),(33,10,57),(34,11,37)],.8)
 lead('MicWire',[(0,42,45),(0,39,45),(-30,39,44),(-32,40,37)],1.5)
 
@@ -350,18 +363,20 @@ def check():
     d=PUPIL_SETBACK+FRONT_GAP+WINDOW_T+1.71
     corner=PUPIL_RADIUS+d*tan(radians(HFOV/2))*hypot(1,1/ASPECT)
     print('Coverage / overlap deg',HFOV+2*YAW,HFOV-2*YAW,'window corner clearance mm',CLEAR_D/2-corner)
-    # Exact constant-section sweeps of the cell cylinders; conservatively
-    # bound the side rails, pads and slotted tray for the entire withdrawal.
-    swept=[]
-    for sign in (-1,1):
-        for x in (pw/8+CELL_GAP/2,3*pw/8+CELL_GAP/2):
-            swept.append(yc(sign*x,-31,CELL_Z+ph/2,ph/2,pd+SLIDE))
-        swept.append(block(sign*(TRAY_W+SLOT_W)/4,68.5,4.55,(TRAY_W-SLOT_W)/2,202,1.5))
-        swept.append(block(sign*46,68.5,13,1.4,202,17))
-    swept.extend([block(0,105,12,92,131,15),block(0,107,10,55,115,12),block(-15,-32.5+SLIDE/2,17,17,3+SLIDE,10)])
-    fixed=[p for k,p in parts.items() if not k.startswith(('Cell','Cassette','Contact','Pad','DoorScrew','DoorStop','DoorSeal','Breather')) and k!='Door']
-    obs=sum(overlap(q.val(),p) for q in swept for p in fixed)
-
+    # Sweep each moving solid's conservative bounding prism after unplugging.
+    fixed=[p for k,p in parts.items() if motion[k]!=pull and not k.startswith(
+        ('CaseLead','XTSocket','DoorScrew','DoorStop','DoorSeal','DoorTrim','DoorBelt','Breather')) and k!='Door']
+    obs=0
+    for k,obj in parts.items():
+        if motion[k]!=pull:continue
+        for solid in obj.Solids():
+            for piece in ([solid] if k!='Cassette' else [
+                block(s*32.5,5.4,6,27,77.2,1.2).val() for s in (-1,1)]+[
+                block(s*45,5.4,12,2,77.2,13).val() for s in (-1,1)]+[
+                block(0,45,9,92,3,7).val(),block(0,50,6.4,48,10,1.8).val()]):
+                b=bounds(piece)
+                sweep=box((b.center.x,b.center.y+SLIDE/2,b.center.z),(b.xlen,b.ylen+SLIDE,b.zlen))
+                obs+=sum(overlap(sweep.val(),p) for p in fixed)
     engagement=min(STUD_PROJECTION-.2,THREAD_DEPTH)-LEAD
     print('Battery removal','obstruction mm3',obs,'flex routes mm',ribbons,'usable thread mm',engagement)
     print('balance offset',dist(com[:2],MOUNT))

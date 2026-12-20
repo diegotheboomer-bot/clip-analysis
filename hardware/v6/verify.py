@@ -31,7 +31,7 @@ def accessible(tool,keys):
         assert v<1e-5,(k,v)
 for i in range(4):
     p=c.parts['DoorScrew'+str(i)].Center()
-    accessible(c.yc(p.x,74.3,p.z,2.4,80),['Door','Keel','Crown'])
+    accessible(c.yc(p.x,65.6,p.z,2.4,80),['Door','Keel','Crown'])
 for side,key in [(-1,'L'),(1,'R')]:
     for u in (-1,1):
         accessible(c.eye(c.zc(u*13,10,-100,2.25,81.3),side),
@@ -75,3 +75,18 @@ for side,base in [(-1,39),(1,45)]:
         assert c.overlap(path,c.parts['Crown'])<1e-5
         assert c.overlap(c.box((side*83,3,h),(10,1,1)).val(),c.parts['Crown'])>1
 print('Six sloped ducts clear, horizontal centre rays blocked')
+
+# Rear service with seals removed. Slide the two housings apart along X.
+for key,dx in [('XTSocket',-8),('XTPlug',8)]:
+    b=c.parts[key].BoundingBox()
+    sweep=c.box((b.center.x+dx/2,b.center.y,b.center.z),
+                (b.xlen+abs(dx),b.ylen,b.zlen))
+    accessible(sweep,['Keel','Cassette','Pack'])
+for key in ('Door','DoorTrim1','DoorTrim-1','Breather','Cap','USB_C'):
+    assert c.parts[key].BoundingBox().ymax<=c.BACK+.06,key
+print('Rear envelope and 16 mm XT30 separation clear, flexible leads hand-managed')
+features={'shell': c.WALL, 'boss roof': c.BOSS_TOP-c.BOSS_BASE-c.THREAD_DEPTH-.1,
+          'tunnel roof':c.SPLIT-.8-c.CEILING,'tray':1.2,'door side web':55-51-3.2,
+          'lens lip':1.6,'grip relief':1.15-.3,'logo relief':.8,'mic webs':2.5-2*.77}
+assert min(features.values())>=c.MIN_DETAIL-1e-6
+print('Nominal FDM features mm',features)

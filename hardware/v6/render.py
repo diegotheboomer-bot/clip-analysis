@@ -15,14 +15,14 @@ def draw(name,W):
     for key,(verts,faces) in meshes.items():
         vert=verts.copy()
         if name=='service':
-            if key.startswith(('Cell','Pad','Cassette','Contact')):vert[:,1]+=82
+            if key.startswith(('Pack','Pad','Cassette','Pigtail','XTPlug')):vert[:,1]+=90
             elif key.startswith(('Door','Breather')) and not key.startswith('DoorInsert'):continue
         if name=='exploded':
             dz=0
             if key.startswith(('Crown','Ink','Accent','Seal','Glass','Socket3','Acoustic','USB_C','PortSeal','Cap')):dz=75
             elif key in ('Switch','LED','Key'):dz=119
-            elif key.startswith(('Keel','BMS','Gland','Belt','TopPad','DoorInsert')):dz=-50
-            elif key.startswith(('Cell','Pad','Cassette','Contact','Door','Breather')):
+            elif key.startswith(('Keel','Junction','CaseLead','XTSocket','Gland','Belt','TopPad','DoorInsert')):dz=-50
+            elif key.startswith(('Pack','Pad','Cassette','Pigtail','XTPlug','Door','Breather')):
                 vert[:,1]+=motion[key][1]
                 dz=-50
             elif key in ('Grip','TripodInsert'):dz=-72
