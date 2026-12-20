@@ -85,8 +85,25 @@ for key,dx in [('XTSocket',-8),('XTPlug',8)]:
 for key in ('Door','DoorTrim1','DoorTrim-1','Breather','Cap','USB_C'):
     assert c.parts[key].BoundingBox().ymax<=c.BACK+.06,key
 print('Rear envelope and 16 mm XT30 separation clear, flexible leads hand-managed')
-features={'shell': c.WALL, 'boss roof': c.BOSS_TOP-c.BOSS_BASE-c.THREAD_DEPTH-.1,
+features={'shell': c.WALL, 'pad floor': c.BAY_FLOOR-c.floor_start,
           'tunnel roof':c.SPLIT-.8-c.CEILING,'tray':1.2,'door side web':55-51-3.2,
           'lens lip':1.6,'grip relief':1.15-.3,'logo relief':.8,'mic webs':2.5-2*.77}
 assert min(features.values())>=c.MIN_DETAIL-1e-6
 print('Nominal FDM features mm',features)
+
+# Verify the complete residual solid prism, including the deepest channels.
+# Check the actual BRep, so an accidental through-hole fails even off centre.
+thick=c.BAY_FLOOR-c.floor_start
+core=c.block(c.mx,c.my,c.floor_start+thick/2,c.pad_l,c.pad_w,thick).val()
+keel=c.parts['Keel']
+assert thick>=c.MIN_FLOOR and abs(c.overlap(core,keel)-core.Volume())<1e-4
+pocket=c.block(c.mx,c.my,c.PAD_DEPTH/2,c.pad_l,c.pad_w,c.PAD_DEPTH).val()
+assert c.overlap(pocket,keel)<1e-5
+texture=c.block(c.mx,c.my,c.PAD_DEPTH+c.GROOVE_DEPTH/2,c.pad_l,c.pad_w,c.GROOVE_DEPTH).val()
+removed=texture.Volume()-c.overlap(texture,keel)
+assert abs(removed-(2*c.count+1)*(c.pl-5)*c.GROOVE_WIDTH*c.GROOVE_DEPTH)<1e-4
+plate=c.block(c.mx,c.my,c.PAD_DEPTH-c.pt/2,*c.PLATE)
+accessible(plate,c.parts)
+for x,y in c.SEAM:
+    assert c.overlap(plate.val(),c.zc(x,y,-c.pt,3.2,c.pt+1).val())<1e-5
+print('Plate gauge mm',c.PLATE,'clear. Solid web mm',thick,'grooves',2*c.count+1)

@@ -1,25 +1,31 @@
 # HAUK V6 / Integrated battery
 
-FDM fit prototype. The flush rear door follows the shell, with screws under two removable rubber strips. A recessed cap protects the USB-C socket. The solid keel carries the tripod load separately from the sliding flat pack. The two camera axes remain ±32.5° with 64 mm between window centres. The shell is 72 mm tall. The table below includes the projections.
+FDM fit prototype. The flush rear door follows the shell, with screws under two removable rubber strips. A recessed cap protects the USB-C socket. The solid keel carries the bonded quick-release plate load separately from the sliding flat pack. The two camera axes remain ±32.5° with 64 mm between window centres. The shell is 72 mm tall. The table below includes the projections.
 
 ![Camera](renders/front.png)
 
 [STEP](HaukSix.step) · [STLs](stl/) · [Battery swap](renders/service.png) · [Rear](renders/rear.png) · [Side](renders/side.png) · [Bottom](renders/bottom.png) · [Exploded](renders/exploded.png) · [Cooling section](renders/cutaway.png)
 
-## Build
+## Before printing the Keel
 
-Print one of each STL at 1:1 in mm. Files in stl retain assembly coordinates. For ready-oriented copies run orient.py as below, using your camera yaw in degrees. Place one at a time and keep supports enabled where specified. Use the slicer's lay-on-face tool and drop to the bed. +Y is the rear, +Z is up. With a 0.4 mm nozzle start at 0.20 mm layers, 0.40 mm lines and four perimeters. Target at least two lines for 0.8 mm details. Use local solid fill around inserts, ribs and the mount. Inspect each sliced layer for missing thin features, especially logo tips, slot edges and seal lands. Disable automatic hole or XY offsets until calibrated.
+**Provisional Arca-Swiss plate size 50 × 38 × 10 mm.** Measure the actual flat bonding footprint and thickness. Edit `PLATE` near the top of case.py in left-right, front-back, thickness order, then regenerate and check the files below. The plate is a rectangular fit gauge only. The supplied STEP and STLs exclude the purchased plate and adhesive. Confirm clamp travel, jaw clearance, flatness and surface compatibility with the actual hardware.
 
-Use enclosed, ventilated ASA for the radio-transparent shells. For PA-CF use dry material and a hardened nozzle only if the filament maker supports 0.4 mm. Check RF loss before choosing conductive filled filament. Use a brim on large parts and test shrinkage on a coupon with the actual inserts, seals and a sliding fit. Do not rely on FDM layer adhesion alone for overhead safety.
+The flat pocket is 52 × 40 mm with 1 mm clearance per edge. It sits 0.5 mm below the underside and has five 45 × 1.2 mm glue grooves cut another 0.3 mm deep. Solid floor thickness is 4.3 mm at the lands and 4.0 mm at groove roots. The mount has no bore or insert.
 
-| STL | Bed face and support |
-|---|---|
-| Crown | Roof down, button removed. Support the visor, carrier rails, microphone ledge and overhanging seats locally. Keep supports out of ducts and insert bores. |
-| Keel | Stand on the front with rear opening up so the tunnel builds along its length. Use a broad brim and external cradle supports under both sloped nose faces, the outside boss and seam overhangs. Support the tunnel start through the open electronics side. Avoid trapped support inside the bay. Check the upright part fits the printer height. |
-| Cassette | Flat runner undersides down. Bridge the short handle lip or support just the lip. Keep the centre channel open. |
-| Door | Flat gasket face down. No internal supports. Clean the screw recesses and check flatness against the jamb. |
-| CarrierL | Large flat PCB face down, rotate out the yaw first. Support the two projecting feet locally. |
-| CarrierR | Same PCB face down, opposite yaw. Support under each foot and leave the bolt bores clear. |
+## Elegoo Centauri Carbon 2 · ASA
+
+256 × 256 × 256 mm build volume, 0.4 mm nozzle. Print all six pieces individually at 1:1 in mm. Keep each whole. The assembly STLs use +Y rear and +Z up. Run orient.py below for bed-oriented copies. Centre those in the slicer without auto-rotation. The table includes a 10 mm brim on every edge, with height unchanged. Check generated supports, purge zones and printer exclusions in the slicer.
+
+Start with the printer's ASA profile, enclosure and suitable ventilation. Try 0.20 mm layers, 0.40 mm lines and four perimeters. **Set a 100% infill modifier through the entire floor under the pad plus a 3 mm border**, at least 58 × 46 mm across and 4.8 mm deep for this build. The pad is vertical in the oriented Keel. Verify continuous solid toolpaths in layer preview. Also reinforce screw towers locally. Check shrinkage on a coupon and inspect small details and insert bores before committing to a full print.
+
+| STL | Brim included X × Y × height (mm) | Orientation and supports |
+|---|---|---|
+| Crown | 196 × 186.07 × 40.8 | Roof down. Support visor, carrier rails, microphone ledge and overhanging seats locally. Keep ducts and bores clear. |
+| Keel | 196 × 50.6 × 163.14 | Nose down, rear opening up. Use cradle supports under both sloped nose faces and seam overhangs. Support the tunnel start through the open electronics side. Block support inside the tunnel and on the vertical glue face. |
+| Cassette | 112 × 108.2 × 13.1 | Runners down. Bridge the handle lip or support just the lip. |
+| Door | 130 × 47.6 × 7.2 | Gasket face down. No internal supports. Check flatness after cooling. |
+| CarrierL | 53 × 53.5 × 12.2 | PCB face down after removing yaw. Support projecting feet locally. |
+| CarrierR | 53 × 53.5 × 12.2 | PCB face down with opposite yaw. Support feet and keep bores clear. |
 
 Remove support, deburr and check for warp. Seal porous surfaces without building up the fits. Mask the seats and gasket lands. Finish the raised visor and surrounds in matte black. Apply orange #f28c28 to rings and flexible seam trim. Fill the recessed hawk dark. Rubber strips, cap, gaskets, pads and membranes are separate soft goods, not rigid prints.
 
@@ -29,12 +35,12 @@ Remove support, deburr and check for warp. Seal porous surfaces without building
 2. On the bench use four M2 × 5 screws per camera. Insert each loaded carrier from below, move the lens into place, then secure the feet with two M2 × 8 screws and 0.6 mm sealing spacers from below. Route the flexes before fitting the ROCK. Each 150 mm flex allows 145 mm of folds and 5 mm of ends, nominal 4 mm bend radius.
 3. Secure the IP2368 and fuse holder on their lands. Fit the heatsink, thermal interface and fan on the board, connect the leads and install the ROCK on four M2.5 × 8 screws from below. Allow strain relief and detachable connections at the split.
 4. Fix the insulated distribution junction beside the bay, feed the case-side XT30 harness through the left gland and seal it. Close the independent main joint with 2.75 mm wide closed-cell foam compressed to 0.8 mm and eight M3 × 12 screws. Seal screw heads.
-5. Fit a stock 1/4-20 threaded insert directly in the ribbed blind boss. Model dimensions are Ø9.5 × 7.1 mm. Verify hole preparation with the insert supplier and fit a thin rubber foot. Check the stud cannot bottom out. There is no custom metal mount or separate bottom panel.
+5. Dry-fit the plate and test balance with the actual battery and a dummy load. Keep paint and sealant off the bond area. Use a structural adhesive rated for ASA and the actual plate finish. Follow the supplier's surface preparation, bond thickness and cure instructions. Avoid squeeze-out into the clamp.
 6. Bond a hydrophobic pressure membrane in the door recess. Apply the continuous frame gasket (0.8 mm compressed) and two elastomer stops against the tray rear rail. Tighten four **M3 × 10** low-profile screws evenly. Head envelope Ø5.5 × 1.6 mm. Check depth before tightening. Cover with removable rubber strips cut to the DoorTrim shapes, with peelable adhesive on the lands. Hold the 0.6 mm main gap with compression stops or insert shoulders.
 
 ## Battery swap
 
-Shut down, unplug the charger, bring the camera down and dry it. Peel the two strips, undo four screws and remove the door. Hold both XT30 housings and separate them sideways. Park the case half outside the tray path. Pull the tray back by its handle, allowing 113 mm travel plus hand clearance. Leave the main joint and tripod untouched. Slide the replacement over the central boss, reconnect and tuck the wires above the handle clear of the seal. Inspect and refit the gasket, door and strips.
+Shut down, unplug the charger, bring the camera down and dry it. Peel the two strips, undo four screws and remove the door. Hold both XT30 housings and separate them sideways. Park the case half outside the tray path. Pull the tray back by its handle, allowing 113 mm travel plus hand clearance. Leave the main joint and bonded plate untouched. Slide the replacement along the runners, reconnect and tuck the wires above the handle clear of the seal. Inspect and refit the gasket, door and strips.
 
 Use a protected flat 4S1P 21700 pack with four adjacent cells, integrated balancing BMS and a short XT30 pigtail. The assumed **86 × 76 × 22 mm** envelope includes insulation, tabs and protection. Flat packs vary. Measure yours before printing. No centre gap in the pack is needed. The slot is only in the tray. Use compliant runner tape under the tray to maintain the modelled 0.6 mm running gap and restrain the pack with insulating pads. Check retention upside down with a dummy pack.
 
@@ -67,15 +73,15 @@ OPENBLAS_NUM_THREADS=1 python render.py 1800
 
 | Check | CAD result |
 |---|---|
-| Overall including projections | 176 × 166.07 × 74.85 mm. Only 0.15 mm nominal height margin. |
-| Balance | About 940 g with the original solid material assumptions. Estimated centre at (−1.39, 0.62, 30.83) mm. Mount at (−1.4, 0.6) mm in plan. |
-| Tripod | 6.25 mm useful engagement with 7 mm stud projection. Seat lowered 1.25 mm and button projection reduced to 1 mm to preserve height. |
-| Fit | Zero collisions across 8,128 pairs. Minimum print-to-print distance 0.60 mm across all 15 pairs. |
+| Overall including projections | 176 × 166.07 × 73 mm without plate. The 10 mm gauge adds 9.5 mm before adhesive. |
+| Balance | About 933 g excluding plate with the original solid material assumptions. Estimated centre at (−1.39, 0.62, 31.05) mm. Mount at (−1.4, 0.6) mm in plan. |
+| Bond pad | Rectangular gauge clear of enclosure and driver paths. Estimated balance offset 0.02 mm. No allowance for actual clamp geometry. |
+| Fit | Zero collisions across 7,875 pairs. Minimum print-to-print distance 0.60 mm across all 15 pairs. |
 | Service | 113 mm withdrawal sweep clear after moving the harness aside. XT30 housings can separate 16 mm. Door, shell, carrier, camera and board screwdriver gauges clear in assembly order. |
 | Rear | Cap, trim, door and breather within the rear shell plane. |
 | Optics | 140° combined horizontal view with 10° overlap. Zero blocked rays out of 53,375 per eye. Window corner margin 2.06 mm. |
 | Vent geometry | Six sloped ducts clear. Horizontal centre rays blocked. |
-| FDM | 2.3 mm shell, 1.2 mm tray bed, 1.15 mm roof under seal groove, 0.8 mm boss cap and door edge webs. Named feature checks only. |
-| Exports | Six watertight STL meshes. STEP reopened with 129 valid solids and aggregate volume within 0.01%. |
+| FDM | 2.3 mm shell, 1.2 mm tray bed, 1.15 mm roof under seal groove, 0.8 mm door edge webs. Named feature checks only. |
+| Exports | Six watertight STL meshes. STEP reopened with 127 valid solids and aggregate volume within 0.01%. |
 
-Mass assumes solid prints at 1.01 g/cm³, a 300 g pack, 57 g sink and 20 g fan. Replace with slicer estimates and weigh the assembled unit. The boss roof is thin. Use a depth stop and never drive a stud through it towards the battery. Before overhead use, test pull-out, torque and sustained rocking on a printed keel with a dummy load and independent safety tether. Check all dimensions after slicing and printing. No physical print, hand access, weather, electrical or thermal tests have been performed.
+Mass assumes solid prints at 1.01 g/cm³, a 300 g pack, 57 g sink and 20 g fan. Replace with slicer estimates and weigh the assembled unit. Before overhead use, independently tether the camera to the pole and qualify the bond and print with dummy loads. Test peel, twist, vibration, heat, water exposure and sustained loading. Never rely solely on glue above people. No physical print, bond strength, weather, electrical or thermal tests have been performed.

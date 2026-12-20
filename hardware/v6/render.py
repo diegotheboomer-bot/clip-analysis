@@ -25,7 +25,6 @@ def draw(name,W):
             elif key.startswith(('Pack','Pad','Cassette','Pigtail','XTPlug','Door','Breather')):
                 vert[:,1]+=motion[key][1]
                 dz=-50
-            elif key in ('Grip','TripodInsert'):dz=-72
             elif key.startswith('Close_'):dz=-84
             elif key.startswith('Foam'):dz=-38
             elif key=='Fan':dz=13

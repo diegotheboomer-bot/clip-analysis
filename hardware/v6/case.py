@@ -15,7 +15,7 @@ FPC_LENGTH=150; FPC_ENDS=5; FPC_RADIUS=4; FPC_WIDTH=11; FPC_THICK=.35; FPC_PINS=
 WINDOW_D=25; WINDOW_T=2; CLEAR_D=21.4; FRONT_GAP=1.2
 PACK=(86,76,22); PACK_Y=5; CELL_Z=6.95  # wrapped, protected, including BMS
 TRAY_W=92; SLOT_W=38; SLIDE=113; FIT=.6; DOOR_Y=60.8
-XT30=(30,9,11); BOSS_BASE=-1.65; BOSS_TOP=6.35; CEILING=29.25
+XT30=(30,9,11); BAY_FLOOR=4.8; CEILING=29.25
 MIN_DETAIL=.8
 CHARGER=(40,30,8); FUSE=(30,10,10); PORT_RADIUS=7
 WIRE_RADIUS=1.35 # 2.7 OD jacket, check selected 16–18 AWG pair
@@ -23,11 +23,13 @@ WIRE_RADIUS=1.35 # 2.7 OD jacket, check selected 16–18 AWG pair
 BOARD_PLUG=(16,11,7); USB_D=3.6
 MIC=(16,10,9); MIC_AT=(0,60,45); MIC_PLUG=(12,13,7)
 BUTTON_D=19; BUTTON_DEPTH=33; CAP_D=23; BUTTON_Y=-35
-HUB_D=9.5; THREAD_DEPTH=7.1; THREAD_D=6.35; STUD_PROJECTION=7; LEAD=.55
+PLATE = (50, 38, 10)  # PLACEHOLDER mm (length X, width Y, thickness Z). Measure before printing.
+PAD_DEPTH=.5; EDGE_GAP=1.0; GROOVE_DEPTH=.3; GROOVE_WIDTH=1.2; GROOVE_STEP=6
+MIN_FLOOR=3.0
 M3_INSERT=(4.6,6); M25_INSERT=(3.8,5); M2_INSERT=(3.2,4)
 # Estimated dry masses g, including mounting hardware in grouped estimates
 MASSES=dict(cells=280,rock=85,sink=57,fan=20,camera=20,button=32,pd=15,mic=8)
-MOUNT=(-1.4,.6); NYLON_G_CC=1.01
+MOUNT=(-1.4,.6); PRINT_G_CC=1.01
 # Envelope
 HALF=88; NOSE=100; BACK=68; HEIGHT=72; WALL=2.3; SPLIT=31.2
 EYE_X=32; EYE_Z=48.5; YAW=(HFOV-OVERLAP)/2
@@ -42,7 +44,7 @@ def add(name,shape,color,shift=(0,0,0),printable=False,mass=None):
     if printable:
         assert len(v.Solids())==1,name
         printed.append(name)
-        mass=v.Volume()*NYLON_G_CC/1000
+        mass=v.Volume()*PRINT_G_CC/1000
     parts[name]=v; colors[name]=color; motion[name]=shift
     grams[name]=mass if mass is not None else v.Volume()/1000
     return v
@@ -97,27 +99,33 @@ print('Battery',flush=True)
 pw,pd,ph=PACK
 def block(x,y,z,w,d,h):
     return box((x,y,z),(w,d,h))
-# Thick rear jamb and blind insert load path. Continuous roof above the tray.
+# Thick rear jamb and solid bond area. Continuous roof above the tray.
 skin=hull(0)
 lo=lo.union(block(0,12,16,99,96,29.2))
 lo=lo.union(block(0,61,15.3,114,14,30.6).intersect(skin))
-lo=lo.cut(block(0,21,(CEILING+4.8)/2,94,110,CEILING-4.8))
+lo=lo.cut(block(0,21,(CEILING+BAY_FLOOR)/2,94,110,CEILING-BAY_FLOOR))
 lo=lo.cut(block(0,70,17.4,111.2,20,30).edges('|Y').fillet(2.6))
 mx,my=MOUNT
-lo=lo.union(zc(mx,my,BOSS_BASE,17,4))
-lo=lo.union(zc(mx,my,2,8,BOSS_TOP-2))
-for sign in (-1,1):
-    lo=lo.union(block(mx,sign*11,5,4,19,2.2))
-    lo=lo.union(block(sign*10,0,5,15,5,2.2))
-lo=lo.cut(zc(mx,my,BOSS_BASE-1,HUB_D/2,THREAD_DEPTH+1.1))
-add('TripodInsert',ring(mx,my,BOSS_BASE,THREAD_D/2,HUB_D/2,THREAD_DEPTH),GOLD,(0,0,-12),mass=4)
-add('Grip',ring(mx,my,BOSS_BASE-.2,5,16,.2),BLACK,(0,0,-14))
+# Bond face at Z=0.5. Keep a clean perimeter around the shallow glue channels.
+pl,pw_plate,pt=PLATE
+pad_l,pad_w=pl+2*EDGE_GAP,pw_plate+2*EDGE_GAP
+assert min(pl,pw_plate)>10 and pt>PAD_DEPTH
+assert GROOVE_STEP>GROOVE_WIDTH>0 and EDGE_GAP>=1.0
+floor_start=PAD_DEPTH+GROOVE_DEPTH
+assert BAY_FLOOR-floor_start>=MIN_FLOOR
+# Fill beyond the footprint if a future plate extends past the flat bay floor.
+lo=lo.union(block(mx,my,BAY_FLOOR/2,pad_l+4,pad_w+4,BAY_FLOOR))
+lo=lo.cut(block(mx,my,(PAD_DEPTH-1)/2,pad_l,pad_w,PAD_DEPTH+1))
+count=int((pw_plate-5-GROOVE_WIDTH)/(2*GROOVE_STEP))
+for i in range(-count,count+1):
+    lo=lo.cut(block(mx,my+i*GROOVE_STEP,(floor_start-1)/2,
+                    pl-5,GROOVE_WIDTH,floor_start+1))
 pull=(0,SLIDE,0)
 tray=block(0,5.4,6,TRAY_W,77.2,1.2).cut(block(0,0,6,SLOT_W,100,6))
 for sign in (-1,1):
     tray=tray.union(block(sign*45,5.4,12,2,77.2,13))
     add('Pad'+str(sign),block(sign*32,5,6.775,21,74,.35),RUBBER,pull)
-# Open at the front for the boss. Finger pull below the connector.
+# Retain the open-centre tray and finger pull below the connector.
 tray=tray.union(block(0,45,9,92,3,7)).union(block(0,50,6.4,48,10,1.8))
 tray=tray.cut(block(0,50,6,29,5,6))
 add('Cassette',tray,BLACK,pull,True)
@@ -377,11 +385,10 @@ def check():
                 b=bounds(piece)
                 sweep=box((b.center.x,b.center.y+SLIDE/2,b.center.z),(b.xlen,b.ylen+SLIDE,b.zlen))
                 obs+=sum(overlap(sweep.val(),p) for p in fixed)
-    engagement=min(STUD_PROJECTION-.2,THREAD_DEPTH)-LEAD
-    print('Battery removal','obstruction mm3',obs,'flex routes mm',ribbons,'usable thread mm',engagement)
+    print('Battery removal','obstruction mm3',obs,'flex routes mm',ribbons)
     print('balance offset',dist(com[:2],MOUNT))
     assert dist(com[:2],MOUNT)<.5
-    assert not bad and obs<1e-5 and corner<CLEAR_D/2 and max(ribbons)<FPC_LENGTH and engagement>=6
+    assert not bad and obs<1e-5 and corner<CLEAR_D/2 and max(ribbons)<FPC_LENGTH
 def save():
     for folder in ['stl','renders']:Path(folder).mkdir(exist_ok=True)
     asm=cq.Assembly(name='HaukSix')

@@ -4,6 +4,10 @@ import math
 import sys
 import trimesh
 
+# Elegoo Centauri Carbon 2, ASA. Reserve brim on all four sides per job.
+BED = (256, 256, 256)
+BRIM = 10
+
 def export(destination, yaw=32.5):
     root = Path(__file__).resolve().parent
     out = Path(destination).resolve()
@@ -23,7 +27,10 @@ def export(destination, yaw=32.5):
         check = trimesh.load(path)
         assert check.is_volume and abs(check.volume / volume - 1) < .0001
         assert abs(check.bounds[0, 2]) < .001
-        print(name, check.extents.round(2))
+        assert len(check.split(only_watertight=False)) == 1, name
+        job = check.extents + [2 * BRIM, 2 * BRIM, 0]
+        assert all(job <= BED), (name, job, BED)
+        print(name, check.extents.round(2), 'including brim', job.round(2))
 
 if __name__ == '__main__':
     export(*sys.argv[1:2], yaw=float(sys.argv[2]) if len(sys.argv)>2 else 32.5)
