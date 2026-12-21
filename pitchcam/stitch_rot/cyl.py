@@ -93,7 +93,7 @@ if cmd=='render2':
     Fl=np.zeros((Hh,Ww,2),np.float32); Fl[:,q0:q1]=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(qa,qb,None)
     mk=cv2.erode(ov.astype(np.float32),np.ones((9,9)))
     Fl=np.dstack([cv2.GaussianBlur(Fl[...,i]*mk,(0,0),25)/np.maximum(cv2.GaussianBlur(mk,(0,0),25),1e-3) for i in (0,1)])
-    mag=np.hypot(Fl[...,0],Fl[...,1]); Fl*=np.minimum(1,30/np.maximum(mag,1e-3))[...,None]
+    mag=np.hypot(Fl[...,0],Fl[...,1]); print('line-up shift in overlap px: median %.1f p95 %.1f'%(np.median(mag[ov]),np.percentile(mag[ov],95)),flush=True); CAPL=float(os.environ.get('LINEUP_CAP','8')); Fl*=np.minimum(1,CAPL/np.maximum(mag,1e-3))[...,None]
     L=np.where(ov.any(1),ov.argmax(1),0); R=np.where(ov.any(1),Ww-1-ov[:,::-1].argmax(1),1)
     xx=np.arange(Ww,dtype=np.float32)[None,:]; r=np.clip((xx-L[:,None])/np.maximum(R-L,1)[:,None],0,1)[...,None]
     Fl=np.where(ov[...,None],Fl,0)
@@ -153,7 +153,11 @@ if cmd=='render2':
         useA=((bcol<seam[:,None])&mAb)|~mBb
         w3=cv2.blur(useA.astype(np.float32),(5,5))[...,None]
         Ab,Bb=A[:,c0:c1],B[:,c0:c1]
-        dd=np.clip(low(Ab,mAb,mAs)-low(Bb,mBb,mBs),-90,90); dema=dd if dema is None else 0.9*dema+0.1*dd
+        # brightness match from the empty parts only: players near the join used to leak into it as dark smudges
+        clear=cv2.resize((fg==0).astype(np.uint8),(bw,Hh),interpolation=cv2.INTER_NEAREST).astype(bool)
+        mA2,mB2=mAb&clear,mBb&clear
+        smk=lambda m:cv2.GaussianBlur(cv2.resize(m.astype(np.float32),(max(bw//LOW,1),max(Hh//LOW,1)),interpolation=cv2.INTER_AREA),(0,0),6)
+        dd=np.clip(low(Ab,mA2,smk(mA2))-low(Bb,mB2,smk(mB2)),-90,90); dema=dd if dema is None else 0.9*dema+0.1*dd
         dfull=cv2.resize(dema,(bw,Hh),interpolation=cv2.INTER_LINEAR)
         band=np.clip(Ab*w3+Bb*(1-w3)+dfull*(wide-w3),0,255).astype(np.uint8)
         o=B; cv2.copyTo(A,takeA,o); o[:,c0:c1]=band
