@@ -4,7 +4,7 @@ All counts assumed per unit. **Quote** for every line. No validated vendor price
 
 |Item|Qty|Price|
 |---|---:|---|
-|[NanoPC-T6 LTS](https://wiki.friendlyelec.com/wiki/index.php/NanoPC-T6), mounting screws and inserts|1 set|quote|
+|[NanoPC-T6 LTS](https://wiki.friendlyelec.com/wiki/index.php/NanoPC-T6), mounting screws, two stepped studs and inserts|1 set|quote|
 |[CAM415](https://wiki.friendlyelec.com/wiki/index.php/Matrix_-_CAM415) with matching flex|2|quote|
 |Aluminium bridge, dowels, camera and foot screws|1 set|quote|
 |Ansmann 2447-3035-60 with protected harness, NTC, fuse, latch, DC lead and restraint|1 set|quote|
@@ -16,7 +16,7 @@ All counts assumed per unit. **Quote** for every line. No validated vendor price
 |Impregnated PA12 tub and finish|1|quote|
 |CNC anodised lid, thermal pad, silicone loop|1 set|quote|
 |Die-cut adhesive foot trim|1|quote|
-|Long bottom screws and blind lid inserts|14 pairs|quote|
+|Long bottom screws and blind lid inserts|12 pairs|quote|
 |Glass, gasket and retainer|2 sets|quote|
 |Adhesive vent and desiccant|1 set|quote|
 |Metal foot, captive threaded socket, screws, seal, safety tether and SmallRig head with plate|1 set|quote|

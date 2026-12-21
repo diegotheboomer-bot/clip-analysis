@@ -14,11 +14,11 @@ def scene_for(side):
     return scene,TriangleMesh(scene,np.ascontiguousarray(tri,dtype='f'))
 from window import samples, radius, LAND
 rays,pupils=samples()
-r=radius(D["YAW"],D["TILT"])
-print('calc worst front plane radius',r,'minimum glass diameter',2*(r+LAND))
-for diameter in (D["GLASS"]-.1,D["GLASS"]):
-    print('calc sampled lip clearance',round(diameter,1),'mm glass',diameter/2-LAND-r)
-assert D["GLASS"]-.1<2*(r+LAND)<=D["GLASS"]
+for tolerance in (False,True):
+    r=radius(D["YAW"],D["TILT"],tolerance)
+    margin=D["GLASS"]/2-LAND-r
+    print('calc glass',D["GLASS"],'tolerance' if tolerance else 'nominal','bound',round(r,4),'radial margin',round(margin,4))
+    assert margin>=1
 print('calc overlap horizontal spec minus separation',106.9-2*D['YAW'],'baseline mm',2*D['EYE'])
 for s,k in [(-1,'L'),(1,'R')]:
     scene,mesh=scene_for(k)

@@ -4,7 +4,7 @@
 
 [Straight-on view](renders/straight.png) · [Original ARC](../arc/renders/front.png)
 
-The visor follows the camera axes (assumed ±44° yaw and 25° down). Both glass seats and the thin orange rings are integrated into the sloped faces. The continuous upper edge shades the windows, with no added brow. **Selected spacing 75 mm** (assumed). Compare the [previous front](renders/before.png), [spacing trials](renders/spacing.png) and [bottom-up fastener section](renders/fastener.png).
+The visor follows the camera axes (assumed ±44° yaw and 25° down). Both glass seats and the thin orange rings are integrated into the sloped faces. The continuous upper edge shades the windows, with no added brow. **Selected spacing 75 mm** (assumed). Compare the [previous front](renders/before.png), [previous shell spacing trials](renders/spacing.png) and [bottom-up fastener section](renders/fastener.png).
 
 ![Front](renders/front.png)
 
@@ -12,9 +12,13 @@ The visor follows the camera axes (assumed ±44° yaw and 25° down). Both glass
 
 [Measurements and sources](PARTS.md) · [Calculated checks](CHECKS.md) · [Heat](THERMAL.md) · [Parts to quote](BOM.md)
 
+## Compact version
+
+Calculated size **206.4 × 234.45 × 85.7 mm** with the underside trim and tether. The assumed plan scale is 1.20. The nose is shorter and rounder with the windows still normal to the camera axes. The lid extends beyond the screw line to maintain cooling area. Read [the search and checks](CHECKS.md) and [the battery warning](THERMAL.md) before quoting.
+
 ## Layout and fit trial
 
-Below the board is the chosen arrangement. It puts the heaviest replaceable item close to the head and leaves a calculated 5.6 mm air gap to the drive spreader. Behind the board would lower the lid, but the assumed board and pack alone need 80 + 5 + 74.5 = 159.5 mm fore to aft (calc), before the nose, DC plug, leads, seal and rear sockets. This alternative was assessed in plan only. The optional shade is described in THERMAL.
+Below the board is the chosen arrangement. It puts the heaviest replaceable item close to the head and leaves a calculated 3 mm air gap to the drive spreader. Behind the board would lower the lid, but the assumed board and pack alone need 80 + 5 + 74.5 = 159.5 mm fore to aft (calc), before the nose, DC plug, leads, seal and rear sockets. This alternative was assessed in plan only. The optional shade is described in THERMAL.
 
 - Verify board outline, stack, boss centres, connector exits and plug insertion in a cheap dummy first. Measure the actual camera pupil offset and pack axes. Confirm the full-size carrier can be inserted through the lid opening and tipped into position. Static fit does not prove that motion.
 - Trial-fit the blind metal mount and independent tether. Finalise the insert shoulder, foot gasket and pull-through resistance before load testing. The nominal mount location must be corrected after weighing the assembled unit.
@@ -33,7 +37,9 @@ Below the board is the chosen arrangement. It puts the heaviest replaceable item
 Run from this directory in the repository. Tested package versions listed in requirements.txt. Section labels use DejaVu Sans on Linux. Preserve the relative locations of the common helper and brand SVG. Save the logs and refresh CHECKS after changing parameters.
 
 ```sh
+python search.py
 python model.py
+python validate.py
 python optics.py
 python visor_check.py
 python boss_check.py

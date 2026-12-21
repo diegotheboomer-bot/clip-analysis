@@ -15,12 +15,12 @@ def samples():
     p=np.arange(12)*np.pi/6
     pupils=np.vstack(([0,0,0],PUPIL_R*np.array([np.cos(p),p*0,np.sin(p)]).T))
     return rays,pupils
-def radius(yaw,tilt):
+def radius(yaw,tilt,tolerance=True):
     rays,pupils=samples()
     worst=0
     for s in (-1,1):
         inv=Rotation.from_euler('xz',[tilt,s*yaw],degrees=True).inv()
-        for dx,dy,dz,dt,da in product([-1,1],repeat=5):
+        for dx,dy,dz,dt,da in (product([-1,1],repeat=5) if tolerance else [[0]*5]):
             mat=Rotation.from_euler('xz',[tilt+dt,s*yaw+da],degrees=True)
             origins=inv.apply(mat.apply(pupils)+[.5*dx,.5*dy,.5*dz])
             direction=inv.apply(mat.apply(rays))
@@ -30,4 +30,4 @@ def radius(yaw,tilt):
     return worst
 if __name__=='__main__':
     r=radius(44,25)
-    print(r,ceil(20*(r+LAND))/10)
+    print(r,ceil(20*(r+LAND+1))/10)

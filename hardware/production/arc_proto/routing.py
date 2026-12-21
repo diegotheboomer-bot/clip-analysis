@@ -7,11 +7,13 @@ r=d['BEND']
 print('calc symmetric PCB-only minimum baseline mm',round(2*(16*np.cos(y)+np.sin(y)*(18.6*np.cos(t)+16*np.sin(t))),2))
 print('calc FPC min radius mm',10*d['FLAT_T'],'assumed design radius mm',r)
 assert r>=10*d['FLAT_T']
+my=d['OY']+39.7
+mz=d['Z']+3.1
 for s,mouth in [(-1,-53.2),(1,-47.5)]:
     start=[s*(d['EYE']-18.6*np.cos(t)*np.sin(y)),d['EY']+18.6*np.cos(t)*np.cos(y),d['EZ']+18.6*np.sin(t)]
-    points=[start,[s*22,-67,55],[-78,-52 if s<0 else -60,65 if s<0 else 73],[-78,5.7,63.9] if s<0 else [-68,5.7,73]]
-    if s>0: points.append([-55,5.7,63.9])
-    points.append([mouth,5.7,63.9])
+    points=[start,[s*35,-54,55],[-73,-46 if s<0 else -52,65 if s<0 else 73],[-72,my,mz] if s<0 else [-68,my,71]]
+    if s>0: points.append([-55,my,mz])
+    points.append([mouth,my,mz])
     delta=np.diff(points,axis=0)
     lengths=np.linalg.norm(delta,axis=1)
     vec=delta/lengths[:,None]

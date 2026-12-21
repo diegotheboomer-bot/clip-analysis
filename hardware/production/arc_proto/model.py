@@ -9,22 +9,23 @@ from math import *
 from shapely.geometry import LineString
 
 # DXF 2310, top viewed from above. Heights and z offsets TODO: measure
-PCB=(110,80,1.6); OX=-55; OY=-34; Z=61; DIE_H=3.4
+PCB=(110,80,1.6); OX=-55; OY=-41.0; Z=58.9; DIE_H=3.4
 HOLES=[(3,3),(107,3),(3,57),(107,57)]; HOLE_R=1.6
 RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 # TODO: measure on purchased parts, including insulating jacket and cable breakout
-PACK=(71,74.5,37.5); PACK_Z=11.1; CAM=(32,32,1.6); CAM_PITCH=26
+PACK=(71,74.5,37.5); PACK_Z=11.6; CAM=(32,32,1.6); CAM_PITCH=26
 DEPTH=17; FLAT_T=.25; BEND=5; STOCK=None
 PORT_R=8; CAP_R=11; ANT=(36,1,9); SWITCH_R=9; THREAD_R=3.175
 # Assumed machining and moulding choices
-S=1.36; W=86*S; N=109; R=63*S; H=82; WALL=2.8
+S=1.20; W=86*S; N=99; R=63*S; H=79.4; WALL=2.8
 CORD=2.62; WIDTH=3.55; CRUSH=.25; GD=CORD*(1-CRUSH); TILT=25; YAW=44
 from window import FRONT,LAND,RECESS,PUPIL_R
 BASELINE=75
 if __name__=="__main__" and len(sys.argv)>1:
     BASELINE=float(sys.argv[1])
-GLASS=32.7
-NOSE=155
+GLASS=34.8
+NOSE=140
+ROLL=10
 SIDE=tan(radians(YAW))
 NY=cos(radians(YAW))*cos(radians(TILT))
 SLOPE=tan(radians(TILT))/cos(radians(YAW))
@@ -45,36 +46,18 @@ def ring(x,y,z,o,i,h):
     return zc(x,y,z,o,h).cut(zc(x,y,z-.5,i,h+1))
 def ry(y,o,i,h):
     return yc(0,y,0,o,h).cut(yc(0,y-.5,0,i,h+1))
-def plan(d,z,h):
-    w=W-d; nose=-N+d/cos(A); back=R-d; corner=nose+w*tan(A)
-    v=cq.Workplane(origin=(0,0,z)).polyline([(0,nose),(w,corner),(w,back),(-w,back),(-w,corner)]).close().extrude(h)
-    for y,r in [(nose,34),(corner,50),(back,65)]:
-        v=v.edges('|Z').filter(lambda e:abs(e.Center().y-y)<1e-4).fillet(r-d)
-    return v
+from shell import profile,body
+def plan(d,z,h,n=N):
+    return profile(d,z,h,n,W,R,A)
 def band(d,t,z,h):
     return plan(d,z,h).cut(plan(d+t,z-.5,h+1))
-# Shoulder has closed hard stop faces and a stepped skirt outside the seal.
 def skin(d):
-    # Offset all planes normal to their face; both forward planes share the lens normals.
-    w=W-d
-    points=[]
-    for z in (d,H-d):
-        y=-NOSE-(z-EZ)*SLOPE+d/NY
-        points.append([(0,y,z),(w,y+w*SIDE,z),(w,R-d,z),(-w,R-d,z),(-w,y+w*SIDE,z)])
-    a,c=points
-    def face(ps):
-        return cq.Face.makeFromWires(cq.Wire.makePolygon(ps,close=True))
-    faces=[face(a[::-1]),face(c)]+[face([a[i-1],a[i],c[i],c[i-1]]) for i in range(5)]
-    v=cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
-    for test,r in [(lambda e:abs(e.Center().x)<.1,26),(lambda e:e.Center().y<0,43),(lambda e:e.Center().y>0,58)]:
-        v=v.edges().filter(lambda e: e.BoundingBox().zlen>H/2 and test(e)).fillet(r-d)
-    v=v.edges().filter(lambda e:e.BoundingBox().zlen<.001 and e.Center().z>40).fillet(13-d)
-    return v.edges().filter(lambda e:e.BoundingBox().zlen<.001 and e.Center().z<40).fillet(8.5-d)
+    return body(d,W,R,H,NOSE,EZ,SLOPE,NY,ROLL,SIDE)
 outer=skin(0)
 tub=outer.cut(skin(WALL)).cut(plan(30,70,20))
-tub=tub.union(band(9,21,76,6).intersect(outer)).cut(band(25,WIDTH,H-GD,4))
-tub=tub.cut(band(13.5,2.4,79,5))
-lid=plan(13,H,5).edges('>Z').fillet(2).union(band(14,1.4,79.6,3))
+tub=tub.union(band(9,21,H-6,6).intersect(outer)).cut(band(25,WIDTH,H-GD,4))
+tub=tub.cut(band(11.7,2.4,H-3,5))
+lid=plan(10,H,5,131).edges('>Z').fillet(2).union(band(12.2,1.4,H-2.4,3))
 add('Cord',band(25.1,3.35,H-GD,GD),BLACK,(0,0,58))
 from shapely.geometry import Point,Polygon
 def path(w):
@@ -82,7 +65,7 @@ def path(w):
 wire=plan(18.5,0,1).faces('>Z').val().outerWire()
 route=path(wire)
 start=route.project(Point(0,70))
-stations=[14,59,101,149,197,225,262]
+stations=[12.8,60,103,140,max(167,route.length/2-74.4),route.length/2-24.6]
 dist=sorted([(start+s*u)%route.length for s in (-1,1) for u in stations])
 centers=[route.interpolate(t).coords[0] for t in dist]
 span=max(y-x for x,y in zip(dist,dist[1:]+[dist[0]+route.length]))*wire.Length()/route.length
@@ -97,11 +80,11 @@ print('calc minimum floor land',min(floor.boundary.distance(Point(p)) for p in c
 assert span<=50 and all(floor.contains(Point(p).buffer(3.2)) for p in centers)
 tc=[];lc=[];boss=[]
 for i,(x,y) in enumerate(centers):
-    boss.append(zc(x,y,0,4.7,78).val())
+    boss.append(zc(x,y,0,5,H-4).val())
     tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4.5)).val())
-    lc.append(zc(x,y,81,2.2,4.8).val())
-    add('Stud'+str(i),ring(x,y,H,2.2,1.55,3.6),AU,UP)
-    add('Bolt'+str(i),zc(x,y,3.5,1.5,81.7).union(zc(x,y,1,2.9,2.5).cut(zc(x,y,.9,1.2,1.4))),SS,(0,0,-98))
+    lc.append(zc(x,y,H-1,2.2,4.4).val())
+    add('Stud'+str(i),ring(x,y,H,2.2,1.55,3.3),AU,UP)
+    add('Bolt'+str(i),zc(x,y,3.5,1.5,H-.5).union(zc(x,y,1,2.9,2.5).cut(zc(x,y,.9,1.2,1.4))),SS,(0,0,-98))
 # Assumed die-cut adhesive foot. Keep central metal landing and tether clear.
 footprint=band(14.6,7.8,-.4,.4)
 assert floor.boundary.distance(route)>3.9
@@ -112,23 +95,33 @@ lid=lid.cut(cq.Compound.makeCompound(lc))
 print('Lid',flush=True)
 # Lid thermal contact
 cx,cy=OX+41.26,OY+36.74
-POST=15; pad=H-POST-Z-PCB[2]-DIE_H
+POST=14.5; pad=H-POST-Z-PCB[2]-DIE_H
 assert .4<=pad<=2
 lid=lid.union(b(cx,cy,H-POST/2,24,24,POST,2))
 add('GapPad',b(cx,cy,H-POST-pad/2,23,23,pad),'91babc',(0,0,61))
-lid=lid.cut(cq.Compound.makeCompound([b(s*(36+j*6),9,87,2,46-j*3,1.6,.9).val() for s in (-1,1) for j in range(4)]))
-add('Brand',logo(0,8,87,37),BLACK,UP)
+lid=lid.cut(cq.Compound.makeCompound([b(s*(36+j*6),9,H+5,2,46-j*3,1.6,.9).val() for s in (-1,1) for j in range(4)]))
+add('Brand',logo(0,8,H+5,37),BLACK,UP)
 add('Lid',lid,SILVER,UP)
 cq.exporters.export(lid,'Lid.step')
-print('calc pad',pad,'gross exposed lid projected mm2',plan(13,0,1).val().Volume())
+print('calc pad',pad,'gross exposed lid projected mm2',plan(10,0,1,131).val().Volume())
 # PCB keepouts
-pcb=b(0,6,Z+.8,*PCB,3)
+pcb=b(0,OY+40,Z+.8,*PCB,3)
 for i,(u,v) in enumerate(HOLES):
     x,y=u+OX,v+OY
     pcb=pcb.cut(zc(x,y,Z-1,HOLE_R,4))
-    tub=tub.union(zc(x,y,2,3.6,Z-2)).cut(zc(x,y,Z-7,1.3,9))
-    tub=tub.union(b(x+copysign(12,x),y,26,24,2.6,48))
-    add('BoardBolt'+str(i),zc(x,y,Z-6,1.25,7.6).union(zc(x,y,Z+1.6,2.4,2)),SS,(0,0,53))
+    # Solid offset-shoulder studs leave the PCB hole centres unchanged.
+    # TODO: measure shoulder contact and stock fastener length.
+    near_slot=i in (0,3)
+    level=Z-8 if near_slot else Z
+    tub=tub.union(zc(x,y,2,3.6,level-2))
+    tub=tub.union(b(x,y+6,25,2.6,12,46))
+    tub=tub.cut(zc(x,y,level-7,1.3,9))
+    fast=zc(x,y,level-6,1.25,Z+1.6-level+6).union(zc(x,y,Z+1.6,2.4,2))
+    if near_slot:
+        sign=1 if i==0 else -1
+        flat=b(x,y+sign*6.6,level+4,10,10,10)
+        fast=fast.union(zc(x,y,level,3.1,8).cut(flat))
+    add('BoardBolt'+str(i),fast,SS,(0,0,53))
 add('T6',pcb,PCB_C,(0,0,32))
 def top(name,x,y,w,d,h):
     add(name,b(OX+x,OY+y,Z+1.6+h/2,w,d,h),BLACK if name=='RK' else SS,(0,0,32))
@@ -144,37 +137,37 @@ for i,x in enumerate((3.5,9.2)):top('CSI'+str(i),x,39.7,3.4,20.6,FPC_H)
 for name,x,y,l,h in [('SSD',45.55,18.1,80,DRIVE_H),('Wifi',89.25,42.8,30,CARD_H)]:
     add(name,b(x+OX,y+OY,Z-h/2,l,22,h),PCB_C,(0,0,30))
     add(name+'Slot',b(x+OX+(-l/2 if l==80 else l/2),y+OY,Z-2,5,21,4).cut(b(x+OX,y+OY,Z-h/2,l,22,h)),BLACK,(0,0,30))
-add('NVMeSink',b(-10,-16,Z-DRIVE_H-.9,66,21,1.8),SS,(0,0,30))
+add('NVMeSink',b(-10,OY+18,Z-DRIVE_H-.9,66,21,1.8),SS,(0,0,30))
 # blind antirotation stud in a captive metal foot. Outside tether tab.
 foot=b(0,0,4,47,38,8,6)
-hexkey=cq.Workplane().polygon(6,13).extrude(7)
+hexkey=cq.Workplane().polygon(6,13).extrude(6.4)
 tub=tub.cut(foot).union(b(0,0,6.6,52,43,8,6).cut(foot))
 for x in (-17,17):
     for y in (-12,12):
         foot=foot.cut(zc(x,y,2,1.4,8))
-        tub=tub.cut(zc(x,y,7,1.7,5)).cut(zc(x,y,9,3.2,4))
-        add(f'FootBolt{x}_{y}',zc(x,y,9,3,1.5).union(zc(x,y,2.5,1.4,6.5)),SS,(0,0,-35))
+        tub=tub.cut(zc(x,y,7,1.7,5)).cut(zc(x,y,9.6,3.2,4))
+        add(f'FootBolt{x}_{y}',zc(x,y,9.6,3,1).union(zc(x,y,2.5,1.4,7.1)),SS,(0,0,-35))
 add('Foot',foot.cut(hexkey),SS,(0,0,-34))
 add('Insert',hexkey.cut(zc(0,0,-1,THREAD_R,9)),AU,(0,0,-50))
-add('Battery',b(0,5,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
+add('Battery',b(0,3,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to PCB',Z-PACK_Z-PACK[2],'to sink',Z-DRIVE_H-1.8-PACK_Z-PACK[2])
 for s in (-1,1):
-    tub=tub.union(b(s*38,5,14,3,75,24))
-    tub=tub.union(b(0,5+s*39.75,12,68,3,20))
+    tub=tub.union(b(s*38,3,14,3,75,24))
+    tub=tub.union(b(0,3+s*39.75,12,68,3,20))
     add('Aerial'+str(s),b(s*(W-WALL-.5),4,44,ANT[1],ANT[0],ANT[2]),PCB_C)
-add('ThermistorLead',zc(36,5,31,.45,23),ORANGE)
-add('PowerLead',yc(4,42.25,25,2.8,30),BLACK)
+add('ThermistorLead',zc(36,3,31,.45,21),ORANGE)
+add('PowerLead',yc(3,40.25,27,2.8,30),BLACK)
 # Electrical service through the rear. Optional data bore supplied blank.
 for name,x,r in [('Charge',-29,PORT_R),('DataBlank',28,PORT_R),('Vent',0,2)]:
     tub=tub.cut(yc(x,R-10,46,r,15))
     if name=='Vent':add(name,yc(x,R-WALL-.35,46,6,.35),BLACK)
     else:add(name,yc(x,R-19,46,r,19).union(yc(x,R,46,CAP_R,2)),BLACK)
-tub=tub.union(b(59,R+4,19,17,18,8,4)).cut(zc(59,R+7,10,3.2,20))
+tub=tub.union(b(49,R+4,19,17,18,8,4)).cut(zc(49,R+7,10,3.2,20))
 # Orange key on continuous dielectric wall
-add('Piezo',zc(0,-53,79,8,3),SS)
-add('Key',zc(0,-53,87,SWITCH_R,.9),ORANGE,UP)
+add('Piezo',zc(0,-52,H-3,8,3),SS)
+add('Key',zc(0,-52,H+5,SWITCH_R,.9),ORANGE,UP)
 # open desiccant sleeve
-tub=tub.union(b(80,0,9,24,16,14,2).cut(b(80,0,11,19,11,14)))
+tub=tub.union(b(68,0,9,24,16,14,2).cut(b(68,0,11,19,11,14)))
 # Recess the black finish and ring by the paint thickness so all surfaces are flush.
 mask=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-200,13.2).lineTo(-72,13.2).threePointArc((-37,18),(-12,40)).threePointArc((-37,61),(-72,64)).lineTo(-200,64).close().extrude(280)
 finish_skin=outer.cut(skin(.12))
@@ -225,5 +218,14 @@ add('Bracket',bracket,SS,(0,0,22))
 add('Visor',visor,BLACK)
 add('Tub',tub,WHITE,printed=True)
 import json
-json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH')},open('parameters.json','w'))
+json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','OY','Z','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH')},open('parameters.json','w'))
+# Check connector bodies against the complete housing, including ribs and bosses.
+for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD','CSI0','CSI1','SSDSlot','WifiSlot','PowerLead'):
+    clearance=min(common.parts[k].distance(common.parts[part]) for part in ('Tub','Lid','BoardBolt0','BoardBolt1','BoardBolt2','BoardBolt3'))
+    print('calc body to housing and board fasteners mm',k,round(clearance,3))
+    assert clearance>=2-1e-6,k
+for name,minimum in [("Tub",1),("NVMeSink",3)]:
+    gap=common.parts["Battery"].distance(common.parts[name])
+    print("calc battery to",name,"mm",round(gap,3))
+    assert gap>=minimum-1e-6
 finish()
