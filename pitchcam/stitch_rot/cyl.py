@@ -81,9 +81,30 @@ if cmd=='render2':
     r0,r1,x0,x1=rows[0],rows[-1],cols[0],cols[-1]
     ua,wa,ub,wb,va,vb=[z[r0:r1,x0:x1] for z in (ua,wa,ub,wb,va,vb)]
     Hh,Ww=ua.shape; ov=va&vb; oc=np.where(ov.any(0))[0]; c0,c1=int(oc[0]),int(oc[-1])+1
+    bga=cv2.remap(cv2.imread(d+'/bgA.jpg'),ua,wa,cv2.INTER_LINEAR).astype(np.float32);bgb=cv2.remap(cv2.imread(d+'/bgB.jpg'),ub,wb,cv2.INTER_LINEAR).astype(np.float32)
+    gain=(bga[ov].mean(0)/np.maximum(bgb[ov].mean(0),1))
+    # line-up correction: the lens model is a few px off, so the two empty-pitch pictures disagree in the overlap
+    # (fence, wall, trees) and the background twitches whenever the join moves. Measure the remaining shift F with
+    # optical flow on the empty pitch, smooth it, and share it across the overlap: A is moved by -r*F, B by (1-r)*F,
+    # r going 0 -> 1 from the overlap's left edge to its right edge, so both meet everywhere and nothing moves outside.
+    gA0=cv2.cvtColor(bga.astype(np.uint8),cv2.COLOR_BGR2GRAY); gB0=cv2.cvtColor(np.clip(bgb*gain,0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY)
+    q0,q1=max(c0-20,0),min(c1+20,Ww); qa=gA0[:,q0:q1].copy(); qb=gB0[:,q0:q1].copy(); o=ov[:,q0:q1]; qa[~o]=0; qb[~o]=0
+    Fl=np.zeros((Hh,Ww,2),np.float32); Fl[:,q0:q1]=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(qa,qb,None)
+    mk=cv2.erode(ov.astype(np.float32),np.ones((9,9)))
+    Fl=np.dstack([cv2.GaussianBlur(Fl[...,i]*mk,(0,0),25)/np.maximum(cv2.GaussianBlur(mk,(0,0),25),1e-3) for i in (0,1)])
+    mag=np.hypot(Fl[...,0],Fl[...,1]); Fl*=np.minimum(1,30/np.maximum(mag,1e-3))[...,None]
+    L=np.where(ov.any(1),ov.argmax(1),0); R=np.where(ov.any(1),Ww-1-ov[:,::-1].argmax(1),1)
+    xx=np.arange(Ww,dtype=np.float32)[None,:]; r=np.clip((xx-L[:,None])/np.maximum(R-L,1)[:,None],0,1)[...,None]
+    Fl=np.where(ov[...,None],Fl,0)
+    yy,xg=np.mgrid[:Hh,:Ww].astype(np.float32)
+    aF=(-r*Fl).astype(np.float32); bF=((1-r)*Fl).astype(np.float32)
+    ua,wa=[cv2.remap(z.astype(np.float32),xg+aF[...,0],yy+aF[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for z in (ua,wa)]
+    ub,wb=[cv2.remap(z.astype(np.float32),xg+bF[...,0],yy+bF[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for z in (ub,wb)]
     ma=[cv2.convertMaps(ua,wa,cv2.CV_16SC2),cv2.convertMaps(ub,wb,cv2.CV_16SC2)]
     bga=cv2.remap(cv2.imread(d+'/bgA.jpg'),ua,wa,cv2.INTER_LINEAR).astype(np.float32);bgb=cv2.remap(cv2.imread(d+'/bgB.jpg'),ub,wb,cv2.INTER_LINEAR).astype(np.float32)
-    gain=(bga[ov].mean(0)/np.maximum(bgb[ov].mean(0),1)); lut=np.stack([np.clip(np.arange(256)*g,0,255) for g in gain],1).astype(np.uint8)[:,None,:]
+    e=np.abs(cv2.cvtColor(bga.astype(np.uint8),6).astype(int)-cv2.cvtColor(np.clip(bgb*gain,0,255).astype(np.uint8),6))[ov].mean()
+    print('empty-pitch mismatch in overlap: %.2f grey levels after line-up'%e,flush=True)
+    lut=np.stack([np.clip(np.arange(256)*g,0,255) for g in gain],1).astype(np.uint8)[:,None,:]
     mAb,mBb=va[:,c0:c1],vb[:,c0:c1]; bw=c1-c0
     outside=np.where(ov[::2,c0:c1:2],0,1e6).astype(np.float32)
     bcol=np.arange(bw)[None,:]
@@ -102,6 +123,8 @@ if cmd=='render2':
     sA=cv2.cvtColor(bga[::2,c0:c1:2].astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)
     sB=cv2.cvtColor(np.clip(bgb[::2,c0:c1:2]*gain,0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)
     ker=np.ones((7,7),np.uint8)
+    s0=S.dp_seam(cv2.GaussianBlur(np.abs(sA-sB),(0,0),2)+outside[:sA.shape[0],:sA.shape[1]],None,0).astype(np.float32)
+    away=np.abs(np.arange(sA.shape[1],dtype=np.float32)[None,:]-s0[:,None])
     ca=cap(d+'/cam1.mp4',t0); cb=cap(d+'/cam0.mp4',t0+k/30); prev=None; dema=None; cut=[]
     for i in range(int(secs*30)):
         ok1,fa=ca.read(); ok2,fb=cb.read()
@@ -118,9 +141,8 @@ if cmd=='render2':
         nf=fg==0; sA[nf]+=0.02*(gA[nf]-sA[nf]); sB[nf]+=0.02*(gB[nf]-sB[nf])
         # stay near last frame's join, but a jump costs at most CAP per row: when a player walks into the join it
         # hops past them in one frame instead of slicing through them for several frames
-        if prev is not None:
-            cost=cost+np.minimum(0.3*np.abs(np.arange(cost.shape[1],dtype=np.float32)[None,:]-prev[:,None]),3.0)
-        sh=S.dp_seam(cost,None,lam=0); prev=sh
+        # pinned to the empty-pitch join: it only bends where a player blocks it, and straight back after
+        sh=S.dp_seam(cost+0.5*away,None,lam=0); prev=sh
         if os.environ.get('SEAMDBG'):
             rr=np.arange(len(sh)); q=fg[rr,np.clip(sh,0,fg.shape[1]-1)]>0; q[:405]=False; cut.append(int(q.sum()))
             if i in (100,300,500,700):
