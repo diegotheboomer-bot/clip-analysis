@@ -1,21 +1,22 @@
-# Two-camera stitch for small overlaps (the OpenCV stitcher fails): rotation fitted from matches (rotfit.py),
-# fisheye f=1181 cameras projected onto one cylinder. Folder DIR holds cam1.mp4 (left), cam0.mp4 (right),
-# bgA.jpg/bgB.jpg (empty-pitch medians) and R.npy. Usage:
+# Two-camera stitch for small overlaps (the OpenCV stitcher fails): rotation fitted from matches (rotfit2.py; lens checked with k1fit.py),
+# normal-lens (f 818 px at 1080p) cameras projected onto one cylinder. Folder DIR holds cam1.mp4 (left), cam0.mp4 (right),
+# bgA.jpg/bgB.jpg (empty-pitch medians) and R818.npy (from rotfit2.py). Usage:
 #   python3 cyl.py DIR sync T SECONDS            -> frame offset k of the right camera
 #   python3 cyl.py DIR render2 T SECONDS K OUT [CRF]  -> sharp join around players, brightness faded
-# Cylinder panorama from two fisheye cameras sharing a centre: A (left, cam1) and B (right, cam0) with R (b->a).
+# Cylinder panorama from two cameras sharing a centre (Camera Module 3 Wide = normal lens, f ~818 px at 1080p): A (left, cam1) and B (right, cam0) with R (b->a).
 import os,sys,cv2,numpy as np,subprocess,json
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 d=sys.argv[1]; cmd=sys.argv[2]
-F=1181.0; W0,H0=1920,1080; FC=1181.0
-R=np.load(d+'/R.npy'); rv,_=cv2.Rodrigues(R); Rh,_=cv2.Rodrigues(rv/2)
-def proj(v):  # rays (N,3) in camera frame -> raw fisheye pixels
-    x,y,z=v[...,0],v[...,1],v[...,2]; rr=np.hypot(x,y)+1e-12; th=np.arctan2(rr,z); r=F*th
-    u=W0/2+r*x/rr; w=H0/2+r*y/rr; bad=th>np.radians(88)
+F=818.0; W0,H0=1920,1080; FC=1000.0
+R=np.load(d+'/R818.npy'); rv,_=cv2.Rodrigues(R); Rh,_=cv2.Rodrigues(rv/2)
+def proj(v):  # rays (N,3) in camera frame -> raw pixels. Normal (rectilinear) lens: straightest edges at no extra
+    # distortion (checked 21 Dec; the old fisheye f=1181 model bent the far wall into a V)
+    x,y,z=v[...,0],v[...,1],v[...,2]; zz=np.maximum(z,1e-6)
+    u=W0/2+F*x/zz; w=H0/2+F*y/zz; bad=z<0.2
     u[bad]=-1e4; w[bad]=-1e4; return u.astype(np.float32),w.astype(np.float32)
 th0=np.radians(float(sys.argv[3]) if len(sys.argv)>3 and cmd!='render' else -86)
 def maps(W,H,ytop,ybot):
-    ths=np.linspace(np.radians(-86),np.radians(86),W); ys=np.linspace(ytop,ybot,H)/FC
+    ths=np.linspace(np.radians(-90),np.radians(90),W); ys=np.linspace(ytop,ybot,H)/FC
     T,Y=np.meshgrid(ths,ys); m=np.stack([np.sin(T),Y,np.cos(T)],-1)
     a=m@Rh.T; b=a@R  # m in mid frame -> A frame -> B frame
     return proj(a),proj(b)
@@ -24,7 +25,7 @@ def cap(p,t): c=cv2.VideoCapture(p); c.set(cv2.CAP_PROP_POS_MSEC,t*1000); return
 
 if cmd in ('sync','render'):
     t0=float(sys.argv[3]); secs=float(sys.argv[4])
-    W,H,yt,yb=3600,2200,-900,1300
+    W,H,yt,yb=3142,1860,-760,1100
     (ua,wa),(ub,wb)=maps(W,H,yt,yb); va,vb=valid(ua,wa),valid(ub,wb)
     rows=np.where((va|vb).any(1))[0]; cols=np.where((va|vb).any(0))[0]
     ov=va&vb; oc=np.where(ov.any(0))[0]; c0,c1=oc[0],oc[-1]
@@ -75,7 +76,7 @@ if cmd=='render2':
     # sharp join that goes around players (dp_seam from stitch.py), brightness faded across the overlap
     import stitch as S
     t0=float(sys.argv[3]); secs=float(sys.argv[4]); k=int(sys.argv[5]); out=sys.argv[6]
-    W,H,yt,yb=3600,2200,-900,1300
+    W,H,yt,yb=3142,1860,-760,1100
     (ua,wa),(ub,wb)=maps(W,H,yt,yb); va,vb=valid(ua,wa),valid(ub,wb)
     rows=np.where((va|vb).any(1))[0]; cols=np.where((va|vb).any(0))[0]
     r0,r1,x0,x1=rows[0],rows[-1],cols[0],cols[-1]
