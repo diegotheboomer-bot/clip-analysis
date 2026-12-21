@@ -13,7 +13,7 @@ colors,motion=data['colors'],data['motion']
 with np.load(folder/'mesh.npz',allow_pickle=False) as archive:
     meshes={k:(archive[k+'_v'],archive[k+'_f']) for k in colors}
 (folder/'renders').mkdir(exist_ok=True)
-views={'front':(.24,-1,.48),
+views={'straight':(.001,-1,.04),'front':(.38,-1,.49),
        'rear':(-.65,1,.62),'side':(1,-.04,.10),'bottom':(-.3,-.6,-1),
        'exploded':(.64,-1,.84),'top':(.001,-.001,1)}
 def norm(a):return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1.e-10)
@@ -46,7 +46,7 @@ def draw(name,W):
             for sign in (-1,1):
                 rot=Rotation.from_euler("xz",[D["TILT"],sign*D["YAW"]],degrees=True)
                 x,y,z=rot.inv().apply(verts[faces].mean(1)-[sign*D["EYE"],D["EY"],D["EZ"]]).T
-                paint[(np.hypot(x,z)<26.1)&(y<17)]=[22,27,34]
+                paint[(np.hypot(x,z)<34.1)&(y<22)&(verts[faces,2].min(axis=1)>14.09)&(verts[faces,2].max(axis=1)<69.91)]=[22,27,34]
         cs.extend(paint)
         glass.extend([{'GlassL':-1,'GlassR':1,'Status':2,'ButtonLED':2}.get(key,0)]*len(vs))
     xyz=np.concatenate(tris).astype('f'); ns=np.concatenate(ns).astype('f')

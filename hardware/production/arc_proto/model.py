@@ -19,7 +19,7 @@ PORT_R=8; CAP_R=11; ANT=(36,1,9); SWITCH_R=9; THREAD_R=3.175
 # Assumed machining and moulding choices
 S=1.36; W=86*S; N=96*S; R=63*S; H=82; WALL=2.8
 CORD=2.62; WIDTH=3.55; CRUSH=.25; GD=CORD*(1-CRUSH); TILT=25; YAW=44
-EYE=29; EZ=38; EY=-N+EYE*tan(radians(32.5))-4.6
+EYE=31*S; EZ=40; EY=-N+EYE*tan(radians(32.5))-3.9
 P=4; A=radians(32.5); UP=(0,0,84)
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
@@ -133,8 +133,8 @@ add('Key',zc(0,-53,87,SWITCH_R,.9),ORANGE,UP)
 tub=tub.union(b(80,0,9,24,16,14,2).cut(b(80,0,11,19,11,14)))
 # Visor and tilt
 mask=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-155,12).lineTo(-84,12).threePointArc((-47,17),(-18,40)).threePointArc((-47,63),(-84,68)).lineTo(-155,68).close().extrude(280)
-visor=plan(-.25,0,H).cut(plan(0,-1,H+2)).intersect(mask).intersect(b(0,0,40,320,320,54))
-add('BaseStripe',band(-.2,.2,13,1.5).cut(mask),ORANGE)
+visor=plan(-.25,0,H).cut(plan(0,-1,H+2)).intersect(mask).intersect(b(0,0,42,320,320,55.8))
+add('BaseStripe',band(-.2,.2,13,1.1),ORANGE)
 def local(obj,s):
     return obj.rotate((0,0,0),(1,0,0),TILT).rotate((0,0,0),(0,0,1),s*YAW).translate((s*EYE,EY,EZ))
 print('Optics',flush=True)
@@ -142,13 +142,14 @@ for s,k in [(-1,'L'),(1,'R')]:
     def eye(q):return local(q,s)
     cut=eye(yc(0,-40,0,23.5,64))
     # Thicken locally ahead of angled seats where the shell turns away
-    fair=eye(yc(0,-5.4,0,26,28)).cut(b(0,EY+15,44,10,40,7))
+    fair=eye(cq.Workplane(obj=cq.Solid.makeCone(23.6,34,27,(0,-5.4,0),(0,1,0)))).intersect(b(0,0,42,320,320,55.8))
+    fair=fair.cut(b(0,EY-1,44,2*(EYE-18),7,6))
     tub=tub.union(fair).cut(cut).cut(local(yc(0,12.61,0,23.5,14),-s))
     visor=visor.cut(fair).cut(cut)
     collar=ry(-5.4,23.5,18,18).cut(yc(0,-4,0,20,18))
     tub=tub.union(eye(collar))
-    add('Bezel'+k,eye(ry(-5.65,26,22,.25)).cut(outer).cut(visor),BLACK)
-    add('Ring'+k,eye(ry(-5.65,21.8,18.6,.25)),ORANGE)
+    add('Bezel'+k,eye(ry(-5.65,23.6,22,.25)).cut(outer).cut(visor),BLACK)
+    add('Ring'+k,eye(ry(-5.65,21.75,20.05,.25)),ORANGE)
     add('Glass'+k,eye(yc(0,-4,0,19.8,2)),'223344')
     add('WindowSeal'+k,eye(ry(-2,19.8,17,1.5)),BLACK)
     add('Retainer'+k,eye(ry(-.5,19.9,16,3.5)),SS)
@@ -165,7 +166,7 @@ for s,k in [(-1,'L'),(1,'R')]:
     add('Camera'+k,eye(card),PCB_C,(0,0,22))
     wing=eye(wing)
     bracket=wing if s==-1 else bracket.union(wing)
-bracket=bracket.union(b(0,EY-2.95,44,18,1.9,4))
+bracket=bracket.union(b(0,EY-2.95,44,2*(EYE-20),1.9,4))
 # twin screws accessible from above through a flanged bridge foot
 by=EY+34
 bracket=bracket.union(b(0,EY+15,44,7,37,4)).union(b(0,by,28,8,7,31)).union(b(0,by,12,30,10,4,2))

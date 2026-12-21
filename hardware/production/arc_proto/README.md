@@ -2,6 +2,10 @@
 
 **Fit study for quotes. Hold fabrication until the measurements and fastener details below are closed.** No weather, load, RF or temperature rating.
 
+[Straight-on view](renders/straight.png) · [Original ARC](../arc/renders/front.png)
+
+The CAM415s now follow the original ARC spacing relative to case width. Their angled seats taper into the visor. The upper edge still projects to accommodate the assumed 25° fixed down-tilt.
+
 ![Front](renders/front.png)
 
 [Assembly STEP](Arc_Proto.step) · [Lid STEP](Lid.step) · [Carrier STEP](Bracket.step) · [PA12 STL](stl/Tub.stl) · [Rear](renders/rear.png) · [Bottom](renders/bottom.png) · [Exploded](renders/exploded.png) · [Seal section](renders/seal.png) · [Bracket section](renders/camera.png)
@@ -31,8 +35,9 @@ Run from this directory in the repository. Tested package versions listed in req
 ```sh
 python model.py
 python optics.py
+python visor_check.py
 python routing.py
-python render.py . 1800 front rear bottom exploded
+python render.py . 1800 straight front rear bottom exploded
 python sections.py
 ```
 
