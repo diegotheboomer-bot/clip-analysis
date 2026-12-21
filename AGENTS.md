@@ -42,6 +42,16 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - **Coverage geometry (own calc, 105x68 m, camera on halfway line):** 2x100 deg needs the camera ~5+ m back to see
   the near touchline fully; 1 m from the touchline at 6-8 m height needs ~120 deg per camera tilted ~35-40 deg down.
   The v6 case (codex/case-v6, latest 5730906) aims +-32.5 deg (140 deg total): must change to ~+-40 deg for 100 deg lenses.
+- **Product goal (owner, 21 Dec):** a cheaper, more competitive Veo: retail ~EUR 999. Good low light is a must
+  (evening games under floodlights), both in the prototype and the final product. The prototype may cost more than one
+  final unit, but keep it lean. Prototype cameras should be the final product's sensor family so training footage matches.
+- **Camera findings (21 Dec, kernel sources cloned and checked):** imx678 driver is in rockchip develop-6.1,
+  friendlyarm nanopi6-v6.1.y and khadas edges-6.1.y; imx585 only in khadas. Only Khadas Edge2 (and VIM4) has ready
+  device trees for IMX678/IMX585 (two cameras at 4K on CAM2+CAM3). Khadas IMX585 module: 1/1.2", F1.0, 102 deg H as
+  shipped, US$215. Khadas IMX678: US$67.50, 151 deg H lens (too wide; lens mount not stated in specs/STEP).
+  NanoPC-T6 + CAM415 (IMX415, 106.9 deg, US$41) is fine in daylight, weaker than Veo at night. USB IMX678 cameras
+  rejected (4K only at 15 fps or MJPEG, no sync between two cameras). Power: NanoPC-T6 takes 5-20 V DC; Ansmann
+  2447-3035-60 4S2P 75.6 Wh pack (IEC 62133-2, bare leads, EUR 77.40 at Reichelt) fits a 4S direct feed.
 - **Case v6 (Codex):** 6 STLs, ~350 g solid ASA, owner prints in white SUNLU ASA on an Elegoo Centauri Carbon 2 (no
   CANVAS, so orange accents = separate parts). Straight USB-C into the board does not fit (needs 90 deg plug).
 
