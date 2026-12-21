@@ -4,8 +4,8 @@
 #   python3 cyl.py DIR sync T SECONDS            -> frame offset k of the right camera
 #   python3 cyl.py DIR render2 T SECONDS K OUT [CRF]  -> sharp join around players, brightness faded
 # Cylinder panorama from two fisheye cameras sharing a centre: A (left, cam1) and B (right, cam0) with R (b->a).
-import sys,cv2,numpy as np,subprocess,json
-sys.path.insert(0,'/home/user/clip-analysis/pitchcam')
+import os,sys,cv2,numpy as np,subprocess,json
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
 d=sys.argv[1]; cmd=sys.argv[2]
 F=1181.0; W0,H0=1920,1080; FC=1181.0
 R=np.load(d+'/R.npy'); rv,_=cv2.Rodrigues(R); Rh,_=cv2.Rodrigues(rv/2)
@@ -98,14 +98,34 @@ if cmd=='render2':
     Wo,Ho=(Ww//2)*2,(Hh//2)*2
     enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{Ww}x{Hh}','-r','30','-i','-',
         '-vf',f'crop={Wo}:{Ho}:0:0','-c:v','libx264','-crf',sys.argv[7] if len(sys.argv)>7 else '18','-preset','medium','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
-    ca=cap(d+'/cam1.mp4',t0); cb=cap(d+'/cam0.mp4',t0+k/30); prev=None; dema=None
+    # empty-pitch picture per camera (grey, half size, overlap only): anything that differs from it is a player
+    sA=cv2.cvtColor(bga[::2,c0:c1:2].astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)
+    sB=cv2.cvtColor(np.clip(bgb[::2,c0:c1:2]*gain,0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32)
+    ker=np.ones((7,7),np.uint8)
+    ca=cap(d+'/cam1.mp4',t0); cb=cap(d+'/cam0.mp4',t0+k/30); prev=None; dema=None; cut=[]
     for i in range(int(secs*30)):
         ok1,fa=ca.read(); ok2,fb=cb.read()
         if not(ok1 and ok2):break
         A=cv2.remap(fa,*ma[0],cv2.INTER_LINEAR); B=cv2.LUT(cv2.remap(fb,*ma[1],cv2.INTER_LINEAR),lut)
-        gA=cv2.cvtColor(A[::2,c0:c1:2],cv2.COLOR_BGR2GRAY); gB=cv2.cvtColor(B[::2,c0:c1:2],cv2.COLOR_BGR2GRAY)
+        gA=cv2.cvtColor(A[::2,c0:c1:2],cv2.COLOR_BGR2GRAY).astype(np.float32); gB=cv2.cvtColor(B[::2,c0:c1:2],cv2.COLOR_BGR2GRAY).astype(np.float32)
         cost=cv2.GaussianBlur(cv2.absdiff(gA,gB).astype(np.float32),(0,0),1.5)+outside[:gA.shape[0],:gA.shape[1]]
-        sh=S.dp_seam(cost,prev,lam=0.3); prev=sh
+        # players: the two cameras can agree on a player, so the join would happily cut through them. Treat anything
+        # that differs from the empty pitch (in either camera) as a wall, so the join goes round players
+        fA=np.abs(gA-sA)>30; fB=np.abs(gB-sB)>30
+        fg=cv2.dilate((fA|fB).astype(np.uint8),ker)
+        cost=cost+fg*60.0
+        # empty picture follows slow light changes (only where no player is)
+        nf=fg==0; sA[nf]+=0.02*(gA[nf]-sA[nf]); sB[nf]+=0.02*(gB[nf]-sB[nf])
+        # stay near last frame's join, but a jump costs at most CAP per row: when a player walks into the join it
+        # hops past them in one frame instead of slicing through them for several frames
+        if prev is not None:
+            cost=cost+np.minimum(0.3*np.abs(np.arange(cost.shape[1],dtype=np.float32)[None,:]-prev[:,None]),3.0)
+        sh=S.dp_seam(cost,None,lam=0); prev=sh
+        if os.environ.get('SEAMDBG'):
+            rr=np.arange(len(sh)); q=fg[rr,np.clip(sh,0,fg.shape[1]-1)]>0; q[:405]=False; cut.append(int(q.sum()))
+            if i in (100,300,500,700):
+                vis=cv2.cvtColor(gA.astype(np.uint8),8); m=fg>0; vis[m]=(vis[m]*0.5+np.array([0,0,128])).astype(np.uint8)
+                vis[rr,np.clip(sh,0,vis.shape[1]-1)]=(0,255,255); cv2.imwrite(out.replace('.mp4','_sv%d.png'%i),vis[300:])
         seam=np.repeat(sh*2,2)[:Hh]
         useA=((bcol<seam[:,None])&mAb)|~mBb
         w3=cv2.blur(useA.astype(np.float32),(5,5))[...,None]
@@ -117,3 +137,4 @@ if cmd=='render2':
         enc.stdin.write(o.tobytes())
         if i==150: cv2.imwrite(out.replace('.mp4','.jpg'),o)
     enc.stdin.close();enc.wait();print('done',i+1,'frames',Ww,'x',Hh,flush=True)
+    if cut: a=np.array(cut); print('rows of player cut per frame: mean %.2f, frames cutting a player (>=3 rows): %d'%(a.mean(),(a>=3).sum()))
