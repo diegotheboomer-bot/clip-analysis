@@ -1,0 +1,1217 @@
+{
+"note": "12 Dec final game, raw camera frames 1920x1080 (cam1=left, cam0=right), id = cam_milliseconds into the recording. Checked by the owner 21 Dec on the ball check page: state ball/hidden/none/unsure, x,y = ball centre px. Frames themselves are not in git (extract from the Drive videos at that time).",
+"frames": {
+"cam0_0628860": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 628.861
+},
+"cam0_0651248": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 651.248
+},
+"cam0_0691813": {
+"state": "ball",
+"x": 503,
+"y": 751.4,
+"t": 691.814
+},
+"cam0_0726137": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 726.137
+},
+"cam0_0754108": {
+"state": "ball",
+"x": 411.8,
+"y": 771.7,
+"t": 754.109
+},
+"cam0_0781149": {
+"state": "ball",
+"x": 528,
+"y": 744,
+"t": 781.15
+},
+"cam0_0823269": {
+"state": "ball",
+"x": 1304.2,
+"y": 696.5,
+"t": 823.269
+},
+"cam0_0848794": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 848.795
+},
+"cam0_0884423": {
+"state": "ball",
+"x": 767.7,
+"y": 731.5,
+"t": 884.424
+},
+"cam0_0919981": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 919.982
+},
+"cam0_0953417": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 953.417
+},
+"cam0_0985662": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 985.663
+},
+"cam0_1018481": {
+"state": "ball",
+"x": 976.5,
+"y": 723.1,
+"t": 1018.482
+},
+"cam0_1042468": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1042.468
+},
+"cam0_1084460": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1084.461
+},
+"cam0_1112424": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1112.424
+},
+"cam0_1139482": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1139.483
+},
+"cam0_1180672": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1180.672
+},
+"cam0_1208051": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1208.052
+},
+"cam0_1244977": {
+"state": "ball",
+"x": 1025,
+"y": 697,
+"t": 1244.977
+},
+"cam0_1281505": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1281.505
+},
+"cam0_1308363": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1308.364
+},
+"cam0_1340285": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1340.286
+},
+"cam0_1368143": {
+"state": "ball",
+"x": 1578,
+"y": 721,
+"t": 1368.143
+},
+"cam0_1411514": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1411.514
+},
+"cam0_1443747": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1443.748
+},
+"cam0_1468703": {
+"state": "ball",
+"x": 823.8,
+"y": 701.4,
+"t": 1468.704
+},
+"cam0_1500933": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1500.933
+},
+"cam0_1531781": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1531.782
+},
+"cam0_1565639": {
+"state": "ball",
+"x": 1233,
+"y": 733,
+"t": 1565.639
+},
+"cam0_1600102": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1600.102
+},
+"cam0_1631080": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1631.08
+},
+"cam0_1661643": {
+"state": "ball",
+"x": 292,
+"y": 368,
+"t": 1661.643
+},
+"cam0_1699263": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1699.263
+},
+"cam0_1734443": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1734.443
+},
+"cam0_1768184": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1768.185
+},
+"cam0_1797291": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1797.292
+},
+"cam0_1832338": {
+"state": "ball",
+"x": 75,
+"y": 724.9,
+"t": 1832.339
+},
+"cam0_1861490": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1861.491
+},
+"cam0_1892380": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1892.381
+},
+"cam0_1925579": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1925.58
+},
+"cam0_1956175": {
+"state": "ball",
+"x": 501,
+"y": 751,
+"t": 1956.175
+},
+"cam0_1997090": {
+"state": "ball",
+"x": 254.5,
+"y": 715.7,
+"t": 1997.091
+},
+"cam0_2022113": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2022.113
+},
+"cam0_2058256": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2058.256
+},
+"cam0_2091312": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2091.312
+},
+"cam0_2128553": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2128.553
+},
+"cam0_2155493": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2155.493
+},
+"cam0_2188161": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2188.161
+},
+"cam0_2218823": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2218.824
+},
+"cam0_2252790": {
+"state": "ball",
+"x": 649,
+"y": 1025,
+"t": 2252.791
+},
+"cam0_2288577": {
+"state": "ball",
+"x": 795.9,
+"y": 688.8,
+"t": 2288.577
+},
+"cam0_2323588": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2323.589
+},
+"cam0_2479065": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2479.065
+},
+"cam0_2519529": {
+"state": "ball",
+"x": 720,
+"y": 730,
+"t": 2519.53
+},
+"cam0_2551970": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2551.97
+},
+"cam0_2577169": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2577.169
+},
+"cam0_2612836": {
+"state": "ball",
+"x": 601.5,
+"y": 696.9,
+"t": 2612.836
+},
+"cam0_2650816": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2650.817
+},
+"cam0_2682091": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2682.092
+},
+"cam0_2710634": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2710.635
+},
+"cam0_2748655": {
+"state": "ball",
+"x": 392.7,
+"y": 701.9,
+"t": 2748.655
+},
+"cam0_2782892": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2782.893
+},
+"cam0_2812156": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2812.156
+},
+"cam0_2840176": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2840.176
+},
+"cam0_2880395": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2880.396
+},
+"cam0_2913599": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2913.599
+},
+"cam0_2938694": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2938.694
+},
+"cam0_2971584": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2971.584
+},
+"cam0_3005694": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3005.694
+},
+"cam0_3038207": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3038.207
+},
+"cam0_3068346": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3068.346
+},
+"cam0_3102869": {
+"state": "ball",
+"x": 868,
+"y": 708,
+"t": 3102.87
+},
+"cam0_3141052": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3141.052
+},
+"cam0_3166470": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3166.471
+},
+"cam0_3198610": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3198.61
+},
+"cam0_3235368": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3235.369
+},
+"cam0_3268300": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3268.3
+},
+"cam0_3302501": {
+"state": "ball",
+"x": 1294,
+"y": 854,
+"t": 3302.502
+},
+"cam0_3331370": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3331.37
+},
+"cam0_3364369": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3364.369
+},
+"cam0_3393950": {
+"state": "ball",
+"x": 73,
+"y": 828,
+"t": 3393.95
+},
+"cam0_3428569": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3428.57
+},
+"cam0_3463813": {
+"state": "ball",
+"x": 1258,
+"y": 935,
+"t": 3463.814
+},
+"cam0_3497976": {
+"state": "ball",
+"x": 916.8,
+"y": 698.9,
+"t": 3497.977
+},
+"cam0_3525275": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3525.276
+},
+"cam0_3557475": {
+"state": "ball",
+"x": 46,
+"y": 821,
+"t": 3557.475
+},
+"cam0_3598650": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3598.651
+},
+"cam0_3629018": {
+"state": "ball",
+"x": 671.8,
+"y": 720.9,
+"t": 3629.019
+},
+"cam0_3659707": {
+"state": "ball",
+"x": 928.9,
+"y": 812,
+"t": 3659.707
+},
+"cam0_3687245": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3687.246
+},
+"cam0_3724486": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3724.487
+},
+"cam0_3761700": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3761.701
+},
+"cam0_3789035": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3789.036
+},
+"cam0_3824156": {
+"state": "ball",
+"x": 102,
+"y": 963,
+"t": 3824.157
+},
+"cam0_3849793": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3849.794
+},
+"cam0_3882918": {
+"state": "ball",
+"x": 1248.1,
+"y": 721.3,
+"t": 3882.918
+},
+"cam0_3919899": {
+"state": "ball",
+"x": 1544,
+"y": 839,
+"t": 3919.9
+},
+"cam0_3957579": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3957.58
+},
+"cam0_3988286": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3988.287
+},
+"cam0_4021504": {
+"state": "ball",
+"x": 1060.2,
+"y": 687.3,
+"t": 4021.504
+},
+"cam0_4044271": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 4044.271
+},
+"cam1_0639732": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 639.733
+},
+"cam1_0673657": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 673.658
+},
+"cam1_0706167": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 706.168
+},
+"cam1_0731922": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 731.923
+},
+"cam1_0769595": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 769.596
+},
+"cam1_0804415": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 804.416
+},
+"cam1_0836470": {
+"state": "ball",
+"x": 365.7,
+"y": 845.4,
+"t": 836.471
+},
+"cam1_0872070": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 872.07
+},
+"cam1_0900758": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 900.758
+},
+"cam1_0929038": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 929.039
+},
+"cam1_0968099": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 968.099
+},
+"cam1_0994834": {
+"state": "ball",
+"x": 1524,
+"y": 678.1,
+"t": 994.835
+},
+"cam1_1027467": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1027.467
+},
+"cam1_1068070": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1068.07
+},
+"cam1_1100961": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1100.962
+},
+"cam1_1126368": {
+"state": "ball",
+"x": 1235.2,
+"y": 637.4,
+"t": 1126.368
+},
+"cam1_1163464": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1163.464
+},
+"cam1_1198378": {
+"state": "ball",
+"x": 1113.7,
+"y": 659.2,
+"t": 1198.378
+},
+"cam1_1223570": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1223.57
+},
+"cam1_1263284": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1263.284
+},
+"cam1_1288065": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1288.066
+},
+"cam1_1329631": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1329.632
+},
+"cam1_1358605": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1358.605
+},
+"cam1_1392248": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1392.249
+},
+"cam1_1426725": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1426.725
+},
+"cam1_1457363": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1457.364
+},
+"cam1_1491297": {
+"state": "ball",
+"x": 847.5,
+"y": 635.5,
+"t": 1491.298
+},
+"cam1_1524686": {
+"state": "ball",
+"x": 482,
+"y": 630,
+"t": 1524.687
+},
+"cam1_1557253": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1557.253
+},
+"cam1_1584485": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1584.485
+},
+"cam1_1620915": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1620.915
+},
+"cam1_1650010": {
+"state": "ball",
+"x": 907.4,
+"y": 640.8,
+"t": 1650.01
+},
+"cam1_1681041": {
+"state": "ball",
+"x": 485.6,
+"y": 635.2,
+"t": 1681.041
+},
+"cam1_1711798": {
+"state": "ball",
+"x": 945.7,
+"y": 692.9,
+"t": 1711.798
+},
+"cam1_1747728": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1747.728
+},
+"cam1_1783645": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1783.646
+},
+"cam1_1818842": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1818.843
+},
+"cam1_1850794": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1850.794
+},
+"cam1_1880231": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1880.231
+},
+"cam1_1918296": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1918.297
+},
+"cam1_1942061": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1942.061
+},
+"cam1_1974708": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 1974.709
+},
+"cam1_2012625": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2012.626
+},
+"cam1_2041401": {
+"state": "ball",
+"x": 1018.4,
+"y": 635.1,
+"t": 2041.402
+},
+"cam1_2077502": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2077.503
+},
+"cam1_2109197": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2109.197
+},
+"cam1_2143512": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2143.513
+},
+"cam1_2172811": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2172.812
+},
+"cam1_2201383": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2201.384
+},
+"cam1_2236108": {
+"state": "ball",
+"x": 705.7,
+"y": 681.4,
+"t": 2236.109
+},
+"cam1_2269095": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2269.095
+},
+"cam1_2309635": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2309.635
+},
+"cam1_2499863": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2499.864
+},
+"cam1_2529966": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2529.967
+},
+"cam1_2565370": {
+"state": "ball",
+"x": 1740,
+"y": 708,
+"t": 2565.37
+},
+"cam1_2603278": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2603.278
+},
+"cam1_2627877": {
+"state": "ball",
+"x": 1880,
+"y": 713,
+"t": 2627.878
+},
+"cam1_2658464": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2658.464
+},
+"cam1_2691860": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2691.861
+},
+"cam1_2725025": {
+"state": "ball",
+"x": 774,
+"y": 742,
+"t": 2725.025
+},
+"cam1_2759559": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2759.56
+},
+"cam1_2795017": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2795.018
+},
+"cam1_2826408": {
+"state": "ball",
+"x": 726,
+"y": 756,
+"t": 2826.409
+},
+"cam1_2857533": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2857.533
+},
+"cam1_2887837": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2887.837
+},
+"cam1_2927158": {
+"state": "ball",
+"x": 803.7,
+"y": 643.4,
+"t": 2927.158
+},
+"cam1_2958392": {
+"state": "ball",
+"x": 1169,
+"y": 720,
+"t": 2958.393
+},
+"cam1_2987908": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 2987.908
+},
+"cam1_3016167": {
+"state": "ball",
+"x": 906.6,
+"y": 686.5,
+"t": 3016.167
+},
+"cam1_3060261": {
+"state": "ball",
+"x": 978.8,
+"y": 637.5,
+"t": 3060.262
+},
+"cam1_3090217": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3090.217
+},
+"cam1_3116385": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3116.386
+},
+"cam1_3146712": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3146.712
+},
+"cam1_3191134": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3191.135
+},
+"cam1_3221970": {
+"state": "ball",
+"x": 776.8,
+"y": 692.7,
+"t": 3221.971
+},
+"cam1_3254090": {
+"state": "ball",
+"x": 1455.2,
+"y": 665.5,
+"t": 3254.091
+},
+"cam1_3281406": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3281.407
+},
+"cam1_3310008": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3310.008
+},
+"cam1_3346788": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3346.789
+},
+"cam1_3376493": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3376.494
+},
+"cam1_3414342": {
+"state": "ball",
+"x": 1182,
+"y": 525.7,
+"t": 3414.343
+},
+"cam1_3449734": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3449.734
+},
+"cam1_3483205": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3483.205
+},
+"cam1_3512728": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3512.728
+},
+"cam1_3547535": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3547.535
+},
+"cam1_3571680": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3571.681
+},
+"cam1_3609894": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3609.894
+},
+"cam1_3642400": {
+"state": "ball",
+"x": 982.1,
+"y": 846.8,
+"t": 3642.401
+},
+"cam1_3669092": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3669.093
+},
+"cam1_3709418": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3709.418
+},
+"cam1_3735860": {
+"state": "ball",
+"x": 1350,
+"y": 706,
+"t": 3735.861
+},
+"cam1_3768446": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3768.446
+},
+"cam1_3800958": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3800.958
+},
+"cam1_3835181": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3835.182
+},
+"cam1_3865053": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3865.054
+},
+"cam1_3899439": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3899.44
+},
+"cam1_3935186": {
+"state": "ball",
+"x": 1630.6,
+"y": 679.2,
+"t": 3935.187
+},
+"cam1_3973859": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 3973.86
+},
+"cam1_4003105": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 4003.105
+},
+"cam1_4038947": {
+"state": "none",
+"x": null,
+"y": null,
+"t": 4038.947
+}
+}
+}
