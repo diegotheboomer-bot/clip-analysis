@@ -25,6 +25,18 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 - **Case (4 Dec):** printing **`hardware/camera_case_v4.*` (design B)**. All parts are ordered (2x Camera Module 3 **Wide** still arriving). Measured by the owner: Pi 5 87.8 x 56.3 x 18.0 (no heatsink), power bank 104.7 x 68.4 x **19.3** (listing said 13.1, so the body is 62 mm tall and everything above the bank moved up 6 mm), USB-C socket body 20.6 / flange 27.7 (hole 21.2). Camera holes 21 x 12.5 and lens offset 6.15 mm above the hole-pattern middle come from the official Camera Module 3 Wide drawing. Still unmeasured: Pi height with the passive heatsink (~4 mm spare above the Pi), acrylic disc (assumed 25 x 2). Screws M2.5 (Pi/tray), M2 (cameras), M3 self-tapping, pilot 2.6 (lid, no heat-set inserts). Seal: cure-in-place silicone (bead in the groove, cling film on the lid tongue, 24 h, cut the nozzle to ~2 mm). Mount: SmallRig ball head + Arca plate on the 1/4" nut. Printed by a paid print service (not the A1 mini any more), ASA preferred, PETG fallback: current files `HaukCam_case_v7_print_service.zip` on the owner's school Drive (https://drive.google.com/file/d/1OAOyggxDd-hdq6NPERzpq72sJB3FHZGh/view, public link; lid face-down, not rotated, needs a 195 mm bed; PRINT_SPEC.txt inside; earlier Drive zips v1-v6 are wrong or superseded (v4 Pi hit the side wall, v5 cameras upside down, v6 same STLs but print notes missed supports; v5-v7 A1 mini zips trashed); Pi USB/Ethernet end goes on the USB-C socket side; inside the socket use a 90-degree USB-C plug, owner to delete). Rebuild: export STLs with OpenSCAD, lid face-down = `rotate([180,0,0]) import(lid.stl)`. Specs in `hardware/MEASUREMENTS.md`, `PRINT_SPEC_v4.md`. The Blender "Hauk Cam R4" design stays outside the repo (owner's choice).
 - **Not in git (rebuild if missing):** the test panorama. Source clips are "Video Project.mp4" (left) and "Video Project 1.mp4" (right) on the owner's Drive. `python3 pitchcam/stitch.py left.mp4 right.mp4 -o pano5.mp4` with default options reproduces it (sync +1.035 s, lens f=984, 3590x962, ~862 frames; verified against the ball clicks). Working files in the cloud session scratch space are wiped between sessions.
 
+## Session handoff (21 Dec 2026): 12 Dec "final game" stitch, lens model fixed
+
+- **Lens:** Camera Module 3 Wide at 1080p (full-width binned 2304 mode, scaled) is a normal (rectilinear) lens, f ~818 px
+  (2.75 mm / 3.36 um effective pixel); straight-edge test finds no extra distortion (k1 = 0). The old fisheye f=1181 model
+  bent straight walls into a V at the join. `pitchcam/stitch_rot/` (cyl.py, rotfit2.py, k1fit.py) now uses f=818.
+- **Rig geometry (measured):** cameras 91.5 deg apart, ~99 deg each = only ~8 deg overlap; ground right in front of the
+  case between the two views is seen by neither camera (black wedge). Next rig: angle between cameras <= ~80-84 deg
+  (15-20 deg overlap) and lenses as close together as possible.
+- **Follow cam:** `stitch_rot/follow2.py` renders a virtual pinhole camera (straight lines) kept inside the recorded area.
+  Sharpness limit is the 1080p cameras (median player 37 px tall); record at High, 4K sensors on the next rig.
+- 12 Dec recording (Drive folder "final game"): cam1 = left, sync k = -35 frames at 1800 s, drifts 48 frames over the match.
+
 ## Session handoff (20 Dec 2026): hardware v2 direction, Veo teardown facts
 
 - **Veo Cam 3 (verified):** Veo's certification plan PDF (support.veo.com article attachment 46891682311569) lists Jetson
