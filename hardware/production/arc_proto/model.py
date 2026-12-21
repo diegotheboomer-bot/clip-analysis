@@ -14,12 +14,23 @@ HOLES=[(3,3),(107,3),(3,57),(107,57)]; HOLE_R=1.6
 RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 # TODO: measure on purchased parts, including insulating jacket and cable breakout
 PACK=(71,74.5,37.5); PACK_Z=11.1; CAM=(32,32,1.6); CAM_PITCH=26
-DEPTH=17; PUPIL_R=1.6; FLAT_T=.25; BEND=5; STOCK=None
+DEPTH=17; FLAT_T=.25; BEND=5; STOCK=None
 PORT_R=8; CAP_R=11; ANT=(36,1,9); SWITCH_R=9; THREAD_R=3.175
 # Assumed machining and moulding choices
-S=1.36; W=86*S; N=96*S; R=63*S; H=82; WALL=2.8
+S=1.36; W=86*S; N=109; R=63*S; H=82; WALL=2.8
 CORD=2.62; WIDTH=3.55; CRUSH=.25; GD=CORD*(1-CRUSH); TILT=25; YAW=44
-EYE=31*S; EZ=40; EY=-N+EYE*tan(radians(32.5))-3.9
+from window import FRONT,LAND,RECESS,PUPIL_R
+BASELINE=75
+if __name__=="__main__" and len(sys.argv)>1:
+    BASELINE=float(sys.argv[1])
+GLASS=32.7
+NOSE=155
+SIDE=tan(radians(YAW))
+NY=cos(radians(YAW))*cos(radians(TILT))
+SLOPE=tan(radians(TILT))/cos(radians(YAW))
+EYE=BASELINE/2
+EZ=40
+EY=-NOSE+EYE*SIDE+FRONT/NY
 P=4; A=radians(32.5); UP=(0,0,84)
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
@@ -44,25 +55,58 @@ def band(d,t,z,h):
     return plan(d,z,h).cut(plan(d+t,z-.5,h+1))
 # Shoulder has closed hard stop faces and a stepped skirt outside the seal.
 def skin(d):
-    return plan(d,d,H-2*d).edges('not |Z').fillet(13-d)
+    # Offset all planes normal to their face; both forward planes share the lens normals.
+    w=W-d
+    points=[]
+    for z in (d,H-d):
+        y=-NOSE-(z-EZ)*SLOPE+d/NY
+        points.append([(0,y,z),(w,y+w*SIDE,z),(w,R-d,z),(-w,R-d,z),(-w,y+w*SIDE,z)])
+    a,c=points
+    def face(ps):
+        return cq.Face.makeFromWires(cq.Wire.makePolygon(ps,close=True))
+    faces=[face(a[::-1]),face(c)]+[face([a[i-1],a[i],c[i],c[i-1]]) for i in range(5)]
+    v=cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+    for test,r in [(lambda e:abs(e.Center().x)<.1,26),(lambda e:e.Center().y<0,43),(lambda e:e.Center().y>0,58)]:
+        v=v.edges().filter(lambda e: e.BoundingBox().zlen>H/2 and test(e)).fillet(r-d)
+    v=v.edges().filter(lambda e:e.BoundingBox().zlen<.001 and e.Center().z>40).fillet(13-d)
+    return v.edges().filter(lambda e:e.BoundingBox().zlen<.001 and e.Center().z<40).fillet(8.5-d)
 outer=skin(0)
 tub=outer.cut(skin(WALL)).cut(plan(30,70,20))
-tub=tub.union(band(9,21,76,6).intersect(outer)).cut(band(24,WIDTH,H-GD,4))
+tub=tub.union(band(9,21,76,6).intersect(outer)).cut(band(25,WIDTH,H-GD,4))
 tub=tub.cut(band(13.5,2.4,79,5))
 lid=plan(13,H,5).edges('>Z').fillet(2).union(band(14,1.4,79.6,3))
-add('Cord',band(24.1,3.35,H-GD,GD),BLACK,(0,0,58))
-# sample actual curved midline rather than chords
-wire=plan(19,0,1).faces('>Z').val().outerWire()
-route=LineString([(p.x,p.y) for p in (wire.positionAt(i/500) for i in range(501))])
-count=ceil(route.length/46)
-centers=[route.interpolate((i+.5)*route.length/count).coords[0] for i in range(count)]
-print('calc screws',count,'max arc pitch',route.length/count,'centre to groove 5, bore edge to groove 3.3')
+add('Cord',band(25.1,3.35,H-GD,GD),BLACK,(0,0,58))
+from shapely.geometry import Point,Polygon
+def path(w):
+    return LineString([(p.x,p.y) for p in (w.positionAt(i/1500) for i in range(1501))])
+wire=plan(18.5,0,1).faces('>Z').val().outerWire()
+route=path(wire)
+start=route.project(Point(0,70))
+stations=[14,59,101,149,197,225,262]
+dist=sorted([(start+s*u)%route.length for s in (-1,1) for u in stations])
+centers=[route.interpolate(t).coords[0] for t in dist]
+span=max(y-x for x,y in zip(dist,dist[1:]+[dist[0]+route.length]))*wire.Length()/route.length
+gland=path(plan(25,0,1).faces('>Z').val().outerWire())
+floor=Polygon(path(outer.faces('<Z').val().outerWire()))
+gap=min(gland.distance(Point(p)) for p in centers)
+print('calc screws',len(centers),'max arc pitch',span,'min centre to groove',gap)
+for label,r in [('through',1.7),('lid insert',2.2),('bottom counterbore',3.2)]:
+    print('calc min planar clearance to gland',label,gap-r)
+    assert gap-r>=3
+print('calc minimum floor land',min(floor.boundary.distance(Point(p)) for p in centers)-3.2)
+assert span<=50 and all(floor.contains(Point(p).buffer(3.2)) for p in centers)
 tc=[];lc=[];boss=[]
 for i,(x,y) in enumerate(centers):
-    boss.append(zc(x,y,71,3.5,10).val());tc.append(zc(x,y,73,2.3,12).val())
-    lc.append(zc(x,y,81,1.7,8).union(zc(x,y,85,3.2,4)).val())
-    add('Stud'+str(i),ring(x,y,74,2.3,1.55,8),AU)
-    add('Bolt'+str(i),zc(x,y,75,1.5,10).union(zc(x,y,85,2.9,1.8).cut(zc(x,y,86,1.2,2))),SS,(0,0,108))
+    boss.append(zc(x,y,0,4.7,78).val())
+    tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4.5)).val())
+    lc.append(zc(x,y,81,2.2,4.8).val())
+    add('Stud'+str(i),ring(x,y,H,2.2,1.55,3.6),AU,UP)
+    add('Bolt'+str(i),zc(x,y,3.5,1.5,81.7).union(zc(x,y,1,2.9,2.5).cut(zc(x,y,.9,1.2,1.4))),SS,(0,0,-98))
+# Assumed die-cut adhesive foot. Keep central metal landing and tether clear.
+footprint=band(14.6,7.8,-.4,.4)
+assert floor.boundary.distance(route)>3.9
+add('FootTrim',footprint,'414953',(0,0,-103))
+cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Compound.makeCompound(boss)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc))
 print('Lid',flush=True)
@@ -76,7 +120,7 @@ lid=lid.cut(cq.Compound.makeCompound([b(s*(36+j*6),9,87,2,46-j*3,1.6,.9).val() f
 add('Brand',logo(0,8,87,37),BLACK,UP)
 add('Lid',lid,SILVER,UP)
 cq.exporters.export(lid,'Lid.step')
-print('calc pad',pad,'gross exposed lid projected mm2',plan(13,0,1).val().Volume()-count*pi*3.2**2)
+print('calc pad',pad,'gross exposed lid projected mm2',plan(13,0,1).val().Volume())
 # PCB keepouts
 pcb=b(0,6,Z+.8,*PCB,3)
 for i,(u,v) in enumerate(HOLES):
@@ -117,9 +161,9 @@ print('calc battery gap to PCB',Z-PACK_Z-PACK[2],'to sink',Z-DRIVE_H-1.8-PACK_Z-
 for s in (-1,1):
     tub=tub.union(b(s*38,5,14,3,75,24))
     tub=tub.union(b(0,5+s*39.75,12,68,3,20))
-    add('Aerial'+str(s),b(s*(W-WALL-.5),0,44,ANT[1],ANT[0],ANT[2]),PCB_C)
+    add('Aerial'+str(s),b(s*(W-WALL-.5),4,44,ANT[1],ANT[0],ANT[2]),PCB_C)
 add('ThermistorLead',zc(36,5,31,.45,23),ORANGE)
-add('PowerLead',yc(16,42.25,25,2.8,30),BLACK)
+add('PowerLead',yc(4,42.25,25,2.8,30),BLACK)
 # Electrical service through the rear. Optional data bore supplied blank.
 for name,x,r in [('Charge',-29,PORT_R),('DataBlank',28,PORT_R),('Vent',0,2)]:
     tub=tub.cut(yc(x,R-10,46,r,15))
@@ -131,28 +175,28 @@ add('Piezo',zc(0,-53,79,8,3),SS)
 add('Key',zc(0,-53,87,SWITCH_R,.9),ORANGE,UP)
 # open desiccant sleeve
 tub=tub.union(b(80,0,9,24,16,14,2).cut(b(80,0,11,19,11,14)))
-# Visor and tilt
-mask=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-155,12).lineTo(-84,12).threePointArc((-47,17),(-18,40)).threePointArc((-47,63),(-84,68)).lineTo(-155,68).close().extrude(280)
-visor=plan(-.25,0,H).cut(plan(0,-1,H+2)).intersect(mask).intersect(b(0,0,42,320,320,55.8))
-add('BaseStripe',band(-.2,.2,13,1.1),ORANGE)
+# Recess the black finish and ring by the paint thickness so all surfaces are flush.
+mask=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-200,13.2).lineTo(-72,13.2).threePointArc((-37,18),(-12,40)).threePointArc((-37,61),(-72,64)).lineTo(-200,64).close().extrude(280)
+finish_skin=outer.cut(skin(.12))
+visor=finish_skin.intersect(mask).intersect(b(0,0,43.2,360,450,60))
+stripe=finish_skin.intersect(b(0,0,12.55,360,450,1.3))
+tub=tub.cut(visor).cut(stripe)
+add('BaseStripe',stripe,ORANGE)
 def local(obj,s):
     return obj.rotate((0,0,0),(1,0,0),TILT).rotate((0,0,0),(0,0,1),s*YAW).translate((s*EYE,EY,EZ))
-print('Optics',flush=True)
+print('calc baseline mm',BASELINE,'window diameter',GLASS,'recess',RECESS)
+for m in (5,10,20):print('calc parallax px at',m,'m',818*BASELINE/(1000*m))
+g=GLASS/2
 for s,k in [(-1,'L'),(1,'R')]:
     def eye(q):return local(q,s)
-    cut=eye(yc(0,-40,0,23.5,64))
-    # Thicken locally ahead of angled seats where the shell turns away
-    fair=eye(cq.Workplane(obj=cq.Solid.makeCone(23.6,34,27,(0,-5.4,0),(0,1,0)))).intersect(b(0,0,42,320,320,55.8))
-    fair=fair.cut(b(0,EY-1,44,2*(EYE-18),7,6))
-    tub=tub.union(fair).cut(cut).cut(local(yc(0,12.61,0,23.5,14),-s))
-    visor=visor.cut(fair).cut(cut)
-    collar=ry(-5.4,23.5,18,18).cut(yc(0,-4,0,20,18))
-    tub=tub.union(eye(collar))
-    add('Bezel'+k,eye(ry(-5.65,23.6,22,.25)).cut(outer).cut(visor),BLACK)
-    add('Ring'+k,eye(ry(-5.65,21.75,20.05,.25)),ORANGE)
-    add('Glass'+k,eye(yc(0,-4,0,19.8,2)),'223344')
-    add('WindowSeal'+k,eye(ry(-2,19.8,17,1.5)),BLACK)
-    add('Retainer'+k,eye(ry(-.5,19.9,16,3.5)),SS)
+    aperture=eye(yc(0,-12,0,g-LAND,20))
+    surround=eye(ry(-FRONT,g+1.6,g+.25,.12))
+    visor=visor.cut(aperture).cut(surround)
+    tub=tub.union(eye(ry(-3.9,g+3,g+.2,8))).cut(aperture).cut(eye(yc(0,-4,0,g+.2,12)))
+    add('Ring'+k,surround,ORANGE)
+    add('Glass'+k,eye(yc(0,-4,0,g,2)),'223344')
+    add('WindowSeal'+k,eye(ry(-2,g,g-2.8,1.5)),BLACK)
+    add('Retainer'+k,eye(ry(-.5,g+.1,g-3.8,3.5)),SS)
     add('Lens'+k,eye(yc(0,-1,0,8,DEPTH+1)),BLACK,(0,0,20))
     card=b(0,DEPTH+.8,0,32,1.6,32)
     wing=b(0,DEPTH-2,0,34,4,34).edges('|Y').fillet(5).cut(yc(0,10,0,10,10))
@@ -168,8 +212,8 @@ for s,k in [(-1,'L'),(1,'R')]:
     bracket=wing if s==-1 else bracket.union(wing)
 bracket=bracket.union(b(0,EY-2.95,44,2*(EYE-20),1.9,4))
 # twin screws accessible from above through a flanged bridge foot
-by=EY+34
-bracket=bracket.union(b(0,EY+15,44,7,37,4)).union(b(0,by,28,8,7,31)).union(b(0,by,12,30,10,4,2))
+by=EY+46
+bracket=bracket.union(b(0,EY+21,44,7,50,4)).union(b(0,by,28,8,7,31)).union(b(0,by,12,30,10,4,2))
 for s in (-1,1):
     tub=tub.union(zc(10*s,by,2,4.5,8)).cut(zc(10*s,by,4,1.3,8))
     bracket=bracket.cut(zc(10*s,by,8,1.6,8))
@@ -181,5 +225,5 @@ add('Bracket',bracket,SS,(0,0,22))
 add('Visor',visor,BLACK)
 add('Tub',tub,WHITE,printed=True)
 import json
-json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH')},open('parameters.json','w'))
+json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH')},open('parameters.json','w'))
 finish()

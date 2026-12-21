@@ -9,7 +9,10 @@ scene=rtcore_scene.EmbreeScene()
 mesh=TriangleMesh(scene,np.ascontiguousarray(np.vstack(tris),dtype="f"))
 # Orthographic inspection grid aimed at the visor. Glass counts as a closed surface.
 x,z=np.mgrid[-78:78:.25,12:72:.25].reshape(2,-1)
-p=np.array([x,x*0-110,z]).T.copy().astype('f')
+D=json.load(open("parameters.json"))
+# Aim the full grid at the sloping front panel instead of a fixed Y plane.
+y=-D["NOSE"]+np.abs(x)*D["SIDE"]-(z-D["EZ"])*D["SLOPE"]
+p=np.array([x,y,z]).T.copy().astype('f')
 allowed={'BaseStripe','BezelL','BezelR','GlassL','GlassR','RingL','RingR','Tub','Visor','Lid'}
 for slope in (0,-.25,.25):
     v=np.tile(np.array([[0,1,slope]],'f'),(len(p),1))

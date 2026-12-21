@@ -12,11 +12,13 @@ def scene_for(side):
                    if k not in ('Glass'+side,'Lens'+side)])
     scene=rtcore_scene.EmbreeScene()
     return scene,TriangleMesh(scene,np.ascontiguousarray(tri,dtype='f'))
-az=np.arange(128)*2*np.pi/128
-r=np.tan(np.deg2rad(np.linspace(0,127.9/2,24)))[:,None]
-rays=np.column_stack(((r*np.cos(az)).flatten(),-np.ones(r.size*len(az)),(r*np.sin(az)).flatten()))
-p=np.arange(12)*np.pi/6
-pupils=np.vstack(([0,0,0],D['PUPIL_R']*np.array([np.cos(p),p*0,np.sin(p)]).T))
+from window import samples, radius, LAND
+rays,pupils=samples()
+r=radius(D["YAW"],D["TILT"])
+print('calc worst front plane radius',r,'minimum glass diameter',2*(r+LAND))
+for diameter in (D["GLASS"]-.1,D["GLASS"]):
+    print('calc sampled lip clearance',round(diameter,1),'mm glass',diameter/2-LAND-r)
+assert D["GLASS"]-.1<2*(r+LAND)<=D["GLASS"]
 print('calc overlap horizontal spec minus separation',106.9-2*D['YAW'],'baseline mm',2*D['EYE'])
 for s,k in [(-1,'L'),(1,'R')]:
     scene,mesh=scene_for(k)
@@ -28,3 +30,4 @@ for s,k in [(-1,'L'),(1,'R')]:
             hits=scene.run(np.repeat(origins,len(rays),axis=0).astype('f'),np.tile(mat.apply(rays),(len(origins),1)).astype('f'))
             blocked+=int((hits>=0).sum());total+=len(hits)
         print(k,'calc','tolerance' if tolerance else 'nominal',blocked,'blocked /',total)
+        assert blocked==0

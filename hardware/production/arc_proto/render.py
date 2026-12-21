@@ -42,11 +42,6 @@ def draw(name,W):
         for i in range(3):np.add.at(vn,faces[:,i],normal)
         ns.append(norm(vn)[faces]);tris.append(vs)
         paint=np.tile(list(bytes.fromhex(colors[key])),(len(vs),1))
-        if key=="Tub":
-            for sign in (-1,1):
-                rot=Rotation.from_euler("xz",[D["TILT"],sign*D["YAW"]],degrees=True)
-                x,y,z=rot.inv().apply(verts[faces].mean(1)-[sign*D["EYE"],D["EY"],D["EZ"]]).T
-                paint[(np.hypot(x,z)<34.1)&(y<22)&(verts[faces,2].min(axis=1)>14.09)&(verts[faces,2].max(axis=1)<69.91)]=[22,27,34]
         cs.extend(paint)
         glass.extend([{'GlassL':-1,'GlassR':1,'Status':2,'ButtonLED':2}.get(key,0)]*len(vs))
     xyz=np.concatenate(tris).astype('f'); ns=np.concatenate(ns).astype('f')

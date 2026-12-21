@@ -27,6 +27,7 @@ Cord,Stud12,0.000000
 Cord,Bolt12,0.000000
 Cord,Stud13,0.000000
 Cord,Bolt13,0.000000
+Cord,FootTrim,0.000000
 Cord,GapPad,0.000000
 Cord,Brand,0.000000
 Cord,Lid,0.000000
@@ -70,7 +71,6 @@ Cord,Vent,0.000000
 Cord,Piezo,0.000000
 Cord,Key,0.000000
 Cord,BaseStripe,0.000000
-Cord,BezelL,0.000000
 Cord,RingL,0.000000
 Cord,GlassL,0.000000
 Cord,WindowSealL,0.000000
@@ -81,7 +81,6 @@ Cord,FixL1,0.000000
 Cord,FixL2,0.000000
 Cord,FixL3,0.000000
 Cord,CameraL,0.000000
-Cord,BezelR,0.000000
 Cord,RingR,0.000000
 Cord,GlassR,0.000000
 Cord,WindowSealR,0.000000
@@ -124,6 +123,7 @@ Stud0,Stud12,0.000000
 Stud0,Bolt12,0.000000
 Stud0,Stud13,0.000000
 Stud0,Bolt13,0.000000
+Stud0,FootTrim,0.000000
 Stud0,GapPad,0.000000
 Stud0,Brand,0.000000
 Stud0,Lid,0.000000
@@ -167,7 +167,6 @@ Stud0,Vent,0.000000
 Stud0,Piezo,0.000000
 Stud0,Key,0.000000
 Stud0,BaseStripe,0.000000
-Stud0,BezelL,0.000000
 Stud0,RingL,0.000000
 Stud0,GlassL,0.000000
 Stud0,WindowSealL,0.000000
@@ -178,7 +177,6 @@ Stud0,FixL1,0.000000
 Stud0,FixL2,0.000000
 Stud0,FixL3,0.000000
 Stud0,CameraL,0.000000
-Stud0,BezelR,0.000000
 Stud0,RingR,0.000000
 Stud0,GlassR,0.000000
 Stud0,WindowSealR,0.000000
@@ -220,6 +218,7 @@ Bolt0,Stud12,0.000000
 Bolt0,Bolt12,0.000000
 Bolt0,Stud13,0.000000
 Bolt0,Bolt13,0.000000
+Bolt0,FootTrim,0.000000
 Bolt0,GapPad,0.000000
 Bolt0,Brand,0.000000
 Bolt0,Lid,0.000000
@@ -263,7 +262,6 @@ Bolt0,Vent,0.000000
 Bolt0,Piezo,0.000000
 Bolt0,Key,0.000000
 Bolt0,BaseStripe,0.000000
-Bolt0,BezelL,0.000000
 Bolt0,RingL,0.000000
 Bolt0,GlassL,0.000000
 Bolt0,WindowSealL,0.000000
@@ -274,7 +272,6 @@ Bolt0,FixL1,0.000000
 Bolt0,FixL2,0.000000
 Bolt0,FixL3,0.000000
 Bolt0,CameraL,0.000000
-Bolt0,BezelR,0.000000
 Bolt0,RingR,0.000000
 Bolt0,GlassR,0.000000
 Bolt0,WindowSealR,0.000000
@@ -315,6 +312,7 @@ Stud1,Stud12,0.000000
 Stud1,Bolt12,0.000000
 Stud1,Stud13,0.000000
 Stud1,Bolt13,0.000000
+Stud1,FootTrim,0.000000
 Stud1,GapPad,0.000000
 Stud1,Brand,0.000000
 Stud1,Lid,0.000000
@@ -358,7 +356,6 @@ Stud1,Vent,0.000000
 Stud1,Piezo,0.000000
 Stud1,Key,0.000000
 Stud1,BaseStripe,0.000000
-Stud1,BezelL,0.000000
 Stud1,RingL,0.000000
 Stud1,GlassL,0.000000
 Stud1,WindowSealL,0.000000
@@ -369,7 +366,6 @@ Stud1,FixL1,0.000000
 Stud1,FixL2,0.000000
 Stud1,FixL3,0.000000
 Stud1,CameraL,0.000000
-Stud1,BezelR,0.000000
 Stud1,RingR,0.000000
 Stud1,GlassR,0.000000
 Stud1,WindowSealR,0.000000
@@ -409,6 +405,7 @@ Bolt1,Stud12,0.000000
 Bolt1,Bolt12,0.000000
 Bolt1,Stud13,0.000000
 Bolt1,Bolt13,0.000000
+Bolt1,FootTrim,0.000000
 Bolt1,GapPad,0.000000
 Bolt1,Brand,0.000000
 Bolt1,Lid,0.000000
@@ -452,7 +449,6 @@ Bolt1,Vent,0.000000
 Bolt1,Piezo,0.000000
 Bolt1,Key,0.000000
 Bolt1,BaseStripe,0.000000
-Bolt1,BezelL,0.000000
 Bolt1,RingL,0.000000
 Bolt1,GlassL,0.000000
 Bolt1,WindowSealL,0.000000
@@ -463,7 +459,6 @@ Bolt1,FixL1,0.000000
 Bolt1,FixL2,0.000000
 Bolt1,FixL3,0.000000
 Bolt1,CameraL,0.000000
-Bolt1,BezelR,0.000000
 Bolt1,RingR,0.000000
 Bolt1,GlassR,0.000000
 Bolt1,WindowSealR,0.000000
@@ -502,6 +497,7 @@ Stud2,Stud12,0.000000
 Stud2,Bolt12,0.000000
 Stud2,Stud13,0.000000
 Stud2,Bolt13,0.000000
+Stud2,FootTrim,0.000000
 Stud2,GapPad,0.000000
 Stud2,Brand,0.000000
 Stud2,Lid,0.000000
@@ -545,7 +541,6 @@ Stud2,Vent,0.000000
 Stud2,Piezo,0.000000
 Stud2,Key,0.000000
 Stud2,BaseStripe,0.000000
-Stud2,BezelL,0.000000
 Stud2,RingL,0.000000
 Stud2,GlassL,0.000000
 Stud2,WindowSealL,0.000000
@@ -556,7 +551,6 @@ Stud2,FixL1,0.000000
 Stud2,FixL2,0.000000
 Stud2,FixL3,0.000000
 Stud2,CameraL,0.000000
-Stud2,BezelR,0.000000
 Stud2,RingR,0.000000
 Stud2,GlassR,0.000000
 Stud2,WindowSealR,0.000000
@@ -594,6 +588,7 @@ Bolt2,Stud12,0.000000
 Bolt2,Bolt12,0.000000
 Bolt2,Stud13,0.000000
 Bolt2,Bolt13,0.000000
+Bolt2,FootTrim,0.000000
 Bolt2,GapPad,0.000000
 Bolt2,Brand,0.000000
 Bolt2,Lid,0.000000
@@ -637,7 +632,6 @@ Bolt2,Vent,0.000000
 Bolt2,Piezo,0.000000
 Bolt2,Key,0.000000
 Bolt2,BaseStripe,0.000000
-Bolt2,BezelL,0.000000
 Bolt2,RingL,0.000000
 Bolt2,GlassL,0.000000
 Bolt2,WindowSealL,0.000000
@@ -648,7 +642,6 @@ Bolt2,FixL1,0.000000
 Bolt2,FixL2,0.000000
 Bolt2,FixL3,0.000000
 Bolt2,CameraL,0.000000
-Bolt2,BezelR,0.000000
 Bolt2,RingR,0.000000
 Bolt2,GlassR,0.000000
 Bolt2,WindowSealR,0.000000
@@ -685,6 +678,7 @@ Stud3,Stud12,0.000000
 Stud3,Bolt12,0.000000
 Stud3,Stud13,0.000000
 Stud3,Bolt13,0.000000
+Stud3,FootTrim,0.000000
 Stud3,GapPad,0.000000
 Stud3,Brand,0.000000
 Stud3,Lid,0.000000
@@ -728,7 +722,6 @@ Stud3,Vent,0.000000
 Stud3,Piezo,0.000000
 Stud3,Key,0.000000
 Stud3,BaseStripe,0.000000
-Stud3,BezelL,0.000000
 Stud3,RingL,0.000000
 Stud3,GlassL,0.000000
 Stud3,WindowSealL,0.000000
@@ -739,7 +732,6 @@ Stud3,FixL1,0.000000
 Stud3,FixL2,0.000000
 Stud3,FixL3,0.000000
 Stud3,CameraL,0.000000
-Stud3,BezelR,0.000000
 Stud3,RingR,0.000000
 Stud3,GlassR,0.000000
 Stud3,WindowSealR,0.000000
@@ -775,6 +767,7 @@ Bolt3,Stud12,0.000000
 Bolt3,Bolt12,0.000000
 Bolt3,Stud13,0.000000
 Bolt3,Bolt13,0.000000
+Bolt3,FootTrim,0.000000
 Bolt3,GapPad,0.000000
 Bolt3,Brand,0.000000
 Bolt3,Lid,0.000000
@@ -818,7 +811,6 @@ Bolt3,Vent,0.000000
 Bolt3,Piezo,0.000000
 Bolt3,Key,0.000000
 Bolt3,BaseStripe,0.000000
-Bolt3,BezelL,0.000000
 Bolt3,RingL,0.000000
 Bolt3,GlassL,0.000000
 Bolt3,WindowSealL,0.000000
@@ -829,7 +821,6 @@ Bolt3,FixL1,0.000000
 Bolt3,FixL2,0.000000
 Bolt3,FixL3,0.000000
 Bolt3,CameraL,0.000000
-Bolt3,BezelR,0.000000
 Bolt3,RingR,0.000000
 Bolt3,GlassR,0.000000
 Bolt3,WindowSealR,0.000000
@@ -864,6 +855,7 @@ Stud4,Stud12,0.000000
 Stud4,Bolt12,0.000000
 Stud4,Stud13,0.000000
 Stud4,Bolt13,0.000000
+Stud4,FootTrim,0.000000
 Stud4,GapPad,0.000000
 Stud4,Brand,0.000000
 Stud4,Lid,0.000000
@@ -907,7 +899,6 @@ Stud4,Vent,0.000000
 Stud4,Piezo,0.000000
 Stud4,Key,0.000000
 Stud4,BaseStripe,0.000000
-Stud4,BezelL,0.000000
 Stud4,RingL,0.000000
 Stud4,GlassL,0.000000
 Stud4,WindowSealL,0.000000
@@ -918,7 +909,6 @@ Stud4,FixL1,0.000000
 Stud4,FixL2,0.000000
 Stud4,FixL3,0.000000
 Stud4,CameraL,0.000000
-Stud4,BezelR,0.000000
 Stud4,RingR,0.000000
 Stud4,GlassR,0.000000
 Stud4,WindowSealR,0.000000
@@ -952,6 +942,7 @@ Bolt4,Stud12,0.000000
 Bolt4,Bolt12,0.000000
 Bolt4,Stud13,0.000000
 Bolt4,Bolt13,0.000000
+Bolt4,FootTrim,0.000000
 Bolt4,GapPad,0.000000
 Bolt4,Brand,0.000000
 Bolt4,Lid,0.000000
@@ -995,7 +986,6 @@ Bolt4,Vent,0.000000
 Bolt4,Piezo,0.000000
 Bolt4,Key,0.000000
 Bolt4,BaseStripe,0.000000
-Bolt4,BezelL,0.000000
 Bolt4,RingL,0.000000
 Bolt4,GlassL,0.000000
 Bolt4,WindowSealL,0.000000
@@ -1006,7 +996,6 @@ Bolt4,FixL1,0.000000
 Bolt4,FixL2,0.000000
 Bolt4,FixL3,0.000000
 Bolt4,CameraL,0.000000
-Bolt4,BezelR,0.000000
 Bolt4,RingR,0.000000
 Bolt4,GlassR,0.000000
 Bolt4,WindowSealR,0.000000
@@ -1039,6 +1028,7 @@ Stud5,Stud12,0.000000
 Stud5,Bolt12,0.000000
 Stud5,Stud13,0.000000
 Stud5,Bolt13,0.000000
+Stud5,FootTrim,0.000000
 Stud5,GapPad,0.000000
 Stud5,Brand,0.000000
 Stud5,Lid,0.000000
@@ -1082,7 +1072,6 @@ Stud5,Vent,0.000000
 Stud5,Piezo,0.000000
 Stud5,Key,0.000000
 Stud5,BaseStripe,0.000000
-Stud5,BezelL,0.000000
 Stud5,RingL,0.000000
 Stud5,GlassL,0.000000
 Stud5,WindowSealL,0.000000
@@ -1093,7 +1082,6 @@ Stud5,FixL1,0.000000
 Stud5,FixL2,0.000000
 Stud5,FixL3,0.000000
 Stud5,CameraL,0.000000
-Stud5,BezelR,0.000000
 Stud5,RingR,0.000000
 Stud5,GlassR,0.000000
 Stud5,WindowSealR,0.000000
@@ -1125,6 +1113,7 @@ Bolt5,Stud12,0.000000
 Bolt5,Bolt12,0.000000
 Bolt5,Stud13,0.000000
 Bolt5,Bolt13,0.000000
+Bolt5,FootTrim,0.000000
 Bolt5,GapPad,0.000000
 Bolt5,Brand,0.000000
 Bolt5,Lid,0.000000
@@ -1168,7 +1157,6 @@ Bolt5,Vent,0.000000
 Bolt5,Piezo,0.000000
 Bolt5,Key,0.000000
 Bolt5,BaseStripe,0.000000
-Bolt5,BezelL,0.000000
 Bolt5,RingL,0.000000
 Bolt5,GlassL,0.000000
 Bolt5,WindowSealL,0.000000
@@ -1179,7 +1167,6 @@ Bolt5,FixL1,0.000000
 Bolt5,FixL2,0.000000
 Bolt5,FixL3,0.000000
 Bolt5,CameraL,0.000000
-Bolt5,BezelR,0.000000
 Bolt5,RingR,0.000000
 Bolt5,GlassR,0.000000
 Bolt5,WindowSealR,0.000000
@@ -1210,6 +1197,7 @@ Stud6,Stud12,0.000000
 Stud6,Bolt12,0.000000
 Stud6,Stud13,0.000000
 Stud6,Bolt13,0.000000
+Stud6,FootTrim,0.000000
 Stud6,GapPad,0.000000
 Stud6,Brand,0.000000
 Stud6,Lid,0.000000
@@ -1253,7 +1241,6 @@ Stud6,Vent,0.000000
 Stud6,Piezo,0.000000
 Stud6,Key,0.000000
 Stud6,BaseStripe,0.000000
-Stud6,BezelL,0.000000
 Stud6,RingL,0.000000
 Stud6,GlassL,0.000000
 Stud6,WindowSealL,0.000000
@@ -1264,7 +1251,6 @@ Stud6,FixL1,0.000000
 Stud6,FixL2,0.000000
 Stud6,FixL3,0.000000
 Stud6,CameraL,0.000000
-Stud6,BezelR,0.000000
 Stud6,RingR,0.000000
 Stud6,GlassR,0.000000
 Stud6,WindowSealR,0.000000
@@ -1294,6 +1280,7 @@ Bolt6,Stud12,0.000000
 Bolt6,Bolt12,0.000000
 Bolt6,Stud13,0.000000
 Bolt6,Bolt13,0.000000
+Bolt6,FootTrim,0.000000
 Bolt6,GapPad,0.000000
 Bolt6,Brand,0.000000
 Bolt6,Lid,0.000000
@@ -1337,7 +1324,6 @@ Bolt6,Vent,0.000000
 Bolt6,Piezo,0.000000
 Bolt6,Key,0.000000
 Bolt6,BaseStripe,0.000000
-Bolt6,BezelL,0.000000
 Bolt6,RingL,0.000000
 Bolt6,GlassL,0.000000
 Bolt6,WindowSealL,0.000000
@@ -1348,7 +1334,6 @@ Bolt6,FixL1,0.000000
 Bolt6,FixL2,0.000000
 Bolt6,FixL3,0.000000
 Bolt6,CameraL,0.000000
-Bolt6,BezelR,0.000000
 Bolt6,RingR,0.000000
 Bolt6,GlassR,0.000000
 Bolt6,WindowSealR,0.000000
@@ -1377,6 +1362,7 @@ Stud7,Stud12,0.000000
 Stud7,Bolt12,0.000000
 Stud7,Stud13,0.000000
 Stud7,Bolt13,0.000000
+Stud7,FootTrim,0.000000
 Stud7,GapPad,0.000000
 Stud7,Brand,0.000000
 Stud7,Lid,0.000000
@@ -1420,7 +1406,6 @@ Stud7,Vent,0.000000
 Stud7,Piezo,0.000000
 Stud7,Key,0.000000
 Stud7,BaseStripe,0.000000
-Stud7,BezelL,0.000000
 Stud7,RingL,0.000000
 Stud7,GlassL,0.000000
 Stud7,WindowSealL,0.000000
@@ -1431,7 +1416,6 @@ Stud7,FixL1,0.000000
 Stud7,FixL2,0.000000
 Stud7,FixL3,0.000000
 Stud7,CameraL,0.000000
-Stud7,BezelR,0.000000
 Stud7,RingR,0.000000
 Stud7,GlassR,0.000000
 Stud7,WindowSealR,0.000000
@@ -1459,6 +1443,7 @@ Bolt7,Stud12,0.000000
 Bolt7,Bolt12,0.000000
 Bolt7,Stud13,0.000000
 Bolt7,Bolt13,0.000000
+Bolt7,FootTrim,0.000000
 Bolt7,GapPad,0.000000
 Bolt7,Brand,0.000000
 Bolt7,Lid,0.000000
@@ -1502,7 +1487,6 @@ Bolt7,Vent,0.000000
 Bolt7,Piezo,0.000000
 Bolt7,Key,0.000000
 Bolt7,BaseStripe,0.000000
-Bolt7,BezelL,0.000000
 Bolt7,RingL,0.000000
 Bolt7,GlassL,0.000000
 Bolt7,WindowSealL,0.000000
@@ -1513,7 +1497,6 @@ Bolt7,FixL1,0.000000
 Bolt7,FixL2,0.000000
 Bolt7,FixL3,0.000000
 Bolt7,CameraL,0.000000
-Bolt7,BezelR,0.000000
 Bolt7,RingR,0.000000
 Bolt7,GlassR,0.000000
 Bolt7,WindowSealR,0.000000
@@ -1540,6 +1523,7 @@ Stud8,Stud12,0.000000
 Stud8,Bolt12,0.000000
 Stud8,Stud13,0.000000
 Stud8,Bolt13,0.000000
+Stud8,FootTrim,0.000000
 Stud8,GapPad,0.000000
 Stud8,Brand,0.000000
 Stud8,Lid,0.000000
@@ -1583,7 +1567,6 @@ Stud8,Vent,0.000000
 Stud8,Piezo,0.000000
 Stud8,Key,0.000000
 Stud8,BaseStripe,0.000000
-Stud8,BezelL,0.000000
 Stud8,RingL,0.000000
 Stud8,GlassL,0.000000
 Stud8,WindowSealL,0.000000
@@ -1594,7 +1577,6 @@ Stud8,FixL1,0.000000
 Stud8,FixL2,0.000000
 Stud8,FixL3,0.000000
 Stud8,CameraL,0.000000
-Stud8,BezelR,0.000000
 Stud8,RingR,0.000000
 Stud8,GlassR,0.000000
 Stud8,WindowSealR,0.000000
@@ -1620,6 +1602,7 @@ Bolt8,Stud12,0.000000
 Bolt8,Bolt12,0.000000
 Bolt8,Stud13,0.000000
 Bolt8,Bolt13,0.000000
+Bolt8,FootTrim,0.000000
 Bolt8,GapPad,0.000000
 Bolt8,Brand,0.000000
 Bolt8,Lid,0.000000
@@ -1663,7 +1646,6 @@ Bolt8,Vent,0.000000
 Bolt8,Piezo,0.000000
 Bolt8,Key,0.000000
 Bolt8,BaseStripe,0.000000
-Bolt8,BezelL,0.000000
 Bolt8,RingL,0.000000
 Bolt8,GlassL,0.000000
 Bolt8,WindowSealL,0.000000
@@ -1674,7 +1656,6 @@ Bolt8,FixL1,0.000000
 Bolt8,FixL2,0.000000
 Bolt8,FixL3,0.000000
 Bolt8,CameraL,0.000000
-Bolt8,BezelR,0.000000
 Bolt8,RingR,0.000000
 Bolt8,GlassR,0.000000
 Bolt8,WindowSealR,0.000000
@@ -1699,6 +1680,7 @@ Stud9,Stud12,0.000000
 Stud9,Bolt12,0.000000
 Stud9,Stud13,0.000000
 Stud9,Bolt13,0.000000
+Stud9,FootTrim,0.000000
 Stud9,GapPad,0.000000
 Stud9,Brand,0.000000
 Stud9,Lid,0.000000
@@ -1742,7 +1724,6 @@ Stud9,Vent,0.000000
 Stud9,Piezo,0.000000
 Stud9,Key,0.000000
 Stud9,BaseStripe,0.000000
-Stud9,BezelL,0.000000
 Stud9,RingL,0.000000
 Stud9,GlassL,0.000000
 Stud9,WindowSealL,0.000000
@@ -1753,7 +1734,6 @@ Stud9,FixL1,0.000000
 Stud9,FixL2,0.000000
 Stud9,FixL3,0.000000
 Stud9,CameraL,0.000000
-Stud9,BezelR,0.000000
 Stud9,RingR,0.000000
 Stud9,GlassR,0.000000
 Stud9,WindowSealR,0.000000
@@ -1777,6 +1757,7 @@ Bolt9,Stud12,0.000000
 Bolt9,Bolt12,0.000000
 Bolt9,Stud13,0.000000
 Bolt9,Bolt13,0.000000
+Bolt9,FootTrim,0.000000
 Bolt9,GapPad,0.000000
 Bolt9,Brand,0.000000
 Bolt9,Lid,0.000000
@@ -1820,7 +1801,6 @@ Bolt9,Vent,0.000000
 Bolt9,Piezo,0.000000
 Bolt9,Key,0.000000
 Bolt9,BaseStripe,0.000000
-Bolt9,BezelL,0.000000
 Bolt9,RingL,0.000000
 Bolt9,GlassL,0.000000
 Bolt9,WindowSealL,0.000000
@@ -1831,7 +1811,6 @@ Bolt9,FixL1,0.000000
 Bolt9,FixL2,0.000000
 Bolt9,FixL3,0.000000
 Bolt9,CameraL,0.000000
-Bolt9,BezelR,0.000000
 Bolt9,RingR,0.000000
 Bolt9,GlassR,0.000000
 Bolt9,WindowSealR,0.000000
@@ -1854,6 +1833,7 @@ Stud10,Stud12,0.000000
 Stud10,Bolt12,0.000000
 Stud10,Stud13,0.000000
 Stud10,Bolt13,0.000000
+Stud10,FootTrim,0.000000
 Stud10,GapPad,0.000000
 Stud10,Brand,0.000000
 Stud10,Lid,0.000000
@@ -1897,7 +1877,6 @@ Stud10,Vent,0.000000
 Stud10,Piezo,0.000000
 Stud10,Key,0.000000
 Stud10,BaseStripe,0.000000
-Stud10,BezelL,0.000000
 Stud10,RingL,0.000000
 Stud10,GlassL,0.000000
 Stud10,WindowSealL,0.000000
@@ -1908,7 +1887,6 @@ Stud10,FixL1,0.000000
 Stud10,FixL2,0.000000
 Stud10,FixL3,0.000000
 Stud10,CameraL,0.000000
-Stud10,BezelR,0.000000
 Stud10,RingR,0.000000
 Stud10,GlassR,0.000000
 Stud10,WindowSealR,0.000000
@@ -1930,6 +1908,7 @@ Bolt10,Stud12,0.000000
 Bolt10,Bolt12,0.000000
 Bolt10,Stud13,0.000000
 Bolt10,Bolt13,0.000000
+Bolt10,FootTrim,0.000000
 Bolt10,GapPad,0.000000
 Bolt10,Brand,0.000000
 Bolt10,Lid,0.000000
@@ -1973,7 +1952,6 @@ Bolt10,Vent,0.000000
 Bolt10,Piezo,0.000000
 Bolt10,Key,0.000000
 Bolt10,BaseStripe,0.000000
-Bolt10,BezelL,0.000000
 Bolt10,RingL,0.000000
 Bolt10,GlassL,0.000000
 Bolt10,WindowSealL,0.000000
@@ -1984,7 +1962,6 @@ Bolt10,FixL1,0.000000
 Bolt10,FixL2,0.000000
 Bolt10,FixL3,0.000000
 Bolt10,CameraL,0.000000
-Bolt10,BezelR,0.000000
 Bolt10,RingR,0.000000
 Bolt10,GlassR,0.000000
 Bolt10,WindowSealR,0.000000
@@ -2005,6 +1982,7 @@ Stud11,Stud12,0.000000
 Stud11,Bolt12,0.000000
 Stud11,Stud13,0.000000
 Stud11,Bolt13,0.000000
+Stud11,FootTrim,0.000000
 Stud11,GapPad,0.000000
 Stud11,Brand,0.000000
 Stud11,Lid,0.000000
@@ -2048,7 +2026,6 @@ Stud11,Vent,0.000000
 Stud11,Piezo,0.000000
 Stud11,Key,0.000000
 Stud11,BaseStripe,0.000000
-Stud11,BezelL,0.000000
 Stud11,RingL,0.000000
 Stud11,GlassL,0.000000
 Stud11,WindowSealL,0.000000
@@ -2059,7 +2036,6 @@ Stud11,FixL1,0.000000
 Stud11,FixL2,0.000000
 Stud11,FixL3,0.000000
 Stud11,CameraL,0.000000
-Stud11,BezelR,0.000000
 Stud11,RingR,0.000000
 Stud11,GlassR,0.000000
 Stud11,WindowSealR,0.000000
@@ -2079,6 +2055,7 @@ Bolt11,Stud12,0.000000
 Bolt11,Bolt12,0.000000
 Bolt11,Stud13,0.000000
 Bolt11,Bolt13,0.000000
+Bolt11,FootTrim,0.000000
 Bolt11,GapPad,0.000000
 Bolt11,Brand,0.000000
 Bolt11,Lid,0.000000
@@ -2122,7 +2099,6 @@ Bolt11,Vent,0.000000
 Bolt11,Piezo,0.000000
 Bolt11,Key,0.000000
 Bolt11,BaseStripe,0.000000
-Bolt11,BezelL,0.000000
 Bolt11,RingL,0.000000
 Bolt11,GlassL,0.000000
 Bolt11,WindowSealL,0.000000
@@ -2133,7 +2109,6 @@ Bolt11,FixL1,0.000000
 Bolt11,FixL2,0.000000
 Bolt11,FixL3,0.000000
 Bolt11,CameraL,0.000000
-Bolt11,BezelR,0.000000
 Bolt11,RingR,0.000000
 Bolt11,GlassR,0.000000
 Bolt11,WindowSealR,0.000000
@@ -2152,6 +2127,7 @@ Bolt11,Tub,0.000000
 Stud12,Bolt12,0.000000
 Stud12,Stud13,0.000000
 Stud12,Bolt13,0.000000
+Stud12,FootTrim,0.000000
 Stud12,GapPad,0.000000
 Stud12,Brand,0.000000
 Stud12,Lid,0.000000
@@ -2195,7 +2171,6 @@ Stud12,Vent,0.000000
 Stud12,Piezo,0.000000
 Stud12,Key,0.000000
 Stud12,BaseStripe,0.000000
-Stud12,BezelL,0.000000
 Stud12,RingL,0.000000
 Stud12,GlassL,0.000000
 Stud12,WindowSealL,0.000000
@@ -2206,7 +2181,6 @@ Stud12,FixL1,0.000000
 Stud12,FixL2,0.000000
 Stud12,FixL3,0.000000
 Stud12,CameraL,0.000000
-Stud12,BezelR,0.000000
 Stud12,RingR,0.000000
 Stud12,GlassR,0.000000
 Stud12,WindowSealR,0.000000
@@ -2224,6 +2198,7 @@ Stud12,Visor,0.000000
 Stud12,Tub,0.000000
 Bolt12,Stud13,0.000000
 Bolt12,Bolt13,0.000000
+Bolt12,FootTrim,0.000000
 Bolt12,GapPad,0.000000
 Bolt12,Brand,0.000000
 Bolt12,Lid,0.000000
@@ -2267,7 +2242,6 @@ Bolt12,Vent,0.000000
 Bolt12,Piezo,0.000000
 Bolt12,Key,0.000000
 Bolt12,BaseStripe,0.000000
-Bolt12,BezelL,0.000000
 Bolt12,RingL,0.000000
 Bolt12,GlassL,0.000000
 Bolt12,WindowSealL,0.000000
@@ -2278,7 +2252,6 @@ Bolt12,FixL1,0.000000
 Bolt12,FixL2,0.000000
 Bolt12,FixL3,0.000000
 Bolt12,CameraL,0.000000
-Bolt12,BezelR,0.000000
 Bolt12,RingR,0.000000
 Bolt12,GlassR,0.000000
 Bolt12,WindowSealR,0.000000
@@ -2295,6 +2268,7 @@ Bolt12,Bracket,0.000000
 Bolt12,Visor,0.000000
 Bolt12,Tub,0.000000
 Stud13,Bolt13,0.000000
+Stud13,FootTrim,0.000000
 Stud13,GapPad,0.000000
 Stud13,Brand,0.000000
 Stud13,Lid,0.000000
@@ -2338,7 +2312,6 @@ Stud13,Vent,0.000000
 Stud13,Piezo,0.000000
 Stud13,Key,0.000000
 Stud13,BaseStripe,0.000000
-Stud13,BezelL,0.000000
 Stud13,RingL,0.000000
 Stud13,GlassL,0.000000
 Stud13,WindowSealL,0.000000
@@ -2349,7 +2322,6 @@ Stud13,FixL1,0.000000
 Stud13,FixL2,0.000000
 Stud13,FixL3,0.000000
 Stud13,CameraL,0.000000
-Stud13,BezelR,0.000000
 Stud13,RingR,0.000000
 Stud13,GlassR,0.000000
 Stud13,WindowSealR,0.000000
@@ -2365,6 +2337,7 @@ Stud13,Anchor1,0.000000
 Stud13,Bracket,0.000000
 Stud13,Visor,0.000000
 Stud13,Tub,0.000000
+Bolt13,FootTrim,0.000000
 Bolt13,GapPad,0.000000
 Bolt13,Brand,0.000000
 Bolt13,Lid,0.000000
@@ -2408,7 +2381,6 @@ Bolt13,Vent,0.000000
 Bolt13,Piezo,0.000000
 Bolt13,Key,0.000000
 Bolt13,BaseStripe,0.000000
-Bolt13,BezelL,0.000000
 Bolt13,RingL,0.000000
 Bolt13,GlassL,0.000000
 Bolt13,WindowSealL,0.000000
@@ -2419,7 +2391,6 @@ Bolt13,FixL1,0.000000
 Bolt13,FixL2,0.000000
 Bolt13,FixL3,0.000000
 Bolt13,CameraL,0.000000
-Bolt13,BezelR,0.000000
 Bolt13,RingR,0.000000
 Bolt13,GlassR,0.000000
 Bolt13,WindowSealR,0.000000
@@ -2435,6 +2406,74 @@ Bolt13,Anchor1,0.000000
 Bolt13,Bracket,0.000000
 Bolt13,Visor,0.000000
 Bolt13,Tub,0.000000
+FootTrim,GapPad,0.000000
+FootTrim,Brand,0.000000
+FootTrim,Lid,0.000000
+FootTrim,BoardBolt0,0.000000
+FootTrim,BoardBolt1,0.000000
+FootTrim,BoardBolt2,0.000000
+FootTrim,BoardBolt3,0.000000
+FootTrim,T6,0.000000
+FootTrim,RK,0.000000
+FootTrim,LAN0,0.000000
+FootTrim,LAN1,0.000000
+FootTrim,HDMI0,0.000000
+FootTrim,HDMI1,0.000000
+FootTrim,HDMI2,0.000000
+FootTrim,USB2,0.000000
+FootTrim,USB3,0.000000
+FootTrim,DC,0.000000
+FootTrim,TypeC,0.000000
+FootTrim,SD,0.000000
+FootTrim,CSI0,0.000000
+FootTrim,CSI1,0.000000
+FootTrim,SSD,0.000000
+FootTrim,SSDSlot,0.000000
+FootTrim,Wifi,0.000000
+FootTrim,WifiSlot,0.000000
+FootTrim,NVMeSink,0.000000
+FootTrim,FootBolt-17_-12,0.000000
+FootTrim,FootBolt-17_12,0.000000
+FootTrim,FootBolt17_-12,0.000000
+FootTrim,FootBolt17_12,0.000000
+FootTrim,Foot,0.000000
+FootTrim,Insert,0.000000
+FootTrim,Battery,0.000000
+FootTrim,Aerial-1,0.000000
+FootTrim,Aerial1,0.000000
+FootTrim,ThermistorLead,0.000000
+FootTrim,PowerLead,0.000000
+FootTrim,Charge,0.000000
+FootTrim,DataBlank,0.000000
+FootTrim,Vent,0.000000
+FootTrim,Piezo,0.000000
+FootTrim,Key,0.000000
+FootTrim,BaseStripe,0.000000
+FootTrim,RingL,0.000000
+FootTrim,GlassL,0.000000
+FootTrim,WindowSealL,0.000000
+FootTrim,RetainerL,0.000000
+FootTrim,LensL,0.000000
+FootTrim,FixL0,0.000000
+FootTrim,FixL1,0.000000
+FootTrim,FixL2,0.000000
+FootTrim,FixL3,0.000000
+FootTrim,CameraL,0.000000
+FootTrim,RingR,0.000000
+FootTrim,GlassR,0.000000
+FootTrim,WindowSealR,0.000000
+FootTrim,RetainerR,0.000000
+FootTrim,LensR,0.000000
+FootTrim,FixR0,0.000000
+FootTrim,FixR1,0.000000
+FootTrim,FixR2,0.000000
+FootTrim,FixR3,0.000000
+FootTrim,CameraR,0.000000
+FootTrim,Anchor-1,0.000000
+FootTrim,Anchor1,0.000000
+FootTrim,Bracket,0.000000
+FootTrim,Visor,0.000000
+FootTrim,Tub,0.000000
 GapPad,Brand,0.000000
 GapPad,Lid,0.000000
 GapPad,BoardBolt0,0.000000
@@ -2477,7 +2516,6 @@ GapPad,Vent,0.000000
 GapPad,Piezo,0.000000
 GapPad,Key,0.000000
 GapPad,BaseStripe,0.000000
-GapPad,BezelL,0.000000
 GapPad,RingL,0.000000
 GapPad,GlassL,0.000000
 GapPad,WindowSealL,0.000000
@@ -2488,7 +2526,6 @@ GapPad,FixL1,0.000000
 GapPad,FixL2,0.000000
 GapPad,FixL3,0.000000
 GapPad,CameraL,0.000000
-GapPad,BezelR,0.000000
 GapPad,RingR,0.000000
 GapPad,GlassR,0.000000
 GapPad,WindowSealR,0.000000
@@ -2545,7 +2582,6 @@ Brand,Vent,0.000000
 Brand,Piezo,0.000000
 Brand,Key,0.000000
 Brand,BaseStripe,0.000000
-Brand,BezelL,0.000000
 Brand,RingL,0.000000
 Brand,GlassL,0.000000
 Brand,WindowSealL,0.000000
@@ -2556,7 +2592,6 @@ Brand,FixL1,0.000000
 Brand,FixL2,0.000000
 Brand,FixL3,0.000000
 Brand,CameraL,0.000000
-Brand,BezelR,0.000000
 Brand,RingR,0.000000
 Brand,GlassR,0.000000
 Brand,WindowSealR,0.000000
@@ -2612,7 +2647,6 @@ Lid,Vent,0.000000
 Lid,Piezo,0.000000
 Lid,Key,0.000000
 Lid,BaseStripe,0.000000
-Lid,BezelL,0.000000
 Lid,RingL,0.000000
 Lid,GlassL,0.000000
 Lid,WindowSealL,0.000000
@@ -2623,7 +2657,6 @@ Lid,FixL1,0.000000
 Lid,FixL2,0.000000
 Lid,FixL3,0.000000
 Lid,CameraL,0.000000
-Lid,BezelR,0.000000
 Lid,RingR,0.000000
 Lid,GlassR,0.000000
 Lid,WindowSealR,0.000000
@@ -2678,7 +2711,6 @@ BoardBolt0,Vent,0.000000
 BoardBolt0,Piezo,0.000000
 BoardBolt0,Key,0.000000
 BoardBolt0,BaseStripe,0.000000
-BoardBolt0,BezelL,0.000000
 BoardBolt0,RingL,0.000000
 BoardBolt0,GlassL,0.000000
 BoardBolt0,WindowSealL,0.000000
@@ -2689,7 +2721,6 @@ BoardBolt0,FixL1,0.000000
 BoardBolt0,FixL2,0.000000
 BoardBolt0,FixL3,0.000000
 BoardBolt0,CameraL,0.000000
-BoardBolt0,BezelR,0.000000
 BoardBolt0,RingR,0.000000
 BoardBolt0,GlassR,0.000000
 BoardBolt0,WindowSealR,0.000000
@@ -2743,7 +2774,6 @@ BoardBolt1,Vent,0.000000
 BoardBolt1,Piezo,0.000000
 BoardBolt1,Key,0.000000
 BoardBolt1,BaseStripe,0.000000
-BoardBolt1,BezelL,0.000000
 BoardBolt1,RingL,0.000000
 BoardBolt1,GlassL,0.000000
 BoardBolt1,WindowSealL,0.000000
@@ -2754,7 +2784,6 @@ BoardBolt1,FixL1,0.000000
 BoardBolt1,FixL2,0.000000
 BoardBolt1,FixL3,0.000000
 BoardBolt1,CameraL,0.000000
-BoardBolt1,BezelR,0.000000
 BoardBolt1,RingR,0.000000
 BoardBolt1,GlassR,0.000000
 BoardBolt1,WindowSealR,0.000000
@@ -2807,7 +2836,6 @@ BoardBolt2,Vent,0.000000
 BoardBolt2,Piezo,0.000000
 BoardBolt2,Key,0.000000
 BoardBolt2,BaseStripe,0.000000
-BoardBolt2,BezelL,0.000000
 BoardBolt2,RingL,0.000000
 BoardBolt2,GlassL,0.000000
 BoardBolt2,WindowSealL,0.000000
@@ -2818,7 +2846,6 @@ BoardBolt2,FixL1,0.000000
 BoardBolt2,FixL2,0.000000
 BoardBolt2,FixL3,0.000000
 BoardBolt2,CameraL,0.000000
-BoardBolt2,BezelR,0.000000
 BoardBolt2,RingR,0.000000
 BoardBolt2,GlassR,0.000000
 BoardBolt2,WindowSealR,0.000000
@@ -2870,7 +2897,6 @@ BoardBolt3,Vent,0.000000
 BoardBolt3,Piezo,0.000000
 BoardBolt3,Key,0.000000
 BoardBolt3,BaseStripe,0.000000
-BoardBolt3,BezelL,0.000000
 BoardBolt3,RingL,0.000000
 BoardBolt3,GlassL,0.000000
 BoardBolt3,WindowSealL,0.000000
@@ -2881,7 +2907,6 @@ BoardBolt3,FixL1,0.000000
 BoardBolt3,FixL2,0.000000
 BoardBolt3,FixL3,0.000000
 BoardBolt3,CameraL,0.000000
-BoardBolt3,BezelR,0.000000
 BoardBolt3,RingR,0.000000
 BoardBolt3,GlassR,0.000000
 BoardBolt3,WindowSealR,0.000000
@@ -2932,7 +2957,6 @@ T6,Vent,0.000000
 T6,Piezo,0.000000
 T6,Key,0.000000
 T6,BaseStripe,0.000000
-T6,BezelL,0.000000
 T6,RingL,0.000000
 T6,GlassL,0.000000
 T6,WindowSealL,0.000000
@@ -2943,7 +2967,6 @@ T6,FixL1,0.000000
 T6,FixL2,0.000000
 T6,FixL3,0.000000
 T6,CameraL,0.000000
-T6,BezelR,0.000000
 T6,RingR,0.000000
 T6,GlassR,0.000000
 T6,WindowSealR,0.000000
@@ -2993,7 +3016,6 @@ RK,Vent,0.000000
 RK,Piezo,0.000000
 RK,Key,0.000000
 RK,BaseStripe,0.000000
-RK,BezelL,0.000000
 RK,RingL,0.000000
 RK,GlassL,0.000000
 RK,WindowSealL,0.000000
@@ -3004,7 +3026,6 @@ RK,FixL1,0.000000
 RK,FixL2,0.000000
 RK,FixL3,0.000000
 RK,CameraL,0.000000
-RK,BezelR,0.000000
 RK,RingR,0.000000
 RK,GlassR,0.000000
 RK,WindowSealR,0.000000
@@ -3053,7 +3074,6 @@ LAN0,Vent,0.000000
 LAN0,Piezo,0.000000
 LAN0,Key,0.000000
 LAN0,BaseStripe,0.000000
-LAN0,BezelL,0.000000
 LAN0,RingL,0.000000
 LAN0,GlassL,0.000000
 LAN0,WindowSealL,0.000000
@@ -3064,7 +3084,6 @@ LAN0,FixL1,0.000000
 LAN0,FixL2,0.000000
 LAN0,FixL3,0.000000
 LAN0,CameraL,0.000000
-LAN0,BezelR,0.000000
 LAN0,RingR,0.000000
 LAN0,GlassR,0.000000
 LAN0,WindowSealR,0.000000
@@ -3112,7 +3131,6 @@ LAN1,Vent,0.000000
 LAN1,Piezo,0.000000
 LAN1,Key,0.000000
 LAN1,BaseStripe,0.000000
-LAN1,BezelL,0.000000
 LAN1,RingL,0.000000
 LAN1,GlassL,0.000000
 LAN1,WindowSealL,0.000000
@@ -3123,7 +3141,6 @@ LAN1,FixL1,0.000000
 LAN1,FixL2,0.000000
 LAN1,FixL3,0.000000
 LAN1,CameraL,0.000000
-LAN1,BezelR,0.000000
 LAN1,RingR,0.000000
 LAN1,GlassR,0.000000
 LAN1,WindowSealR,0.000000
@@ -3170,7 +3187,6 @@ HDMI0,Vent,0.000000
 HDMI0,Piezo,0.000000
 HDMI0,Key,0.000000
 HDMI0,BaseStripe,0.000000
-HDMI0,BezelL,0.000000
 HDMI0,RingL,0.000000
 HDMI0,GlassL,0.000000
 HDMI0,WindowSealL,0.000000
@@ -3181,7 +3197,6 @@ HDMI0,FixL1,0.000000
 HDMI0,FixL2,0.000000
 HDMI0,FixL3,0.000000
 HDMI0,CameraL,0.000000
-HDMI0,BezelR,0.000000
 HDMI0,RingR,0.000000
 HDMI0,GlassR,0.000000
 HDMI0,WindowSealR,0.000000
@@ -3227,7 +3242,6 @@ HDMI1,Vent,0.000000
 HDMI1,Piezo,0.000000
 HDMI1,Key,0.000000
 HDMI1,BaseStripe,0.000000
-HDMI1,BezelL,0.000000
 HDMI1,RingL,0.000000
 HDMI1,GlassL,0.000000
 HDMI1,WindowSealL,0.000000
@@ -3238,7 +3252,6 @@ HDMI1,FixL1,0.000000
 HDMI1,FixL2,0.000000
 HDMI1,FixL3,0.000000
 HDMI1,CameraL,0.000000
-HDMI1,BezelR,0.000000
 HDMI1,RingR,0.000000
 HDMI1,GlassR,0.000000
 HDMI1,WindowSealR,0.000000
@@ -3283,7 +3296,6 @@ HDMI2,Vent,0.000000
 HDMI2,Piezo,0.000000
 HDMI2,Key,0.000000
 HDMI2,BaseStripe,0.000000
-HDMI2,BezelL,0.000000
 HDMI2,RingL,0.000000
 HDMI2,GlassL,0.000000
 HDMI2,WindowSealL,0.000000
@@ -3294,7 +3306,6 @@ HDMI2,FixL1,0.000000
 HDMI2,FixL2,0.000000
 HDMI2,FixL3,0.000000
 HDMI2,CameraL,0.000000
-HDMI2,BezelR,0.000000
 HDMI2,RingR,0.000000
 HDMI2,GlassR,0.000000
 HDMI2,WindowSealR,0.000000
@@ -3338,7 +3349,6 @@ USB2,Vent,0.000000
 USB2,Piezo,0.000000
 USB2,Key,0.000000
 USB2,BaseStripe,0.000000
-USB2,BezelL,0.000000
 USB2,RingL,0.000000
 USB2,GlassL,0.000000
 USB2,WindowSealL,0.000000
@@ -3349,7 +3359,6 @@ USB2,FixL1,0.000000
 USB2,FixL2,0.000000
 USB2,FixL3,0.000000
 USB2,CameraL,0.000000
-USB2,BezelR,0.000000
 USB2,RingR,0.000000
 USB2,GlassR,0.000000
 USB2,WindowSealR,0.000000
@@ -3392,7 +3401,6 @@ USB3,Vent,0.000000
 USB3,Piezo,0.000000
 USB3,Key,0.000000
 USB3,BaseStripe,0.000000
-USB3,BezelL,0.000000
 USB3,RingL,0.000000
 USB3,GlassL,0.000000
 USB3,WindowSealL,0.000000
@@ -3403,7 +3411,6 @@ USB3,FixL1,0.000000
 USB3,FixL2,0.000000
 USB3,FixL3,0.000000
 USB3,CameraL,0.000000
-USB3,BezelR,0.000000
 USB3,RingR,0.000000
 USB3,GlassR,0.000000
 USB3,WindowSealR,0.000000
@@ -3445,7 +3452,6 @@ DC,Vent,0.000000
 DC,Piezo,0.000000
 DC,Key,0.000000
 DC,BaseStripe,0.000000
-DC,BezelL,0.000000
 DC,RingL,0.000000
 DC,GlassL,0.000000
 DC,WindowSealL,0.000000
@@ -3456,7 +3462,6 @@ DC,FixL1,0.000000
 DC,FixL2,0.000000
 DC,FixL3,0.000000
 DC,CameraL,0.000000
-DC,BezelR,0.000000
 DC,RingR,0.000000
 DC,GlassR,0.000000
 DC,WindowSealR,0.000000
@@ -3497,7 +3502,6 @@ TypeC,Vent,0.000000
 TypeC,Piezo,0.000000
 TypeC,Key,0.000000
 TypeC,BaseStripe,0.000000
-TypeC,BezelL,0.000000
 TypeC,RingL,0.000000
 TypeC,GlassL,0.000000
 TypeC,WindowSealL,0.000000
@@ -3508,7 +3512,6 @@ TypeC,FixL1,0.000000
 TypeC,FixL2,0.000000
 TypeC,FixL3,0.000000
 TypeC,CameraL,0.000000
-TypeC,BezelR,0.000000
 TypeC,RingR,0.000000
 TypeC,GlassR,0.000000
 TypeC,WindowSealR,0.000000
@@ -3548,7 +3551,6 @@ SD,Vent,0.000000
 SD,Piezo,0.000000
 SD,Key,0.000000
 SD,BaseStripe,0.000000
-SD,BezelL,0.000000
 SD,RingL,0.000000
 SD,GlassL,0.000000
 SD,WindowSealL,0.000000
@@ -3559,7 +3561,6 @@ SD,FixL1,0.000000
 SD,FixL2,0.000000
 SD,FixL3,0.000000
 SD,CameraL,0.000000
-SD,BezelR,0.000000
 SD,RingR,0.000000
 SD,GlassR,0.000000
 SD,WindowSealR,0.000000
@@ -3598,7 +3599,6 @@ CSI0,Vent,0.000000
 CSI0,Piezo,0.000000
 CSI0,Key,0.000000
 CSI0,BaseStripe,0.000000
-CSI0,BezelL,0.000000
 CSI0,RingL,0.000000
 CSI0,GlassL,0.000000
 CSI0,WindowSealL,0.000000
@@ -3609,7 +3609,6 @@ CSI0,FixL1,0.000000
 CSI0,FixL2,0.000000
 CSI0,FixL3,0.000000
 CSI0,CameraL,0.000000
-CSI0,BezelR,0.000000
 CSI0,RingR,0.000000
 CSI0,GlassR,0.000000
 CSI0,WindowSealR,0.000000
@@ -3647,7 +3646,6 @@ CSI1,Vent,0.000000
 CSI1,Piezo,0.000000
 CSI1,Key,0.000000
 CSI1,BaseStripe,0.000000
-CSI1,BezelL,0.000000
 CSI1,RingL,0.000000
 CSI1,GlassL,0.000000
 CSI1,WindowSealL,0.000000
@@ -3658,7 +3656,6 @@ CSI1,FixL1,0.000000
 CSI1,FixL2,0.000000
 CSI1,FixL3,0.000000
 CSI1,CameraL,0.000000
-CSI1,BezelR,0.000000
 CSI1,RingR,0.000000
 CSI1,GlassR,0.000000
 CSI1,WindowSealR,0.000000
@@ -3695,7 +3692,6 @@ SSD,Vent,0.000000
 SSD,Piezo,0.000000
 SSD,Key,0.000000
 SSD,BaseStripe,0.000000
-SSD,BezelL,0.000000
 SSD,RingL,0.000000
 SSD,GlassL,0.000000
 SSD,WindowSealL,0.000000
@@ -3706,7 +3702,6 @@ SSD,FixL1,0.000000
 SSD,FixL2,0.000000
 SSD,FixL3,0.000000
 SSD,CameraL,0.000000
-SSD,BezelR,0.000000
 SSD,RingR,0.000000
 SSD,GlassR,0.000000
 SSD,WindowSealR,0.000000
@@ -3742,7 +3737,6 @@ SSDSlot,Vent,0.000000
 SSDSlot,Piezo,0.000000
 SSDSlot,Key,0.000000
 SSDSlot,BaseStripe,0.000000
-SSDSlot,BezelL,0.000000
 SSDSlot,RingL,0.000000
 SSDSlot,GlassL,0.000000
 SSDSlot,WindowSealL,0.000000
@@ -3753,7 +3747,6 @@ SSDSlot,FixL1,0.000000
 SSDSlot,FixL2,0.000000
 SSDSlot,FixL3,0.000000
 SSDSlot,CameraL,0.000000
-SSDSlot,BezelR,0.000000
 SSDSlot,RingR,0.000000
 SSDSlot,GlassR,0.000000
 SSDSlot,WindowSealR,0.000000
@@ -3788,7 +3781,6 @@ Wifi,Vent,0.000000
 Wifi,Piezo,0.000000
 Wifi,Key,0.000000
 Wifi,BaseStripe,0.000000
-Wifi,BezelL,0.000000
 Wifi,RingL,0.000000
 Wifi,GlassL,0.000000
 Wifi,WindowSealL,0.000000
@@ -3799,7 +3791,6 @@ Wifi,FixL1,0.000000
 Wifi,FixL2,0.000000
 Wifi,FixL3,0.000000
 Wifi,CameraL,0.000000
-Wifi,BezelR,0.000000
 Wifi,RingR,0.000000
 Wifi,GlassR,0.000000
 Wifi,WindowSealR,0.000000
@@ -3833,7 +3824,6 @@ WifiSlot,Vent,0.000000
 WifiSlot,Piezo,0.000000
 WifiSlot,Key,0.000000
 WifiSlot,BaseStripe,0.000000
-WifiSlot,BezelL,0.000000
 WifiSlot,RingL,0.000000
 WifiSlot,GlassL,0.000000
 WifiSlot,WindowSealL,0.000000
@@ -3844,7 +3834,6 @@ WifiSlot,FixL1,0.000000
 WifiSlot,FixL2,0.000000
 WifiSlot,FixL3,0.000000
 WifiSlot,CameraL,0.000000
-WifiSlot,BezelR,0.000000
 WifiSlot,RingR,0.000000
 WifiSlot,GlassR,0.000000
 WifiSlot,WindowSealR,0.000000
@@ -3877,7 +3866,6 @@ NVMeSink,Vent,0.000000
 NVMeSink,Piezo,0.000000
 NVMeSink,Key,0.000000
 NVMeSink,BaseStripe,0.000000
-NVMeSink,BezelL,0.000000
 NVMeSink,RingL,0.000000
 NVMeSink,GlassL,0.000000
 NVMeSink,WindowSealL,0.000000
@@ -3888,7 +3876,6 @@ NVMeSink,FixL1,0.000000
 NVMeSink,FixL2,0.000000
 NVMeSink,FixL3,0.000000
 NVMeSink,CameraL,0.000000
-NVMeSink,BezelR,0.000000
 NVMeSink,RingR,0.000000
 NVMeSink,GlassR,0.000000
 NVMeSink,WindowSealR,0.000000
@@ -3920,7 +3907,6 @@ FootBolt-17_-12,Vent,0.000000
 FootBolt-17_-12,Piezo,0.000000
 FootBolt-17_-12,Key,0.000000
 FootBolt-17_-12,BaseStripe,0.000000
-FootBolt-17_-12,BezelL,0.000000
 FootBolt-17_-12,RingL,0.000000
 FootBolt-17_-12,GlassL,0.000000
 FootBolt-17_-12,WindowSealL,0.000000
@@ -3931,7 +3917,6 @@ FootBolt-17_-12,FixL1,0.000000
 FootBolt-17_-12,FixL2,0.000000
 FootBolt-17_-12,FixL3,0.000000
 FootBolt-17_-12,CameraL,0.000000
-FootBolt-17_-12,BezelR,0.000000
 FootBolt-17_-12,RingR,0.000000
 FootBolt-17_-12,GlassR,0.000000
 FootBolt-17_-12,WindowSealR,0.000000
@@ -3962,7 +3947,6 @@ FootBolt-17_12,Vent,0.000000
 FootBolt-17_12,Piezo,0.000000
 FootBolt-17_12,Key,0.000000
 FootBolt-17_12,BaseStripe,0.000000
-FootBolt-17_12,BezelL,0.000000
 FootBolt-17_12,RingL,0.000000
 FootBolt-17_12,GlassL,0.000000
 FootBolt-17_12,WindowSealL,0.000000
@@ -3973,7 +3957,6 @@ FootBolt-17_12,FixL1,0.000000
 FootBolt-17_12,FixL2,0.000000
 FootBolt-17_12,FixL3,0.000000
 FootBolt-17_12,CameraL,0.000000
-FootBolt-17_12,BezelR,0.000000
 FootBolt-17_12,RingR,0.000000
 FootBolt-17_12,GlassR,0.000000
 FootBolt-17_12,WindowSealR,0.000000
@@ -4003,7 +3986,6 @@ FootBolt17_-12,Vent,0.000000
 FootBolt17_-12,Piezo,0.000000
 FootBolt17_-12,Key,0.000000
 FootBolt17_-12,BaseStripe,0.000000
-FootBolt17_-12,BezelL,0.000000
 FootBolt17_-12,RingL,0.000000
 FootBolt17_-12,GlassL,0.000000
 FootBolt17_-12,WindowSealL,0.000000
@@ -4014,7 +3996,6 @@ FootBolt17_-12,FixL1,0.000000
 FootBolt17_-12,FixL2,0.000000
 FootBolt17_-12,FixL3,0.000000
 FootBolt17_-12,CameraL,0.000000
-FootBolt17_-12,BezelR,0.000000
 FootBolt17_-12,RingR,0.000000
 FootBolt17_-12,GlassR,0.000000
 FootBolt17_-12,WindowSealR,0.000000
@@ -4043,7 +4024,6 @@ FootBolt17_12,Vent,0.000000
 FootBolt17_12,Piezo,0.000000
 FootBolt17_12,Key,0.000000
 FootBolt17_12,BaseStripe,0.000000
-FootBolt17_12,BezelL,0.000000
 FootBolt17_12,RingL,0.000000
 FootBolt17_12,GlassL,0.000000
 FootBolt17_12,WindowSealL,0.000000
@@ -4054,7 +4034,6 @@ FootBolt17_12,FixL1,0.000000
 FootBolt17_12,FixL2,0.000000
 FootBolt17_12,FixL3,0.000000
 FootBolt17_12,CameraL,0.000000
-FootBolt17_12,BezelR,0.000000
 FootBolt17_12,RingR,0.000000
 FootBolt17_12,GlassR,0.000000
 FootBolt17_12,WindowSealR,0.000000
@@ -4082,7 +4061,6 @@ Foot,Vent,0.000000
 Foot,Piezo,0.000000
 Foot,Key,0.000000
 Foot,BaseStripe,0.000000
-Foot,BezelL,0.000000
 Foot,RingL,0.000000
 Foot,GlassL,0.000000
 Foot,WindowSealL,0.000000
@@ -4093,7 +4071,6 @@ Foot,FixL1,0.000000
 Foot,FixL2,0.000000
 Foot,FixL3,0.000000
 Foot,CameraL,0.000000
-Foot,BezelR,0.000000
 Foot,RingR,0.000000
 Foot,GlassR,0.000000
 Foot,WindowSealR,0.000000
@@ -4120,7 +4097,6 @@ Insert,Vent,0.000000
 Insert,Piezo,0.000000
 Insert,Key,0.000000
 Insert,BaseStripe,0.000000
-Insert,BezelL,0.000000
 Insert,RingL,0.000000
 Insert,GlassL,0.000000
 Insert,WindowSealL,0.000000
@@ -4131,7 +4107,6 @@ Insert,FixL1,0.000000
 Insert,FixL2,0.000000
 Insert,FixL3,0.000000
 Insert,CameraL,0.000000
-Insert,BezelR,0.000000
 Insert,RingR,0.000000
 Insert,GlassR,0.000000
 Insert,WindowSealR,0.000000
@@ -4157,7 +4132,6 @@ Battery,Vent,0.000000
 Battery,Piezo,0.000000
 Battery,Key,0.000000
 Battery,BaseStripe,0.000000
-Battery,BezelL,0.000000
 Battery,RingL,0.000000
 Battery,GlassL,0.000000
 Battery,WindowSealL,0.000000
@@ -4168,7 +4142,6 @@ Battery,FixL1,0.000000
 Battery,FixL2,0.000000
 Battery,FixL3,0.000000
 Battery,CameraL,0.000000
-Battery,BezelR,0.000000
 Battery,RingR,0.000000
 Battery,GlassR,0.000000
 Battery,WindowSealR,0.000000
@@ -4193,7 +4166,6 @@ Aerial-1,Vent,0.000000
 Aerial-1,Piezo,0.000000
 Aerial-1,Key,0.000000
 Aerial-1,BaseStripe,0.000000
-Aerial-1,BezelL,0.000000
 Aerial-1,RingL,0.000000
 Aerial-1,GlassL,0.000000
 Aerial-1,WindowSealL,0.000000
@@ -4204,7 +4176,6 @@ Aerial-1,FixL1,0.000000
 Aerial-1,FixL2,0.000000
 Aerial-1,FixL3,0.000000
 Aerial-1,CameraL,0.000000
-Aerial-1,BezelR,0.000000
 Aerial-1,RingR,0.000000
 Aerial-1,GlassR,0.000000
 Aerial-1,WindowSealR,0.000000
@@ -4228,7 +4199,6 @@ Aerial1,Vent,0.000000
 Aerial1,Piezo,0.000000
 Aerial1,Key,0.000000
 Aerial1,BaseStripe,0.000000
-Aerial1,BezelL,0.000000
 Aerial1,RingL,0.000000
 Aerial1,GlassL,0.000000
 Aerial1,WindowSealL,0.000000
@@ -4239,7 +4209,6 @@ Aerial1,FixL1,0.000000
 Aerial1,FixL2,0.000000
 Aerial1,FixL3,0.000000
 Aerial1,CameraL,0.000000
-Aerial1,BezelR,0.000000
 Aerial1,RingR,0.000000
 Aerial1,GlassR,0.000000
 Aerial1,WindowSealR,0.000000
@@ -4262,7 +4231,6 @@ ThermistorLead,Vent,0.000000
 ThermistorLead,Piezo,0.000000
 ThermistorLead,Key,0.000000
 ThermistorLead,BaseStripe,0.000000
-ThermistorLead,BezelL,0.000000
 ThermistorLead,RingL,0.000000
 ThermistorLead,GlassL,0.000000
 ThermistorLead,WindowSealL,0.000000
@@ -4273,7 +4241,6 @@ ThermistorLead,FixL1,0.000000
 ThermistorLead,FixL2,0.000000
 ThermistorLead,FixL3,0.000000
 ThermistorLead,CameraL,0.000000
-ThermistorLead,BezelR,0.000000
 ThermistorLead,RingR,0.000000
 ThermistorLead,GlassR,0.000000
 ThermistorLead,WindowSealR,0.000000
@@ -4295,7 +4262,6 @@ PowerLead,Vent,0.000000
 PowerLead,Piezo,0.000000
 PowerLead,Key,0.000000
 PowerLead,BaseStripe,0.000000
-PowerLead,BezelL,0.000000
 PowerLead,RingL,0.000000
 PowerLead,GlassL,0.000000
 PowerLead,WindowSealL,0.000000
@@ -4306,7 +4272,6 @@ PowerLead,FixL1,0.000000
 PowerLead,FixL2,0.000000
 PowerLead,FixL3,0.000000
 PowerLead,CameraL,0.000000
-PowerLead,BezelR,0.000000
 PowerLead,RingR,0.000000
 PowerLead,GlassR,0.000000
 PowerLead,WindowSealR,0.000000
@@ -4327,7 +4292,6 @@ Charge,Vent,0.000000
 Charge,Piezo,0.000000
 Charge,Key,0.000000
 Charge,BaseStripe,0.000000
-Charge,BezelL,0.000000
 Charge,RingL,0.000000
 Charge,GlassL,0.000000
 Charge,WindowSealL,0.000000
@@ -4338,7 +4302,6 @@ Charge,FixL1,0.000000
 Charge,FixL2,0.000000
 Charge,FixL3,0.000000
 Charge,CameraL,0.000000
-Charge,BezelR,0.000000
 Charge,RingR,0.000000
 Charge,GlassR,0.000000
 Charge,WindowSealR,0.000000
@@ -4358,7 +4321,6 @@ DataBlank,Vent,0.000000
 DataBlank,Piezo,0.000000
 DataBlank,Key,0.000000
 DataBlank,BaseStripe,0.000000
-DataBlank,BezelL,0.000000
 DataBlank,RingL,0.000000
 DataBlank,GlassL,0.000000
 DataBlank,WindowSealL,0.000000
@@ -4369,7 +4331,6 @@ DataBlank,FixL1,0.000000
 DataBlank,FixL2,0.000000
 DataBlank,FixL3,0.000000
 DataBlank,CameraL,0.000000
-DataBlank,BezelR,0.000000
 DataBlank,RingR,0.000000
 DataBlank,GlassR,0.000000
 DataBlank,WindowSealR,0.000000
@@ -4388,7 +4349,6 @@ DataBlank,Tub,0.000000
 Vent,Piezo,0.000000
 Vent,Key,0.000000
 Vent,BaseStripe,0.000000
-Vent,BezelL,0.000000
 Vent,RingL,0.000000
 Vent,GlassL,0.000000
 Vent,WindowSealL,0.000000
@@ -4399,7 +4359,6 @@ Vent,FixL1,0.000000
 Vent,FixL2,0.000000
 Vent,FixL3,0.000000
 Vent,CameraL,0.000000
-Vent,BezelR,0.000000
 Vent,RingR,0.000000
 Vent,GlassR,0.000000
 Vent,WindowSealR,0.000000
@@ -4417,7 +4376,6 @@ Vent,Visor,0.000000
 Vent,Tub,0.000000
 Piezo,Key,0.000000
 Piezo,BaseStripe,0.000000
-Piezo,BezelL,0.000000
 Piezo,RingL,0.000000
 Piezo,GlassL,0.000000
 Piezo,WindowSealL,0.000000
@@ -4428,7 +4386,6 @@ Piezo,FixL1,0.000000
 Piezo,FixL2,0.000000
 Piezo,FixL3,0.000000
 Piezo,CameraL,0.000000
-Piezo,BezelR,0.000000
 Piezo,RingR,0.000000
 Piezo,GlassR,0.000000
 Piezo,WindowSealR,0.000000
@@ -4445,7 +4402,6 @@ Piezo,Bracket,0.000000
 Piezo,Visor,0.000000
 Piezo,Tub,0.000000
 Key,BaseStripe,0.000000
-Key,BezelL,0.000000
 Key,RingL,0.000000
 Key,GlassL,0.000000
 Key,WindowSealL,0.000000
@@ -4456,7 +4412,6 @@ Key,FixL1,0.000000
 Key,FixL2,0.000000
 Key,FixL3,0.000000
 Key,CameraL,0.000000
-Key,BezelR,0.000000
 Key,RingR,0.000000
 Key,GlassR,0.000000
 Key,WindowSealR,0.000000
@@ -4472,7 +4427,6 @@ Key,Anchor1,0.000000
 Key,Bracket,0.000000
 Key,Visor,0.000000
 Key,Tub,0.000000
-BaseStripe,BezelL,0.000000
 BaseStripe,RingL,0.000000
 BaseStripe,GlassL,0.000000
 BaseStripe,WindowSealL,0.000000
@@ -4483,7 +4437,6 @@ BaseStripe,FixL1,0.000000
 BaseStripe,FixL2,0.000000
 BaseStripe,FixL3,0.000000
 BaseStripe,CameraL,0.000000
-BaseStripe,BezelR,0.000000
 BaseStripe,RingR,0.000000
 BaseStripe,GlassR,0.000000
 BaseStripe,WindowSealR,0.000000
@@ -4499,32 +4452,6 @@ BaseStripe,Anchor1,0.000000
 BaseStripe,Bracket,0.000000
 BaseStripe,Visor,0.000000
 BaseStripe,Tub,0.000000
-BezelL,RingL,0.000000
-BezelL,GlassL,0.000000
-BezelL,WindowSealL,0.000000
-BezelL,RetainerL,0.000000
-BezelL,LensL,0.000000
-BezelL,FixL0,0.000000
-BezelL,FixL1,0.000000
-BezelL,FixL2,0.000000
-BezelL,FixL3,0.000000
-BezelL,CameraL,0.000000
-BezelL,BezelR,0.000000
-BezelL,RingR,0.000000
-BezelL,GlassR,0.000000
-BezelL,WindowSealR,0.000000
-BezelL,RetainerR,0.000000
-BezelL,LensR,0.000000
-BezelL,FixR0,0.000000
-BezelL,FixR1,0.000000
-BezelL,FixR2,0.000000
-BezelL,FixR3,0.000000
-BezelL,CameraR,0.000000
-BezelL,Anchor-1,0.000000
-BezelL,Anchor1,0.000000
-BezelL,Bracket,0.000000
-BezelL,Visor,0.000000
-BezelL,Tub,0.000000
 RingL,GlassL,0.000000
 RingL,WindowSealL,0.000000
 RingL,RetainerL,0.000000
@@ -4534,7 +4461,6 @@ RingL,FixL1,0.000000
 RingL,FixL2,0.000000
 RingL,FixL3,0.000000
 RingL,CameraL,0.000000
-RingL,BezelR,0.000000
 RingL,RingR,0.000000
 RingL,GlassR,0.000000
 RingL,WindowSealR,0.000000
@@ -4558,7 +4484,6 @@ GlassL,FixL1,0.000000
 GlassL,FixL2,0.000000
 GlassL,FixL3,0.000000
 GlassL,CameraL,0.000000
-GlassL,BezelR,0.000000
 GlassL,RingR,0.000000
 GlassL,GlassR,0.000000
 GlassL,WindowSealR,0.000000
@@ -4581,7 +4506,6 @@ WindowSealL,FixL1,0.000000
 WindowSealL,FixL2,0.000000
 WindowSealL,FixL3,0.000000
 WindowSealL,CameraL,0.000000
-WindowSealL,BezelR,0.000000
 WindowSealL,RingR,0.000000
 WindowSealL,GlassR,0.000000
 WindowSealL,WindowSealR,0.000000
@@ -4603,7 +4527,6 @@ RetainerL,FixL1,0.000000
 RetainerL,FixL2,0.000000
 RetainerL,FixL3,0.000000
 RetainerL,CameraL,0.000000
-RetainerL,BezelR,0.000000
 RetainerL,RingR,0.000000
 RetainerL,GlassR,0.000000
 RetainerL,WindowSealR,0.000000
@@ -4624,7 +4547,6 @@ LensL,FixL1,0.000000
 LensL,FixL2,0.000000
 LensL,FixL3,0.000000
 LensL,CameraL,0.000000
-LensL,BezelR,0.000000
 LensL,RingR,0.000000
 LensL,GlassR,0.000000
 LensL,WindowSealR,0.000000
@@ -4644,7 +4566,6 @@ FixL0,FixL1,0.000000
 FixL0,FixL2,0.000000
 FixL0,FixL3,0.000000
 FixL0,CameraL,0.000000
-FixL0,BezelR,0.000000
 FixL0,RingR,0.000000
 FixL0,GlassR,0.000000
 FixL0,WindowSealR,0.000000
@@ -4663,7 +4584,6 @@ FixL0,Tub,0.000000
 FixL1,FixL2,0.000000
 FixL1,FixL3,0.000000
 FixL1,CameraL,0.000000
-FixL1,BezelR,0.000000
 FixL1,RingR,0.000000
 FixL1,GlassR,0.000000
 FixL1,WindowSealR,0.000000
@@ -4681,7 +4601,6 @@ FixL1,Visor,0.000000
 FixL1,Tub,0.000000
 FixL2,FixL3,0.000000
 FixL2,CameraL,0.000000
-FixL2,BezelR,0.000000
 FixL2,RingR,0.000000
 FixL2,GlassR,0.000000
 FixL2,WindowSealR,0.000000
@@ -4698,7 +4617,6 @@ FixL2,Bracket,0.000000
 FixL2,Visor,0.000000
 FixL2,Tub,0.000000
 FixL3,CameraL,0.000000
-FixL3,BezelR,0.000000
 FixL3,RingR,0.000000
 FixL3,GlassR,0.000000
 FixL3,WindowSealR,0.000000
@@ -4714,7 +4632,6 @@ FixL3,Anchor1,0.000000
 FixL3,Bracket,0.000000
 FixL3,Visor,0.000000
 FixL3,Tub,0.000000
-CameraL,BezelR,0.000000
 CameraL,RingR,0.000000
 CameraL,GlassR,0.000000
 CameraL,WindowSealR,0.000000
@@ -4730,21 +4647,6 @@ CameraL,Anchor1,0.000000
 CameraL,Bracket,0.000000
 CameraL,Visor,0.000000
 CameraL,Tub,0.000000
-BezelR,RingR,0.000000
-BezelR,GlassR,0.000000
-BezelR,WindowSealR,0.000000
-BezelR,RetainerR,0.000000
-BezelR,LensR,0.000000
-BezelR,FixR0,0.000000
-BezelR,FixR1,0.000000
-BezelR,FixR2,0.000000
-BezelR,FixR3,0.000000
-BezelR,CameraR,0.000000
-BezelR,Anchor-1,0.000000
-BezelR,Anchor1,0.000000
-BezelR,Bracket,0.000000
-BezelR,Visor,0.000000
-BezelR,Tub,0.000000
 RingR,GlassR,0.000000
 RingR,WindowSealR,0.000000
 RingR,RetainerR,0.000000

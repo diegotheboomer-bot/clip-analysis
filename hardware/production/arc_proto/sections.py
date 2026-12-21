@@ -31,5 +31,6 @@ def section(name,ax,pos,X,Y,w,title,legend):
     d.rectangle((0,949,1800,1080),fill='#141d27')
     d.text((62,990),legend,font=font(30),fill='white')
     im.save('renders/'+name+'.png')
-section('seal',0,.031,63,80,48,'Lid joint   /   rear centre','Inside    •    Orange silicone in gland      /      Grey aluminium skirt      /      PA12 outside →')
-section('camera',2,43.91,0,-102,172,'Camera bridge   /   horizontal section','Blue aluminium carrier      /      Green CAM415 boards      /      Pale blue glass      /      Front ↓')
+section('seal',0,14.01,63,80,48,'Lid joint   /   rear fastener','Inside    •    Orange silicone in gland      /      Grey aluminium skirt      /      PA12 outside →')
+section('camera',2,43.91,0,-112,205,'Camera bridge   /   horizontal section','Blue aluminium carrier      /      Green CAM415 boards      /      Pale blue glass      /      Front ↓')
+section('fastener',0,14.01,66,42,177,'Blind lid insert   /   section','Underside access    •    Adhesive cover below screw      /      Blind insert outside orange gland')

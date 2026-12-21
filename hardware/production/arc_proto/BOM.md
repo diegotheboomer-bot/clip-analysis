@@ -15,7 +15,8 @@ All counts assumed per unit. **Quote** for every line. No validated vendor price
 |Piezo, marker and control electronics|1 set|quote|
 |Impregnated PA12 tub and finish|1|quote|
 |CNC anodised lid, thermal pad, silicone loop|1 set|quote|
-|Lid screws and inserts|14 pairs|quote|
+|Die-cut adhesive foot trim|1|quote|
+|Long bottom screws and blind lid inserts|14 pairs|quote|
 |Glass, gasket and retainer|2 sets|quote|
 |Adhesive vent and desiccant|1 set|quote|
 |Metal foot, captive threaded socket, screws, seal, safety tether and SmallRig head with plate|1 set|quote|

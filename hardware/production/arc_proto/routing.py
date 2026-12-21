@@ -22,4 +22,4 @@ for s,mouth in [(-1,-53.2),(1,-47.5)]:
     length=sum(remain)+sum(turns)*r
     print('calc',('left' if s<0 else 'right'),'rounded path mm',round(length,1),'with assumed 20 mm allowance, round up to 5 mm',5*ceil((length+20)/5))
 print('calc seal nominal squeeze %, fill %',round(100*d['CRUSH'],2),round(100*pi*d['CORD']**2/4/d['WIDTH']/d['GD'],2))
-print('calc insert edge to gland mm',24-19-2.3)
+print('calc insert edge to gland mm',25-18.5-2.2)
