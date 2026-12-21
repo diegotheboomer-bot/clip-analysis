@@ -1,0 +1,8 @@
+cadquery==2.7.0
+numpy==2.3.5
+scipy==1.17.0
+trimesh==5.2.5
+embreex==4.4.0.post1
+shapely==2.2.0
+svgpathtools==1.8.0
+pillow==13.0.0
