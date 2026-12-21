@@ -1,0 +1,570 @@
+{
+  "colors": {
+    "PerimeterSeal": "3b4651",
+    "AmberReveal": "f28c28",
+    "Insert0": "caa367",
+    "Spacer0": "ced5d8",
+    "Washer0": "11161c",
+    "Bolt0": "242b35",
+    "Insert1": "caa367",
+    "Spacer1": "ced5d8",
+    "Washer1": "11161c",
+    "Bolt1": "242b35",
+    "Insert2": "caa367",
+    "Spacer2": "ced5d8",
+    "Washer2": "11161c",
+    "Bolt2": "242b35",
+    "Insert3": "caa367",
+    "Spacer3": "ced5d8",
+    "Washer3": "11161c",
+    "Bolt3": "242b35",
+    "Insert4": "caa367",
+    "Spacer4": "ced5d8",
+    "Washer4": "11161c",
+    "Bolt4": "242b35",
+    "Insert5": "caa367",
+    "Spacer5": "ced5d8",
+    "Washer5": "11161c",
+    "Bolt5": "242b35",
+    "Insert6": "caa367",
+    "Spacer6": "ced5d8",
+    "Washer6": "11161c",
+    "Bolt6": "242b35",
+    "Insert7": "caa367",
+    "Spacer7": "ced5d8",
+    "Washer7": "11161c",
+    "Bolt7": "242b35",
+    "RingL": "f28c28",
+    "GlazeSealL": "3b4651",
+    "GlassL": "203442",
+    "RetainerL": "11161c",
+    "LensL": "242b35",
+    "CameraL": "246556",
+    "BushingL": "11161c",
+    "RingR": "f28c28",
+    "GlazeSealR": "3b4651",
+    "GlassR": "203442",
+    "RetainerR": "11161c",
+    "LensR": "242b35",
+    "CameraR": "246556",
+    "BushingR": "11161c",
+    "Visor": "11161c",
+    "PlateBond": "3b4651",
+    "Radiator": "ced5d8",
+    "Hauk": "11161c",
+    "ThermalPost": "ced5d8",
+    "TIM": "a3b6be",
+    "KeySeal": "3b4651",
+    "Status": "f28c28",
+    "Key": "242b35",
+    "KeyPCB": "246556",
+    "Contact0": "caa367",
+    "Potting0": "242b35",
+    "Contact1": "caa367",
+    "Potting1": "242b35",
+    "Contact2": "caa367",
+    "Potting2": "242b35",
+    "Contact3": "caa367",
+    "Potting3": "242b35",
+    "DockPCB": "246556",
+    "MicMembrane": "3b4651",
+    "VentMembrane": "3b4651",
+    "Microphone": "11161c",
+    "PCBNut0": "caa367",
+    "PCBNut1": "caa367",
+    "PCBNut2": "caa367",
+    "PCBNut3": "caa367",
+    "PCBbolt0": "242b35",
+    "PCBbolt1": "242b35",
+    "PCBbolt2": "242b35",
+    "PCBbolt3": "242b35",
+    "MainPCB": "246556",
+    "RK3588": "11161c",
+    "Devices-1": "242b35",
+    "Aerial-1": "246556",
+    "Devices1": "242b35",
+    "Aerial1": "246556",
+    "Battery": "202e39",
+    "ShockPad": "3b4651",
+    "LeadPlug": "f28c28",
+    "PackSide-1": "3b4651",
+    "StrapEnd-1": "3b4651",
+    "PackSide1": "3b4651",
+    "StrapEnd1": "3b4651",
+    "Strap": "3b4651",
+    "Keel": "edf0ef",
+    "Crown": "edf0ef"
+  },
+  "motion": {
+    "PerimeterSeal": [
+      0,
+      0,
+      -17
+    ],
+    "AmberReveal": [
+      0,
+      0,
+      -17
+    ],
+    "Insert0": [
+      0,
+      0,
+      85
+    ],
+    "Spacer0": [
+      0,
+      0,
+      -14
+    ],
+    "Washer0": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt0": [
+      0,
+      0,
+      -84
+    ],
+    "Insert1": [
+      0,
+      0,
+      85
+    ],
+    "Spacer1": [
+      0,
+      0,
+      -14
+    ],
+    "Washer1": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt1": [
+      0,
+      0,
+      -84
+    ],
+    "Insert2": [
+      0,
+      0,
+      85
+    ],
+    "Spacer2": [
+      0,
+      0,
+      -14
+    ],
+    "Washer2": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt2": [
+      0,
+      0,
+      -84
+    ],
+    "Insert3": [
+      0,
+      0,
+      85
+    ],
+    "Spacer3": [
+      0,
+      0,
+      -14
+    ],
+    "Washer3": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt3": [
+      0,
+      0,
+      -84
+    ],
+    "Insert4": [
+      0,
+      0,
+      85
+    ],
+    "Spacer4": [
+      0,
+      0,
+      -14
+    ],
+    "Washer4": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt4": [
+      0,
+      0,
+      -84
+    ],
+    "Insert5": [
+      0,
+      0,
+      85
+    ],
+    "Spacer5": [
+      0,
+      0,
+      -14
+    ],
+    "Washer5": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt5": [
+      0,
+      0,
+      -84
+    ],
+    "Insert6": [
+      0,
+      0,
+      85
+    ],
+    "Spacer6": [
+      0,
+      0,
+      -14
+    ],
+    "Washer6": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt6": [
+      0,
+      0,
+      -84
+    ],
+    "Insert7": [
+      0,
+      0,
+      85
+    ],
+    "Spacer7": [
+      0,
+      0,
+      -14
+    ],
+    "Washer7": [
+      0,
+      0,
+      -54
+    ],
+    "Bolt7": [
+      0,
+      0,
+      -84
+    ],
+    "RingL": [
+      0,
+      0,
+      85
+    ],
+    "GlazeSealL": [
+      0,
+      0,
+      85
+    ],
+    "GlassL": [
+      0,
+      0,
+      85
+    ],
+    "RetainerL": [
+      0,
+      0,
+      85
+    ],
+    "LensL": [
+      0,
+      0,
+      40
+    ],
+    "CameraL": [
+      0,
+      0,
+      40
+    ],
+    "BushingL": [
+      0,
+      0,
+      40
+    ],
+    "RingR": [
+      0,
+      0,
+      85
+    ],
+    "GlazeSealR": [
+      0,
+      0,
+      85
+    ],
+    "GlassR": [
+      0,
+      0,
+      85
+    ],
+    "RetainerR": [
+      0,
+      0,
+      85
+    ],
+    "LensR": [
+      0,
+      0,
+      40
+    ],
+    "CameraR": [
+      0,
+      0,
+      40
+    ],
+    "BushingR": [
+      0,
+      0,
+      40
+    ],
+    "Visor": [
+      0,
+      0,
+      85
+    ],
+    "PlateBond": [
+      0,
+      0,
+      104
+    ],
+    "Radiator": [
+      0,
+      0,
+      113
+    ],
+    "Hauk": [
+      0,
+      0,
+      113
+    ],
+    "ThermalPost": [
+      0,
+      0,
+      87
+    ],
+    "TIM": [
+      0,
+      0,
+      47
+    ],
+    "KeySeal": [
+      0,
+      0,
+      85
+    ],
+    "Status": [
+      0,
+      0,
+      85
+    ],
+    "Key": [
+      0,
+      0,
+      85
+    ],
+    "KeyPCB": [
+      0,
+      0,
+      85
+    ],
+    "Contact0": [
+      0,
+      0,
+      85
+    ],
+    "Potting0": [
+      0,
+      0,
+      85
+    ],
+    "Contact1": [
+      0,
+      0,
+      85
+    ],
+    "Potting1": [
+      0,
+      0,
+      85
+    ],
+    "Contact2": [
+      0,
+      0,
+      85
+    ],
+    "Potting2": [
+      0,
+      0,
+      85
+    ],
+    "Contact3": [
+      0,
+      0,
+      85
+    ],
+    "Potting3": [
+      0,
+      0,
+      85
+    ],
+    "DockPCB": [
+      0,
+      0,
+      85
+    ],
+    "MicMembrane": [
+      0,
+      0,
+      85
+    ],
+    "VentMembrane": [
+      0,
+      0,
+      85
+    ],
+    "Microphone": [
+      0,
+      0,
+      85
+    ],
+    "PCBNut0": [
+      0,
+      0,
+      85
+    ],
+    "PCBNut1": [
+      0,
+      0,
+      85
+    ],
+    "PCBNut2": [
+      0,
+      0,
+      85
+    ],
+    "PCBNut3": [
+      0,
+      0,
+      85
+    ],
+    "PCBbolt0": [
+      0,
+      0,
+      15
+    ],
+    "PCBbolt1": [
+      0,
+      0,
+      15
+    ],
+    "PCBbolt2": [
+      0,
+      0,
+      15
+    ],
+    "PCBbolt3": [
+      0,
+      0,
+      15
+    ],
+    "MainPCB": [
+      0,
+      0,
+      25
+    ],
+    "RK3588": [
+      0,
+      0,
+      25
+    ],
+    "Devices-1": [
+      0,
+      0,
+      25
+    ],
+    "Aerial-1": [
+      0,
+      0,
+      85
+    ],
+    "Devices1": [
+      0,
+      0,
+      25
+    ],
+    "Aerial1": [
+      0,
+      0,
+      85
+    ],
+    "Battery": [
+      0,
+      0,
+      -22
+    ],
+    "ShockPad": [
+      0,
+      0,
+      -28
+    ],
+    "LeadPlug": [
+      0,
+      0,
+      -22
+    ],
+    "PackSide-1": [
+      0,
+      0,
+      -54
+    ],
+    "StrapEnd-1": [
+      0,
+      0,
+      -11
+    ],
+    "PackSide1": [
+      0,
+      0,
+      -54
+    ],
+    "StrapEnd1": [
+      0,
+      0,
+      -11
+    ],
+    "Strap": [
+      0,
+      0,
+      -11
+    ],
+    "Keel": [
+      0,
+      0,
+      -54
+    ],
+    "Crown": [
+      0,
+      0,
+      85
+    ]
+  }
+}

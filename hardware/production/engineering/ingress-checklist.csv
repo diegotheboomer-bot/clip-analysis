@@ -1,0 +1,13 @@
+gate,scope,verification,acceptance,status
+Drawing review,Both,"Map all penetrations, seal lands, hard stops, fasteners, membrane bonds and thermal paths","Approved tolerances and seal forces across temperature and ageing",Pending
+Incoming inspection,Both,"Measure seal sections, gap, glass, membrane seats and dock feedthroughs","Conforms to released vendor and assembly drawings",Pending
+Main joint,ARC,"Check washer sealing and plate bond after main gasket replacement","No wet path or loss of clamping",Pending
+Battery service,RIDGE,"Cycle door with pack handling and dirt exposure, clean and reclose. Wet-test bay partition separately with inert internals","Closed bay stays dry and independent partition stops ingress into electronics",Pending
+Pressure and fog,Both,"Cycle humidity, heat and rapid cooling with membranes dry and wetted","No internal fog, retained moisture or pressure damage",Pending
+Wear and handling,Both,"Apply agreed UV, vibration, impact, mounting, button and dock wear sequences before repeating ingress checks","No change outside released seal and functional limits",Pending
+IP6X,Both,"Accredited lab dust test with applicable enclosure category and pressure conditions","Pass IEC 60529 IP6X with documented interior inspection",Pending
+IPX6,Both,"Accredited lab powerful water jets on all required aspects including seams and controls","Pass IEC 60529 IPX6 plus dry electronics and cell cavities",Pending
+IPX7,Both,"Accredited lab temporary immersion with specified depth, duration and temperature","Pass IEC 60529 IPX7 plus dry electronics and cell cavities",Pending
+Field recording,Both,"Record through rain, actuate controls, inspect and verify optics, microphone, storage and radio after drainage","No resets, recording loss or permanent degradation against dry baseline",Pending
+Charge safety,Both,"Protected fixture checks wet or bridged pads, polarity and misalignment. Charge only after dry inspection","No unintended energization, overheating or leakage to dry side",Pending
+Production screen,Both,"Correlate dry fixture with reference good and faulted units, verify vent function after screening","Validated leak threshold and serialized trace for each unit",Pending

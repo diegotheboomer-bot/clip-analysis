@@ -1,0 +1,594 @@
+{
+  "colors": {
+    "BezelL": "0c1116",
+    "BarrelSealL": "252d33",
+    "ApertureL": "0c1116",
+    "IrisL": "f28c28",
+    "GlassL": "193243",
+    "WindowSealL": "252d33",
+    "RearLipL": "0c1116",
+    "BarrelL": "0c1116",
+    "SensorL": "1b6557",
+    "SensorFrameL": "252d33",
+    "BezelR": "0c1116",
+    "BarrelSealR": "252d33",
+    "ApertureR": "0c1116",
+    "IrisR": "f28c28",
+    "GlassR": "193243",
+    "WindowSealR": "252d33",
+    "RearLipR": "0c1116",
+    "BarrelR": "0c1116",
+    "SensorR": "1b6557",
+    "SensorFrameR": "252d33",
+    "BatteryGasket": "252d33",
+    "DoorThread0": "d6aa59",
+    "DoorBolt0": "56616a",
+    "DoorThread1": "d6aa59",
+    "DoorBolt1": "56616a",
+    "DoorThread2": "d6aa59",
+    "DoorBolt2": "56616a",
+    "DoorThread3": "d6aa59",
+    "DoorBolt3": "56616a",
+    "Tailgate": "252d33",
+    "TailStripe": "f28c28",
+    "CellPack": "283a43",
+    "Insulator": "e2e6e5",
+    "XT30": "d6aa59",
+    "Runner": "56616a",
+    "BoardBolt0": "56616a",
+    "BoardThread0": "d6aa59",
+    "BoardBolt1": "56616a",
+    "BoardThread1": "d6aa59",
+    "BoardBolt2": "56616a",
+    "BoardThread2": "d6aa59",
+    "BoardBolt3": "56616a",
+    "BoardThread3": "d6aa59",
+    "RK3588Board": "1b6557",
+    "SoC": "56616a",
+    "IO0": "0c1116",
+    "IO1": "0c1116",
+    "ThermalPad": "94afb1",
+    "PlateSeal": "252d33",
+    "Spreader": "56616a",
+    "HAUK": "f7f9f8",
+    "ButtonLED": "f28c28",
+    "Button": "0c1116",
+    "PowerMark": "f7f9f8",
+    "Piezo": "56616a",
+    "PowerDock": "0c1116",
+    "Pin0": "d6aa59",
+    "Pin1": "d6aa59",
+    "Pin2": "d6aa59",
+    "Pin3": "d6aa59",
+    "AudioMembrane": "0c1116",
+    "VentMembrane": "0c1116",
+    "Mic": "1b6557",
+    "Potting": "0c1116",
+    "Power": "1b6557",
+    "Radio": "1b6557",
+    "Antenna": "56616a",
+    "Bushing0": "d6aa59",
+    "Fastener0": "56616a",
+    "Cap0": "e2e6e5",
+    "Bushing1": "d6aa59",
+    "Fastener1": "56616a",
+    "Cap1": "e2e6e5",
+    "Bushing2": "d6aa59",
+    "Fastener2": "56616a",
+    "Cap2": "e2e6e5",
+    "Bushing3": "d6aa59",
+    "Fastener3": "56616a",
+    "Cap3": "e2e6e5",
+    "Bushing4": "d6aa59",
+    "Fastener4": "56616a",
+    "Cap4": "e2e6e5",
+    "Bushing5": "d6aa59",
+    "Fastener5": "56616a",
+    "Cap5": "e2e6e5",
+    "Bushing6": "d6aa59",
+    "Fastener6": "56616a",
+    "Cap6": "e2e6e5",
+    "Bushing7": "d6aa59",
+    "Fastener7": "56616a",
+    "Cap7": "e2e6e5",
+    "GripL": "252d33",
+    "DashL": "f28c28",
+    "GripR": "252d33",
+    "DashR": "f28c28",
+    "Bucket": "e2e6e5",
+    "Reveal": "f28c28",
+    "Roof": "e2e6e5"
+  },
+  "motion": {
+    "BezelL": [
+      -7.522194516855534,
+      -11.8074802413804,
+      0
+    ],
+    "BarrelSealL": [
+      -4.835696475121415,
+      -7.5905230123159715,
+      0
+    ],
+    "ApertureL": [
+      -16.118988250404716,
+      -25.30174337438657,
+      0
+    ],
+    "IrisL": [
+      -11.820591383630125,
+      -18.554611807883486,
+      0
+    ],
+    "GlassL": [
+      -9.134093341896007,
+      -14.337654578819057,
+      0
+    ],
+    "WindowSealL": [
+      -5.910295691815063,
+      -9.277305903941743,
+      0
+    ],
+    "RearLipL": [
+      -3.761097258427767,
+      -5.9037401206902,
+      0
+    ],
+    "BarrelL": [
+      1.6118988250404716,
+      2.530174337438657,
+      0
+    ],
+    "SensorL": [
+      0,
+      0,
+      9
+    ],
+    "SensorFrameL": [
+      0,
+      0,
+      8
+    ],
+    "BezelR": [
+      7.522194516855534,
+      -11.8074802413804,
+      0
+    ],
+    "BarrelSealR": [
+      4.835696475121415,
+      -7.5905230123159715,
+      0
+    ],
+    "ApertureR": [
+      16.118988250404716,
+      -25.30174337438657,
+      0
+    ],
+    "IrisR": [
+      11.820591383630125,
+      -18.554611807883486,
+      0
+    ],
+    "GlassR": [
+      9.134093341896007,
+      -14.337654578819057,
+      0
+    ],
+    "WindowSealR": [
+      5.910295691815063,
+      -9.277305903941743,
+      0
+    ],
+    "RearLipR": [
+      3.761097258427767,
+      -5.9037401206902,
+      0
+    ],
+    "BarrelR": [
+      -1.6118988250404716,
+      2.530174337438657,
+      0
+    ],
+    "SensorR": [
+      0,
+      0,
+      9
+    ],
+    "SensorFrameR": [
+      0,
+      0,
+      8
+    ],
+    "BatteryGasket": [
+      0,
+      125,
+      0
+    ],
+    "DoorThread0": [
+      0,
+      0,
+      0
+    ],
+    "DoorBolt0": [
+      0,
+      164,
+      0
+    ],
+    "DoorThread1": [
+      0,
+      0,
+      0
+    ],
+    "DoorBolt1": [
+      0,
+      164,
+      0
+    ],
+    "DoorThread2": [
+      0,
+      0,
+      0
+    ],
+    "DoorBolt2": [
+      0,
+      164,
+      0
+    ],
+    "DoorThread3": [
+      0,
+      0,
+      0
+    ],
+    "DoorBolt3": [
+      0,
+      164,
+      0
+    ],
+    "Tailgate": [
+      0,
+      148,
+      0
+    ],
+    "TailStripe": [
+      0,
+      148,
+      0
+    ],
+    "CellPack": [
+      0,
+      93,
+      0
+    ],
+    "Insulator": [
+      0,
+      93,
+      0
+    ],
+    "XT30": [
+      0,
+      93,
+      0
+    ],
+    "Runner": [
+      0,
+      93,
+      0
+    ],
+    "BoardBolt0": [
+      0,
+      0,
+      25
+    ],
+    "BoardThread0": [
+      0,
+      0,
+      0
+    ],
+    "BoardBolt1": [
+      0,
+      0,
+      25
+    ],
+    "BoardThread1": [
+      0,
+      0,
+      0
+    ],
+    "BoardBolt2": [
+      0,
+      0,
+      25
+    ],
+    "BoardThread2": [
+      0,
+      0,
+      0
+    ],
+    "BoardBolt3": [
+      0,
+      0,
+      25
+    ],
+    "BoardThread3": [
+      0,
+      0,
+      0
+    ],
+    "RK3588Board": [
+      0,
+      0,
+      24
+    ],
+    "SoC": [
+      0,
+      0,
+      24
+    ],
+    "IO0": [
+      0,
+      0,
+      24
+    ],
+    "IO1": [
+      0,
+      0,
+      24
+    ],
+    "ThermalPad": [
+      0,
+      0,
+      29
+    ],
+    "PlateSeal": [
+      0,
+      0,
+      56
+    ],
+    "Spreader": [
+      0,
+      0,
+      66
+    ],
+    "HAUK": [
+      0,
+      0,
+      66
+    ],
+    "ButtonLED": [
+      0,
+      0,
+      46
+    ],
+    "Button": [
+      0,
+      0,
+      46
+    ],
+    "PowerMark": [
+      0,
+      0,
+      46
+    ],
+    "Piezo": [
+      0,
+      0,
+      46
+    ],
+    "PowerDock": [
+      0,
+      0,
+      0
+    ],
+    "Pin0": [
+      0,
+      0,
+      0
+    ],
+    "Pin1": [
+      0,
+      0,
+      0
+    ],
+    "Pin2": [
+      0,
+      0,
+      0
+    ],
+    "Pin3": [
+      0,
+      0,
+      0
+    ],
+    "AudioMembrane": [
+      0,
+      0,
+      0
+    ],
+    "VentMembrane": [
+      0,
+      0,
+      0
+    ],
+    "Mic": [
+      0,
+      0,
+      0
+    ],
+    "Potting": [
+      0,
+      0,
+      0
+    ],
+    "Power": [
+      0,
+      0,
+      19
+    ],
+    "Radio": [
+      0,
+      0,
+      20
+    ],
+    "Antenna": [
+      0,
+      0,
+      45
+    ],
+    "Bushing0": [
+      0,
+      0,
+      0
+    ],
+    "Fastener0": [
+      0,
+      0,
+      61
+    ],
+    "Cap0": [
+      0,
+      0,
+      61
+    ],
+    "Bushing1": [
+      0,
+      0,
+      0
+    ],
+    "Fastener1": [
+      0,
+      0,
+      61
+    ],
+    "Cap1": [
+      0,
+      0,
+      61
+    ],
+    "Bushing2": [
+      0,
+      0,
+      0
+    ],
+    "Fastener2": [
+      0,
+      0,
+      61
+    ],
+    "Cap2": [
+      0,
+      0,
+      61
+    ],
+    "Bushing3": [
+      0,
+      0,
+      0
+    ],
+    "Fastener3": [
+      0,
+      0,
+      61
+    ],
+    "Cap3": [
+      0,
+      0,
+      61
+    ],
+    "Bushing4": [
+      0,
+      0,
+      0
+    ],
+    "Fastener4": [
+      0,
+      0,
+      61
+    ],
+    "Cap4": [
+      0,
+      0,
+      61
+    ],
+    "Bushing5": [
+      0,
+      0,
+      0
+    ],
+    "Fastener5": [
+      0,
+      0,
+      61
+    ],
+    "Cap5": [
+      0,
+      0,
+      61
+    ],
+    "Bushing6": [
+      0,
+      0,
+      0
+    ],
+    "Fastener6": [
+      0,
+      0,
+      61
+    ],
+    "Cap6": [
+      0,
+      0,
+      61
+    ],
+    "Bushing7": [
+      0,
+      0,
+      0
+    ],
+    "Fastener7": [
+      0,
+      0,
+      61
+    ],
+    "Cap7": [
+      0,
+      0,
+      61
+    ],
+    "GripL": [
+      -27,
+      0,
+      0
+    ],
+    "DashL": [
+      -27,
+      0,
+      0
+    ],
+    "GripR": [
+      27,
+      0,
+      0
+    ],
+    "DashR": [
+      27,
+      0,
+      0
+    ],
+    "Bucket": [
+      0,
+      0,
+      -38
+    ],
+    "Reveal": [
+      0,
+      0,
+      35
+    ],
+    "Roof": [
+      0,
+      0,
+      46
+    ]
+  }
+}

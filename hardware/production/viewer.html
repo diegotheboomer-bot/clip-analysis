@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAUK / Industrial design</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15181c;font:15px system-ui, sans-serif;background:#f1f3f5;overflow:hidden}
+main{height:100dvh;display:flex;flex-direction:column;padding:clamp(16px,3vw,48px);gap:10px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+b{font:1000 italic 24px Arial;letter-spacing:-1.6px}small{color:#515864;font-size:12px;letter-spacing:.045em}
+nav{display:flex;border-radius:28px;background:#dfe3e6;padding:4px;gap:3px}
+button{color:inherit;font:600 14px system-ui;background:transparent;cursor:pointer;border:none;padding:10px 20px;border-radius:24px}
+button[aria-pressed=true]{color:white;background:#181b1e}button:focus-visible,input:focus-visible{outline:2px solid #ed7711}
+article{position:relative;min-height:0;flex:1;display:grid;place-items:center}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+h1{font-size:clamp(32px,5vw,68px);line-height:1;margin:0 0 7px;letter-spacing:-.06em}i{color:#e77b14;font-style:normal}
+footer{flex-wrap:wrap;border-top:1px solid #ccd1d5;padding-top:16px;margin-bottom:env(safe-area-inset-bottom)}
+input{width:clamp(110px,21vw,370px);accent-color:#e77b14;height:32px}
+#tools{display:flex;gap:4px}#tools button{background:white;border:1px solid #ddd;padding:10px 14px}#tools button:hover{background:#e5e9ec}
+@media(max-width:680px){header small{display:none}footer{justify-content:center;gap:7px}.row{width:100%;justify-content:center}#tools button{font-size:13px;padding:10px 13px}input{width:45vw}}
+</style>
+<main><header><b>HAUK<i> /</i></b><small>ENGINEERING CONCEPTS</small><nav><button id="a" aria-pressed="true">01 Arc</button><button id="b" aria-pressed="false">02 Ridge</button></nav></header>
+<section><h1 id="title">Arc</h1><small id="desc">Smooth shell · Dock charging</small></section>
+<article><div id="state">Loading CAD…</div><canvas aria-label="Rotatable assembly. Drag to orbit and pinch to zoom."></canvas></article>
+<small>Drag to rotate · Pinch or scroll to zoom · Sealing unverified</small>
+<footer><label class="row">Assembled <input type="range" min="0" max="100" value="0" aria-label="Explode assembly" id="split"> Exploded</label>
+<div id="tools"><button id="home">Reset</button><button id="face">Front</button><button id="back">Rear</button><button id="floor">Base</button></div></footer></main>
+<script>
+const models=/*MODELS*/;
+const el=id=>document.getElementById(id), canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+async function start(){
+if(!gl)throw Error('Open in a WebGL 2 browser.')
+const prog=gl.createProgram();
+function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+uniform vec3 moveBy;
+uniform vec3 right, up, eye;
+uniform vec2 scale;
+out vec3 n;
+out vec3 p;
+void main(){
+p=pos/128.;
+vec3 v=p+moveBy;
+n=vec3(dot(right,normal),dot(up,normal),dot(eye,normal));
+gl_Position=vec4(vec2(dot(right,v),dot(up,v))*scale,-dot(eye,v)/600.,1.);
+}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 n;
+in vec3 p;
+uniform vec3 tint;
+uniform vec3 lens;
+uniform float arcShell;
+out vec4 frag;
+void main(){
+ vec3 m=normalize(n);
+ float f=.75+.21*dot(m,normalize(vec3(-.6,.9,.45)))+.07*m.z;
+ vec3 c=tint*f+vec3(.11*pow(max(dot(m,normalize(vec3(.18,.6,.85))),0.),30.)+.10*pow(1.-abs(m.z),4.));
+ if(arcShell>.5){vec2 q=vec2(abs(p.x)-31.,p.y+76.25);if(length(vec2(dot(q,vec2(.84339,.53730)),p.z-37.))<18.1&&dot(q,vec2(-.5373,.84339))<2.) c*=.12;}
+ if(lens.z>0.){
+   vec3 q=p-lens;
+   float x=q.x*.8434+sign(lens.x)*q.y*.5373;
+   float d=length(vec2(x,q.z));
+   c=vec3(.053,.068,.09)+.014*cos(2.7*d)+.12*exp(-pow(abs(d-8.)*3.,2.))+.18*vec3(.75,.73,1.)*exp(-pow(abs(q.z-6.-x*.32)/2.,2.));
+ }
+ frag=vec4(c,1.);
+}`);
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const loc=name=>gl.getUniformLocation(prog,name);
+const U=Object.fromEntries(['right','up','eye','scale','moveBy','tint','lens','arcShell'].map(k=>[k,loc(k)]));
+const sets=[];
+for(const group of models){
+ const items=[];
+ for(const [key,tint,shift,count,indices,encoded] of group){
+   const zipped=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+   const bytes=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+   let data=new Int16Array(bytes,0,count*6);
+   const id=gl.createVertexArray();gl.bindVertexArray(id);
+   function put(target,arr){gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,arr,gl.STATIC_DRAW)}
+   put(gl.ARRAY_BUFFER,data);
+   for(let j=0;j<2;j++){gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,3,gl.SHORT,j===1,12,j*6)}
+   put(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(bytes,count*12,indices));
+   const lo=[1e6,1e6,1e6],hi=[-1e6,-1e6,-1e6];
+   for(let j=0;j<data.length;j+=6)for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],data[j+k]/128);hi[k]=Math.max(hi[k],data[j+k]/128)}
+   items.push({key,id,indices,shift,lo,hi,glass:key==='GlassL'||key==='GlassR'?lo.map((x,i)=>(x+hi[i])/2):[0,0,0],color:tint.match(/../g).map(h=>parseInt(h,16)/255)})
+ }
+ sets.push(items)
+}
+let which=0,yaw=.39,tilt=.42,zoom=1;
+function draw(){
+ const bounds=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio,2);
+ canvas.width=Math.max(1,bounds.width*ratio);canvas.height=Math.max(1,bounds.height*ratio);
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ const x=Math.sin(yaw),y=Math.cos(yaw),z=Math.sin(tilt),c=Math.cos(tilt);
+ const right=[y,x,0], up=[-x*z,y*z,c], eye=[x*c,-y*c,z];
+ gl.uniform3fv(U.right,right);gl.uniform3fv(U.up,up);gl.uniform3fv(U.eye,eye);
+ const t=+el('split').value/100,parts=sets[which];
+ const lo=[0,1,2].map(j=>Math.min(...parts.map(p=>p.lo[j]+t*p.shift[j])));
+ const hi=[0,1,2].map(j=>Math.max(...parts.map(p=>p.hi[j]+t*p.shift[j])));
+ const center=lo.map((v,j)=>(v+hi[j])/2),extent=hi.map((v,j)=>v-lo[j]);
+ const w=canvas.width,h=canvas.height,sz=zoom*1.77*Math.min(w/Math.max(extent[0],extent[1]),h/(extent[2]*c+extent[1]*Math.abs(z)+8));
+ gl.uniform2f(U.scale,sz/w,sz/h);
+ for(const p of parts){
+  gl.uniform1f(U.arcShell,p.key==='Crown'?1:0);gl.uniform3fv(U.moveBy,p.shift.map((v,i)=>v*t-center[i]));gl.uniform3fv(U.tint,p.color);gl.uniform3fv(U.lens,p.glass);
+  gl.bindVertexArray(p.id);gl.drawElements(gl.TRIANGLES,p.indices,gl.UNSIGNED_INT,0)}
+}
+function preset(a,b){yaw=a;tilt=b;zoom=1;draw()}
+el('home').onclick=()=>{el('split').value=0;preset(.39,.42)};
+el('face').onclick=()=>preset(0,.05);el('back').onclick=()=>preset(Math.PI,.27);el('floor').onclick=()=>preset(0,-Math.PI/2);
+el('split').oninput=draw;
+for(const [i,id] of ['a','b'].entries())el(id).onclick=()=>{which=i;
+ el('title').textContent=i?'Ridge':'Arc';el('desc').textContent=i?'Finned heat spreader · Rear battery door':'Smooth shell · Dock charging';
+ el('a').setAttribute('aria-pressed',!i);el('b').setAttribute('aria-pressed',!!i);draw()};
+const pts=new Map();
+const gap=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const enlarge=k=>zoom=Math.min(3.8,Math.max(.45,zoom*k));
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)};
+canvas.onpointermove=e=>{const prev=pts.get(e.pointerId);if(!prev)return;
+ const d=pts.size===2?gap():0;pts.set(e.pointerId,e);
+ if(d)enlarge(gap()/d);else{yaw-=(e.x-prev.x)*.011;tilt=Math.min(1.57,Math.max(-1.57,tilt+(e.y-prev.y)*.011))}draw()};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pts.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();enlarge(Math.exp(-e.deltaY*.001));draw()};
+el('state').hidden=true;window.onresize=draw;draw();
+}
+start().catch(e=>{el('state').textContent=e.message;console.error(e)})
+</script></html>
