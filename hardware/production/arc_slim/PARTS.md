@@ -99,3 +99,12 @@ The CAM415 is the weak part under floodlights. Light per pixel, from pixel size 
 **Cheapest fix, preferred for the prototype:** keep the CAM415 (M12 x 0.5 lens thread) and fit a 2.8 mm F1.0 M12 lens, about US$25 on [eBay](https://www.ebay.com/itm/155411872840). Seen in search results only: that listing says 5 MP, so it may be soft at 4K. Not confirmed: real view (another seller says 110 degrees), lens size against the window, infrared filter, and whether the stock lens is glued in.
 
 Cheap test on the Raspberry Pi we own: [Arducam IMX415 with an F1.0 lens](https://www.arducam.com/imx415-mipi-camera-module-for-rpi-arducam-opensource-camera.html), US$39.99, same sensor, 88 degrees wide. It is too narrow for the final camera and not made for the NanoPC board.
+
+**Brightest cheap camera found, but it does not plug in:** [M5Stack SC850SL](https://shop.m5stack.com/products/camera-module-8mp-for-llm630-kit-sc850sl), US$32.90, 1/1.8", 2.0 um, 4K. Its lens code YT10151 is sold elsewhere as [F1.0](https://www.camemaker.com/shop/cm-lens-10151-lens-4mm-f-1-0-1-1-8-m16-board-lens-camemake-2582), so about 4.9 on the light table (calculated; M5Stack does not state the F-number).
+- For it: the board maker's 6.1 kernel has an `sc850sl` driver at 4K 30 fps (not switched on in `nanopi6_linux_defconfig`), and Rockchip's own RK3588 AI box board file uses this sensor with 4 lanes.
+- **Never connect it straight to the NanoPC-T6.** Both have 30 pins, but pin 6 is 1.8 V on the board and ground on the camera, and the data pins are in another order. The camera also needs 1.2 V and 2.8 V, which that socket does not give. It needs a small adapter board (not designed or priced).
+- No public picture-tuning file for this sensor on RK3588 was found.
+- The lens sees 93 degrees (CAM415: 107) and the camera is 33.9 mm on its longest side, so the case and coverage would change.
+- Good candidate for the final product, where the camera connection is our own board anyway.
+
+8 MP F1.0 lenses for the CAM415: found at 4 mm (about 88 degrees, too narrow). A 2.8 mm 8 MP F1.0 one is listed by one shop in Bangladesh; no size or price seen.
