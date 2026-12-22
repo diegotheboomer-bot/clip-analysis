@@ -9,7 +9,7 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 ## What changed from arc_flow
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
-- **Cooling:** air enters both sides, crosses the chip fins under the lid, drops in front of the board, runs back past the SSD and leaves through the floor fan. A foam-sealed duct under the board stops air taking a short cut.
+- **Cooling:** air enters both sides, crosses the chip fins under the lid, drops through the open nose, runs back past the SSD and leaves through the floor fan. A foam-sealed duct under the board stops air taking a short cut.
 - **Lid:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Back:** one capped socket instead of two. The strap loop is centred under it.
@@ -17,6 +17,7 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 
 ## Open before paying for the final case
 
+- **Airflow and heat are being re-run** after opening the air path: an 11 mm slot in front of the board and the inner rain wall cost too much fan pressure. No results yet for this shape.
 - **No parts have been measured.** Connector heights, battery size, camera boards, right-angle power plug and cable lengths are from drawings or assumed. Print a cheap dummy first.
 - Tightest gaps: battery to its holder 0.6 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
 - The quick-release zone is 60 x 50 mm and ends 1.3 mm from the outlet. Check the real plate.

@@ -45,9 +45,9 @@ MOUNT_X=-9.0; MOUNT_Y=-31.0     # tripod thread, clear of the outlet
 MIC_U=29.0                      # microphone distance from the lens axis, outboard (board size assumed 14 x 12 x 3)
 SLIDE=(60,50)                   # flat landing kept free for the quick-release plate
 SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, centre y, lower edges
-LEFT_OPEN=20.0  # length of the inner opening on the battery side, so most air takes the chip side
+LEFT_OPEN=34.0  # length of the inner opening on the battery side, so most air takes the chip side
 KEY_Y=-40.0  # button, over the 3 mm part of the lid
-BAFFLE_X=87.0; BAFFLE_TOP=41.5  # inner wall behind the slots: air goes up and over, water runs back out
+BAFFLE_X=87.0; BAFFLE_TOP=38.5  # inner wall behind the slots: air goes up and over, water runs back out
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
     q=cq.Workplane().box(w,d,h)
@@ -164,13 +164,12 @@ for name,x,y,l,h in [('SSD',45.55,18.1,80,DRIVE_H),('Wifi',89.25,42.8,30,CARD_H)
 add('NVMeSink',place(b(45,18,Z-DRIVE_H-.9,66,21,1.8)),SS,(0,0,30))
 # Right-angle power plug, so the lead turns down behind the pack.
 add('DCPlug',place(b(102.34,88.2,Z+1.6+DC_H/2,9,11,9,2)),BLACK,(-20,0,32))
-# Duct under the board, foam-sealed to it on three sides. Air can only drop in at the front edge,
-# after crossing the chip fins, and leaves through the fan.
-DL,DR,DB,DF=BX-78.4,BX-1.6,BY+109,-64.5
+# Duct under the board, foam-sealed to it on three sides. The front stays open to the whole nose:
+# an 11 mm slot there cost half of the fan's pressure.
+DL,DR,DB,DF=BX-78.4,BX-1.6,BY+109,BY
 def wall(x,y,w,d,top):return b(x,y,(2+top)/2,w,d,top-2)
 low_=Z-3
 duct=wall(DL,(DB+BY)/2,2,DB-BY+2,low_).union(wall(DR,(DB+BY)/2,2,DB-BY+2,low_)).union(wall((DL+DR)/2,DB,DR-DL+2,2,low_))
-duct=duct.union(wall(DL,(DF+BY)/2,2,BY-DF+2,Z)).union(wall(DR,(DF+BY)/2,2,BY-DF+2,Z)).union(wall((DL+DR)/2,DF,DR-DL+2,2,Z))
 foam=b(DL,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3).union(b(DR,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3)).union(b((DL+DR)/2,DB,Z-1.5,DR-DL+2,2,3))
 for i,(u,v) in enumerate(HOLES):foam=foam.cut(zc(BX-v,BY+u,Z-12,4.2,14))
 for k in ('SSD','Wifi','SSDSlot','WifiSlot','NVMeSink'):
