@@ -1,6 +1,6 @@
 # Airflow and heat results
 
-**These results are for the earlier aluminium lid.** The plastic lid with the board heatsink is being run now.
+**These results are for the earlier aluminium lid.** The real-parts version (plastic lid, board heatsink) is being run now.
 
 Simulated with OpenFOAM 1912, not measured. All loads, materials and outside cooling are assumed. Limits used: chip slows at 85 C, battery 60 C discharging and 45 C charging.
 

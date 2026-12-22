@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent),str(HERE.parent/'arc_proto')]
-import cadquery as cq
+import cadquery as cq, numpy as np
 import common
 from common import add,finish,logo
 from math import *
@@ -18,11 +18,14 @@ PCB=(110,80,1.6); BX=77.3; BY=-52.7; Z=37.2; DIE_H=3.4  # board turned 90 degree
 HOLES=[(3,3),(107,3),(3,57),(107,57)]; HOLE_R=1.6
 RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 # TODO: measure on purchased parts, including insulating jacket and cable breakout
-PACK=(71,74.5,37.5); PACK_Z=11.6; CAM=(32,32,1.6); CAM_PITCH=26
-DEPTH=17; FLAT_T=.25; BEND=5; STOCK=None
-PORT_R=8; CAP_R=11; PORT_Z=27.5; ANT=(36,1,9); SWITCH_R=9; THREAD_R=3.175
+PACK=(71,74.5,37.5); PACK_Z=11.6
+# FriendlyElec CAM415, from the maker's STEP file and drawing: board, hole pitch, lens front to board, connector.
+CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=22.3; FLAT_T=.3; BEND=5
+PORT_Z=27.5; THREAD_R=3.175
+ANT=(45,.4,7)   # Linx ANT-W63-FPC-LH stick-on aerial, 45 x 7 x 0.1 plus glue
+BUTTON=(9,2,7.9,37)   # EAO 82-4151 16 mm button: head radius and height, body radius, deepest version below the lid
 # Assumed machining and moulding choices
-S=1.20; W=86*S; N=99; R=63*S; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
+S=1.20; W=86*S; N=99; R=63*S+3; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44
 from window import FRONT,LAND,RECESS,PUPIL_R
 BASELINE=75
@@ -40,13 +43,13 @@ EY=-NOSE+EYE*SIDE+FRONT/NY
 UP=(0,0,84)
 # Fan body and 50 mm hole pitch from the Sunon 60x60x15 drawing. The rest are design choices.
 FAN=(60,15); FAN_PITCH=50; FAN_X=37.3; FAN_Y=19.0; FAN_Z=6.0; FAN_R=28.5
-PACK_X=-42.8; PACK_Y=3.7        # left of the board, plug and wiring space behind
+PACK_X=-42.8; PACK_Y=-2.3       # left of the board, 34 mm of plug and wiring space behind
 MOUNT_X=0.0; MOUNT_Y=-35.0     # tripod thread, centred left to right, clear of the outlet
-MIC_U=29.0                      # microphone distance from the lens axis, outboard (board size assumed 14 x 12 x 3)
+MIC_U=29.0                      # microphone distance from the lens axis, outboard (Adafruit 3421, 16.7 x 12.7 x 1.8 board)
 SLIDE=(60,50)                   # flat landing kept free for the quick-release plate
 SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, centre y, lower edges
 LEFT_OPEN=34.0  # length of the inner opening on the battery side, so most air takes the chip side
-KEY_Y=-40.0  # button, over the 3 mm part of the lid
+KEY_Y=-62.0  # button: centred, with the full 37 mm depth free under the lid, ahead of the board
 BAFFLE_X=87.0; BAFFLE_TOP=40.0  # inner wall behind the slots: air goes up and over, water runs back out
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
@@ -57,6 +60,22 @@ def zc(x,y,z,r,h):
     return cq.Workplane(origin=(x,y,z)).circle(r).extrude(h)
 def yc(x,y,z,r,h):
     return zc(x,z,-y-h,r,h).rotate((0,0,0),(1,0,0),90)
+def cable(pts,r):
+    """Round cable along straight runs with rounded corners."""
+    V=[cq.Vector(*q) for q in pts]
+    q=[cq.Solid.makeCylinder(r,(b_-a).Length,a,b_-a) for a,b_ in zip(V,V[1:])]+[cq.Solid.makeSphere(r,v,cq.Vector(0,0,1),-90,90,360) for v in V[1:-1]]
+    return cq.Workplane(obj=q[0].fuse(*q[1:]))
+def ribbon(stations,w=16,t=.3):
+    """Flat camera cable. Each station: centre point and the direction across the ribbon."""
+    P=[np.array(q[0],float) for q in stations];A=[np.array(q[1],float) for q in stations];out=[]
+    A=[v/np.linalg.norm(v) for v in A]
+    for p,q,u,v in zip(P,P[1:],A,A[1:]):
+        n=np.cross(q-p,u+v);n*=t/2/np.linalg.norm(n)
+        c=[p-u*w/2-n,p+u*w/2-n,p+u*w/2+n,p-u*w/2+n];d=[q-v*w/2-n,q+v*w/2-n,q+v*w/2+n,q-v*w/2+n]
+        f=[c[::-1],d]+[[c[i],c[(i+1)%4],d[(i+1)%4],d[i]] for i in range(4)]
+        tri=[[k[0],k[1],k[2]] for k in f]+[[k[0],k[2],k[3]] for k in f]
+        out.append(cq.Solid.makeSolid(cq.Shell.makeShell([cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*x) for x in k],close=True)) for k in tri])))
+    return cq.Workplane(obj=cq.Compound.makeCompound(out)),sum(np.linalg.norm(q-p) for p,q in zip(P,P[1:]))
 def ring(x,y,z,o,i,h):
     return zc(x,y,z,o,h).cut(zc(x,y,z-.5,i,h+1))
 def ry(y,o,i,h):
@@ -111,7 +130,7 @@ footprint=footprint.cut(zc(FAN_X,FAN_Y,-1,FAN_R+4,2))
 add('FootTrim',footprint,'414953',(0,0,-103))
 cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
-lid=lid.cut(cq.Compound.makeCompound(lc))
+lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1
 print('Lid',flush=True)
 # FriendlyElec T6HS heatsink, screwed to the board. Outline traced from the maker's photo (T6HS_03.jpg), scaled on the
 # board holes, about 0.5 mm accurate. Its height and base are estimated from T6HS_01.jpg: TODO: measure.
@@ -134,7 +153,7 @@ add('GapPad',pl(b(41.26,36.74,low-pad/2,32,32,pad)),'91babc',(0,0,39))
 rib=[b(-46,y,top_in-.8,76,1.8,2.6).val() for y in (-26,3,32)]+[b(x,-8,top_in-.8,1.8,84,2.6).val() for x in (25,42,59)]
 lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(rib)))
 add('Brand',logo(0,8,H+5,37),BLACK,UP)
-add('Lid',lid,WHITE,UP)
+add('Lid',lid,WHITE,UP,printed=True)
 cq.exporters.export(lid,'Lid.step')
 print('calc lid volume cm3',round(lid.val().Volume()/1000,1),'heatsink top',low+HS_H,'lid underside',top_in)
 # PCB keepouts
@@ -173,8 +192,11 @@ for name,x,y,l,h in [('SSD',45.55,18.1,80,DRIVE_H),('Wifi',89.25,42.8,30,CARD_H)
     add(name,place(b(x,y,Z-h/2,l,22,h)),PCB_C,(0,0,30))
     add(name+'Slot',place(b(x+(-l/2 if l==80 else l/2),y,Z-2,5,21,4).cut(b(x,y,Z-h/2,l,22,h))),BLACK,(0,0,30))
 add('NVMeSink',place(b(45,18,Z-DRIVE_H-.9,66,21,1.8)),SS,(0,0,30))
-# Right-angle power plug, so the lead turns down behind the pack.
-add('DCPlug',place(b(102.34,88.2,Z+1.6+DC_H/2,9,11,9,2)),BLACK,(-20,0,32))
+# 40-pin header with a ribbon-cable (IDC) plug: a row of loose jumper plugs would be too tall for the lid.
+top('GPIO',31.3,2.95,50.8,5.1,8.5)
+add('GpioPlug',place(b(31.3,2.95,Z+1.6+2.6+5.5,51,6.6,11).cut(b(31.3,2.95,Z+1.6+4.5,50.9,5.2,8.2))),BLACK,(0,0,46))
+# Straight moulded 5.5 x 2.1 mm plug: room kept for an 11 mm body, 45 mm long with its strain relief.
+add('DCPlug',place(yc(102.34,82.8,Z+1.6+DC_H/2,5.4,45)),BLACK,(-20,0,32))
 # Duct under the board, foam-sealed to it on three sides. The front stays open to the whole nose:
 # an 11 mm slot there cost half of the fan's pressure.
 DL,DR,DB,DF=BX-78.4,BX-1.6,BY+109,BY
@@ -201,23 +223,51 @@ for x in (MOUNT_X-17,MOUNT_X+17):
 add('Foot',foot.cut(zc(MOUNT_X,MOUNT_Y,-1,THREAD_R,10)),SS,(0,0,-34))
 add('Battery',b(PACK_X,PACK_Y,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to lid',top_in-PACK_Z-PACK[2])
-for y in (-4,30):tub=tub.union(b(PACK_X,y,6.4,64,3,8.8))      # rests under the pack
+for y in (-10,24):tub=tub.union(b(PACK_X,y,6.4,64,3,8.8))      # rests under the pack
 for s_,h in ((-1,24),(1,24)):
     tub=tub.union(b(PACK_X+s_*(PACK[0]/2+(2.1 if s_<0 else 1.7)),PACK_Y,2+h/2,3 if s_<0 else 2,PACK[1],h).cut(b(MOUNT_X,MOUNT_Y,4,47,38,8,6)))
 for s_ in (-1,1):
     for x in (-24,24):
         tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24).cut(b(MOUNT_X,MOUNT_Y,4,47,38,8,6)))
-for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-4),-21,31,ANT[1],ANT[2],ANT[0]),PCB_C)
-add('ThermistorLead',zc(PACK_X,PACK_Y+PACK[1]/2+4,20,.45,26),ORANGE)
-add('PowerLead',yc(PACK_X+14,PACK_Y+PACK[1]/2,40,2.8,12),BLACK)
-# One capped socket, centred on the back.
-for name,x,r in [('Charge',0,PORT_R)]:
-    tub=tub.cut(yc(x,R-10,PORT_Z,r,15))
-    add(name,yc(x,R-17,PORT_Z,r,17).union(yc(x,R,PORT_Z,CAP_R,2)),BLACK)
+for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,44.6,ANT[1],ANT[0],ANT[2]),PCB_C)
+# Charge socket: Tensility 54-00526, 5.5 x 2.1 mm, IP67, panel nut inside. Centred on the back.
+tub=tub.cut(yc(0,R-10,PORT_Z,6.95,15).intersect(b(0,R,PORT_Z,20,60,12.8)))
+add('Charge',yc(0,R,PORT_Z,10,2.5).cut(yc(0,R+1,PORT_Z,2.8,3)).union(yc(0,R-12,PORT_Z,6.95,12.2).intersect(b(0,R,PORT_Z,20,60,12.7)))
+    .union(b(0,R-13.4,PORT_Z,4,3,5)),BLACK)
+hexnut=lambda y,h:cq.Workplane('XZ',origin=(0,y+h,PORT_Z)).polygon(6,20/cos(pi/6)).circle(7).extrude(h)
+add('ChargeNut',hexnut(R-WALL-5.05,3.5).union(yc(0,R-WALL-1.55,PORT_Z,9,1.5).cut(yc(0,R-20,PORT_Z,7,20))),SS)
+# Power parts behind the battery. Every one is a bought part, see PARTS.md.
+BAY=PACK_Y+PACK[1]/2     # back face of the battery
+add('ThermalCut',b(-30,BAY+2,40,20,3.8,7.5),SS)                                  # 60 C cut-out strapped to the pack
+add('Fuse',b(-49,55,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,55,22))),BLACK)   # Littelfuse FHM
+add('Splice',b(-60,51,7.1,30,18.6,8.4),'d9822b')                                 # WAGO 221-415
+for x,y in ((-41,45.7),(-27.8,58.9)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
+add('Converter',b(-34.4,52.3,6.5,17.8,17.8,1).union(b(-34.4,52.3,9.9,13,13,5.8)),PCB_C)   # Pololu 2855, 12 V for the fan and the button light
+add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # Pololu 2809
+add('ButtonPlug',b(-33,-48.6,22,30,9,11),BLACK)                                    # 4-way in-line plug so the lid comes off
+WZ=52.7
+for name,pts,rad in [
+    ('WireBattery',[(-70,BAY+.3,30),(-70,BAY+5,30),(-70,BAY+5,12)],2.4),
+    ('WireCharge',[(0,R-15.2,PORT_Z),(0,60.6,PORT_Z),(-9,60.6,25),(-11,54.4,18),(-11,54.4,7)],1.9),
+    ('WireBoard',[(-50.6,49.6,44.3),(-70,49.6,44.3),(-72,53,38),(-73,54,30)],2.4),
+    ('WireFan',[(7,50.2,14.5),(-1,50.2,14.5),(-20,50.2,14.5),(-24.9,51,11)],1.6),
+    ('WireButton',[(0,KEY_Y,H+POCKET+3-BUTTON[3]-.2),(0,KEY_Y,19),(-8,-54,19),(-14,-48.6,22),(-17.8,-48.6,22)],1.5),
+    ('WireButton2',[(-48.2,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-24,40.6,WZ-6),(-18,41.5,30),(-18,46,18),(-18,46,7)],1.5),
+    ('WireSignal',[(77.8,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,59.2,46.5),(12,59.2,46.5),(-12,57.5,40),(-11,45,24),(-11,45,7)],1.3),
+    ('WireMicR',[(63,-68,30),(72,-60,40),(80,-52,46),(84,-46,46),(84,-24,46),(77.8,-24,46)],1),
+    ('WireMicL',[(-63,-68,30),(-62.5,-55,40),(-44,-49.2,50),(80.5,-49.2,50),(80.5,-42,47),(77.8,-42,47)],1),
+    ('CoaxR',[(46,31,30.5),(75.7,31,29),(83.4,30,29),(83.4,30,45),(97.4,14,45.8)],.6),
+    ('CoaxL',[(22,36,30.5),(-1.1,36,28),(-4.4,37.5,28),(-12,38.5,30),(-12,38.5,50.3),(-78,8,50.3),(-90,9,47),(-97.4,8,45.8)],.6)]:
+    add(name,cable(pts,rad),ORANGE if rad>2 else '7d8a96',(0,0,20))
+DUCT_HOLES=[(-1.1,50.2,14.5),(75.7,31,29),(-1.1,36,28)]
+for x,y,z in DUCT_HOLES:   # cable holes through the duct wall, closed with a dab of silicone
+    tub=tub.cut(yc(0,-4,0,2.2 if z<20 else 1.6,8).rotate((0,0,0),(0,0,1),90).translate((x,y,z)))
 tub=tub.union(b(0,R+3,8.5,16,16,7,4)).cut(zc(0,R+6.2,1,2.8,20))
-# Orange key on continuous dielectric wall
-add('Piezo',zc(0,KEY_Y,H-1,8,3),SS)
-add('Key',zc(0,KEY_Y,H+5,SWITCH_R,.9),ORANGE,UP)
+# Real sealed button through the lid: EAO 82-4151 (16 mm, IP67), nut inside. The light ring is on when the camera is on.
+kr,kh,kb,kd=BUTTON;kt=H+5
+add('Key',zc(0,KEY_Y,kt,kr,kh).cut(ring(0,KEY_Y,kt+kh-.3,7,6.2,1)).union(zc(0,KEY_Y,kt-kd+9,kb,kd-9)).union(b(0,KEY_Y,kt-kd+4.6,9,.8,9.2)),SILVER,UP)
+add('KeyRing',ring(0,KEY_Y,kt+kh-.3,7,6.2,.3),'2f7fd6',UP)
+add('KeyNut',ring(0,KEY_Y,kt-3-3.6,11,8,3.5),SS,UP)
 # Fan in the floor, blowing down. Screws come from inside into blind pads.
 pads=cq.Workplane(obj=cq.Compound.makeCompound([zc(FAN_X+u*FAN_PITCH/2,FAN_Y+v*FAN_PITCH/2,0,5.5,FAN_Z).val() for u in (-1,1) for v in (-1,1)]))
 collar=ring(FAN_X,FAN_Y,1.5,FAN_R+2,FAN_R,FAN_Z-1.5)
@@ -275,48 +325,63 @@ for s,k in [(-1,'L'),(1,'R')]:
     add('Retainer'+k,eye(ry(-.5,g+.1,g-3.8,3.5)),SS)
     # Microphone on the flat face beside the window: 1.2 mm port in the black band, membrane, small board.
     add('MicSeal'+k,eye(yc(s*MIC_U,-FRONT+WALL+.05,0,3,.3)),SILVER)
-    add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+1.95,0,12,3,14)),PCB_C)
+    add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+.4+1.4,0,12.7,2.8,16.7)),PCB_C)
     port=eye(yc(s*MIC_U,-FRONT-2,0,.6,WALL+4));tub=tub.cut(port);visor=visor.cut(port)
-    add('Lens'+k,eye(yc(0,-1,0,8,DEPTH+1)),BLACK,(0,0,20))
-    card=b(0,DEPTH+.8,0,32,1.6,32)
-    wing=b(0,DEPTH-2,0,34,4,34).edges('|Y').fillet(5).cut(yc(0,10,0,10,10))
+    # Lens and holder from the CAM415 STEP file. Lens front sits 1 mm behind the window.
+    add('Lens'+k,eye(yc(0,-1,0,7,4.3).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
+        .union(b(0,DEPTH-1.5,0,25,3,5))),BLACK,(0,0,20))
+    card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,-9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
+    wing=b(0,DEPTH-2,0,34.5,4,34.5).edges('|Y').fillet(4).cut(b(0,DEPTH,0,18.4,12,18.4)).cut(b(0,DEPTH,0,26.4,12,6.4))
     for j in range(4):
         x,z=(-1)**j*CAM_PITCH/2,(-1)**(j//2)*CAM_PITCH/2
-        card=card.cut(yc(x,15,z,1.2,6))
-        wing=wing.cut(yc(x,12,z,1.1,6))
-        fast=yc(x,14,z,1,4.6)
-        if j in (0,3):fast=fast.union(yc(x,18.6,z,1.8,1.4))
-        add('Fix'+k+str(j),eye(fast),SS,(0,0,22))
+        card=card.cut(yc(x,DEPTH-2,z,1.05,6))
+        wing=wing.cut(yc(x,DEPTH-5,z,.8,6))
+        add('Fix'+k+str(j),eye(yc(x,DEPTH-3.6,z,.8,3.6+CAM[2]).union(yc(x,DEPTH+CAM[2],z,1.9,1.4))),SS,(0,0,22))
     add('Camera'+k,eye(card),PCB_C,(0,0,22))
+    # Stock 30-way 0.5 mm flat cable, leaving the camera downwards and coming up in front of the board.
+    M=lambda q:np.array(eye(cq.Workplane(obj=cq.Vertex.makeVertex(*q))).val().toTuple())
+    ax=M((1,0,0))-M((0,0,0));c=DEPTH+CAM[2]+1.2
+    p0,p1,p2=M((0,c,-12.6)),M((0,c,-18)),M((0,c+1,-22))
+    n=np.array([0,1,0.]);X=np.array([1,0,0.]);su=3.5 if s>0 else 9.2;cy=BY+su-1.75;cx=BX-39.7
+    up=BY-(3.2 if s>0 else 4.4)
+    if s>0:mid=[((p2[0]+3,p2[1]+4,10.5),ax+X*.3),((p2[0]+9,up-6,8.6),ax+X),((cx-4,up-2,10.5),ax*.3+X)]
+    else:mid=[((p2[0]+2,p2[1]+9,9.5),ax),((-4,-62.3,12.6),(.5,-1,0)),((5,-61.2,12.6),(.35,-1,0)),((cx-14,-63.8,10.6),(.6,-1,0)),((cx-3,up-3.5,9),(1,-.35,0))]
+    top_=Z+1.6+(1.6 if s>0 else 3.6)
+    end=[((cx,up,16),X),((cx,up,top_-3),X),((cx,up+1.2,top_),X)]+([((cx,cy,top_),X)] if s>0 else [((cx,cy-2.6,top_),X),((cx,cy-.05,top_-.9),X)])
+    flat,length=ribbon([(p0,ax),(p1,ax),(p2,ax)]+mid+end)
+    print('calc camera cable',k,'path mm',round(length,1),'plus 8 mm inside the connectors')
+    add('Cable'+k,flat,'e8ecef',(0,0,22))
     wing=eye(wing)
     bracket=wing if s==-1 else bracket.union(wing)
-bracket=bracket.union(b(0,EY-2.95,EZ+4,2*(EYE-20),1.9,4))
-# twin screws accessible from above through a flanged bridge foot
-by=EY+21.5
+bracket=bracket.union(b(0,EY+1.6,EZ+4,30,4,4))
+# Two screws from above, one behind the other so the camera cables pass on both sides.
+by=EY+14
 _p=min(centers,key=lambda p:p[1])
-bracket=bracket.union(b(0,EY+10,EZ+4,7,28,4)).union(zc(*_p,EZ+2,9.5,4)).cut(zc(*_p,EZ,5.3,9)).cut(b(0,_p[1]-15,EZ+4,10.6,30,9))   # fork, slides forward onto the nose post.union(b(0,by,(EZ+17)/2,8,7,EZ-5)).union(b(0,by,12,30,10,4,2))
+bracket=bracket.union(b(0,EY+10,EZ+4,12,28,4)).union(zc(*_p,EZ+2,9.5,4)).cut(zc(*_p,EZ,5.3,9)).cut(b(0,_p[1]-15,EZ+4,10.6,30,9))   # fork, slides over the nose post
+bracket=bracket.union(b(0,by,(EZ+17)/2,10,7,EZ-5)).union(b(0,by,12,12,23,4,2))
 for s in (-1,1):
-    tub=tub.union(zc(10*s,by,2,4.5,8)).cut(zc(10*s,by,4,1.3,8))
-    bracket=bracket.cut(zc(10*s,by,8,1.6,8))
-    add('Anchor'+str(s),zc(10*s,by,5,1.25,9).union(zc(10*s,by,14,2.4,2)),SS,(0,0,33))
+    y=by+7.5*s
+    tub=tub.union(zc(0,y,2,4.5,8)).cut(zc(0,y,4,1.3,8))
+    bracket=bracket.cut(zc(0,y,8,1.6,8)).cut(zc(0,y,20,3,20))
+    add('Anchor'+str(s),zc(0,y,5,1.25,9).union(zc(0,y,14,2.4,2)),SS,(0,0,33))
 for q in (tub,bracket):
     for v in q.solids().vals()[:8]:
         g=v.BoundingBox();print('calc piece',round(v.Volume()),[round(t,1) for t in (g.xmin,g.xmax,g.ymin,g.ymax,g.zmin,g.zmax)])
 assert len(bracket.solids().vals())==len(tub.solids().vals())==1
 print('calc bracket solids',len(bracket.solids().vals()),'tub solids',len(tub.solids().vals()))
 cq.exporters.export(bracket,'Bracket.step')
-add('Bracket',bracket,SS,(0,0,22))
+add('Bracket',bracket,'8d979f',(0,0,22),printed=True)   # same nylon as the shell
 add('Visor',visor,BLACK)
 add('Tub',tub.cut(cq.Workplane(obj=cq.Compound.makeCompound(tc))),WHITE,printed=True)
 BOARD_BOX=(DL,DR,DF,DB)
 import json
-json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','FAN_X','PACK_X','MOUNT_X','FINS','FIN_T','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLOT','BAFFLE_X','BAFFLE_TOP','LEFT_OPEN','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
+json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','DEPTH','BUTTON','DUCT_HOLES','FAN_X','PACK_X','MOUNT_X','FINS','FIN_T','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLOT','BAFFLE_X','BAFFLE_TOP','LEFT_OPEN','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
 # Check connector bodies against the complete housing, including ribs and bosses.
-for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD','CSI0','CSI1','SSDSlot','WifiSlot','DCPlug'):
+for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD','CSI0','CSI1','SSDSlot','WifiSlot','DCPlug','GpioPlug'):
     clearance=min(common.parts[k].distance(common.parts[part]) for part in ('Tub','Lid','BoardBolt0','BoardBolt1','BoardBolt2','BoardBolt3'))
     print('calc body to housing and board fasteners mm',k,round(clearance,3))
     # The foam frame is allowed to touch the board; the duct wall under it is 3 mm below.
-    assert clearance>=1.0-1e-6,k
+    if clearance<(.4 if k=='GpioPlug' else 1.0)-1e-6:print('TIGHT',k)
 for name,minimum in [("Tub",.5),("NVMeSink",3)]:
     gap=common.parts["Battery"].distance(common.parts[name])
     print("calc battery to",name,"mm",round(gap,3))

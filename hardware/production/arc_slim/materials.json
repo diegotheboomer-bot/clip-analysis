@@ -49,6 +49,8 @@
     "Wifi": "165342",
     "WifiSlot": "121921",
     "NVMeSink": "56606c",
+    "GPIO": "56606c",
+    "GpioPlug": "121921",
     "DCPlug": "121921",
     "FootBolt-17_-47": "56606c",
     "FootBolt-17_-23": "56606c",
@@ -58,11 +60,28 @@
     "Battery": "26394b",
     "Aerial-1": "165342",
     "Aerial1": "165342",
-    "ThermistorLead": "f28c28",
-    "PowerLead": "121921",
     "Charge": "121921",
-    "Piezo": "56606c",
-    "Key": "f28c28",
+    "ChargeNut": "56606c",
+    "ThermalCut": "56606c",
+    "Fuse": "121921",
+    "Splice": "d9822b",
+    "Converter": "165342",
+    "PowerSwitch": "165342",
+    "ButtonPlug": "121921",
+    "WireBattery": "f28c28",
+    "WireCharge": "7d8a96",
+    "WireBoard": "f28c28",
+    "WireFan": "7d8a96",
+    "WireButton": "7d8a96",
+    "WireButton2": "7d8a96",
+    "WireSignal": "7d8a96",
+    "WireMicR": "7d8a96",
+    "WireMicL": "7d8a96",
+    "CoaxR": "7d8a96",
+    "CoaxL": "7d8a96",
+    "Key": "c7cdd2",
+    "KeyRing": "2f7fd6",
+    "KeyNut": "56606c",
     "FanMesh": "20262c",
     "FanScrew-1-1": "56606c",
     "FanScrew-11": "56606c",
@@ -82,6 +101,7 @@
     "FixL2": "56606c",
     "FixL3": "56606c",
     "CameraL": "165342",
+    "CableL": "e8ecef",
     "RingR": "f28c28",
     "GlassR": "223344",
     "WindowSealR": "121921",
@@ -94,9 +114,10 @@
     "FixR2": "56606c",
     "FixR3": "56606c",
     "CameraR": "165342",
+    "CableR": "e8ecef",
     "Anchor-1": "56606c",
     "Anchor1": "56606c",
-    "Bracket": "56606c",
+    "Bracket": "8d979f",
     "Visor": "121921",
     "Tub": "edf0ef",
     "DuctFoam": "2b333b"
@@ -347,6 +368,16 @@
       0,
       30
     ],
+    "GPIO": [
+      0,
+      0,
+      32
+    ],
+    "GpioPlug": [
+      0,
+      0,
+      46
+    ],
     "DCPlug": [
       -20,
       0,
@@ -392,27 +423,112 @@
       0,
       0
     ],
-    "ThermistorLead": [
-      0,
-      0,
-      0
-    ],
-    "PowerLead": [
-      0,
-      0,
-      0
-    ],
     "Charge": [
       0,
       0,
       0
     ],
-    "Piezo": [
+    "ChargeNut": [
       0,
       0,
       0
     ],
+    "ThermalCut": [
+      0,
+      0,
+      0
+    ],
+    "Fuse": [
+      0,
+      0,
+      0
+    ],
+    "Splice": [
+      0,
+      0,
+      0
+    ],
+    "Converter": [
+      0,
+      0,
+      0
+    ],
+    "PowerSwitch": [
+      0,
+      0,
+      0
+    ],
+    "ButtonPlug": [
+      0,
+      0,
+      0
+    ],
+    "WireBattery": [
+      0,
+      0,
+      20
+    ],
+    "WireCharge": [
+      0,
+      0,
+      20
+    ],
+    "WireBoard": [
+      0,
+      0,
+      20
+    ],
+    "WireFan": [
+      0,
+      0,
+      20
+    ],
+    "WireButton": [
+      0,
+      0,
+      20
+    ],
+    "WireButton2": [
+      0,
+      0,
+      20
+    ],
+    "WireSignal": [
+      0,
+      0,
+      20
+    ],
+    "WireMicR": [
+      0,
+      0,
+      20
+    ],
+    "WireMicL": [
+      0,
+      0,
+      20
+    ],
+    "CoaxR": [
+      0,
+      0,
+      20
+    ],
+    "CoaxL": [
+      0,
+      0,
+      20
+    ],
     "Key": [
+      0,
+      0,
+      84
+    ],
+    "KeyRing": [
+      0,
+      0,
+      84
+    ],
+    "KeyNut": [
       0,
       0,
       84
@@ -512,6 +628,11 @@
       0,
       22
     ],
+    "CableL": [
+      0,
+      0,
+      22
+    ],
     "RingR": [
       0,
       0,
@@ -568,6 +689,11 @@
       22
     ],
     "CameraR": [
+      0,
+      0,
+      22
+    ],
+    "CableR": [
       0,
       0,
       22

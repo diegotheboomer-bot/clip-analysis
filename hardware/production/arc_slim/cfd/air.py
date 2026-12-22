@@ -20,9 +20,9 @@ part=lambda k:trimesh.Trimesh(m[k+'_v'],m[k+'_f'])
 def put(name,*meshes):
     q=trimesh.util.concatenate(meshes);q.apply_scale(.001);q.export(tri/(name+'.stl'))
 groups={'tub':['Tub','Foot'],'lid':['Lid','GapPad'],'battery':['Battery'],
- 'board':['T6','RK','Heatsink','SSD','NVMeSink','Wifi','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug','DuctFoam'],
+ 'board':['T6','RK','Heatsink','SSD','NVMeSink','Wifi','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug','DuctFoam','GPIO','GpioPlug'],
  'front':['Bracket','CameraL','CameraR','LensL','LensR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR'],
- 'ports':['Charge']}
+ 'ports':['Charge','ChargeNut','Key','KeyNut','Fuse','Splice','ButtonPlug']}
 # Fill the screw holes and seal groove. Their fraction-of-a-millimetre gaps are closed in the real case.
 def plug(x,y,r,z0,z1):
     q=trimesh.creation.cylinder(radius=r,height=z1-z0,sections=24);q.apply_translation([x,y,(z0+z1)/2]);return q
@@ -37,8 +37,10 @@ for k in keys:
         plugs+=[plug(x,y,3.35,.05,3.6),plug(x,y,1.9,3,P['H']+1)] if k.startswith('Bolt') else [plug(x,y,3.35,7,11)]
     if k.startswith('BoardBolt'):
         v=m[k+'_v'];v=v[v[:,2]>P['Z']+1.6];x,y=(v.max(0)+v.min(0))[:2]/2;plugs+=[plug(x,y,4.3,P['Z']-8.5,P['Z']+.2)]
-# Stand-in for the two camera cables, which cross part of the opening in front of the board.
-cx=P['BX']-39.7;cable=trimesh.creation.box(bounds=[[cx-9.5,-63,42.5],[cx+9.5,-45,45.5]]);plugs+=[cable]
+# Stand-ins for the two camera cables, thicker than the real 0.3 mm: both rise in front of the board, one crosses the floor.
+cx,by=P['BX']-39.7,P['BY']
+plugs+=[trimesh.creation.box(bounds=q) for q in ([[cx-8,by-5.4,9.5],[cx+8,by-2.4,43]],[[-22,-69,9],[cx+8,by-2.4,12]])]
+for x,y,z in P['DUCT_HOLES']:plugs+=[trimesh.creation.box(bounds=[[x-2,y-2.4,z-2.4],[x+2,y+2.4,z+2.4]])]
 for g,ks in groups.items():put(g,*[part(k) for k in ks],*(plugs if g=='tub' else []))
 fx,fy,fz,fr=P['FAN_X'],P['FAN_Y'],P['FAN_Z'],P['FAN_R']
 put('fanframe',trimesh.creation.box(bounds=[[fx-29.8,fy-29.8,fz],[fx+29.8,fy+29.8,fz+15]]))
@@ -60,7 +62,7 @@ w('system/blockMeshDict','dictionary',f'''vertices(({x0} {y0} {z0})({x1} {y0} {z
 blocks(hex(0 1 2 3 4 5 6 7)({N[0]} {N[1]} {N[2]}) simpleGrading(1 1 1));edges();
 boundary(far{{type patch;faces((0 4 7 3)(1 2 6 5)(0 1 5 4)(3 7 6 2)(0 3 2 1)(4 5 6 7));}});mergePatchPairs();''')
 sh,sl,sy,sz=P['SLOT'];top=P['H']+P['POCKET']
-box={'inside':([-101,-100,3],[101,74,top],2),'finsbox':([P['FINS'][0]-6,-50,P['Z']+2],[P['FINS'][-1]+6,30,top],3)}
+box={'inside':([-101,-100,3],[101,77,top],2),'finsbox':([P['FINS'][0]-6,-50,P['Z']+2],[P['FINS'][-1]+6,30,top],3)}
 for s,k in ((-1,'slotL'),(1,'slotR')):
     xs=sorted((s*85,s*106));box[k]=([xs[0],sy-sl/2-3,sz[0]-4],[xs[1],sy+sl/2+3,top],3)
 f=lambda q:'(%g %g %g)'%tuple(np.array(q)/1000)

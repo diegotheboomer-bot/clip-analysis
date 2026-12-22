@@ -23,9 +23,10 @@ AMB=a.ambient
 # Same loads as arc_proto/cfd: chip, SSD, Wi-Fi, board, battery, cameras.
 LOAD={8.4:(5,1,.5,1,.3,.6),12.1:(7,1.5,1,1.5,.5,.6),16.6:(9,2,2,2,1,.6)}[a.watts]
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
-SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR','Visor','Cord','Foot','Charge','DuctFoam']),
+SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR','Visor','Cord','Foot','Charge','ChargeNut','Key','KeyNut','DuctFoam','Bracket',
+  'GPIO','GpioPlug','Fuse','Splice','ButtonPlug','ThermalCut']),
  'lid':(.2,0,['Lid']),
- 'cams':(4,LOAD[5],['CameraL','CameraR','LensL','LensR','Bracket']),
+ 'cams':(4,LOAD[5],['CameraL','CameraR','LensL','LensR']),
  'battery':(3,LOAD[4],['Battery']),
  'pcb':(20,LOAD[3],['T6','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug']),
  'wifi':(4,LOAD[2],['Wifi']),'ssd':(4,LOAD[1],['SSD']),'sink':(167,0,['NVMeSink','Heatsink']),
@@ -42,7 +43,7 @@ walls=[v for q in P['BOARD_BOX'] for v in (q-1,q+1)]   # duct under the board
 bx=[v for k in ('Battery','T6','RK','SSD','GapPad') for v in (bb(k)[0][0],bb(k)[1][0])]
 by=[v for k in ('Battery','T6','RK','GapPad') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
-X=edges(-104,104,fins+walls[:4]+near(bx,fins+walls[:4]),c);Y=edges(-146,77,walls[4:]+near(by,walls[4:]),c)
+X=edges(-104,104,fins+walls[:4]+near(bx,fins+walls[:4]),c);Y=edges(-146,80,walls[4:]+near(by,walls[4:]),c)
 z0=P['Z'];Z=edges(0,P['H']+5,[2.8,6,11.6,21,z0-6.8,z0-5,z0-3,z0,z0+1.6,z0+5,z0+5.5,P['BAFFLE_TOP'],P['FIN_LOW'],P['FIN_LOW']+5.8,49.1,P['H']-4,P['H'],P['H']+2],c)
 xc,yc,zc=[(e[1:]+e[:-1])/2 for e in (X,Y,Z)]
 # A tiny sideways shift keeps sample lines off mesh edges.
@@ -75,6 +76,8 @@ from scipy.ndimage import distance_transform_edt as edt
 foot=tag[:,:,np.searchsorted(zc,P['H']+3.5)]==2
 rim=foot&(edt(foot,sampling=[np.diff(X).mean(),np.diff(Y).mean()])<P['OPEN']-6.5+c/2)
 sel=rim[:,:,None]&(zc>P['H']-4)&(zc<P['H'])&(tag==-1);tag[sel]=1
+for x,y,z in P['DUCT_HOLES']:                      # cable holes in the duct wall are sealed
+    tag[(tag==-1)&(abs(gx-x)<1.3)&(abs(gy-y)<3)&(abs(gz-z)<3)]=1
 sh,sl,sy,sz=P['SLOT']
 pocket=(abs(gx)>P['BAFFLE_X']+.8)&(abs(gy-sy)<sl/2+3.2)&(gz>sz[0]-2.5)&(gz<P['BAFFLE_TOP'])
 fanbox=(abs(gx-P['FAN_X'])<30)&(abs(gy-P['FAN_Y'])<30)&(gz<P['FAN_Z']+15)

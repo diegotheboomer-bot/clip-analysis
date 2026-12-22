@@ -1,10 +1,13 @@
 # Slim HAUK ARC
 
-Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot strip). `arc_flow` was 84.4 mm. The front keeps the same look.
+Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot strip). `arc_flow` was 84.4 mm. The front keeps the same look.
 
 ![Before and after](images/before_after.png)
 ![Case](images/case.png)
-![Inside](images/exploded.png)
+![Lid off](images/inside.png)
+![Parts](images/exploded.png)
+
+**Everything inside is drawn at the size of a part you can buy, with stock cables: see [PARTS.md](PARTS.md).**
 
 ## What changed from arc_flow
 
@@ -13,17 +16,20 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 - **Lid is white nylon, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2). Shell and lid can both be printed at the same service.
 - **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
-- **Back:** one capped socket instead of two. The strap loop is centred under it.
+- **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its plug comes apart so the lid lifts off.
+- **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
+- **Camera bracket** is printed in the same nylon and held by two screws.
+- **Back:** one real panel socket instead of two. The strap loop is centred under it.
 - Outlet mesh is now drawn with real holes: 3 mm at 3.8 mm spacing, about 52% open.
 
 ## Open before paying for the final case
 
-- **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery reaches 84 C and the chip 119 C. Not designed yet. With the fan running at 40 C outside: chip 73 C, battery 48 C, lid 59 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
-- **No parts have been measured.** Connector heights, battery size, camera boards, right-angle power plug and cable lengths are from drawings or assumed. Print a cheap dummy first.
-- Tightest gaps: battery to its holder 0.6 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
+- **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery reaches 84 C and the chip 119 C. The parts for it are now in the case (heat cut-out, switch board), but the software and bench test are not done. With the fan running at 40 C outside: chip 73 C, battery 48 C, lid 59 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
+- **No parts have been measured.** Most sizes are from maker drawings; the ones that are not are marked in PARTS.md. Print a cheap dummy first.
+- Tightest gaps: battery to its holder 0.6 mm, 40-pin plug to a board screw or wall 0.7 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
 - **Tripod mount:** centred left to right. The 1/4"-20 thread is cut straight into an 8 mm deep metal plate, flush with the floor, so a quick-release plate clamps metal to metal and its screw grips from the first turn. On the printed v7 case the screw had to cross about 3.6 mm of plastic first and reached only 1-2 mm into the nut. Use a plate whose screw sticks out less than 8 mm. Four screws from inside hold the metal plate. Not load tested.
 - The quick-release zone is 60 x 50 mm and ends 1.4 mm from the outlet. Check the real plate.
-- The balance point is about 23 mm behind and 7 mm to the side of the tripod thread. Estimated weight 1.3 kg, with a 400 g battery assumed.
+- The balance point is about 22 mm behind and 7 mm to the side of the tripod thread. Estimated weight 1.4 kg.
 - Vented, not sealed. No IP rating. The board needs a protective coating and a spray test.
 - Aerial range is untested. The plastic lid should help.
 - Heatsink outline is traced from the maker's photo, about 0.5 mm accurate. Its height (8 mm) is estimated from a photo. There are 6.3 mm free above it. Measure it.
