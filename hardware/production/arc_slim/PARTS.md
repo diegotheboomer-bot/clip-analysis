@@ -86,6 +86,7 @@ The CAM415 is the weak part under floodlights. Light per pixel, from pixel size 
 |Camera|Pixel, lens|Light|
 |---|---|---|
 |CAM415 (in the model)|1.45 um, F1.61|1|
+|**CAM415 with an F1.0 lens screwed in (cheapest fix)**|1.45 um, F1.0|**2.6**|
 |Waveshare IMX678 USB, US$65|2.0 um, F2.4|0.9|
 |Likely Veo sensor, lens opening unknown|2.0 um, F1.6 to F2.0|1.9 to 1.2|
 |**ELP IMX678 USB 3, F1.0 2.8 mm 110 degree lens**|2.0 um, F1.0|**4.9**|
@@ -94,3 +95,7 @@ The CAM415 is the weak part under floodlights. Light per pixel, from pixel size 
 - [A version with H.264](https://www.elpcctv.com/elp-118-sony-imx678-sensor-4k-usb30-hdmi-camera-module-with-m16-low-light-28mm-lens-p-643.html) exists; price not shown.
 - Against it: about 49 mm deep (CAM415: 23), so the front of the case must change. No sync between the two cameras. Two 4K 30 fps MJPEG streams use about 88% of the board's JPEG decoder (560 to 580 Mpixel/s). Very bright lenses are often softer.
 - **Test one at a floodlit match on a laptop before changing the case.**
+
+**Cheapest fix, preferred for the prototype:** keep the CAM415 (M12 x 0.5 lens thread) and fit a 2.8 mm F1.0 M12 lens, about US$25 on [eBay](https://www.ebay.com/itm/155411872840). Seen in search results only: that listing says 5 MP, so it may be soft at 4K. Not confirmed: real view (another seller says 110 degrees), lens size against the window, infrared filter, and whether the stock lens is glued in.
+
+Cheap test on the Raspberry Pi we own: [Arducam IMX415 with an F1.0 lens](https://www.arducam.com/imx415-mipi-camera-module-for-rpi-arducam-opensource-camera.html), US$39.99, same sensor, 88 degrees wide. It is too narrow for the final camera and not made for the NanoPC board.
