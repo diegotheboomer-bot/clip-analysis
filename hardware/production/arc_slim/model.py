@@ -41,7 +41,7 @@ UP=(0,0,84)
 # Fan body and 50 mm hole pitch from the Sunon 60x60x15 drawing. The rest are design choices.
 FAN=(60,15); FAN_PITCH=50; FAN_X=37.3; FAN_Y=19.0; FAN_Z=6.0; FAN_R=28.5
 PACK_X=-42.8; PACK_Y=3.7        # left of the board, plug and wiring space behind
-MOUNT_X=-9.0; MOUNT_Y=-31.0     # tripod thread, clear of the outlet
+MOUNT_X=0.0; MOUNT_Y=-35.0     # tripod thread, centred left to right, clear of the outlet
 MIC_U=29.0                      # microphone distance from the lens axis, outboard (board size assumed 14 x 12 x 3)
 SLIDE=(60,50)                   # flat landing kept free for the quick-release plate
 SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, centre y, lower edges
@@ -189,17 +189,16 @@ tub=tub.union(duct.intersect(outer))
 for i,(u,v) in enumerate(HOLES):   # reopen the board screw holes and shoulders where duct walls cross them
     level=Z-8 if i in (0,3) else Z
     tub=tub.cut(zc(BX-v,BY+u,level-7,1.3,9)).cut(zc(BX-v,BY+u,level,3.4,12))
-# blind antirotation stud in a captive metal foot. Outside tether tab.
+# One metal plate, flush with the floor, with the tripod thread cut straight into it: the quick-release plate clamps metal
+# to metal and its screw grips from the first turn. Four screws from inside hold it.
 foot=b(MOUNT_X,MOUNT_Y,4,47,38,8,6)
-hexkey=cq.Workplane(origin=(MOUNT_X,MOUNT_Y,0)).polygon(6,13).extrude(6.4)
 tub=tub.cut(foot).union(b(MOUNT_X,MOUNT_Y,6.6,52,40.4,8,6).cut(foot))
 for x in (MOUNT_X-17,MOUNT_X+17):
     for y in (MOUNT_Y-12,MOUNT_Y+12):
         foot=foot.cut(zc(x,y,2,1.4,8))
         tub=tub.cut(zc(x,y,7,1.7,5)).cut(zc(x,y,9.6,3.2,4))
         add(f'FootBolt{x:g}_{y:g}',zc(x,y,9.6,3,1).union(zc(x,y,2.5,1.4,7.1)),SS,(0,0,-35))
-add('Foot',foot.cut(hexkey),SS,(0,0,-34))
-add('Insert',hexkey.cut(zc(MOUNT_X,MOUNT_Y,-1,THREAD_R,9)),AU,(0,0,-50))
+add('Foot',foot.cut(zc(MOUNT_X,MOUNT_Y,-1,THREAD_R,10)),SS,(0,0,-34))
 add('Battery',b(PACK_X,PACK_Y,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to lid',top_in-PACK_Z-PACK[2])
 for y in (-4,30):tub=tub.union(b(PACK_X,y,6.4,64,3,8.8))      # rests under the pack

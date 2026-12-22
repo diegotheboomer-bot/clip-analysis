@@ -12,7 +12,7 @@ def ray(s,z,d):
     return np.where((q>0)&(q<900),q,np.nan)
 top=200-ray(scene('Tub'),200,-1)
 bad=0
-skip=('Tub','Lid','Visor','BaseStripe','Bolt','Stud','Brand','Key','Piezo','Cord','GapPad','Foot','Insert','FanMesh','Glass','Ring','WindowSeal','Retainer','Mic','Charge',
+skip=('Tub','Lid','Visor','BaseStripe','Bolt','Stud','Brand','Key','Piezo','Cord','GapPad','Foot','FanMesh','Glass','Ring','WindowSeal','Retainer','Mic','Charge',
       'Lens','Aerial')   # lenses: see camera_path.py. Aerials are thin stick-on strips.
 for k in names:
     if k.startswith(skip):continue

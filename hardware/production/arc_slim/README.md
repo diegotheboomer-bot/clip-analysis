@@ -21,8 +21,9 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 - **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery reaches 84 C and the chip 119 C. Not designed yet. With the fan running at 40 C outside: chip 73 C, battery 48 C, lid 59 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
 - **No parts have been measured.** Connector heights, battery size, camera boards, right-angle power plug and cable lengths are from drawings or assumed. Print a cheap dummy first.
 - Tightest gaps: battery to its holder 0.6 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
-- The quick-release zone is 60 x 50 mm and ends 1.3 mm from the outlet. Check the real plate.
-- The balance point is about 20 mm behind the tripod thread. Estimated weight 1.3 kg, with a 400 g battery assumed.
+- **Tripod mount:** centred left to right. The 1/4"-20 thread is cut straight into an 8 mm deep metal plate, flush with the floor, so a quick-release plate clamps metal to metal and its screw grips from the first turn. On the printed v7 case the screw had to cross about 3.6 mm of plastic first and reached only 1-2 mm into the nut. Use a plate whose screw sticks out less than 8 mm. Four screws from inside hold the metal plate. Not load tested.
+- The quick-release zone is 60 x 50 mm and ends 1.4 mm from the outlet. Check the real plate.
+- The balance point is about 23 mm behind and 7 mm to the side of the tripod thread. Estimated weight 1.3 kg, with a 400 g battery assumed.
 - Vented, not sealed. No IP rating. The board needs a protective coating and a spray test.
 - Aerial range is untested. The plastic lid should help.
 - Heatsink outline is traced from the maker's photo, about 0.5 mm accurate. Its height (8 mm) is estimated from a photo. There are 6.3 mm free above it. Measure it.

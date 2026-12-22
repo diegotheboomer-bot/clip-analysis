@@ -23,7 +23,7 @@ AMB=a.ambient
 # Same loads as arc_proto/cfd: chip, SSD, Wi-Fi, board, battery, cameras.
 LOAD={8.4:(5,1,.5,1,.3,.6),12.1:(7,1.5,1,1.5,.5,.6),16.6:(9,2,2,2,1,.6)}[a.watts]
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
-SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR','Visor','Cord','Foot','Insert','Charge','DuctFoam']),
+SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR','Visor','Cord','Foot','Charge','DuctFoam']),
  'lid':(.2,0,['Lid']),
  'cams':(4,LOAD[5],['CameraL','CameraR','LensL','LensR','Bracket']),
  'battery':(3,LOAD[4],['Battery']),

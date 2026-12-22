@@ -44,9 +44,9 @@ check('carrier bosses',[center('Anchor'+str(i)) for i in (-1,1)],np.arange(4.1,1
 check('mount through',foot,[8.1,9.5],1.7)
 check('mount recess',foot,[9.7,10.5],3.2)
 roof('mount shoulder',d['MOUNT_X']+19.5,d['MOUNT_Y']+12,9.59,-1)
+roof('floor above tripod thread',d['MOUNT_X'],d['MOUNT_Y'],8.01,1)
 body('Foot')
 check('metal threads',foot,np.arange(2.1,8,.25),1.4)
-roof('tripod hex backing',d['MOUNT_X'],d['MOUNT_Y'],6.41,1)
 body('Lid')
 check('blind insert pockets',xy,H+np.arange(.05,3.4,.15),2.2)
 for x,y in xy:

@@ -50,12 +50,11 @@
     "WifiSlot": "121921",
     "NVMeSink": "56606c",
     "DCPlug": "121921",
-    "FootBolt-26_-43": "56606c",
-    "FootBolt-26_-19": "56606c",
-    "FootBolt8_-43": "56606c",
-    "FootBolt8_-19": "56606c",
+    "FootBolt-17_-47": "56606c",
+    "FootBolt-17_-23": "56606c",
+    "FootBolt17_-47": "56606c",
+    "FootBolt17_-23": "56606c",
     "Foot": "56606c",
-    "Insert": "c28c43",
     "Battery": "26394b",
     "Aerial-1": "165342",
     "Aerial1": "165342",
@@ -353,22 +352,22 @@
       0,
       32
     ],
-    "FootBolt-26_-43": [
+    "FootBolt-17_-47": [
       0,
       0,
       -35
     ],
-    "FootBolt-26_-19": [
+    "FootBolt-17_-23": [
       0,
       0,
       -35
     ],
-    "FootBolt8_-43": [
+    "FootBolt17_-47": [
       0,
       0,
       -35
     ],
-    "FootBolt8_-19": [
+    "FootBolt17_-23": [
       0,
       0,
       -35
@@ -377,11 +376,6 @@
       0,
       0,
       -34
-    ],
-    "Insert": [
-      0,
-      0,
-      -50
     ],
     "Battery": [
       0,

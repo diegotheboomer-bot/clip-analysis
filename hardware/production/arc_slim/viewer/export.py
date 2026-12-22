@@ -9,7 +9,7 @@ b,out=sys.argv[1:3];M=np.load(b+'/mesh.npz');C=json.load(open(b+'/materials.json
 def group(n):
     s=lambda *a:n.startswith(a)
     if s('BoardBolt'):return 'board'
-    if s('FootBolt','Foot') and n!='FootTrim' or n=='Insert':return 'mount'
+    if s('FootBolt','Foot') and n!='FootTrim':return 'mount'
     if n=='FootTrim':return 'trim'
     if s('Stud','Lid','Brand','Key'):return 'lid'
     if s('Heatsink','SinkBolt','GapPad'):return 'sink'
