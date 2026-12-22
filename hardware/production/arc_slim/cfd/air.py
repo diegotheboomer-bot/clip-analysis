@@ -37,9 +37,10 @@ for k in keys:
         plugs+=[plug(x,y,3.35,.05,3.6),plug(x,y,1.9,3,P['H']+1)] if k.startswith('Bolt') else [plug(x,y,3.35,7,11)]
     if k.startswith('BoardBolt'):
         v=m[k+'_v'];v=v[v[:,2]>P['Z']+1.6];x,y=(v.max(0)+v.min(0))[:2]/2;plugs+=[plug(x,y,4.3,P['Z']-8.5,P['Z']+.2)]
-# Stand-ins for the two camera cables, thicker than the real 0.3 mm: both rise in front of the board, one crosses the floor.
-cx,by=P['BX']-39.7,P['BY']
-plugs+=[trimesh.creation.box(bounds=q) for q in ([[cx-8,by-5.4,9.5],[cx+8,by-2.4,43]],[[-22,-69,9],[cx+8,by-2.4,12]])]
+# The two camera cables at full length, each short piece thickened from 0.3 to 2.7 mm so the mesh can see it.
+for k in ('CableL','CableR'):
+    for q in part(k).split(only_watertight=False):
+        v=np.asarray(q.vertices);n=np.linalg.svd(v-v.mean(0))[2][2];plugs.append(trimesh.convex.convex_hull(np.vstack([v+1.2*n,v-1.2*n])))
 for x,y,z in P['DUCT_HOLES']:plugs+=[trimesh.creation.box(bounds=[[x-2,y-2.4,z-2.4],[x+2,y+2.4,z+2.4]])]
 for g,ks in groups.items():put(g,*[part(k) for k in ks],*(plugs if g=='tub' else []))
 fx,fy,fz,fr=P['FAN_X'],P['FAN_Y'],P['FAN_Z'],P['FAN_R']

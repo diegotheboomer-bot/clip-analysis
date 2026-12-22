@@ -12,6 +12,7 @@ import common
 from common import add,finish,logo
 from math import *
 from shapely.geometry import LineString
+from scipy.interpolate import CubicSpline,PchipInterpolator
 
 # DXF 2310, top viewed from above. Heights and z offsets TODO: measure
 PCB=(110,80,1.6); BX=77.3; BY=-52.7; Z=37.2; DIE_H=3.4  # board turned 90 degrees, camera sockets forward, Ethernet edge inward
@@ -77,6 +78,11 @@ def ribbon(stations,w=16,t=.3):
         tri=[[k[0],k[1],k[2]] for k in f]+[[k[0],k[2],k[3]] for k in f]
         out.append(cq.Solid.makeSolid(cq.Shell.makeShell([cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*x) for x in k],close=True)) for k in tri])))
     return cq.Workplane(obj=cq.Compound.makeCompound(out)),sum(np.linalg.norm(q-p) for p,q in zip(P,P[1:]))
+def soft(stations):
+    """Smooth curve through cable stations, two steps between each pair."""
+    p=np.array([q[0] for q in stations],float);u=np.array([np.array(q[1],float)/np.linalg.norm(q[1]) for q in stations])
+    t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1)**.7)];T=np.sort(np.r_[t,(t[1:]+t[:-1])/2])
+    return list(zip(CubicSpline(t,p)(T),PchipInterpolator(t,u)(T)))
 def ring(x,y,z,o,i,h):
     return zc(x,y,z,o,h).cut(zc(x,y,z-.5,i,h+1))
 def ry(y,o,i,h):
@@ -132,8 +138,8 @@ add('FootTrim',footprint,'414953',(0,0,-103))
 cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1
-for s_ in (-1,1):   # 1 mm of extra height where each camera cable bends over
-    lid=lid.cut(b(0,18,H+POCKET,21,15,2).rotate((0,0,0),(0,0,1),s_*YAW).translate((s_*EYE,EY,0)))
+for s_ in (-1,1):   # 1.5 mm of extra height where each camera cable bends over
+    lid=lid.cut(b(0,18,H+POCKET+.5,21,15,2).rotate((0,0,0),(0,0,1),s_*YAW).translate((s_*EYE,EY,0)))
 print('Lid',flush=True)
 # FriendlyElec T6HS heatsink, screwed to the board. Outline traced from the maker's photo (T6HS_03.jpg), scaled on the
 # board holes, about 0.5 mm accurate. Its height and base are estimated from T6HS_01.jpg: TODO: measure.
@@ -370,15 +376,19 @@ for s,k in [(-1,'L'),(1,'R')]:
     # u points from pin 1 to pin 30, read from the photos in FriendlyElec's CAM415 connection guide.
     M=lambda q:np.array(eye(cq.Workplane(obj=cq.Vertex.makeVertex(*q))).val().toTuple())
     ax=M((-1,0,0))-M((0,0,0));c=DEPTH+CAM[2]+1.2;r=2.5
-    start=[((0,c,12.6),ax),((0,c,16.2),ax)]+[((0,c+r-r*cos(radians(v)),16.2+r*sin(radians(v))),ax) for v in range(25,(151 if s>0 else 176),25)]
+    start=[((0,c,12.6),ax),((0,c,16.2),ax)]+[((0,c+r-r*cos(radians(v)),16.2+r*sin(radians(v))),ax) for v in (30,60,90,120,150)]
     start=[(M(q),v) for q,v in start]
-    X=np.array([-1,0,0.]);su=3.5 if s>0 else 9.2;cy=BY+su-1.75;cx=BX-39.7;top_=Z+1.6+(1.6 if s>0 else 3.6)
-    if s>0:mid=[((28.5,-71,50.5),ax+X*.5),((34.5,-61.5,43.5),ax*.4+X),((cx,BY-1.5,top_+.3),X),((cx,cy,top_),X)]
+    # Drawn at the full length of cables you can buy (right 100 mm, left 200 mm). The spare hangs in a loop behind each
+    # camera, below the lid, so nothing has to be folded or pressed. d: distance behind the lens, height, shift sideways.
+    d=lambda k_,z,o=0:np.array([s*(EYE-.695*k_),EY+.719*k_,z])+o*ax
+    X=np.array([-1,0,0.]);su=9.2 if s>0 else 3.5;cy=BY+su-1.75;cx=BX-39.7;top_=Z+1.6+(3.8 if s>0 else 1.6)
+    if s>0:mid=[(d(22.8,46),ax),(d(27,35),ax),((20.6,-68.6,25.2),ax+X*.1),((25,-63.6,25.2),ax+X*.5),((30.5,-62.4,32),ax*.6+X),((35.6,-61.8,40),ax*.2+X),
+        ((cx,-58,44.6),X),((cx,-52.5,top_+1),X),((cx,cy-3,top_+.1),X),((cx,cy,top_-.9),X)]
     else:
-        up=BY-4.4
-        mid=[((-21.5,-78.5,44),ax),((-16.5,-73,25),ax),((-4,-62.3,12.6),(-.5,1,0)),((5,-61.2,12.6),(-.35,1,0)),((cx-14,-63.8,10.6),(-.6,1,0)),((cx-3,up-3.5,9),(-1,.35,0)),
-             ((cx,up,16),X),((cx,up,top_-3),X),((cx,up+1.2,top_),X),((cx,cy-2.6,top_),X),((cx,cy-.05,top_-.9),X)]
-    way=start+mid
+        up=BY-3.2;U=lambda k_,z,lo,hi,o:[(d(k_+3.4*cos(radians(v)),z+3.4*sin(radians(v)),o),ax) for v in np.linspace(lo,hi,4)]
+        mid=[(d(23.2,44.5),ax)]+U(29.8,33.4,200,350,1)+U(36.4,50.2,170,10,3)+[(d(39.6,35,4),ax),(d(39.6,25,4),ax),((-7.5,-64.8,17.6),(-.66,.8,0)),((5,-61.8,13.4),(-.4,1,0)),
+             ((cx-13,-62.6,10.4),(-.6,1,0)),((cx-2.8,up-2.6,12.4),(-1,.3,0)),((cx,up-.2,20),X),((cx,up,30),X),((cx,up,top_-3),X),((cx,up+.88,top_-.88),X),((cx,up+3,top_),X),((cx,cy,top_),X)]
+    way=start[:-2]+soft(start[-2:]+mid)
     assert all(np.dot(u/np.linalg.norm(u),v/np.linalg.norm(v))>.5 for u,v in zip([np.array(q[1],float) for q in way],[np.array(q[1],float) for q in way[1:]])),'cable twists'
     flat,length=ribbon(way)
     print('calc camera cable',k,'path mm',round(length,1),'plus 8 mm inside the connectors')

@@ -36,8 +36,8 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |---|---|---|---|---|
 |2 cameras|FriendlyElec CAM415|32 x 32 board, 28 hole pitch, 23.3 from board to lens front|Maker's STEP file|US$41 each|
 |2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 12 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
-|Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, 200 mm, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn path 158 mm with connectors|Drawing|about EUR 2.55|
-|Right camera cable|Same type, 100 or 150 mm, for example [4D-FFC-150](https://uk.rs-online.com/web/p/ribbon-cable/0649325). The maker's guide shows a cable with the camera, but the shop does not say it is included|16 wide, drawn path 57 mm with connectors|Drawing|GBP 2.21|
+|Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, **200 mm**, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn at 193 mm|Listing|about EUR 2.55|
+|Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|not checked|
 |2 microphones|[Adafruit 3421](https://www.adafruit.com/product/3421), 3.3 V, both on one set of board pins|16.7 x 12.7 x 1.8|Drawing|US$6.95 each|
 |2 aerials|[Linx ANT-W63-FPC-LH](https://uk.rs-online.com/web/p/wifi-antennas/2493320): 100 mm cable right, 200 mm left|45 x 7 x 0.1, stick-on|Drawing|not checked|
 |40-pin plug on the board|2 x 20 ribbon (IDC) plug|51 x 6.6, 11 high|Allowance|not checked|
@@ -61,6 +61,8 @@ Test slice (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, suppor
 ## Cameras are mounted upside down
 
 Turn both cameras so the cable leaves at the **top**, and turn the picture in software. With the cable leaving at the bottom, pin 1 of the camera would meet pin 30 of the board, and pins 1 and 2 carry 5 V. Read from the photos in FriendlyElec's [connection guide](https://wiki.friendlyelec.com/wiki/images/6/64/CAM415_howto.pdf), which show the T6 Plus board. **Before the first power-up, check with a meter that pin 1 reaches pin 1.**
+
+Both cables are drawn at their full length. The spare hangs in a loop behind each camera, so nothing is folded or pressed by the lid. Room between cable and lid: 1.45 mm at the tightest point. Right camera goes to socket CSI1, left to CSI0. **Not confirmed:** how long the stiff end of the Wurth cable is (3.6 mm drawn outside the plug).
 
 ## How it is wired
 
