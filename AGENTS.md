@@ -38,7 +38,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 
 - **Goal:** retail about EUR 999, good under floodlights, live streaming, automatic upload.
 - **Current rig:** Raspberry Pi 5 with two Camera Module 3 Wide. The views overlap only about 8 degrees, frames drift between the cameras, and the 5 V 1 A power bank is too weak.
-- **Next prototype:** NanoPC-T6 (RK3588) with two CAM415 in the ASA case `hardware/production/arc_slim/`, on branch `claude/arc-airflow`. Its `README.md` and `PARTS.md` hold the design, parts and prices. Simulated only: nothing printed, bought or measured. The Codex case folders stay untouched.
+- **Next prototype:** NanoPC-T6 (RK3588) with two CAM415 in the ASA case `hardware/production/arc_slim/`, on branch `claude/arc-airflow`. Its `README.md` and `PARTS.md` hold the design, parts and prices. Simulated only: nothing printed, bought or measured. Cameras mount upside down (cable pin order). Live needs a phone hotspot or club Wi-Fi: no 4G slot confirmed on this board. The Codex case folders stay untouched.
 - **Players:** `player_v2.onnx` with slot tracking. Weakest where players overlap. Slots are not fixed people over a half: that needs re-identification.
 - **Ball:** model v2b with `balltrack.py`. Weakest with the ball between feet: needs more labelled footage.
 - **Lens (Pi rig):** plain rectilinear, f about 818 px at 1080p. Use `pitchcam/stitch_rot/`, not the old fisheye model.
