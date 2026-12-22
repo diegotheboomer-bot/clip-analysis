@@ -19,7 +19,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its plug comes apart so the lid lifts off.
 - **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
 - **Nothing inside shows:** a black foam washer behind each window, a black frame round it, and a black finger guard behind the black mesh.
-- **Camera bracket** is printed and held by two screws.
+- **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
 - **Colours are separate printed pieces, no paint, tape or stickers:** see below.
 - **Back:** one real panel socket instead of two. The strap loop is centred under it.
 - Outlet mesh is now drawn with real holes: 3 mm at 3.8 mm spacing, about 52% open.

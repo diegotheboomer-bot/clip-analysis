@@ -2,6 +2,17 @@
 
 Every part in `model.py` is drawn at the size of a part you can buy. Prices checked December 2026, without VAT or postage unless noted. "Drawing" = size from the maker. "Listing" = size from a shop page. "Allowance" = no exact size found, so extra space is kept. **Nothing has been measured on a real part yet.**
 
+## Board and storage
+
+|Part|What to buy|Why|Price|
+|---|---|---|---|
+|Main board|[FriendlyElec NanoPC-T6 LTS](https://www.friendlyelec.com/index.php?route=product/product&product_id=292), **4 GB** + 64 GB storage, bare board|Two camera ports, video encoder and AI chip on one board. 8 GB costs US$90 more. Our estimate is about 2 GB in use, not measured. Memory cannot be added later|US$179|
+|Wi-Fi card|RTL8822CE, option on the same page|The card the maker supports. Its aerial plugs are MHF4, same as our aerials|US$7.90|
+|SSD|Any brand-name 256 GB M.2 2280 NVMe|Two 4K videos at 30 Mbit/s each are 27 GB an hour, so about 9 hours. 500 GB is not needed if matches upload|about EUR 50-70, check|
+|Bench adapter|12 V 4 A, same page|For testing without the battery|US$10|
+
+There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone hotspot or club Wi-Fi. A 4G USB stick would be the next step; no room is drawn for one.
+
 ## Power and controls
 
 |Part|What to buy|Size in the model|Size from|Price|
@@ -10,7 +21,7 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |Charge socket|[Tensility 54-00526](https://www.digikey.com.br/en/products/detail/tensility-international-corp/54-00526/27685459), 5.5 x 2.1 mm, IP67, 7.5 A|Flange 20 x 2.5; 13.9 hole with two flats; 17.6 long with nut|Drawing|US$7.64|
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
 |On/off switch board|[Pololu 2809](https://www.pololu.com/product/2809), 4.5-32 V|15.2 x 17.8 x 3|Drawing|US$4.95|
-|12 V converter (fan, button light)|[Pololu 2855](https://www.pololu.com/product/2855)|17.8 x 17.8 x 8|Drawing|US$19.95|
+|12 V converter (fan, button light)|[Pololu 2834](https://www.pololu.com/product/2834), 1 A. Fan and light need about 0.15 A|Part is 12.7 x 17.8 x 3.6; the drawing keeps the larger 17.8 x 17.8 x 8 space|Shop page|US$12.95|
 |Fuse holder and 5 A fuse|[Littelfuse 0FHM0003ZXJT-F5](https://www.farnell.com/datasheets/3185899.pdf), sealed|56 long, 17 x 22|Drawing|not checked|
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|not checked|
 |Ground connector|WAGO 221-415|30 x 18.6 x 8.4|Drawing|not checked|
@@ -25,11 +36,12 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |---|---|---|---|---|
 |2 cameras|FriendlyElec CAM415|32 x 32 board, 28 hole pitch, 23.3 from board to lens front|Maker's STEP file|US$41 each|
 |2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 12 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
-|2 camera cables|[4D Systems 4D-FFC-150](https://uk.rs-online.com/web/p/ribbon-cable/0649325), 30-way, 0.5 mm, contacts on opposite sides|16 wide. Drawn path: left 126 mm, right 83 mm, connectors included|Drawing|GBP 2.21 each|
-|2 microphones|Adafruit 3421|16.7 x 12.7 x 1.8|Drawing|not checked|
+|Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, 200 mm, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn path 158 mm with connectors|Drawing|about EUR 2.55|
+|Right camera cable|Same type, 100 or 150 mm, for example [4D-FFC-150](https://uk.rs-online.com/web/p/ribbon-cable/0649325). The maker's guide shows a cable with the camera, but the shop does not say it is included|16 wide, drawn path 57 mm with connectors|Drawing|GBP 2.21|
+|2 microphones|[Adafruit 3421](https://www.adafruit.com/product/3421), 3.3 V, both on one set of board pins|16.7 x 12.7 x 1.8|Drawing|US$6.95 each|
 |2 aerials|[Linx ANT-W63-FPC-LH](https://uk.rs-online.com/web/p/wifi-antennas/2493320): 100 mm cable right, 200 mm left|45 x 7 x 0.1, stick-on|Drawing|not checked|
 |40-pin plug on the board|2 x 20 ribbon (IDC) plug|51 x 6.6, 11 high|Allowance|not checked|
-|Fan|Sunon GF60151B6, 12 V|60 x 60 x 15|Drawing|EUR 19.68|
+|Fan|[Sunon GF60151B6](https://www.digikey.nl/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614), 12 V (runs from 4.5 to 13.8 V), IP68|60 x 60 x 15|Drawing|EUR 28.45 with VAT|
 |Heatsink|FriendlyElec T6HS|8 high|**Estimated from a photo**|US$2|
 
 ## Printed pieces and gluing
@@ -46,15 +58,21 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 
 Test slice (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): all pieces slice without errors. White 394 g, black about 34 g, orange about 5 g. Body about 27 h, lid 5.5 h, the rest about 4 h. Print the lid top-down. Nothing has been printed yet.
 
+## Cameras are mounted upside down
+
+Turn both cameras so the cable leaves at the **top**, and turn the picture in software. With the cable leaving at the bottom, pin 1 of the camera would meet pin 30 of the board, and pins 1 and 2 carry 5 V. Read from the photos in FriendlyElec's [connection guide](https://wiki.friendlyelec.com/wiki/images/6/64/CAM415_howto.pdf), which show the T6 Plus board. **Before the first power-up, check with a meter that pin 1 reaches pin 1.**
+
 ## How it is wired
 
 - Battery + -> heat cut-out -> fuse -> switch board. The charge socket joins on the battery side of the switch board, so it charges with the camera off.
+- The board accepts 5 to 20 V, so the 11 to 16.8 V battery feeds it directly. The battery allows 5.2 A; the camera uses about 1 A.
 - Switch board -> main board and the 12 V converter -> fan and button light. All grounds meet in the WAGO.
-- **Press the button:** the switch board turns on. While on, the same press also reaches the main board through one diode. Software then stops recording, saves, and tells the switch board to cut the power.
+- **Button:** wire it from pin A of the switch board to **ground**, which can only turn it on. Do not wire it from A to B: then a second press cuts the power in the middle of a recording.
+- While on, the same press also reaches the main board through one diode. Software then stops recording, saves, and turns the switch board off with a pulse on its OFF pin.
 - If the battery gets hot, the cut-out disconnects it. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** button logic, shutdown on heat, and that the socket still charges after a cut-out reset. The software for the button is not written yet.
+- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives up to 2 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset. The software for the button is not written yet.
 - **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
 
 ## Measure when the parts arrive
 
-Heatsink height, 40-pin plug height, moulded power plug length, KSD9700 size, the Wi-Fi card's aerial connector (the aerials use MHF4), and whether the camera cable contacts face the right way.
+Heatsink height, 40-pin plug height, moulded power plug length, KSD9700 size, and pin 1 to pin 1 on both camera cables.

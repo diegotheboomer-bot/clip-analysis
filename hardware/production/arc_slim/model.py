@@ -132,6 +132,8 @@ add('FootTrim',footprint,'414953',(0,0,-103))
 cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1
+for s_ in (-1,1):   # 1 mm of extra height where each camera cable bends over
+    lid=lid.cut(b(0,18,H+POCKET,21,15,2).rotate((0,0,0),(0,0,1),s_*YAW).translate((s_*EYE,EY,0)))
 print('Lid',flush=True)
 # FriendlyElec T6HS heatsink, screwed to the board. Outline traced from the maker's photo (T6HS_03.jpg), scaled on the
 # board holes, about 0.5 mm accurate. Its height and base are estimated from T6HS_01.jpg: TODO: measure.
@@ -255,7 +257,7 @@ add('ThermalCut',b(-30,BAY+2,40,20,3.8,7.5),SS)                                 
 add('Fuse',b(-49,55,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,55,22))),BLACK)   # Littelfuse FHM
 add('Splice',b(-60,51,7.1,30,18.6,8.4),'d9822b')                                 # WAGO 221-415
 for x,y in ((-41,45.7),(-27.8,58.9)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
-add('Converter',b(-34.4,52.3,6.5,17.8,17.8,1).union(b(-34.4,52.3,9.9,13,13,5.8)),PCB_C)   # Pololu 2855, 12 V for the fan and the button light
+add('Converter',b(-34.4,52.3,6.5,17.8,17.8,1).union(b(-34.4,52.3,9.9,13,13,5.8)),PCB_C)   # room for Pololu 2834 (smaller), 12 V for the fan and the button light
 add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # Pololu 2809
 add('ButtonPlug',b(-33,-48.6,22,30,9,11),BLACK)                                    # 4-way in-line plug so the lid comes off
 WZ=52.7
@@ -355,7 +357,7 @@ for s,k in [(-1,'L'),(1,'R')]:
         .union(b(0,DEPTH-1.5,0,25,3,5))),BLACK,(0,0,20))
     # Black foam washer on the lens barrel, right behind the window: you see the lens, not the inside. It lifts out with the camera.
     add('Shade'+k,eye(ry(4.4,g-.4,6.05,1.5)),BLACK,(0,0,20))
-    card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,-9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
+    card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
     wing=b(0,DEPTH-2,0,34.5,4,34.5).edges('|Y').fillet(4).cut(b(0,DEPTH,0,18.4,12,18.4)).cut(b(0,DEPTH,0,26.4,12,6.4))
     for j in range(4):
         x,z=(-1)**j*CAM_PITCH/2,(-1)**(j//2)*CAM_PITCH/2
@@ -363,17 +365,22 @@ for s,k in [(-1,'L'),(1,'R')]:
         wing=wing.cut(yc(x,DEPTH-5,z,.8,6))
         add('Fix'+k+str(j),eye(yc(x,DEPTH-3.6,z,.8,3.6+CAM[2]).union(yc(x,DEPTH+CAM[2],z,1.9,1.4))),SS,(0,0,22))
     add('Camera'+k,eye(card),PCB_C,(0,0,22))
-    # Stock 30-way 0.5 mm flat cable, leaving the camera downwards and coming up in front of the board.
+    # Both cameras are mounted upside down, so the cable leaves at the top; the picture is turned in software.
+    # That way a stock 30-way cable (contacts on opposite sides) meets the right pins without a half twist.
+    # u points from pin 1 to pin 30, read from the photos in FriendlyElec's CAM415 connection guide.
     M=lambda q:np.array(eye(cq.Workplane(obj=cq.Vertex.makeVertex(*q))).val().toTuple())
-    ax=M((1,0,0))-M((0,0,0));c=DEPTH+CAM[2]+1.2
-    p0,p1,p2=M((0,c,-12.6)),M((0,c,-18)),M((0,c+1,-22))
-    n=np.array([0,1,0.]);X=np.array([1,0,0.]);su=3.5 if s>0 else 9.2;cy=BY+su-1.75;cx=BX-39.7
-    up=BY-(3.2 if s>0 else 4.4)
-    if s>0:mid=[((p2[0]+3,p2[1]+4,10.5),ax+X*.3),((p2[0]+9,up-6,8.6),ax+X),((cx-4,up-2,10.5),ax*.3+X)]
-    else:mid=[((p2[0]+2,p2[1]+9,9.5),ax),((-4,-62.3,12.6),(.5,-1,0)),((5,-61.2,12.6),(.35,-1,0)),((cx-14,-63.8,10.6),(.6,-1,0)),((cx-3,up-3.5,9),(1,-.35,0))]
-    top_=Z+1.6+(1.6 if s>0 else 3.6)
-    end=[((cx,up,16),X),((cx,up,top_-3),X),((cx,up+1.2,top_),X)]+([((cx,cy,top_),X)] if s>0 else [((cx,cy-2.6,top_),X),((cx,cy-.05,top_-.9),X)])
-    flat,length=ribbon([(p0,ax),(p1,ax),(p2,ax)]+mid+end)
+    ax=M((-1,0,0))-M((0,0,0));c=DEPTH+CAM[2]+1.2;r=2.5
+    start=[((0,c,12.6),ax),((0,c,16.2),ax)]+[((0,c+r-r*cos(radians(v)),16.2+r*sin(radians(v))),ax) for v in range(25,(151 if s>0 else 176),25)]
+    start=[(M(q),v) for q,v in start]
+    X=np.array([-1,0,0.]);su=3.5 if s>0 else 9.2;cy=BY+su-1.75;cx=BX-39.7;top_=Z+1.6+(1.6 if s>0 else 3.6)
+    if s>0:mid=[((28.5,-71,50.5),ax+X*.5),((34.5,-61.5,43.5),ax*.4+X),((cx,BY-1.5,top_+.3),X),((cx,cy,top_),X)]
+    else:
+        up=BY-4.4
+        mid=[((-21.5,-78.5,44),ax),((-16.5,-73,25),ax),((-4,-62.3,12.6),(-.5,1,0)),((5,-61.2,12.6),(-.35,1,0)),((cx-14,-63.8,10.6),(-.6,1,0)),((cx-3,up-3.5,9),(-1,.35,0)),
+             ((cx,up,16),X),((cx,up,top_-3),X),((cx,up+1.2,top_),X),((cx,cy-2.6,top_),X),((cx,cy-.05,top_-.9),X)]
+    way=start+mid
+    assert all(np.dot(u/np.linalg.norm(u),v/np.linalg.norm(v))>.5 for u,v in zip([np.array(q[1],float) for q in way],[np.array(q[1],float) for q in way[1:]])),'cable twists'
+    flat,length=ribbon(way)
     print('calc camera cable',k,'path mm',round(length,1),'plus 8 mm inside the connectors')
     add('Cable'+k,flat,'e8ecef',(0,0,22))
     wing=eye(wing)
