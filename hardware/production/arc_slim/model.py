@@ -47,7 +47,7 @@ SLIDE=(60,50)                   # flat landing kept free for the quick-release p
 SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, centre y, lower edges
 LEFT_OPEN=34.0  # length of the inner opening on the battery side, so most air takes the chip side
 KEY_Y=-40.0  # button, over the 3 mm part of the lid
-BAFFLE_X=87.0; BAFFLE_TOP=38.5  # inner wall behind the slots: air goes up and over, water runs back out
+BAFFLE_X=87.0; BAFFLE_TOP=40.0  # inner wall behind the slots: air goes up and over, water runs back out
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
     q=cq.Workplane().box(w,d,h)
