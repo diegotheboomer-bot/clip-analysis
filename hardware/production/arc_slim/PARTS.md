@@ -34,8 +34,9 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
-|2 cameras|FriendlyElec CAM415|32 x 32 board, 28 hole pitch, 23.3 from board to lens front|Maker's STEP file|US$41 each|
-|2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 12 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
+|2 cameras|FriendlyElec CAM415|32 x 32 board, 28 hole pitch, drawn 23.3 from board to front of the new lens|Maker's STEP file|US$41 each|
+|2 low-light lenses|2.8 mm **F1.0**, M12 x 0.5, 1/2.7", 650 nm infrared filter, replace the CAM415 lens|Head 16.8 across, 22.5 long to the sensor|[Shop page](https://www.camemaker.com/shop/cm-lens-10640-lens-2-8mm-f-1-0-1-2-7-m12-board-lens-camemake-3070) for one such lens|about US$25 each|
+|2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 16 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
 |Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, **200 mm**, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn at 193 mm|Listing|about EUR 2.55|
 |Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|not checked|
 |2 microphones|[Adafruit 3421](https://www.adafruit.com/product/3421), 3.3 V, both on one set of board pins|16.7 x 12.7 x 1.8|Drawing|US$6.95 each|
@@ -62,7 +63,7 @@ Test slice (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, suppor
 
 Turn both cameras so the cable leaves at the **top**, and turn the picture in software. With the cable leaving at the bottom, pin 1 of the camera would meet pin 30 of the board, and pins 1 and 2 carry 5 V. Read from the photos in FriendlyElec's [connection guide](https://wiki.friendlyelec.com/wiki/images/6/64/CAM415_howto.pdf), which show the T6 Plus board. **Before the first power-up, check with a meter that pin 1 reaches pin 1.**
 
-Both cables are drawn at their full length. The spare hangs in a loop behind each camera, so nothing is folded or pressed by the lid. Room between cable and lid: 1.45 mm at the tightest point. Right camera goes to socket CSI1, left to CSI0. **Not confirmed:** how long the stiff end of the Wurth cable is (3.6 mm drawn outside the plug).
+Both cables are drawn at their full length. The spare hangs in a loop behind each camera, so nothing is folded or pressed by the lid. Room between cable and lid: 1.4 mm at the tightest point. Right camera goes to socket CSI1, left to CSI0. **Not confirmed:** how long the stiff end of the Wurth cable is (3.6 mm drawn outside the plug).
 
 ## How it is wired
 
@@ -79,7 +80,13 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 Heatsink height, 40-pin plug height, moulded power plug length, KSD9700 size, and pin 1 to pin 1 on both camera cables.
 
-## Night camera option (not decided, not in the model)
+## Low-light lens: now in the model
+
+The owner wants the prototype good at night too, so the CAM415 gets the F1.0 lens. The cameras moved back 1 mm, the lens head is drawn 16.8 mm wide, the cables were re-routed and the lid pockets are 1.7 mm deep. All fit checks pass. The window needs 15.5 mm of the 15.6 mm there is, for an estimated 131 degree corner-to-corner view.
+
+Not proven: sharpness (5 MP lens on an 8 MP sensor), focus reach and room behind the lens (3.26 mm optical back focus), whether the stock lens is glued, and the real view (109 to 114 degrees wide, estimated). It is a fisheye-type lens, so the stitching needs a new calibration. The airflow was not run again; the lens makes no heat.
+
+## Night camera options compared
 
 The CAM415 is the weak part under floodlights. Light per pixel, from pixel size and lens opening only, CAM415 = 1:
 

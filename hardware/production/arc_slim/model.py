@@ -21,7 +21,7 @@ RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 # TODO: measure on purchased parts, including insulating jacket and cable breakout
 PACK=(71,74.5,37.5); PACK_Z=11.6
 # FriendlyElec CAM415, from the maker's STEP file and drawing: board, hole pitch, lens front to board, connector.
-CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=22.3; FLAT_T=.3; BEND=5
+CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
 PORT_Z=27.5; THREAD_R=3.175
 ANT=(45,.4,7)   # Linx ANT-W63-FPC-LH stick-on aerial, 45 x 7 x 0.1 plus glue
 BUTTON=(9,2,7.9,37)   # EAO 82-4151 16 mm button: head radius and height, body radius, deepest version below the lid
@@ -138,8 +138,8 @@ add('FootTrim',footprint,'414953',(0,0,-103))
 cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1
-for s_ in (-1,1):   # 1.5 mm of extra height where each camera cable bends over
-    lid=lid.cut(b(0,18,H+POCKET+.5,21,15,2).rotate((0,0,0),(0,0,1),s_*YAW).translate((s_*EYE,EY,0)))
+for s_ in (-1,1):   # 1.7 mm of extra height where each camera cable bends over
+    lid=lid.cut(b(0,18.5,H+POCKET+.6,21,16,2.2).rotate((0,0,0),(0,0,1),s_*YAW).translate((s_*EYE,EY,0)))
 print('Lid',flush=True)
 # FriendlyElec T6HS heatsink, screwed to the board. Outline traced from the maker's photo (T6HS_03.jpg), scaled on the
 # board holes, about 0.5 mm accurate. Its height and base are estimated from T6HS_01.jpg: TODO: measure.
@@ -358,11 +358,12 @@ for s,k in [(-1,'L'),(1,'R')]:
     add('MicSeal'+k,eye(yc(s*MIC_U,-FRONT+WALL+.05,0,3,.3)),SILVER)
     add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+.4+1.4,0,12.7,2.8,16.7)),PCB_C)
     port=eye(yc(s*MIC_U,-FRONT-2,0,.6,WALL+4));tub=tub.cut(port);visor=visor.cut(port)
-    # Lens and holder from the CAM415 STEP file. Lens front sits 1 mm behind the window.
-    add('Lens'+k,eye(yc(0,-1,0,7,4.3).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
+    # Holder from the CAM415 STEP file. Lens: 2.8 mm F1.0 low-light one, head 16.8 across, 22.5 long to the sensor (shop page).
+    # Camera sits 1 mm further back than with the stock lens, so the front stays about 1 mm behind the window.
+    add('Lens'+k,eye(yc(0,-1,0,8.4,10).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
         .union(b(0,DEPTH-1.5,0,25,3,5))),BLACK,(0,0,20))
     # Black foam washer on the lens barrel, right behind the window: you see the lens, not the inside. It lifts out with the camera.
-    add('Shade'+k,eye(ry(4.4,g-.4,6.05,1.5)),BLACK,(0,0,20))
+    add('Shade'+k,eye(ry(4.4,g-.4,8.45,1.5)),BLACK,(0,0,20))
     card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
     wing=b(0,DEPTH-2,0,34.5,4,34.5).edges('|Y').fillet(4).cut(b(0,DEPTH,0,18.4,12,18.4)).cut(b(0,DEPTH,0,26.4,12,6.4))
     for j in range(4):
@@ -376,17 +377,17 @@ for s,k in [(-1,'L'),(1,'R')]:
     # u points from pin 1 to pin 30, read from the photos in FriendlyElec's CAM415 connection guide.
     M=lambda q:np.array(eye(cq.Workplane(obj=cq.Vertex.makeVertex(*q))).val().toTuple())
     ax=M((-1,0,0))-M((0,0,0));c=DEPTH+CAM[2]+1.2;r=2.5
-    start=[((0,c,12.6),ax),((0,c,16.2),ax)]+[((0,c+r-r*cos(radians(v)),16.2+r*sin(radians(v))),ax) for v in (30,60,90,120,150)]
+    start=[((0,c,12.6),ax),((0,c,16),ax)]+[((0,c+r-r*cos(radians(v)),16+r*sin(radians(v))),ax) for v in (30,60,90,120,150)]
     start=[(M(q),v) for q,v in start]
     # Drawn at the full length of cables you can buy (right 100 mm, left 200 mm). The spare hangs in a loop behind each
     # camera, below the lid, so nothing has to be folded or pressed. d: distance behind the lens, height, shift sideways.
     d=lambda k_,z,o=0:np.array([s*(EYE-.695*k_),EY+.719*k_,z])+o*ax
     X=np.array([-1,0,0.]);su=9.2 if s>0 else 3.5;cy=BY+su-1.75;cx=BX-39.7;top_=Z+1.6+(3.8 if s>0 else 1.6)
-    if s>0:mid=[(d(22.8,46),ax),(d(27,35),ax),((20.6,-68.6,25.2),ax+X*.1),((25,-63.6,25.2),ax+X*.5),((30.5,-62.4,32),ax*.6+X),((35.6,-61.8,40),ax*.2+X),
+    if s>0:mid=[(d(23.8,46),ax),(d(27.8,35),ax),((20.6,-68.6,25.2),ax+X*.1),((25,-63.6,25.2),ax+X*.5),((30.5,-62.4,32),ax*.6+X),((35.6,-61.8,40),ax*.2+X),
         ((cx,-58,44.6),X),((cx,-52.5,top_+1),X),((cx,cy-3,top_+.1),X),((cx,cy,top_-.9),X)]
     else:
         up=BY-3.2;U=lambda k_,z,lo,hi,o:[(d(k_+3.4*cos(radians(v)),z+3.4*sin(radians(v)),o),ax) for v in np.linspace(lo,hi,4)]
-        mid=[(d(23.2,44.5),ax)]+U(29.8,33.4,200,350,1)+U(36.4,50.2,170,10,3)+[(d(39.6,35,4),ax),(d(39.6,25,4),ax),((-7.5,-64.8,17.6),(-.66,.8,0)),((5,-61.8,13.4),(-.4,1,0)),
+        mid=[(d(24.2,44.5),ax)]+U(30.7,33.4,200,350,1)+U(37.1,50.2,170,10,3)+[(d(40.2,35,4),ax),(d(40.2,25,4),ax),((-7.5,-64.8,17.6),(-.66,.8,0)),((5,-61.8,13.4),(-.4,1,0)),
              ((cx-13,-62.6,10.4),(-.6,1,0)),((cx-2.8,up-2.6,12.4),(-1,.3,0)),((cx,up-.2,20),X),((cx,up,30),X),((cx,up,top_-3),X),((cx,up+.88,top_-.88),X),((cx,up+3,top_),X),((cx,cy,top_),X)]
     way=start[:-2]+soft(start[-2:]+mid)
     assert all(np.dot(u/np.linalg.norm(u),v/np.linalg.norm(v))>.5 for u,v in zip([np.array(q[1],float) for q in way],[np.array(q[1],float) for q in way[1:]])),'cable twists'
