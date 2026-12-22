@@ -117,7 +117,7 @@ add('GapPad',b(cx,cy,H-POST-pad/2,23,23,pad),'91babc',(0,0,61))
 fins=[b(1,y,H-6.2,96,1.8,12.6).val() for y in (-23.5,-17,18-29.7,.1+8.4,14.2)]
 lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(fins)))
 add('Brand',logo(0,8,H+5,37),BLACK,UP)
-add('Lid',lid,SILVER,UP)
+add('Lid',lid,WHITE,UP)
 cq.exporters.export(lid,'Lid.step')
 print('calc pad',pad,'gross exposed lid projected mm2',plan(10,0,1,131).val().Volume())
 # PCB keepouts

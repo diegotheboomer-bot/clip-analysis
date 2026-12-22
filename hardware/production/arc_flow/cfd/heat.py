@@ -13,11 +13,13 @@ ap=argparse.ArgumentParser()
 ap.add_argument('src');ap.add_argument('out')
 ap.add_argument('--cfm',type=float,default=5);ap.add_argument('--watts',type=float,default=12.1)
 ap.add_argument('--sun',action='store_true');ap.add_argument('--cell',type=float,default=2)
-ap.add_argument('--intake',type=float,default=40);ap.add_argument('--iters',type=int,default=600)
+ap.add_argument('--intake',type=float,default=None);ap.add_argument('--ambient',type=float,default=40)
+ap.add_argument('--lid-sun',type=float,default=.35);ap.add_argument('--iters',type=int,default=600)
 a=ap.parse_args()
+if a.intake is None:a.intake=a.ambient
 src,out=Path(a.src),Path(a.out)
 P=json.load(open(src/'parameters.json'));m=np.load(src/'mesh.npz')
-AMB=40.0
+AMB=a.ambient
 # Same loads as arc_proto/cfd: chip, SSD, Wi-Fi, board, battery, cameras.
 LOAD={8.4:(5,1,.5,1,.3,.6),12.1:(7,1.5,1,1.5,.5,.6),16.6:(9,2,2,2,1,.6)}[a.watts]
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
@@ -162,7 +164,7 @@ K0=273.15
 # Outside film: still air 2.5 plus radiation about 6 W/m2K. Sun as an equal rise of the outside temperature.
 hl,ht=8.0,8.5
 G=1000 if a.sun else 0
-al,at=.35,.25                                      # clear anodised lid, white nylon (assumed)
+al,at=a.lid_sun,.25                               # share of sun absorbed: clear anodised lid .35, white lid .25, white nylon .25 (assumed)
 shade=.35                                          # share of the shell area facing the sun
 Tl,Tt=AMB+al*G/hl,AMB+at*G*shade/ht
 q=a.cfm*4.719474e-4
