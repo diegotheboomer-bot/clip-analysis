@@ -15,6 +15,7 @@ Simulated with OpenFOAM 1912, not measured. All loads, materials and outside coo
 |Nose open, rain wall 40 mm, aluminium lid|15.4 Pa|7.0 CFM|5.9 CFM|
 |**Now: real parts and cables, plastic lid**|**16.7 Pa**|**6.8 CFM**|**5.7 CFM**|
 
+- Re-run with the black lens washers and outlet paint: 16.3 Pa, so no loss. The temperatures below are from the version just before them.
 - Fan: Sunon GF60151B6. Flow comes from a straight line between its catalogue free flow and maximum pressure. The mesh is not modelled; 50% more resistance is assumed for it.
 - Left intake 2.0 CFM, right 2.5 CFM at the measuring plane. The rest of the 5 CFM is not accounted for there.
 - No exhaust was drawn back in. Still air, nothing below the case. A tripod head or wind can change this.
