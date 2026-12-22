@@ -38,7 +38,13 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |---|---|---|---|
 |White, black and orange ASA|1 kg white, small amounts of black and orange|About 0.4 kg of white if printed solid, under 40 g of the others, before supports|not checked|
 |Glue for the coloured pieces|Glue made for ASA/ABS|Test on a scrap|not checked|
+|2 window glasses|Flat mineral watch glass, 34.8 mm across, 2.0 mm thick, sold in 0.1 mm steps, for example [Masar](https://masar-shop.com/en/collections/flat-watch-glass)|Check the 34.8 size is in stock|EUR 8.95 each|
+|Tripod plate|47 x 38 x 8 mm metal, one 1/4"-20 thread, four M3 holes|**The only custom metal part.** Local machine shop or CNC service|EUR 30-60, guess|
+|Outlet mesh|Black steel, 0.5 mm, 3 mm holes at 3.8 mm, cut to 56.6 mm round|Cut to size|not checked|
+|Screws, 1.8 mm silicone cord, foot strip, thermal pad|M3 x 55 for the lid; the rest are in `model.py`|-|EUR 40-60 with glue, foam and board coating, guess|
 |Window seal|Black neutral-cure silicone|Glass and window frame|not checked|
+
+Test slice (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): all pieces slice without errors. White 394 g, black about 34 g, orange about 5 g. Body about 27 h, lid 5.5 h, the rest about 4 h. Print the lid top-down. Nothing has been printed yet.
 
 ## How it is wired
 
