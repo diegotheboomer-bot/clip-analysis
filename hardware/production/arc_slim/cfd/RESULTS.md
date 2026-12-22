@@ -14,6 +14,7 @@ Simulated with OpenFOAM 1912, not measured. All loads, materials and outside coo
 |First slim shape: 11 mm slot in front of the board, rain wall 41.5 mm|31.7 Pa|5.2 CFM|4.3 CFM|
 |Nose open, rain wall 40 mm, aluminium lid|15.4 Pa|7.0 CFM|5.9 CFM|
 |**Now: real parts and cables, plastic lid**|**16.7 Pa**|**6.8 CFM**|**5.7 CFM**|
+|Same, camera cables drawn at full length|17.2 Pa|not recalculated|about 5.6 CFM|
 
 - Re-run with the black lens washers and outlet paint: 16.3 Pa, so no loss. The temperatures below are from the version just before them.
 - Fan: Sunon GF60151B6. Flow comes from a straight line between its catalogue free flow and maximum pressure. The mesh is not modelled; 50% more resistance is assumed for it.

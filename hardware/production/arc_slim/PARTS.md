@@ -78,3 +78,19 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 ## Measure when the parts arrive
 
 Heatsink height, 40-pin plug height, moulded power plug length, KSD9700 size, and pin 1 to pin 1 on both camera cables.
+
+## Night camera option (not decided, not in the model)
+
+The CAM415 is the weak part under floodlights. Light per pixel, from pixel size and lens opening only, CAM415 = 1:
+
+|Camera|Pixel, lens|Light|
+|---|---|---|
+|CAM415 (in the model)|1.45 um, F1.61|1|
+|Waveshare IMX678 USB, US$65|2.0 um, F2.4|0.9|
+|Likely Veo sensor, lens opening unknown|2.0 um, F1.6 to F2.0|1.9 to 1.2|
+|**ELP IMX678 USB 3, F1.0 2.8 mm 110 degree lens**|2.0 um, F1.0|**4.9**|
+
+- [ELP-U3CAM4K60-KF1L28](https://www.webcamerausb.com/elp-4k-imx678-usb30-camera-60fps-2160p-30-type-c-uvc-100-no-distortion-m12-lens-industrial-camera-for-machine-vision-inspection-p-571.html), page price US$97.76 for the default lens; price of the F1.0 lens version not confirmed. 4K at 60 fps as MJPEG. Works as a normal USB camera, no driver.
+- [A version with H.264](https://www.elpcctv.com/elp-118-sony-imx678-sensor-4k-usb30-hdmi-camera-module-with-m16-low-light-28mm-lens-p-643.html) exists; price not shown.
+- Against it: about 49 mm deep (CAM415: 23), so the front of the case must change. No sync between the two cameras. Two 4K 30 fps MJPEG streams use about 88% of the board's JPEG decoder (560 to 580 Mpixel/s). Very bright lenses are often softer.
+- **Test one at a floodlit match on a laptop before changing the case.**
