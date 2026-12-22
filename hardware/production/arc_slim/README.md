@@ -17,7 +17,7 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 
 ## Open before paying for the final case
 
-- **Airflow and heat are being re-run** after opening the air path: an 11 mm slot in front of the board and the inner rain wall cost too much fan pressure. No results yet for this shape.
+- **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery reaches 84 C and the chip 119 C. Not designed yet. With the fan running at 40 C outside: chip 73 C, battery 48 C, lid 59 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
 - **No parts have been measured.** Connector heights, battery size, camera boards, right-angle power plug and cable lengths are from drawings or assumed. Print a cheap dummy first.
 - Tightest gaps: battery to its holder 0.6 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
 - The quick-release zone is 60 x 50 mm and ends 1.3 mm from the outlet. Check the real plate.

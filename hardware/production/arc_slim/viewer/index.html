@@ -221,7 +221,7 @@ function draw(){const w=innerWidth,h=innerHeight;
   R.setScissorTest(true);eyes.forEach((e,i)=>{const x=x0+(tall?0:i*(ew+sp)),y=y0+(tall?i*(eh+sp):0);R.setViewport(x,h-y-eh,ew,eh);R.setScissor(x,h-y-eh,ew,eh);rig.visible=false;R.render(field,e);rig.visible=true;const t=$(i?'tagR':'tagL');t.style.left=x+10+'px';t.style.top=y+10+'px'});R.setScissorTest(false);return}
  R.setViewport(0,0,w,h);R.render(scene,cam)}
 function loop(){if(ctl.enabled)ctl.update();if(dirty&&ready){dirty=false;draw()}requestAnimationFrame(loop)}
-(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/3048789*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
+(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/3046293*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
  build(JSON.parse(await new Blob(bits).text()));ready=true;size();frame();pose();look();$('load').hidden=true;loop()}catch(e){console.error(e);$('loadT').textContent='The model did not load. Check your connection and reopen the page.'}})();
 }
 </script>
