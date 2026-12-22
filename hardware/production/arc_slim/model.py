@@ -51,6 +51,7 @@ SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, cent
 LEFT_OPEN=34.0  # length of the inner opening on the battery side, so most air takes the chip side
 KEY_Y=-62.0  # button: centred, with the full 37 mm depth free under the lid, ahead of the board
 BAFFLE_X=87.0; BAFFLE_TOP=40.0  # inner wall behind the slots: air goes up and over, water runs back out
+GAP=.15; FRONT_T=1.0   # colour pieces: play around each printed piece, thickness of the black front
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
     q=cq.Workplane().box(w,d,h)
@@ -152,7 +153,19 @@ add('GapPad',pl(b(41.26,36.74,low-pad/2,32,32,pad)),'91babc',(0,0,39))
 # Thin ribs keep the plastic lid flat. They run along the air, which crosses the battery and then turns forward.
 rib=[b(-46,y,top_in-.8,76,1.8,2.6).val() for y in (-26,3,32)]+[b(x,-8,top_in-.8,1.8,84,2.6).val() for x in (25,42,59)]
 lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(rib)))
-add('Brand',logo(0,8,H+5,37),BLACK,UP)
+# Logo: black printed piece, 1 mm deep in its own pocket.
+def thick(grow,z,h):
+    out=[]
+    for q in logo(0,8,H+5,37).solids().vals():
+        f=cq.Workplane(obj=q).faces('<Z').val()
+        o=max(f.outerWire().offset2D(grow),key=lambda w:cq.Face.makeFromWires(w).Area()) if grow else f.outerWire()
+        i=[max(w.offset2D(-grow),key=lambda w:cq.Face.makeFromWires(w).Area()) if grow else w for w in f.innerWires()]
+        out.append(cq.Workplane(obj=cq.Solid.extrudeLinear(o,i,cq.Vector(0,0,h))).translate((0,0,z-H-5)))
+    q=out[0]
+    for k in out[1:]:q=q.union(k)
+    return q
+lid=lid.cut(thick(.1,H+4,2))
+add('Brand',thick(0,H+4,1),BLACK,UP,printed=True)
 add('Lid',lid,WHITE,UP,printed=True)
 cq.exporters.export(lid,'Lid.step')
 print('calc lid volume cm3',round(lid.val().Volume()/1000,1),'heatsink top',low+HS_H,'lid underside',top_in)
@@ -270,16 +283,13 @@ add('KeyRing',ring(0,KEY_Y,kt+kh-.3,7,6.2,.3),'2f7fd6',UP)
 add('KeyNut',ring(0,KEY_Y,kt-3-3.6,11,8,3.5),SS,UP)
 # Fan in the floor, blowing down. Screws come from inside into blind pads.
 pads=cq.Workplane(obj=cq.Compound.makeCompound([zc(FAN_X+u*FAN_PITCH/2,FAN_Y+v*FAN_PITCH/2,0,5.5,FAN_Z).val() for u in (-1,1) for v in (-1,1)]))
-collar=ring(FAN_X,FAN_Y,1.5,FAN_R+2,FAN_R,FAN_Z-1.5)
+collar=ring(FAN_X,FAN_Y,1.5,FAN_R+2.6,FAN_R,FAN_Z-1.5)
 tub=tub.union(pads.intersect(outer)).union(collar.intersect(outer)).cut(zc(FAN_X,FAN_Y,-1,FAN_R,FAN_Z+1))
-for q in (0,60,120):   # finger guard, set back from the floor face
-    tub=tub.union(b(0,0,3.3,2*FAN_R+1,2,2.6).rotate((0,0,0),(0,0,1),q).translate((FAN_X,FAN_Y,0)))
-# Black paint inside the outlet, so no white shows through the black mesh. Same openings, same airflow.
-def shape(w,z,h):
-    q=[b(0,0,z+h/2,2*FAN_R+1,w,h).rotate((0,0,0),(0,0,1),a).translate((FAN_X,FAN_Y,0)) for a in (0,60,120)]
-    return q[0].union(q[1]).union(q[2])
-paint=shape(2,2,.12).union(shape(2,2.12,2.48).cut(shape(1.76,2.12,2.48))).intersect(zc(FAN_X,FAN_Y,0,FAN_R,8)).union(ring(FAN_X,FAN_Y,2,FAN_R+.12,FAN_R,FAN_Z-2.1).cut(shape(2.2,1.9,2.8)))
-tub=tub.cut(paint);add('OutletPaint',paint,'20262c')
+# The finger guard is its own black piece, dropped in from inside on a small ledge and held down by the fan. Same openings as before.
+tub=tub.cut(zc(FAN_X,FAN_Y,1.95,FAN_R+1.3,FAN_Z))
+guard=ring(FAN_X,FAN_Y,2,FAN_R+1.15,FAN_R,FAN_Z-2.05)
+for q in (0,60,120):guard=guard.union(b(0,0,3.3,2*FAN_R+1,2,2.6).rotate((0,0,0),(0,0,1),q).translate((FAN_X,FAN_Y,0)))
+add('FanGuard',guard,BLACK,(0,0,14),printed=True)
 mesh=zc(FAN_X,FAN_Y,1.4,FAN_R-.2,.5)     # punched stainless sheet, 3 mm holes on a 3.8 mm hex grid (52 % open, calc)
 holes=[(FAN_X+3.8*(i+.5*(j%2)),FAN_Y+3.8*.866*j) for j in range(-9,10) for i in range(-9,10) if hypot(3.8*(i+.5*(j%2)),3.29*j)<FAN_R-2.4]
 mesh=mesh.cut(cq.Workplane(origin=(0,0,1)).pushPoints(holes).circle(1.5).extrude(2))
@@ -307,13 +317,16 @@ for s in (-1,1):
         cutter=b(0,0,0,24,sl,sh).edges('|X').fillet(1.45).rotate((0,0,0),(0,1,0),s*25).translate((s*(W-1),sy,z+sh/2))
         tub=tub.cut(cutter.intersect(b(s*(BAFFLE_X+1.7+30),sy,45,60,100,90)))
 tub=tub.cut(band(GROOVE[0],WIDTH,H-GROOVE[1],4)).cut(band(-3,OPEN+8,H,5))
-# Recess the black finish and ring by the paint thickness so all surfaces are flush.
-mask=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-200,7.9).lineTo(-72,7.9).threePointArc((-37,12),(-12,27.5)).threePointArc((-37,42.6),(-72,46)).lineTo(-200,46).close().extrude(280)
-finish_skin=outer.cut(skin(.12))
-visor=finish_skin.intersect(mask).intersect(b(0,0,37.9,360,450,60))
-stripe=finish_skin.intersect(b(0,0,7.2,360,450,1.3))
-tub=tub.cut(visor).cut(stripe)
-add('BaseStripe',stripe,ORANGE)
+# Colours are separate printed pieces set into the white shell, all flush. No paint.
+def mask(d):
+    q=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-200,7.9).lineTo(-72,7.9).threePointArc((-37,12),(-12,27.5)).threePointArc((-37,42.6),(-72,46)).lineTo(-200,46).close()
+    return (q.offset2D(-d) if d else q).extrude(280).intersect(b(0,-200,57.9+d,360,390,100))
+tub=tub.cut(outer.cut(skin(FRONT_T+.1)).intersect(mask(0)))
+visor=outer.cut(skin(FRONT_T)).intersect(mask(GAP))
+# Orange line: one thin hoop that stretches about 1 % over the edge and snaps into its groove. Cut at the back, under the socket.
+groove=outer.cut(skin(1.3)).intersect(b(0,0,7.1,360,450,1.6));tub=tub.cut(groove)
+stripe=outer.cut(skin(1.2)).intersect(b(0,0,7.1,360,450,1.3)).cut(b(0,R,7,.3,20,4))
+add('BaseStripe',stripe,ORANGE,printed=True)
 def local(obj,s):
     return obj.rotate((0,0,0),(1,0,0),TILT).rotate((0,0,0),(0,0,1),s*YAW).translate((s*EYE,EY,EZ))
 print('calc baseline mm',BASELINE,'window diameter',GLASS,'recess',RECESS)
@@ -322,15 +335,17 @@ g=GLASS/2
 for s,k in [(-1,'L'),(1,'R')]:
     def eye(q):return local(q,s)
     aperture=eye(yc(0,-12,0,g-LAND,20))
-    surround=eye(ry(-FRONT,g+1.6,g+.25,.12))
-    visor=visor.cut(aperture).cut(surround)
-    tub=tub.union(eye(ry(-3.9,g+3,g+.2,8))).cut(aperture).cut(eye(yc(0,-4,0,g+.2,12)))
-    bezel=eye(ry(-12,g-LAND+.12,g-LAND,8)).intersect(outer);tub=tub.cut(bezel);visor=visor.cut(bezel)
-    add('Bezel'+k,bezel,BLACK)   # black paint on the edge of the opening
-    add('Ring'+k,surround,ORANGE)
+    # Orange collar: pushed in last, through the hole in the black front, over the edge of the glass.
+    lip=g+1.1
+    collar=eye(ry(-FRONT,lip,g-LAND,1).union(ry(-4,lip,g+.1,1.2)))
+    visor=visor.cut(eye(yc(0,-12,0,lip+GAP,20)))
+    tub=tub.union(eye(ry(-3.9,g+4,g-1,8)).intersect(skin(FRONT_T+.1)).cut(groove)).cut(eye(yc(0,-12,0,g+.2,15.1))).cut(eye(yc(0,0,0,g-1,8))).cut(eye(yc(0,-12,0,lip+GAP,9.3)))
+    add('Ring'+k,collar,ORANGE,(0,-95,0),printed=True)
     add('Glass'+k,eye(yc(0,-4,0,g,2)),'223344')
-    add('WindowSeal'+k,eye(ry(-2,g,g-2.8,1.5)),BLACK)
-    add('Retainer'+k,eye(ry(-.5,g+.1,g-3.8,3.5)),BLACK)
+    # Black printed frame: goes in from the front and stops on a ledge of the shell, so a hit pushes the glass into solid plastic.
+    # Glass and frame are set in black silicone, which is also the water seal. Ring and front are then only cosmetic.
+    add('WindowSeal'+k,eye(ry(-2,g,g-2.8,.3)),BLACK)
+    add('Frame'+k,eye(ry(-1.7,g+.1,g-2.8,1.2).union(ry(-.5,g+.1,g-3.8,3.5))),BLACK,printed=True)
     # Microphone on the flat face beside the window: 1.2 mm port in the black band, membrane, small board.
     add('MicSeal'+k,eye(yc(s*MIC_U,-FRONT+WALL+.05,0,3,.3)),SILVER)
     add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+.4+1.4,0,12.7,2.8,16.7)),PCB_C)
@@ -381,7 +396,8 @@ assert len(bracket.solids().vals())==len(tub.solids().vals())==1
 print('calc bracket solids',len(bracket.solids().vals()),'tub solids',len(tub.solids().vals()))
 cq.exporters.export(bracket,'Bracket.step')
 add('Bracket',bracket,'8d979f',(0,0,22),printed=True)   # same nylon as the shell
-add('Visor',visor,BLACK)
+assert len(visor.solids().vals())==1
+add('Visor',visor,BLACK,(0,-55,0),printed=True)
 add('Tub',tub.cut(cq.Workplane(obj=cq.Compound.makeCompound(tc))),WHITE,printed=True)
 BOARD_BOX=(DL,DR,DF,DB)
 import json

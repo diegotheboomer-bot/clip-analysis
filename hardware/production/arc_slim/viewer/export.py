@@ -17,8 +17,10 @@ def group(n):
     if s('Fuse','Splice','Converter','PowerSwitch','ThermalCut'):return 'power'
     if s('Charge'):return 'socket'
     if s('Heatsink','SinkBolt','GapPad'):return 'sink'
+    if s('Visor','Ring'):return 'front'
     if s('Bolt'):return 'bolts'
     if s('FanMesh'):return 'mesh'
+    if s('FanGuard'):return 'shell'
     if s('Fan'):return 'fan'
     if s('SSD','NVMe') and n!='SSDSlot':return 'ssd'
     if n=='Wifi':return 'wifi'
@@ -26,7 +28,7 @@ def group(n):
     if s('Mic'):return 'mics'
     if s('Aerial'):return 'aerials'
     if s('Battery'):return 'battery'
-    return {'Cord':'cord','DuctFoam':'foam'}.get(n,'shell' if s('Tub','BaseStripe','Visor','Ring','Glass','WindowSeal','Retainer','OutletPaint','Bezel') else 'board')
+    return {'Cord':'cord','DuctFoam':'foam'}.get(n,'shell' if s('Tub','BaseStripe','Glass','WindowSeal','Frame') else 'board')
 def smooth(v,f,deg=32):
     """Shared points with soft normals, split where faces meet sharper than deg."""
     v,i=np.unique(np.round(v,3),axis=0,return_inverse=True);f=i.ravel()[f];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]

@@ -13,7 +13,7 @@ D=json.load(open("parameters.json"))
 # Aim the full grid at the sloping front panel instead of a fixed Y plane.
 y=-D["NOSE"]+np.abs(x)*D["SIDE"]-(z-D["EZ"])*D["SLOPE"]
 p=np.array([x,y,z]).T.copy().astype('f')
-allowed={'BaseStripe','BezelL','BezelR','GlassL','GlassR','RingL','RingR','Tub','Visor','Lid'}
+allowed={'BaseStripe','GlassL','GlassR','RingL','RingR','Tub','Visor','Lid'}
 for slope in (0,-.25,.25):
     v=np.tile(np.array([[0,1,slope]],'f'),(len(p),1))
     idx=scene.run(p-80*v,v)

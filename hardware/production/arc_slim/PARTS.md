@@ -32,6 +32,14 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |Fan|Sunon GF60151B6, 12 V|60 x 60 x 15|Drawing|EUR 19.68|
 |Heatsink|FriendlyElec T6HS|8 high|**Estimated from a photo**|US$2|
 
+## Printed pieces and gluing
+
+|Part|What to buy|Notes|Price|
+|---|---|---|---|
+|White, black and orange ASA|1 kg white, small amounts of black and orange|About 0.4 kg of white if printed solid, under 40 g of the others, before supports|not checked|
+|Glue for the coloured pieces|Glue made for ASA/ABS|Test on a scrap|not checked|
+|Window seal|Black neutral-cure silicone|Glass and window frame|not checked|
+
 ## How it is wired
 
 - Battery + -> heat cut-out -> fuse -> switch board. The charge socket joins on the battery side of the switch board, so it charges with the camera off.

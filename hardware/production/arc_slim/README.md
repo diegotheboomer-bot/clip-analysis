@@ -13,15 +13,30 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
 - **Cooling:** air enters both sides, crosses the heatsink on the board, drops through the open nose, runs back past the SSD and leaves through the floor fan. A foam-sealed duct under the board stops air taking a short cut.
-- **Lid is white nylon, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2). Shell and lid can both be printed at the same service.
+- **Lid is white plastic, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2).
 - **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its plug comes apart so the lid lifts off.
 - **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
-- **Nothing inside shows:** a black foam washer behind each window, black window rings, and black paint inside the fan opening behind the black mesh.
-- **Camera bracket** is printed in the same nylon and held by two screws.
+- **Nothing inside shows:** a black foam washer behind each window, a black frame round it, and a black finger guard behind the black mesh.
+- **Camera bracket** is printed and held by two screws.
+- **Colours are separate printed pieces, no paint, tape or stickers:** see below.
 - **Back:** one real panel socket instead of two. The strap loop is centred under it.
 - Outlet mesh is now drawn with real holes: 3 mm at 3.8 mm spacing, about 52% open.
+
+## Coloured pieces
+
+|Colour|Pieces (files in `stl/`)|
+|---|---|
+|White|Tub, Lid|
+|Black|Visor (front), Brand (logo), FanGuard, FrameL, FrameR, Bracket|
+|Orange|BaseStripe (line), RingL, RingR|
+
+- **Material: ASA.** White, black and orange filament is coloured all the way through and made for sun. White nylon prints without paint too, but [yellows under UV](https://eprints.whiterose.ac.uk/id/eprint/175984). Largest piece 206 x 230 x 57 mm.
+- **Order:** window frame, glass (both in black silicone, which is the water seal), black front, orange rings. The orange line stretches about 1% and snaps into its groove, open at the back under the socket. Fan guard and logo drop in. The front, rings, line and logo are glued on their hidden side.
+- The glass rests on the frame and the frame on the shell, so a hit pushes it into solid plastic.
+- Gaps are 0.15 mm around each piece (0.1 mm for the logo). `colour_check.py` pulls every piece out in steps and finds no collision. **Print a test corner first**: a home printer may need more gap. Wall behind the orange line is 1.5 mm.
+- Final product: the same pieces, moulded.
 
 ## Open before paying for the final case
 
@@ -34,7 +49,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - Vented, not sealed. No IP rating. The board needs a protective coating and a spray test.
 - Aerial range is untested. The plastic lid should help.
 - Heatsink outline is traced from the maker's photo, about 0.5 mm accurate. Its height (8 mm) is estimated from a photo. There are 6.3 mm free above it. Measure it.
-- A flat nylon print this large can warp. The lid has thin ribs, but ask the print service, and check the seal on the real parts.
+- A flat print this large can warp. The lid has thin ribs, but ask the print service, and check the seal on the real parts.
 
 ## How Veo does it
 
