@@ -20,6 +20,9 @@
     "Stud8": "c28c43",
     "Bolt8": "56606c",
     "FootTrim": "414953",
+    "Heatsink": "c7cdd2",
+    "SinkBolt0": "56606c",
+    "SinkBolt1": "56606c",
     "GapPad": "91babc",
     "Brand": "121921",
     "Lid": "edf0ef",
@@ -200,10 +203,25 @@
       0,
       -103
     ],
+    "Heatsink": [
+      0,
+      0,
+      46
+    ],
+    "SinkBolt0": [
+      0,
+      0,
+      58
+    ],
+    "SinkBolt1": [
+      0,
+      0,
+      58
+    ],
     "GapPad": [
       0,
       0,
-      61
+      39
     ],
     "Brand": [
       0,

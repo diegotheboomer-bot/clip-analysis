@@ -24,11 +24,11 @@ AMB=a.ambient
 LOAD={8.4:(5,1,.5,1,.3,.6),12.1:(7,1.5,1,1.5,.5,.6),16.6:(9,2,2,2,1,.6)}[a.watts]
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
 SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR','Visor','Cord','Foot','Insert','Charge','DuctFoam']),
- 'lid':(167,0,['Lid']),
+ 'lid':(.2,0,['Lid']),
  'cams':(4,LOAD[5],['CameraL','CameraR','LensL','LensR','Bracket']),
  'battery':(3,LOAD[4],['Battery']),
  'pcb':(20,LOAD[3],['T6','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug']),
- 'wifi':(4,LOAD[2],['Wifi']),'ssd':(4,LOAD[1],['SSD']),'sink':(167,0,['NVMeSink']),
+ 'wifi':(4,LOAD[2],['Wifi']),'ssd':(4,LOAD[1],['SSD']),'sink':(167,0,['NVMeSink','Heatsink']),
  'chip':(5,LOAD[0],['RK']),'pad':(3,0,['GapPad'])}
 names=['air']+list(SOLID)
 def edges(lo,hi,marks,c):
@@ -37,13 +37,13 @@ def edges(lo,hi,marks,c):
     return np.array(e+[hi])
 c=a.cell
 bb=lambda k:(m[k+'_v'].min(0),m[k+'_v'].max(0))
-fins=[v for x in P['FINS'] for v in (x-.9,x+.9)]
+fins=[v for x in P['FINS'] for v in (x-P['FIN_T']/2,x+P['FIN_T']/2)]
 walls=[v for q in P['BOARD_BOX'] for v in (q-1,q+1)]   # duct under the board
 bx=[v for k in ('Battery','T6','RK','SSD','GapPad') for v in (bb(k)[0][0],bb(k)[1][0])]
 by=[v for k in ('Battery','T6','RK','GapPad') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
 X=edges(-104,104,fins+walls[:4]+near(bx,fins+walls[:4]),c);Y=edges(-146,77,walls[4:]+near(by,walls[4:]),c)
-z0=P['Z'];Z=edges(0,P['H']+5,[2.8,6,11.6,21,z0-6.8,z0-5,z0-3,z0,z0+1.6,z0+5,z0+5.8,P['BAFFLE_TOP'],P['FIN_LOW'],49.1,P['H']-4,P['H'],P['H']+2],c)
+z0=P['Z'];Z=edges(0,P['H']+5,[2.8,6,11.6,21,z0-6.8,z0-5,z0-3,z0,z0+1.6,z0+5,z0+5.5,P['BAFFLE_TOP'],P['FIN_LOW'],P['FIN_LOW']+5.8,49.1,P['H']-4,P['H'],P['H']+2],c)
 xc,yc,zc=[(e[1:]+e[:-1])/2 for e in (X,Y,Z)]
 # A tiny sideways shift keeps sample lines off mesh edges.
 xs,ys=xc+1.3e-4,yc+1.7e-4

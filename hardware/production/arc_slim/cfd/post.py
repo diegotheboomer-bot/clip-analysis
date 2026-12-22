@@ -39,7 +39,7 @@ if __name__=='__main__':
             ar=np.broadcast_to(ar,tag.shape);d=[dx[:,None,None],dy[None,:,None],dz[None,None]][ax]/2
             for s in (1,-1):
                 nb=np.roll(tag,-s,ax);e=[slice(None)]*3;e[ax]=-1 if s==1 else 0;nb[tuple(e)]=-1
-                for k,h,Ta,kk in (('lid',a['hlid'],a['Tlid'],167),('tub',a['htub'],a['Ttub'],.2)):
+                for k,h,Ta,kk in (('lid',a['hlid'],a['Tlid'],.2),('tub',a['htub'],a['Ttub'],.2)):
                     sel=(nb==-1)&((tag==2) if k=='lid' else (tag>0)&(tag!=2))
                     u=1/(1/h+np.broadcast_to(d,tag.shape)[sel]/kk)
                     q[k]+=(u*ar[sel]*(F[sel]-Ta)).sum()

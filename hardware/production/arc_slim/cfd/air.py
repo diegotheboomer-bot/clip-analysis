@@ -20,7 +20,7 @@ part=lambda k:trimesh.Trimesh(m[k+'_v'],m[k+'_f'])
 def put(name,*meshes):
     q=trimesh.util.concatenate(meshes);q.apply_scale(.001);q.export(tri/(name+'.stl'))
 groups={'tub':['Tub','Foot','Insert'],'lid':['Lid','GapPad'],'battery':['Battery'],
- 'board':['T6','RK','SSD','NVMeSink','Wifi','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug','DuctFoam'],
+ 'board':['T6','RK','Heatsink','SSD','NVMeSink','Wifi','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug','DuctFoam'],
  'front':['Bracket','CameraL','CameraR','LensL','LensR','GlassL','GlassR','RetainerL','RetainerR','WindowSealL','WindowSealR'],
  'ports':['Charge']}
 # Fill the screw holes and seal groove. Their fraction-of-a-millimetre gaps are closed in the real case.

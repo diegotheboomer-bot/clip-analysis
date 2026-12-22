@@ -22,7 +22,7 @@ PACK=(71,74.5,37.5); PACK_Z=11.6; CAM=(32,32,1.6); CAM_PITCH=26
 DEPTH=17; FLAT_T=.25; BEND=5; STOCK=None
 PORT_R=8; CAP_R=11; PORT_Z=27.5; ANT=(36,1,9); SWITCH_R=9; THREAD_R=3.175
 # Assumed machining and moulding choices
-S=1.20; W=86*S; N=99; R=63*S; H=55.0; WALL=2.8; POCKET=2.0  # lid is hollowed 2 mm inside the seal
+S=1.20; W=86*S; N=99; R=63*S; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44
 from window import FRONT,LAND,RECESS,PUPIL_R
 BASELINE=75
@@ -113,19 +113,30 @@ cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc))
 print('Lid',flush=True)
-# Lid thermal contact
-cx,cy=BX-36.74,BY+41.26
-top_in=H+POCKET; pad=.8; low=Z+PCB[2]+DIE_H+pad
-lid=lid.union(b(cx,cy,(low+top_in+.5)/2,24,24,top_in+.5-low,2))
-add('GapPad',b(cx,cy,low-pad/2,23,23,pad),'91babc',(0,0,61))
-# Fins run front to back, along the air as it is drawn forward over the board.
-FINS=[cx+6*i for i in range(-3,4)]; FIN_LOW=Z+PCB[2]+6.4
-fins=[b(x,-10,(FIN_LOW+top_in+.5)/2,1.8,78,top_in+.5-FIN_LOW).val() for x in FINS]
-lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(fins)))
+# FriendlyElec T6HS heatsink, screwed to the board. Outline traced from the maker's photo (T6HS_03.jpg), scaled on the
+# board holes, about 0.5 mm accurate. Its height and base are estimated from T6HS_01.jpg: TODO: measure.
+top_in=H+POCKET; pad=.5; low=Z+PCB[2]+DIE_H+pad
+HS_H,HS_BASE=8.0,2.2
+HS=[(5.7,6.6),(59.9,6.6),(59.9,15.0),(76.3,15.0),(76.3,44.1),(69.1,44.1),(69.1,58.8),(12.0,58.8),(12.0,27.9),(5.7,27.9)]
+HS_SCREWS=[(66.2,31.8),(16.3,41.6)]
+FIN_T=1.1; FIN_V=[7.15,10.0,12.9,20.3,23.2,26.1,29.0,31.9,34.8,37.7,40.6,43.5,52.0,54.9,58.2]   # fins run along the board, front to back
+FINS=sorted(BX-v for v in FIN_V); FIN_LOW=low+HS_BASE
+hs_=lambda z,h:cq.Workplane(origin=(0,0,z)).polyline(HS).close().extrude(h)
+comb=cq.Compound.makeCompound([b(41,v,low+4,90,FIN_T,HS_H).val() for v in FIN_V]+[b(41,v,low+4,90,4.2,HS_H).val() for v in (16.6,47.9)])
+sink=hs_(low,HS_BASE).union(hs_(low,HS_H).intersect(cq.Workplane(obj=comb)))
+for u in (70.4,50.2,39.9,29.5,19.6):sink=sink.cut(b(u,33,low+HS_BASE+5,1.8,70,10))
+for u,v in HS_SCREWS:sink=sink.cut(zc(u,v,low+HS_BASE,3.6,10)).cut(zc(u,v,low-1,1.6,10))
+pl=lambda q:q.rotate((0,0,0),(0,0,1),90).translate((BX,BY,0))
+add('Heatsink',pl(sink),SILVER,(0,0,46))
+for i,(u,v) in enumerate(HS_SCREWS):add('SinkBolt'+str(i),pl(zc(u,v,Z+1.7,1.4,low-Z+1).union(zc(u,v,low+HS_BASE,2.8,4))),SS,(0,0,58))
+add('GapPad',pl(b(41.26,36.74,low-pad/2,32,32,pad)),'91babc',(0,0,39))
+# Thin ribs keep the plastic lid flat. They run along the air, which crosses the battery and then turns forward.
+rib=[b(-46,y,top_in-.8,76,1.8,2.6).val() for y in (-26,3,32)]+[b(x,-8,top_in-.8,1.8,84,2.6).val() for x in (25,42,59)]
+lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(rib)))
 add('Brand',logo(0,8,H+5,37),BLACK,UP)
 add('Lid',lid,WHITE,UP)
 cq.exporters.export(lid,'Lid.step')
-print('calc pad',pad,'gross exposed lid projected mm2',lid.faces('>Z').val().Area())
+print('calc lid volume cm3',round(lid.val().Volume()/1000,1),'heatsink top',low+HS_H,'lid underside',top_in)
 # PCB keepouts
 def place(q):
     return q.rotate((0,0,0),(0,0,1),90).translate((BX,BY,0))
@@ -300,7 +311,7 @@ add('Visor',visor,BLACK)
 add('Tub',tub.cut(cq.Workplane(obj=cq.Compound.makeCompound(tc))),WHITE,printed=True)
 BOARD_BOX=(DL,DR,DF,DB)
 import json
-json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','FAN_X','PACK_X','MOUNT_X','FINS','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLOT','BAFFLE_X','BAFFLE_TOP','LEFT_OPEN','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
+json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','FAN_X','PACK_X','MOUNT_X','FINS','FIN_T','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLOT','BAFFLE_X','BAFFLE_TOP','LEFT_OPEN','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
 # Check connector bodies against the complete housing, including ribs and bosses.
 for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD','CSI0','CSI1','SSDSlot','WifiSlot','DCPlug'):
     clearance=min(common.parts[k].distance(common.parts[part]) for part in ('Tub','Lid','BoardBolt0','BoardBolt1','BoardBolt2','BoardBolt3'))

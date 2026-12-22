@@ -71,8 +71,9 @@ input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(
 const $=i=>document.getElementById(i),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // name, what it is, closed->lid off->apart moves in mm (x, up, forward), slider needed to see it
 const PARTS={
- lid:['Lid','White aluminium. It also cools the chip: fins hang under it in the air stream. Nine screws hold it from below.',[0,0,0],[0,250,0],0],
+ lid:['Lid','White nylon, like the shell. No metal on the outside. Nine screws hold it from below.',[0,0,0],[0,250,0],0],
  battery:['Battery','Sits beside the board, which is what made the case thinner. Space for a 71 x 74.5 x 37.5 mm pack. Not measured on a real one yet.',[0,0,0],[-45,95,0],.5],
+ sink:['Heatsink','Aluminium, made for this board. Its fins run along the air stream and keep the chip cool.',[0,0,0],[0,186,0],.5],
  board:['Main board','NanoPC-T6 with the RK3588 chip. Records both cameras and runs the live stream.',[0,0,0],[0,160,0],.5],
  cams:['Cameras','Two cameras, turned 44 degrees each way and 25 degrees down. They lift out as one piece.',[0,0,0],[0,95,60],.5],
  fan:['Fan','60 mm, rain-rated. Pulls air in at the sides and blows it out through the floor.',[0,0,0],[0,72,0],1],
@@ -221,7 +222,7 @@ function draw(){const w=innerWidth,h=innerHeight;
   R.setScissorTest(true);eyes.forEach((e,i)=>{const x=x0+(tall?0:i*(ew+sp)),y=y0+(tall?i*(eh+sp):0);R.setViewport(x,h-y-eh,ew,eh);R.setScissor(x,h-y-eh,ew,eh);rig.visible=false;R.render(field,e);rig.visible=true;const t=$(i?'tagR':'tagL');t.style.left=x+10+'px';t.style.top=y+10+'px'});R.setScissorTest(false);return}
  R.setViewport(0,0,w,h);R.render(scene,cam)}
 function loop(){if(ctl.enabled)ctl.update();if(dirty&&ready){dirty=false;draw()}requestAnimationFrame(loop)}
-(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/3046293*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
+(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/3132414*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
  build(JSON.parse(await new Blob(bits).text()));ready=true;size();frame();pose();look();$('load').hidden=true;loop()}catch(e){console.error(e);$('loadT').textContent='The model did not load. Check your connection and reopen the page.'}})();
 }
 </script>

@@ -11,7 +11,8 @@ def group(n):
     if s('BoardBolt'):return 'board'
     if s('FootBolt','Foot') and n!='FootTrim' or n=='Insert':return 'mount'
     if n=='FootTrim':return 'trim'
-    if s('Stud','Lid','Brand','Key','GapPad'):return 'lid'
+    if s('Stud','Lid','Brand','Key'):return 'lid'
+    if s('Heatsink','SinkBolt','GapPad'):return 'sink'
     if s('Bolt'):return 'bolts'
     if s('FanMesh'):return 'mesh'
     if s('Fan'):return 'fan'
@@ -47,7 +48,7 @@ def plate():
 bag={}
 for n in C:
     v,f=plate() if n=='FanMesh' else (M[n+'_v'],M[n+'_f'])
-    kind='glass' if n.startswith('Glass') else 'metal' if n in('Lid','Foot','Bracket','NVMeSink') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Retainer','Insert')) else 'plain'
+    kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','Bracket','NVMeSink','Heatsink') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Retainer','Insert')) else 'plain'
     v,N,f=smooth(np.asarray(v,float),np.asarray(f));bag.setdefault((group(n),C[n],kind),[]).append((v,N,f))
 lo=np.min([v.min(0) for L in bag.values() for v,_,_ in L],0);hi=np.max([v.max(0) for L in bag.values() for v,_,_ in L],0);st=(hi-lo).max()/65535
 e=lambda a:base64.b64encode(a.tobytes()).decode();rows=[];T=0

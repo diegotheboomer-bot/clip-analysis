@@ -9,8 +9,9 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 ## What changed from arc_flow
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
-- **Cooling:** air enters both sides, crosses the chip fins under the lid, drops through the open nose, runs back past the SSD and leaves through the floor fan. A foam-sealed duct under the board stops air taking a short cut.
-- **Lid:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
+- **Cooling:** air enters both sides, crosses the heatsink on the board, drops through the open nose, runs back past the SSD and leaves through the floor fan. A foam-sealed duct under the board stops air taking a short cut.
+- **Lid is white nylon, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2). Shell and lid can both be printed at the same service.
+- **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Back:** one capped socket instead of two. The strap loop is centred under it.
 - Outlet mesh is now drawn with real holes: 3 mm at 3.8 mm spacing, about 52% open.
@@ -21,10 +22,18 @@ Untested design study: 206.4 x 226.8 x 60 mm (61.3 mm with the button and foot s
 - **No parts have been measured.** Connector heights, battery size, camera boards, right-angle power plug and cable lengths are from drawings or assumed. Print a cheap dummy first.
 - Tightest gaps: battery to its holder 0.6 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
 - The quick-release zone is 60 x 50 mm and ends 1.3 mm from the outlet. Check the real plate.
-- The balance point is about 19 mm behind the tripod thread. Estimated weight 1.5 kg, with a 400 g battery assumed.
+- The balance point is about 20 mm behind the tripod thread. Estimated weight 1.3 kg, with a 400 g battery assumed.
 - Vented, not sealed. No IP rating. The board needs a protective coating and a spray test.
-- Aerials sit inside plastic walls but near an aluminium lid. Range is untested.
+- Aerial range is untested. The plastic lid should help.
+- Heatsink outline is traced from the maker's photo, about 0.5 mm accurate. Its height (8 mm) is estimated from a photo. There are 6.3 mm free above it. Measure it.
+- A flat nylon print this large can warp. The lid has thin ribs, but ask the print service, and check the seal on the real parts.
+
+## How Veo does it
+
+Photos of an opened Veo Cam 3 ([EverPC repair shop, Feb 2025](https://everpc.net/2025/02/18/error-parpadeo-de-leds-en-camara-veo3-tras-caida-balonazo/)) show an all-plastic shell. The computer module is bolted to an aluminium heatsink with a small fan, set in a pocket on the underside behind a mesh. The electronics sit in a separate closed box, so the cooling air never touches them. The label reads IP44 and "CAUTION HOT SURFACE".
+
+We blow air through the electronics instead, because a bought board has tall connectors on the chip side. **For the product with our own board, copy Veo's layout:** closed electronics, heatsink and fan in an outside pocket underneath.
 
 ## Rebuild and check
 
-Run from an empty folder named `arc_slim`: `python model.py`, then `insert_check.py`, `camera_path.py`, `boss_check.py`, `rain_check.py`, `visor_check.py`, `routing.py`, `validate.py`, and `optics.py` from `../arc_proto`. `stl/Lid.stl` is converted from `Lid.step`. Simulation: see [cfd/RESULTS.md](cfd/RESULTS.md).
+Run from an empty folder named `arc_slim`: `python model.py`, then `insert_check.py`, `camera_path.py`, `boss_check.py`, `rain_check.py`, `visor_check.py`, `routing.py`, `validate.py`, and `optics.py` from `../arc_proto`. Simulation: see [cfd/RESULTS.md](cfd/RESULTS.md).
