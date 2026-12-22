@@ -4,8 +4,8 @@ import json,numpy as np,trimesh
 from collections import deque
 m=np.load('mesh.npz')
 T=lambda k:trimesh.Trimesh(m[k+'_v'].astype(float),m[k+'_f'])
-c=trimesh.collision.CollisionManager();c.add_object('tub',T('Tub'))
-names=[k for k in json.load(open('materials.json'))['colors'] if k.startswith(('Bracket','Camera','Lens','Fix'))]
+c=trimesh.collision.CollisionManager();[c.add_object(k,T(k)) for k in ('Tub','RetainerL','RetainerR','GlassL','GlassR')]
+names=[k for k in json.load(open('materials.json'))['colors'] if k.startswith(('Bracket','Camera','Lens','Shade','Fix'))]
 mov=trimesh.collision.CollisionManager()
 for k in names:mov.add_object(k,T(k))
 def free(dy,dz):

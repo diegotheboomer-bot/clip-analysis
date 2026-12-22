@@ -24,6 +24,7 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
 |2 cameras|FriendlyElec CAM415|32 x 32 board, 28 hole pitch, 23.3 from board to lens front|Maker's STEP file|US$41 each|
+|2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 12 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
 |2 camera cables|[4D Systems 4D-FFC-150](https://uk.rs-online.com/web/p/ribbon-cable/0649325), 30-way, 0.5 mm, contacts on opposite sides|16 wide. Drawn path: left 126 mm, right 83 mm, connectors included|Drawing|GBP 2.21 each|
 |2 microphones|Adafruit 3421|16.7 x 12.7 x 1.8|Drawing|not checked|
 |2 aerials|[Linx ANT-W63-FPC-LH](https://uk.rs-online.com/web/p/wifi-antennas/2493320): 100 mm cable right, 200 mm left|45 x 7 x 0.1, stick-on|Drawing|not checked|

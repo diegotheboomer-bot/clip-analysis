@@ -75,7 +75,7 @@ const PARTS={
  battery:['Battery','Sits beside the board, which is what made the case thinner. Ansmann 75 Wh pack, 71 x 74.5 x 37.5 mm on its drawing.',[0,0,0],[-45,95,0],.5],
  sink:['Heatsink','Aluminium, made for this board. Its fins run along the air stream and keep the chip cool.',[0,0,0],[0,186,0],.5],
  board:['Main board','NanoPC-T6 with the RK3588 chip. Records both cameras and runs the live stream.',[0,0,0],[0,160,0],.5],
- cams:['Cameras','Two cameras, turned 44 degrees each way and 25 degrees down. They lift out as one piece. Standard flat cables, no custom ones.',[0,0,0],[0,95,60],.5],
+ cams:['Cameras','Two cameras, turned 44 degrees each way and 25 degrees down. They lift out as one piece. A black washer behind each window hides the inside. Standard flat cables, no custom ones.',[0,0,0],[0,95,60],.5],
  fan:['Fan','60 mm, rain-rated. Pulls air in at the sides and blows it out through the floor.',[0,0,0],[0,72,0],1],
  ssd:['SSD','Stores the match. Fixed under the board, in the air stream.',[0,0,0],[0,122,0],1],
  wifi:['Wi-Fi card','For your phone, live stream and uploads.',[0,0,0],[0,122,0],1],
@@ -88,7 +88,7 @@ const PARTS={
  wires:['Wires','Drawn at real thickness, to prove there is room for normal cables. Exact routes will differ.',[0,0,0],[0,128,0],.5],
  shell:['Shell','White nylon, 3D printed. Side slots let air in and keep falling rain out.',[0,0,0],[0,0,0],0],
  socket:['Charge socket','Real 5.5 x 2.1 mm charging socket, rated IP67, held by a nut inside. Add a rubber cap.',[0,0,0],[0,0,-60],0],
- mesh:['Air outlet','Steel mesh under the fan.',[0,0,0],[0,-55,0],1],
+ mesh:['Air outlet','Black steel mesh under the fan. The opening is painted black inside, so you do not see into the case.',[0,0,0],[0,-55,0],1],
  mount:['Tripod mount','Metal plate in the middle, with a standard 1/4 inch tripod thread cut into it. Your quick-release plate screws straight onto it.',[0,0,0],[0,-62,0],1],
  bolts:['Lid screws','Nine screws from below, hidden by the foot strip.',[0,0,0],[0,-110,0],1],
  trim:['Foot strip','Rubber ring. Hides the screws and stops it sliding.',[0,0,0],[0,-185,0],1]};
@@ -224,7 +224,7 @@ function draw(){const w=innerWidth,h=innerHeight;
   R.setScissorTest(true);eyes.forEach((e,i)=>{const x=x0+(tall?0:i*(ew+sp)),y=y0+(tall?i*(eh+sp):0);R.setViewport(x,h-y-eh,ew,eh);R.setScissor(x,h-y-eh,ew,eh);rig.visible=false;R.render(field,e);rig.visible=true;const t=$(i?'tagR':'tagL');t.style.left=x+10+'px';t.style.top=y+10+'px'});R.setScissorTest(false);return}
  R.setViewport(0,0,w,h);R.render(scene,cam)}
 function loop(){if(ctl.enabled)ctl.update();if(dirty&&ready){dirty=false;draw()}requestAnimationFrame(loop)}
-(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/4133429*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
+(async()=>{try{const r=await fetch('case.json');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('bar').style.width=Math.min(100,n/4245889*100)+'%';$('loadT').textContent='Loading the model, '+(n/1e6).toFixed(1)+' of 3.0 MB'}
  build(JSON.parse(await new Blob(bits).text()));ready=true;size();frame();pose();look();$('load').hidden=true;loop()}catch(e){console.error(e);$('loadT').textContent='The model did not load. Check your connection and reopen the page.'}})();
 }
 </script>

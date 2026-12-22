@@ -78,6 +78,7 @@ rim=foot&(edt(foot,sampling=[np.diff(X).mean(),np.diff(Y).mean()])<P['OPEN']-6.5
 sel=rim[:,:,None]&(zc>P['H']-4)&(zc<P['H'])&(tag==-1);tag[sel]=1
 for x,y,z in P['DUCT_HOLES']:                      # cable holes in the duct wall are sealed
     tag[(tag==-1)&(abs(gx-x)<1.3)&(abs(gy-y)<3)&(abs(gz-z)<3)]=1
+tag[(tag==-1)&(np.hypot(gx,gy-P['KEY_Y'])<9.5)&(gz>P['H']+2)&(gz<P['H']+5)]=2   # the button's own seal closes its hole
 sh,sl,sy,sz=P['SLOT']
 pocket=(abs(gx)>P['BAFFLE_X']+.8)&(abs(gy-sy)<sl/2+3.2)&(gz>sz[0]-2.5)&(gz<P['BAFFLE_TOP'])
 fanbox=(abs(gx-P['FAN_X'])<30)&(abs(gy-P['FAN_Y'])<30)&(gz<P['FAN_Z']+15)

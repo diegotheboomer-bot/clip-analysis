@@ -13,7 +13,7 @@ def ray(s,z,d):
 top=200-ray(scene('Tub'),200,-1)
 bad=0
 skip=('Tub','Lid','Visor','BaseStripe','Bolt','Stud','Brand','Key','Piezo','Cord','GapPad','Foot','FanMesh','Glass','Ring','WindowSeal','Retainer','Mic','Charge',
-      'Lens','Aerial','Wire','Coax','Cable')   # lenses: see camera_path.py. Aerials are stick-on strips, cables bend.
+      'Lens','Shade','OutletPaint','Bezel','Aerial','Wire','Coax','Cable')   # lenses: see camera_path.py. Aerials are stick-on strips, cables bend.
 for k in names:
     if k.startswith(skip):continue
     low=-200+ray(scene(k),-200,1)

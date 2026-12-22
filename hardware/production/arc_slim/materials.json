@@ -82,6 +82,7 @@
     "Key": "c7cdd2",
     "KeyRing": "2f7fd6",
     "KeyNut": "56606c",
+    "OutletPaint": "20262c",
     "FanMesh": "20262c",
     "FanScrew-1-1": "56606c",
     "FanScrew-11": "56606c",
@@ -89,26 +90,30 @@
     "FanScrew11": "56606c",
     "Fan": "2b333b",
     "BaseStripe": "f28c28",
+    "BezelL": "121921",
     "RingL": "f28c28",
     "GlassL": "223344",
     "WindowSealL": "121921",
-    "RetainerL": "56606c",
+    "RetainerL": "121921",
     "MicSealL": "c7cdd2",
     "MicL": "165342",
     "LensL": "121921",
+    "ShadeL": "121921",
     "FixL0": "56606c",
     "FixL1": "56606c",
     "FixL2": "56606c",
     "FixL3": "56606c",
     "CameraL": "165342",
     "CableL": "e8ecef",
+    "BezelR": "121921",
     "RingR": "f28c28",
     "GlassR": "223344",
     "WindowSealR": "121921",
-    "RetainerR": "56606c",
+    "RetainerR": "121921",
     "MicSealR": "c7cdd2",
     "MicR": "165342",
     "LensR": "121921",
+    "ShadeR": "121921",
     "FixR0": "56606c",
     "FixR1": "56606c",
     "FixR2": "56606c",
@@ -533,6 +538,11 @@
       0,
       84
     ],
+    "OutletPaint": [
+      0,
+      0,
+      0
+    ],
     "FanMesh": [
       0,
       0,
@@ -564,6 +574,11 @@
       8
     ],
     "BaseStripe": [
+      0,
+      0,
+      0
+    ],
+    "BezelL": [
       0,
       0,
       0
@@ -603,6 +618,11 @@
       0,
       20
     ],
+    "ShadeL": [
+      0,
+      0,
+      20
+    ],
     "FixL0": [
       0,
       0,
@@ -632,6 +652,11 @@
       0,
       0,
       22
+    ],
+    "BezelR": [
+      0,
+      0,
+      0
     ],
     "RingR": [
       0,
@@ -664,6 +689,11 @@
       0
     ],
     "LensR": [
+      0,
+      0,
+      20
+    ],
+    "ShadeR": [
       0,
       0,
       20

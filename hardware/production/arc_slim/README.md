@@ -18,6 +18,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its plug comes apart so the lid lifts off.
 - **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
+- **Nothing inside shows:** a black foam washer behind each window, black window rings, and black paint inside the fan opening behind the black mesh.
 - **Camera bracket** is printed in the same nylon and held by two screws.
 - **Back:** one real panel socket instead of two. The strap loop is centred under it.
 - Outlet mesh is now drawn with real holes: 3 mm at 3.8 mm spacing, about 52% open.

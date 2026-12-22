@@ -22,11 +22,11 @@ def group(n):
     if s('Fan'):return 'fan'
     if s('SSD','NVMe') and n!='SSDSlot':return 'ssd'
     if n=='Wifi':return 'wifi'
-    if s('Camera','Cable','Lens','Fix','Bracket','Anchor'):return 'cams'
+    if s('Camera','Cable','Lens','Shade','Fix','Bracket','Anchor'):return 'cams'
     if s('Mic'):return 'mics'
     if s('Aerial'):return 'aerials'
     if s('Battery'):return 'battery'
-    return {'Cord':'cord','DuctFoam':'foam'}.get(n,'shell' if s('Tub','BaseStripe','Visor','Ring','Glass','WindowSeal','Retainer') else 'board')
+    return {'Cord':'cord','DuctFoam':'foam'}.get(n,'shell' if s('Tub','BaseStripe','Visor','Ring','Glass','WindowSeal','Retainer','OutletPaint','Bezel') else 'board')
 def smooth(v,f,deg=32):
     """Shared points with soft normals, split where faces meet sharper than deg."""
     v,i=np.unique(np.round(v,3),axis=0,return_inverse=True);f=i.ravel()[f];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
@@ -52,7 +52,7 @@ def plate():
 bag={}
 for n in C:
     v,f=plate() if n=='FanMesh' else (M[n+'_v'],M[n+'_f'])
-    kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','NVMeSink','Heatsink','Key','KeyNut','ChargeNut','ThermalCut') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Retainer','Insert')) else 'plain'
+    kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','NVMeSink','Heatsink','Key','KeyNut','ChargeNut','ThermalCut') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Insert')) else 'plain'
     v,N,f=smooth(np.asarray(v,float),np.asarray(f));bag.setdefault((group(n),C[n],kind),[]).append((v,N,f))
 lo=np.min([v.min(0) for L in bag.values() for v,_,_ in L],0);hi=np.max([v.max(0) for L in bag.values() for v,_,_ in L],0);st=(hi-lo).max()/65535
 e=lambda a:base64.b64encode(a.tobytes()).decode();rows=[];T=0

@@ -274,6 +274,12 @@ collar=ring(FAN_X,FAN_Y,1.5,FAN_R+2,FAN_R,FAN_Z-1.5)
 tub=tub.union(pads.intersect(outer)).union(collar.intersect(outer)).cut(zc(FAN_X,FAN_Y,-1,FAN_R,FAN_Z+1))
 for q in (0,60,120):   # finger guard, set back from the floor face
     tub=tub.union(b(0,0,3.3,2*FAN_R+1,2,2.6).rotate((0,0,0),(0,0,1),q).translate((FAN_X,FAN_Y,0)))
+# Black paint inside the outlet, so no white shows through the black mesh. Same openings, same airflow.
+def shape(w,z,h):
+    q=[b(0,0,z+h/2,2*FAN_R+1,w,h).rotate((0,0,0),(0,0,1),a).translate((FAN_X,FAN_Y,0)) for a in (0,60,120)]
+    return q[0].union(q[1]).union(q[2])
+paint=shape(2,2,.12).union(shape(2,2.12,2.48).cut(shape(1.76,2.12,2.48))).intersect(zc(FAN_X,FAN_Y,0,FAN_R,8)).union(ring(FAN_X,FAN_Y,2,FAN_R+.12,FAN_R,FAN_Z-2.1).cut(shape(2.2,1.9,2.8)))
+tub=tub.cut(paint);add('OutletPaint',paint,'20262c')
 mesh=zc(FAN_X,FAN_Y,1.4,FAN_R-.2,.5)     # punched stainless sheet, 3 mm holes on a 3.8 mm hex grid (52 % open, calc)
 holes=[(FAN_X+3.8*(i+.5*(j%2)),FAN_Y+3.8*.866*j) for j in range(-9,10) for i in range(-9,10) if hypot(3.8*(i+.5*(j%2)),3.29*j)<FAN_R-2.4]
 mesh=mesh.cut(cq.Workplane(origin=(0,0,1)).pushPoints(holes).circle(1.5).extrude(2))
@@ -319,10 +325,12 @@ for s,k in [(-1,'L'),(1,'R')]:
     surround=eye(ry(-FRONT,g+1.6,g+.25,.12))
     visor=visor.cut(aperture).cut(surround)
     tub=tub.union(eye(ry(-3.9,g+3,g+.2,8))).cut(aperture).cut(eye(yc(0,-4,0,g+.2,12)))
+    bezel=eye(ry(-12,g-LAND+.12,g-LAND,8)).intersect(outer);tub=tub.cut(bezel);visor=visor.cut(bezel)
+    add('Bezel'+k,bezel,BLACK)   # black paint on the edge of the opening
     add('Ring'+k,surround,ORANGE)
     add('Glass'+k,eye(yc(0,-4,0,g,2)),'223344')
     add('WindowSeal'+k,eye(ry(-2,g,g-2.8,1.5)),BLACK)
-    add('Retainer'+k,eye(ry(-.5,g+.1,g-3.8,3.5)),SS)
+    add('Retainer'+k,eye(ry(-.5,g+.1,g-3.8,3.5)),BLACK)
     # Microphone on the flat face beside the window: 1.2 mm port in the black band, membrane, small board.
     add('MicSeal'+k,eye(yc(s*MIC_U,-FRONT+WALL+.05,0,3,.3)),SILVER)
     add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+.4+1.4,0,12.7,2.8,16.7)),PCB_C)
@@ -330,6 +338,8 @@ for s,k in [(-1,'L'),(1,'R')]:
     # Lens and holder from the CAM415 STEP file. Lens front sits 1 mm behind the window.
     add('Lens'+k,eye(yc(0,-1,0,7,4.3).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
         .union(b(0,DEPTH-1.5,0,25,3,5))),BLACK,(0,0,20))
+    # Black foam washer on the lens barrel, right behind the window: you see the lens, not the inside. It lifts out with the camera.
+    add('Shade'+k,eye(ry(4.4,g-.4,6.05,1.5)),BLACK,(0,0,20))
     card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,-9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
     wing=b(0,DEPTH-2,0,34.5,4,34.5).edges('|Y').fillet(4).cut(b(0,DEPTH,0,18.4,12,18.4)).cut(b(0,DEPTH,0,26.4,12,6.4))
     for j in range(4):
