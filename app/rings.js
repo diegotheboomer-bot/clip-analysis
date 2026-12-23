@@ -2,7 +2,7 @@
 // brighter in front and fading out behind the legs. The chosen player also gets soft light and a small tag with number and speed.
 // The tag grows and shrinks with the player and sits above the head, or beside the player when it would cover somebody else there.
 const Rings = (() => {
-  const RED = [240, 78, 36], WHITE = [255, 255, 255], rgba = (c, a) => `rgba(${c},${a})`;
+  const RED = [228, 94, 22], WHITE = [255, 255, 255], rgba = (c, a) => `rgba(${c},${a})`;
   let shown = {}, seen = 0, tagAt = {};
   // the speed glides to the measured value and the text changes at most three times a second, so it can be read
   const glide = (id, v) => { const now = performance.now(), dt = Math.min(200, now - (seen || now)), same = shown.id === id, p = same ? shown.v : v; seen = now; const n = p + (v - p) * (1 - Math.exp(-dt / 250)), late = !same || now - shown.at > 330; shown = { id, v:n, at:late ? now : shown.at, text:late ? Math.round(n) : shown.text }; return shown.text; };
@@ -17,7 +17,7 @@ const Rings = (() => {
   // light on the chosen player: a glow on the grass that rises and is gone at the shoulders
   const lights = {};
   function light(dark) {
-    if (lights[dark]) return lights[dark]; const c = document.createElement("canvas"), w = c.width = 96, h = c.height = 192, x = c.getContext("2d"), I = x.createImageData(w, h), [r, g, b] = dark ? [240, 90, 48] : [255, 255, 255];
+    if (lights[dark]) return lights[dark]; const c = document.createElement("canvas"), w = c.width = 96, h = c.height = 192, x = c.getContext("2d"), I = x.createImageData(w, h), [r, g, b] = dark ? [238, 116, 46] : [255, 255, 255];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = Math.abs((i + .5) / w * 2 - 1), q = (j + .5) / h, foot = 1 - .17 * (1 - Math.sqrt(1 - u * u)), side = Math.min(1, (1 - u) / .5), n = side * side * (3 - 2 * side) * (.55 + .45 * Math.min(1, u / .6));
       I.data.set([r, g, b, 255 * .5 * n * Math.pow(Math.min(1, q / .9), 3) * Math.max(0, Math.min(1, (foot - q) / .08))], (j * w + i) * 4); }
     x.putImageData(I, 0, 0); return lights[dark] = c;

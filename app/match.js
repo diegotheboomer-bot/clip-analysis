@@ -1,7 +1,7 @@
 // The match page: follow cam with player rings, the moments beside it, team analysis (six numbers, each opens its picture and clips) and players.
 // Data: shop/demo.json, made from the real tracking of the 29-second test clip. The coach's team is always white here, the other team red-orange.
 const Match = (() => {
-  const RED = "#ee4a20", mix = (a, b, u) => a + (b - a) * u, mine = p => p.slice(-1) === "A" || p[0] === "A", team = p => mine(p) ? "A" : "B", byId = l => Object.fromEntries(l.map(r => [r[0], r]));
+  const RED = "#de5a12", mix = (a, b, u) => a + (b - a) * u, mine = p => p.slice(-1) === "A" || p[0] === "A", team = p => mine(p) ? "A" : "B", byId = l => Object.fromEntries(l.map(r => [r[0], r]));
   const TOPICS = { pos:"Possession", pass:"Passes", won:"Balls won", lost:"Balls lost", shape:"Team width", run:"Running" };
   let D = null, X = null, turns = 0;
   const load = () => D ? Promise.resolve(D) : fetch("shop/demo.json?v=83").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
