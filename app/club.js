@@ -6,6 +6,7 @@ const symbols = {
   members:'M15 20v-1a6 5 0 0 0-12 0v1M12.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a5 5 0 0 1 3.5 5.5',
   invite:'M15 20v-1a6 5 0 0 0-12 0v1M12.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 10h6m-3-3v6',
   shirt:'M8 3Q12 8 16 3L22 6 20 12 17 11V21H7V11L4 12 2 6Z',
+  org:'M4 21V7l8-4 8 4v14M4 21h16M9 21v-5h6v5M8.5 10h.01M12 10h.01M15.5 10h.01',
   down:'M6 9l6 6 6-6', right:'M9 6l6 6-6 6', plus:'M12 5v14M5 12h14',
   arrow:'M4 12h16m-6-6 6 6-6 6',check:'M4 12l5 5L20 6',
   stats:'M5 19v-6m7 6V5m7 14V9', play:'M7 4L20 12 7 20Z',
@@ -18,7 +19,7 @@ const symbols = {
 };
 const icon = (k,size=17) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[k]}"/></svg>`;
 const coach = () => HK.team(R.team).members.find(p=>p.me)?.n || "Coach";
-const recordingURL = m => `index.html?team=${HK.team(R.team).id}&fixture=${m.id}#setup`;
+const recordingURL = (m,T=HK.team(R.team)) => `index.html?team=${T.id}&fixture=${m.id}#setup`;
 function lastRecorded() {
   const latest = HK.S.teams.flatMap(t=>t.matches).filter(m=>m.score).map(m=>m.at).sort().pop();
   return latest ? HK.fmtDate(latest) : "—";
@@ -39,13 +40,13 @@ function navigation(T) {
       ${!setup ? `<button onclick="changeWorkspace()">${icon("overview")}${HK.demo?"Open my club":"View demo club"}</button>`:""}
       <a href="index.html#home">${icon("phone")}Phone demo</a>
       ${HK.demo?'<button id="restart">Reset demo</button>':""}</div></details></div>
-    <nav>${Object.entries({overview:"Home",matches:"Matches",members:"Members",camera:"Camera"}).map(([k,label])=>
-       `<a href="#${k==="camera"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}${k==="members"&&T.requests.length?`<span class="badge" aria-label="${T.requests.length} waiting">${T.requests.length}</span>`:""}</a>`).join("")}<i class="navPill" aria-hidden="true"></i></nav>
+    <nav>${Object.entries({overview:"Home",matches:"Matches",members:"Team",org:"Club",camera:"Camera"}).map(([k,label])=>
+       `<a href="#${k==="camera"||k==="org"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}${k==="members"&&T.requests.length?`<span class="badge" aria-label="${T.requests.length} waiting">${T.requests.length}</span>`:""}</a>`).join("")}<i class="navPill" aria-hidden="true"></i></nav>
     <div class="account">
       <button class="setupLink" onclick="${HK.demo&&!setup?'changeWorkspace()':'setupClub()'}">${HK.demo?(setup?"Set up club":"My club"):"Settings"}</button>
       <details class="menu"><summary class="avatar" aria-label="Profile">${E(HK.ini(coach()))}</summary>
         <div class="pop"><strong>${E(coach())}</strong><small>${HK.demo?"Demo coach":"Local profile"}</small>
-        <a href="#t/${T.id}/members">${icon("members")}Team members</a><a href="index.html#home">${icon("phone")}Phone demo</a></div>
+        <a href="#t/${T.id}/members">${icon("members")}Team</a><a href="#org">${icon("org")}Club</a><a href="index.html#home">${icon("phone")}Phone demo</a></div>
       </details></div>`;
   navPill();
   if ($("restart")) $("restart").onclick=()=>{
@@ -106,9 +107,9 @@ function results(T,l) {
 // Four real moments of the test clip; each opens the match at that second.
 const STILLS=[[127,"Pass","19 m"],[490,"Interception","Player 68"],[625,"Tackle won","Number 40"],[736,"Pass","6 m"]];
 const moments=(T,m)=>`<section class="block"><div class="hd"><h2>Moments from the last match</h2></div><div class="stills">${STILLS.map(([f,n,d],i)=>
-  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp?v=86"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
+  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp?v=87"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
 const coming=t=>t.matches.filter(m=>m.state==="next"&&new Date(m.at)>Date.now()-864e5).sort((a,b)=>a.at.localeCompare(b.at))[0];
-const squads=()=>`<section class="block"><div class="hd"><h2>Teams</h2></div><div class="squads">${HK.S.teams.map(t=>{
+const squads=()=>`<section class="block"><div class="hd"><h2>Teams</h2>${R.fan?"":'<a class="txt" href="#org">Whole club</a>'}</div><div class="squads">${HK.S.teams.map(t=>{
   const last=t.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at))[0], next=coming(t);
   return `<a class="squad panel" href="${teamLink(t)}"><b class="cut">${E(t.name)}</b><p><span>Last</span><i class="cut">${last?`${last.score.join(" – ")} v ${E(last.opp)}`:"No match yet"}</i><span>Next</span><i class="cut">${next?`${HK.fmtDate(next.at)}, ${E(next.opp)}`:"Not planned"}</i></p></a>`;
 }).join("")}</div></section>`;
@@ -214,7 +215,7 @@ function setupClub() {
     const identity={name,kit:create||T===HK.S.teams[0]?kit:club().kit,short:HK.ini(name)};
     const warn=()=>{$("storageInfo").textContent="Unable to save. Check browser storage or reload this page.";};
     if(create) {
-      if (!HK.createClub(identity,{...team,id:"team-"+Date.now().toString(36),members:[{n,r:"Head coach",me:1}],requests:[],matches:[]})) return warn();
+      if (!HK.createClub(identity,{...team,id:"team-"+Date.now().toString(36),members:[{n,r:"Head coach",me:1}],requests:[],matches:[],squad:[]})) return warn();
       location.assign("dashboard.html");
       return;
     }
