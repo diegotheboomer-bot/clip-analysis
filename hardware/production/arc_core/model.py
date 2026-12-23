@@ -120,7 +120,7 @@ for x,y in FANS:tub=tub.cut(zc(x,y,1.6,1.3,6))
 area=len(SLOTS)*4*sum(q-p for p,q in SL);print('calc outlet slots mm2',round(area),'pocket mm2',round(pocket.area))
 
 # --- Battery compartment: a wall keeps the warm air of the electronics away from the battery. ---
-bay=full.buffer(1).intersection(unary_union([rect(-120,-40.8,-6.8,37.8),rect(-120,37,-15.3,90)]))
+bay=full.buffer(1).intersection(unary_union([rect(-120,-40.8,-6.8,37.8),rect(-120,37,-18.5,90)]))
 rim=soften(full.buffer(1).intersection(bay.buffer(1.9,join_style=2)).difference(bay),.01)
 tub=tub.union(plate(rim,2,TOP-2.1).intersect(inner.union(skin(1.5).intersect(bb(-120,20,-60,90,2,46)))).cut(foot))
 # Under the battery runs a closed channel: part of the fresh air from the fan passes below an aluminium plate the battery
@@ -181,7 +181,7 @@ def k_(x,y,s):return -s*sin(radians(YAW))*(x-s*EYE)+cos(radians(YAW))*(y-EY)   #
 EDGE=30.5
 half=lambda s:Polygon([(s*EYE-s*sin(radians(YAW))*EDGE+t*cos(radians(YAW)),EY+cos(radians(YAW))*EDGE+s*t*sin(radians(YAW))) for t in (-200,200)]+[(s*EYE-s*sin(radians(YAW))*300+t*cos(radians(YAW)),EY+cos(radians(YAW))*300+s*t*sin(radians(YAW))) for t in (200,-200)])
 shell_=section(WALL+1.2,BOARD0).intersection(section(WALL+1.2,BTOP))
-want=unary_union([rect(-4.4,-60,120,90),rect(-27,-100,60,-43.2),rect(-12.6,40.2,10,90)])
+want=unary_union([rect(-4.4,-60,120,90),rect(-27,-100,60,-43.2),rect(-15.4,40.2,10,90)])
 batt=rect(-79,-43.2,-6.6,40.2)
 turn=lambda g:affinity.translate(affinity.rotate(g,YAW,origin=(0,0)),EYE,EY)      # from the right camera's own frame
 corner=rect(44,-74,120,0).difference(turn(rect(-24,-60,24,EDGE)))                 # beside the right camera the board runs on into the corner
@@ -203,28 +203,49 @@ on('Switch',[(*KEY,6.2,6.2,3.5)],SILVER)                                        
 on('PowerChips',[(12,60,4,4,1),(20,54,5,6,1.2),(62,46,4,4,1),(74,44,4,4,1),(13,53,5,6,1.2),(80,12,3,3,1)],BLACK)
 on('Coils',[(12.4,67.5,7,7,4.5),(68,47,7,7,4.5),(80,16,5,5,3)],'4b4f55')
 on('Logic',[(30,-34,7,7,1),(44,-34,4,4,1),(20,-52,3,3,1),(74,-34,6,5,1.5),(62,-20,5,5,1)],BLACK)   # button/battery controller, audio, movement sensor
-on('SimSocket',[(81.5,1.5,12,13,1.5)],SILVER)
 on('Plugs',[(-6.5,57,9,8,6),(-20.5,-46.5,6,5,2)],'e9e6dc')   # battery, left microphone
-on('Lights',[(KEY[0]+6*cos(a),KEY[1]+6*sin(a),1.6,1.6,.6) for a in np.arange(4)*pi/2+pi/4],'ffffff')
-# USB-C charging socket on the back edge of the board, sealed into the shell.
-UZ=BTOP+2.2;ub=brd.intersection(rect(-.1,0,.1,99)).bounds[3]
-def usb(g,y0,y1):return bb(-4.5-g,4.5+g,y0,y1,UZ-1.6-g,UZ+1.6+g).edges('|Y').fillet(1.6+g-.05)
-tub=tub.cut(usb(.6,60,R+5)).cut(usb(2.2,60,R-1.3))
-add('UsbC',usb(0,ub-9,R-.6).cut(usb(-.35,R-7,R+1)).union(bb(-4.5,4.5,ub-9,ub-1,BTOP,UZ)),SILVER,(0,0,34))
-add('UsbSeal',usb(2.1,R-WALL+.1,R-1.4).cut(usb(.05,50,R+3)),BLACK,(0,0,34))
+# --- Back strip: everything that is used from outside sits on the back edge of the board. USB-C with the SIM slot right below
+# it, both under one rubber cover, and four lights behind a dark window. ---
+UX,LX=-7,(5,8,11,14)                                  # middle of USB-C and SIM, places of the lights
+on('Lights',[(x,73.4,1.6,1,.8) for x in LX],'ffffff')  # side-facing
+UZ=BTOP+2.2;ub=brd.intersection(rect(UX-.1,0,UX+.1,99)).bounds[3]
+PW,PZ,PH=16.4,45.3,10.6;FLOOR=R-1.8                    # half width, middle and height of the strip; bottom of its recess
+def strip(g,y0,y1,x0=-99,x1=99):
+    return b(0,(y0+y1)/2,PZ,2*(PW+g),y1-y0,PH+2*g).edges('|Y').fillet(PH/2+g-.02).intersect(bb(x0,x1,y0-1,y1+1,20,80))
+def usb(g,y0,y1):return bb(UX-4.5-g,UX+4.5+g,y0,y1,UZ-1.6-g,UZ+1.6+g).edges('|Y').fillet(1.6+g-.05)
+SIM=(UX-5.6,UX+5.6,R-2.2-14.35,R-2.2,BOARD0-1.25,BOARD0)       # JAE SF72 push-to-click nano SIM, 11.2 x 14.35 x 1.25, under the board
+def sim(g,y0,y1):return bb(SIM[0]-g,SIM[1]+g,y0,y1,SIM[4]-g,SIM[5]+g)
+tub=tub.cut(strip(0,FLOOR,R+5)).cut(usb(.15,60,R+5)).cut(usb(1.1,60,FLOOR-.4)).cut(sim(.3,60,R+5)).cut(cq.Workplane(obj=cq.Solid.makeSphere(9,cq.Vector(-PW-1.2,R+7.6,PZ),cq.Vector(0,0,1),-90,90,360)))   # small dish for a fingertip
+collar=strip(-.7,FLOOR-.2,FLOOR+.8,-99,-.6).cut(strip(-1.3,FLOOR-1,FLOOR+2,-99,-1.2))                    # raised ring, the cover seals over it
+tub=tub.union(collar)
+for x in LX:tub=tub.cut(cq.Workplane('XZ',origin=(x,R+1,BTOP+.4)).circle(1.05).extrude(6))
+add('UsbC',usb(0,ub-9,FLOOR+.4).cut(usb(-.35,R-7,R+1)).union(bb(UX-4.5,UX+4.5,ub-9,ub-1,BTOP,UZ)).union(bb(UX-3.3,UX+3.3,ub-1.1,FLOOR-.6,UZ-.35,UZ+.35)),SILVER,(0,0,34))
+add('UsbSeal',usb(1.05,R-WALL+.05,FLOOR-.45).cut(usb(.05,50,R+3)),BLACK,(0,0,34))
+add('SimSocket',sim(0,SIM[2],SIM[3]).cut(bb(UX-4.6,UX+4.6,SIM[2]+1.6,R,BOARD0-1.05,BOARD0-.2)),SILVER,(0,0,34))
+add('SimCard',bb(UX-4.4,UX+4.4,FLOOR-.2-12.3,FLOOR-.2,BOARD0-1.0,BOARD0-.33),'f2c14e',(0,0,34))
+add('SimSeal',bb(UX-7.4,UX+7.4,ub+.1,R-WALL-.05,40.9,BOARD0+.6).cut(sim(.05,50,R)),BLACK,(0,0,34))
+# Rubber cover: soft silicone over a thin hard plate, so it stays flat. Its tongue lies under the light window and the four
+# light pegs pass through it, so it cannot get lost.
+core=strip(-1.2,FLOOR+1,FLOOR+1.6,-99,.2);tongue=strip(-.9,FLOOR+.05,FLOOR+.65,-.3,14.9)
+for x in LX:tongue=tongue.cut(cq.Workplane('XZ',origin=(x,R+1,BTOP+.4)).circle(1.1).extrude(6))
+cover=strip(-.12,FLOOR+.05,R+.25,-99,1.2).cut(strip(-.65,FLOOR-1,FLOOR+.82,-99,-.55).cut(strip(-1.35,FLOOR-2,FLOOR+2,-99,-1.25))).cut(usb(.05,60,FLOOR+.45)).cut(core)
+cover=cover.union(tongue).union(usb(-.42,ub-.8,FLOOR+.5).cut(usb(-1.05,ub-2,FLOOR+.3)))    # hollow plug that goes into the USB-C socket
+add('PortCover',cover,BLACK,(0,60,0));add('PortCoverPlate',core,SS,(0,60,0))
+window=strip(-.12,FLOOR+.7,R,1.5,99)
+for x in LX:window=window.union(cq.Workplane('XZ',origin=(x,FLOOR+.75,BTOP+.4)).circle(1.0).extrude(FLOOR+.75-ub-.2))
+add('LightWindow',window,'1a1d22',(0,45,0))
 
 # --- Key: a cap on a soft rubber seal in the lid presses the switch on the board. No loose button, plug or wires. ---
 sw=BTOP+3.5
 add('Key',zc(*KEY,H+2.2,7.9,5).union(zc(*KEY,sw+.15,2.6,H+2.4-sw)),SILVER,(0,0,84))
 add('KeySeal',ring(*KEY,TOP-1.6,11,2.65,1.5),BLACK,(0,0,70))
-add('KeyRing',ring(*KEY,H+7.2,7,6.2,.3),'2f7fd6',(0,0,84))
 
 # --- Battery seat, as in the prototype. ---
 bx,by=P['PACK_X'],P['PACK_Y'];pk=(71,74.5,37.5);keepout=foot
 for y in (-10,24):tub=tub.union(b(bx,y,6.2,64,3,8.4))
 tub=tub.union(bb(STOP,STOP+3,by-pk[1]/2,39.7,2,26).intersect(outer)).cut(bb(STOP-.1,STOP+3.1,-11.3,37.8,2.8,PLATE0))
 clips=cq.Workplane(obj=cq.Compound.makeCompound([b(bx+x,by+pk[1]/2+1.6,14,14.3,2.3,24).val() for x in (-24,24)]))
-add('BatteryPlate',bb(STOP+3.2,-7,-13.1,39.6,PLATE0,PLATE0+1.2).cut(clips).cut(bb(-15.5,0,37.75,50,0,20)),ALU,(0,0,40))
+add('BatteryPlate',bb(STOP+3.2,-7,-13.1,39.6,PLATE0,PLATE0+1.2).cut(clips).cut(bb(-18.7,0,37.75,50,0,20)),ALU,(0,0,40))
 add('VentCover',plate(high.union(hw).buffer(-.05).intersection(rect(-120,-90,STOP-.1,90)).difference(near(5.1)),14,1.5).intersect(skin(WALL+.05)),'e9e9e6',(0,0,30))
 for x in (-24,24):tub=tub.union(b(bx+x,by+pk[1]/2+1.6,14,14,2,24))
 
@@ -249,16 +270,16 @@ def wire(name,pts,r,col=CABLE):
 wire('LeadBattery',[(-70,by+pk[1]/2+.3,30),(-70,43,30),(-60,57,BTOP+3),(-11.2,57,BTOP+3)],2.2)
 Z2=BTOP+3
 # The fan plugs in under the board. Its lead leaves the wet pocket through a rubber grommet.
-add('PlugFan',bb(-2,4,66.5,71.5,BOARD0-4.5,BOARD0),'e9e6dc',(0,0,34));add('PlugMicR',bb(60,66,-62,-57,BOARD0-2,BOARD0),'e9e6dc',(0,0,34))
-wire('LeadFan',[(9.6,50.2,14),(1,54,14),(1,69,14),(1,69,BOARD0-4.6)],1.1,'3b4650')
+add('PlugFan',bb(0,6,66.5,71.5,BOARD0-4.5,BOARD0),'e9e6dc',(0,0,34));add('PlugMicR',bb(60,66,-62,-57,BOARD0-2,BOARD0),'e9e6dc',(0,0,34))
+wire('LeadFan',[(9.6,50.2,14),(1,54,14),(1,69,14),(3,69,18),(3,69,BOARD0-4.6)],1.1,'3b4650')
 hole=cq.Workplane('XZ',origin=(1,64,14)).circle(2.3).extrude(5);tub=tub.cut(hole)
 add('Grommet',cq.Workplane('XZ',origin=(1,64.2,14)).circle(2.25).circle(1.12).extrude(3.8),BLACK)
 # Aerials: all on the free left side, away from the metal. 4G ones are bendable film (Taoglas FXUB63, 96 x 21).
 film=skin(WALL+.1).cut(skin(WALL+.4))
 add('Aerial4G1',film.intersect(bb(-120,-52,25,90,20.5,41)),'2a6f57')
 add('Aerial4G2',film.intersect(bb(-120,-60,-39,22,20.5,41)),'2a6f57')
-add('AerialWifi2',film.intersect(bb(-61.5,-16.5,40,90,41.5,48.5)),PCB_C)
-wire('CoaxWifi1',[(29.4,59.6,41.2),(-12.5,59.6,41.2),(-13,73.1,42),(-31,73.1,42),(-31,R-WALL-1.3,44)],.6,'3b4650')
+add('AerialWifi2',film.intersect(bb(-66,-21,40,90,41.5,48.5)),PCB_C)
+wire('CoaxWifi1',[(29.4,59.2,41.2),(-30,58.6,41),(-44,72,42.5),(-44,R-WALL-1.3,44)],.6,'3b4650')
 wire('CoaxWifi2',[(29.4,59.4,39.4),(-15,59.4,39.4),(-60,48,41),(-90,30,43),(-99.2,20,44)],.6,'3b4650')
 wire('Coax4G1',[(50.6,-47.6,38.4),(50.6,-52,38.4),(9,-55.6,38.4),(-1,-55.6,38.4),(-12,-48,38.4),(-30,-46.5,38.4),(-80.5,-45,38.4),(-81,-5,37),(-95,12,35.5),(-98.6,27.5,35)],.6,'3b4650')
 wire('Coax4G2',[(48.6,-47.6,37.4),(48.6,-51.2,37),(9,-55.6,36.8),(-1,-55.6,36.8),(-12,-48,36.8),(-30,-46.5,36.8),(-80.5,-45,36.8),(-96,-24,28)],.6,'3b4650')

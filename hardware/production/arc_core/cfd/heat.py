@@ -80,7 +80,7 @@ sel=rim[:,:,None]&(zc>P['H']-4)&(zc<P['H'])&(tag==-1);tag[sel]=1
 from scipy.ndimage import binary_closing
 for k in np.where(zc<P['H']-4)[0]:                 # the wall is thinner than a cell behind the orange stripe and the black front
     tag[:,:,k][binary_closing(np.pad(tag[:,:,k]==2,2),np.ones((3,3)))[2:-2,2:-2]&(tag[:,:,k]==-1)&((gy[:,:,k]<-8)|(zc[k]<9))&(np.hypot(gx[:,:,k]-P['FAN'][0],gy[:,:,k]-P['FAN'][1])>33)]=2
-tag[(tag==-1)&(abs(gx)<7.5)&(gy>66)&(abs(gz-P['BTOP']-2.2)<4)]=2      # charging socket and its seal
+tag[(tag==-1)&(abs(gx)<17)&(gy>74.7)&(gz>40)&(gz<50.4)]=2             # back strip with its sockets, cover and seals
 tag[(tag==-1)&(abs(gx-1)<4)&(abs(gy-62.2)<2.6)&(abs(gz-14)<4)]=2      # fan lead in its grommet
 for y in (-3,40):tag[(tag==-1)&(np.hypot(gx-78,gy-y)<4)&(gz<2.8)]=2        # rain drains, too small for these cells
 tag[(tag==-1)&(np.hypot(gx-P['KEY'][0],gy-P['KEY'][1])<9.5)&(gz>P['H']+2)&(gz<P['H']+5)]=3   # the key's rubber seal closes its hole

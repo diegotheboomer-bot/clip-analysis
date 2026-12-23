@@ -13,20 +13,21 @@ def panel(k,ix,iy,h,labels,extra=''):
 def batt(q):
     p=[q(f'b{i}') for i in range(4)];x0=min(a for a,_ in p);x1=max(a for a,_ in p);y0=min(b for _,b in p);y1=max(b for _,b in p)
     return f'<div class="bat" style="left:{x0+8}px;top:{y0+6}px;width:{min(x1,W-36)-x0-12}px;height:{y1-y0-12}px"><b>Battery</b><span>sits in<br>this gap</span></div>'
-L1=[('Power button','with 4 small lights',505,4,'',0,[('button',(622,96))]),
+L1=[('Power button','on top',505,4,'',0,[('button',(622,96))]),
  ('Camera plug','',60,60,'',0,[('camB',(285,90))]),
  ('Camera plug','',812,60,'',0,[('camA',(800,92))]),
  ('Mic plug','',900,196,'',0,[('mic',(890,222))]),
  ('Small chips','sound, button,<br>movement',40,250,'',0,[('chips',(262,275))]),
- ('SIM card','for live',40,470,'',0,[('sim',(205,494))]),
  ('Power parts','charge the battery,<br>feed everything',40,800,'',0,[('power',(230,790)),('power2',(330,838))]),
- ('USB-C','charging',560,900,'',0,[('usb',(640,892))]),
+ ('USB-C','charging, back',560,900,'',0,[('usb',(640,892))]),
+ ('4 lights','battery and status,<br>back',290,900,'',0,[('lights',(380,892))]),
  ('Battery plug','',800,770,'',0,[('battery',(790,796))])]
 L2=[('4G','sends the live picture',40,20,'',1,[('lte',(250,112))]),
  ('Mic plug','',790,30,'',0,[('mic',(840,84))]),
  ('Storage','256 GB, keeps<br>the matches',838,380,'',1,[('storage',(828,405))]),
  ('Computer','runs the cameras,<br>follows play,<br>records',30,400,'',1,[('computer',(215,425))]),
- ('Fan plug','',60,790,'',0,[('fan',(215,815))]),
+ ('Fan plug','',330,900,'',0,[('fan',(385,892))]),
+ ('SIM slot','push to click,<br>back',60,800,'',0,[('sim',(235,825))]),
  ('Wi-Fi','phone and upload',560,900,'',1,[('wifi',(600,892))])]
 css='''@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf);font-weight:600}@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Medium.otf);font-weight:500}
 *{box-sizing:border-box;margin:0}body{width:1080px;background:#0c0c0d;color:#fff;font:500 28px/1.25 I;padding:52px 0 44px}
