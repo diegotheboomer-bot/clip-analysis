@@ -103,7 +103,7 @@ article:hover .shot img {transform:none} .shot {width:72px;height:41px;border-ra
 .person,.person:first-child {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;min-height:54px;border-top:1px solid var(--line)} .secT+.person {margin-top:14px} .person b {font-size:15.5px;font-weight:550} .person>span {color:var(--mute);font-size:14.5px} .person>div {display:flex;gap:6px}
 .person .btn,.person .btn.main {padding:0 14px} .person:last-child {margin-bottom:-14px}
 .link {font-size:14.5px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;height:42px;line-height:42px;padding:0 13px;box-sizing:border-box}
-.role,.secT+.role {display:block;padding:12px 0;border-top:1px solid var(--line)} .secT+.role {margin-top:14px} .role:last-child {padding-bottom:0} .role b {font-size:15px;font-weight:550} .role span {font-size:14.5px;color:var(--mute)}
+.mem .role,.mem .secT+.role {display:block;padding:12px 0;border-top:1px solid var(--line)} .mem .secT+.role {margin-top:14px} .mem .role:last-child {padding-bottom:0} .mem .role b {font-size:15px;font-weight:550} .mem .role span {font-size:14.5px;color:var(--mute)}
 
 /* camera */
 .clubPage .cam {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} .clubPage .cam .pic {background:#000;min-height:400px;padding:0} .clubPage .cam .pic img.arc {width:100%;max-width:620px;filter:none;animation:none;-webkit-mask:linear-gradient(transparent,#000 22%,#000 80%,transparent);mask:linear-gradient(transparent,#000 22%,#000 80%,transparent)}
