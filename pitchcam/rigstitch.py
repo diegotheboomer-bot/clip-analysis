@@ -59,9 +59,15 @@ def _inner_rect(valid, step=2):
     return best[1:]
 
 
-def _rays(p, f, k1, w, h):
+def _rays(p, f, k1, w, h, fish=False):
     x = (p[:, 0] - w / 2) / f
     y = (p[:, 1] - h / 2) / f
+    if fish:                                    # wide lens: distance from the centre grows with the angle, r = a (1 + k1 a^2)
+        r = np.maximum(np.hypot(x, y), 1e-9)
+        a = r.copy()
+        for _ in range(8):
+            a = a - (a * (1 + k1 * a * a) - r) / (1 + 3 * k1 * a * a)
+        return np.c_[x / r * np.sin(a), y / r * np.sin(a), np.cos(a)]
     s = 1 / (1 + k1 * (x * x + y * y))
     v = np.c_[x * s, y * s, np.ones(len(p))]
     return v / np.linalg.norm(v, axis=1, keepdims=True)
@@ -74,8 +80,63 @@ def _kabsch(a, b):
     return U @ D @ Vt
 
 
-def calibrate(left_frames, right_frames):
-    """Lens and rotation from matches pooled over many frame pairs (more frames = more of the overlap covered)."""
+def measure_lens(frames, board=(9, 6)):
+    """The wide lens on its own, from pictures of a chessboard (inner corners) held all over the view, also near the edges.
+    The small overlap of the two cameras cannot tell the lens and the angle between the cameras apart, so do this first."""
+    import cv2
+
+    h, w = frames[0].shape[:2]
+    obj = np.zeros((1, board[0] * board[1], 3), np.float64)
+    obj[0, :, :2] = np.mgrid[:board[0], :board[1]].T.reshape(-1, 2)
+    pts = []
+    for im in frames:
+        g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+        ok, c = cv2.findChessboardCorners(g, board, flags=cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE | cv2.CALIB_CB_FAST_CHECK)
+        if ok:
+            pts.append(cv2.cornerSubPix(g, c, (7, 7), (-1, -1), (3, 40, 1e-3)).reshape(1, -1, 2).astype(np.float64))
+    if len(pts) < 8:
+        raise RuntimeError(f"the chessboard was found in only {len(pts)} pictures: hold it still, flat, well lit and fully in view")
+    from scipy.optimize import least_squares
+    F = obj[0]
+
+    def fit(q):                                 # q: f/w, k1, then rotation and position of the board in every picture
+        out = []
+        for i, p in enumerate(pts):
+            r = q[2 + i * 6:8 + i * 6]
+            v = F @ _rodrigues(r[:3]).T + r[3:]
+            n = np.maximum(np.hypot(v[:, 0], v[:, 1]), 1e-9)
+            a = np.arctan2(n, v[:, 2])
+            s = q[0] * w * a * (1 + q[1] * a * a) / n
+            out.append(np.c_[v[:, 0] * s + w / 2, v[:, 1] * s + h / 2] - p[0])
+        return np.concatenate(out).ravel()
+
+    best = None
+    for f0 in (.42, .55):
+        q = [f0, 0.0]
+        for p in pts:                           # first guess of each board position: treat its rays as a flat camera
+            d = _rays(p[0], f0 * w, 0, w, h, True)
+            m = d.mean(0) / np.linalg.norm(d.mean(0))
+            z = np.array([0, 0, 1.0])
+            ax = np.cross(z, m)
+            t = np.arcsin(min(1, np.linalg.norm(ax)))
+            Rm = _rodrigues(ax / max(np.linalg.norm(ax), 1e-9) * t)
+            c = d @ Rm                          # turned so the board is straight ahead
+            c = c[:, :2] / c[:, 2:]
+            _, rv, tv = cv2.solvePnP(obj[0], c, np.eye(3), None)
+            v = Rm @ _rodrigues(rv.ravel())
+            q += cv2.Rodrigues(v)[0].ravel().tolist() + (Rm @ tv.ravel()).tolist()
+        r = least_squares(fit, q, loss="soft_l1", method="trf", x_scale="jac", max_nfev=60)
+        if best is None or r.cost < best.cost:
+            best = r
+    e = float(np.sqrt((best.fun.reshape(-1, 2) ** 2).sum(1).mean()))
+    a = _rays(np.float64([[0, h / 2], [w, h / 2]]), best.x[0] * w, best.x[1], w, h, True)
+    return {"lens": "fisheye", "f_over_width": float(best.x[0]), "k1": round(float(best.x[1]), 4), "pictures": len(pts), "error_px": round(e, 2),
+            "width_deg": round(float(np.degrees(np.arccos(np.clip(a[0] @ a[1], -1, 1)))), 1)}
+
+
+def calibrate(left_frames, right_frames, lens=None):
+    """Lens and rotation from matches pooled over many frame pairs (more frames = more of the overlap covered).
+    With `lens` (from measure_lens) only the rotation is fitted."""
     import cv2
 
     h, w = left_frames[0].shape[:2]
@@ -95,9 +156,9 @@ def calibrate(left_frames, right_frames):
         raise RuntimeError(f"only {len(PA)} matches in the overlap: film something with detail where the views meet")
     rng = np.random.default_rng(0)
     best = None
-    for f in np.arange(0.40, 0.85, 0.025) * w:          # focal length as a share of the image width
-        for k1 in np.arange(-0.25, 0.26, 0.05):
-            a, b = _rays(PA, f, k1, w, h), _rays(PB, f, k1, w, h)
+    for f in np.arange(0.40, 0.85, 0.025) * w if lens is None else [lens["f_over_width"] * w]:          # focal length as a share of the image width
+        for k1 in np.arange(-0.25, 0.26, 0.05) if lens is None else [lens["k1"]]:
+            a, b = _rays(PA, f, k1, w, h, lens is not None), _rays(PB, f, k1, w, h, lens is not None)
             top = None
             for _ in range(400):                         # RANSAC: rotation from 3 matches, count matches within 2 px
                 s = rng.choice(len(a), 3, replace=False)
@@ -113,7 +174,7 @@ def calibrate(left_frames, right_frames):
                 best = (score, f, k1, Rm)
     (n, merr), f, k1, Rm = best
     angle = float(np.degrees(np.arccos((np.trace(Rm) - 1) / 2)))
-    return {"f_over_width": f / w, "k1": round(float(k1), 3), "rotation": cv2.Rodrigues(Rm)[0].ravel().tolist(),
+    return {**({"lens": "fisheye"} if lens else {}), "f_over_width": f / w, "k1": round(float(k1), 4), "rotation": cv2.Rodrigues(Rm)[0].ravel().tolist(),
             "aspect": h / w, "angle_deg": round(angle, 2), "matches": int(n), "median_error_px": round(-merr, 2),
             "calibrated_at_width": w}
 
@@ -249,6 +310,13 @@ def main():
     c.add_argument("right")
     c.add_argument("-o", "--out", default=str(DEFAULT_CAL))
     c.add_argument("--frames", type=int, default=24)
+    c.add_argument("--upside-down", action="store_true", help="the cameras are mounted upside down (new case)")
+    c.add_argument("--lens", help="file from `lens` (needed for the new camera's wide lens)")
+    o = sub.add_parser("lens", help="measure a wide lens from a video of a chessboard moved all over the view")
+    o.add_argument("video")
+    o.add_argument("-o", "--out", default="lens.json")
+    o.add_argument("--board", default="9x6", help="inner corners, e.g. 9x6 for a board of 10 by 7 squares")
+    o.add_argument("--frames", type=int, default=30)
     v = sub.add_parser("video", help="stitch a recording with a saved calibration")
     v.add_argument("left")
     v.add_argument("right")
@@ -258,9 +326,17 @@ def main():
     import cv2
 
     if a.cmd == "calibrate":
-        cal = calibrate(_frames(a.left, a.frames), _frames(a.right, a.frames))
+        turn = (lambda l: [im[::-1, ::-1].copy() for im in l]) if a.upside_down else list
+        cal = calibrate(turn(_frames(a.left, a.frames)), turn(_frames(a.right, a.frames)), json.loads(Path(a.lens).read_text()) if a.lens else None)
+        if a.upside_down:
+            cal["upside_down"] = True
         Path(a.out).write_text(json.dumps(cal, indent=1) + "\n")
         print(json.dumps(cal))
+        return
+    if a.cmd == "lens":
+        lens = measure_lens(_frames(a.video, a.frames), tuple(map(int, a.board.split("x"))))
+        Path(a.out).write_text(json.dumps(lens, indent=1) + "\n")
+        print(json.dumps(lens))
         return
     cl, cr = cv2.VideoCapture(a.left), cv2.VideoCapture(a.right)
     w, h, fps = int(cl.get(3)), int(cl.get(4)), cl.get(5) or 30

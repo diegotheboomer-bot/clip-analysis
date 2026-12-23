@@ -20,3 +20,18 @@
   The detector is sensitive to where the tile grid falls (19-27/36 depending on the offset): another sign it needs more training on this camera.
 - Ball labels for retraining: `pitchcam/testdata/pano5_ball_labels_first14s.json` (frames 1-430; read its `note`: some labels are only ~10 px accurate and must not be used as positions).
 
+
+## Live follow cam (`pitchcam/livecam.py`, 23 Dec 2026)
+
+Replay of stored detections of 23 minutes of the 11 Dec match, only looking where the live version would look, 2 squares of 640 px at a time.
+"In picture" is measured against the sightings of the offline tracker, which is itself wrong in some of the misses.
+
+| Looks per second | Squares | Ball in picture | Out for more than 2 s |
+|---|---|---|---|
+| 5 | 2 | 83.1% | 23 times |
+| 3 | 2 | 83.5% | 23 times |
+| 2 | 2 | 83.0% | 25 times |
+| 5 | 1 | 77.4% | 38 times |
+
+First version (one ball at a time, no memory of fixed spots): 68.5%, 54 times. The offline follow cam, which sees the whole match first: 99.0%.
+Drawing one 1080p picture from two 4K pictures: 10 to 13 ms on a 4-core PC. Not measured on the NanoPC-T6.

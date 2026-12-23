@@ -69,6 +69,33 @@ High gives the detector about 20% more detail on players and the ball. If the pa
 - **Camera sync:** the offset between the cameras is measured from sensor timestamps and saved, but the frames themselves are not locked together, so they can be up to about half a frame (20 ms) apart. libcamera has a camera-sync mode that could lock them; it's worth trying later.
 - **Wi-Fi switching:** check that the Pi uses home Wi-Fi when it's in range and the HaukCam hotspot when it isn't.
 
+## Live on the new camera
+
+`livecam.py` joins the two cameras, follows the ball and sends one picture to a file and to YouTube at the same time. `liveserver.py` is the
+phone page for it. Tested on recordings and test pictures on a normal computer. **Not yet run on the NanoPC-T6**: its speed, heat and camera
+driver are unknown until the prototype is here.
+
+Try it now with any two-camera recording, then open http://localhost:8080:
+
+```
+python3 liveserver.py --cal rig.json --files LEFT.mp4 RIGHT.mp4
+```
+
+When the prototype is here, in this order:
+
+1. `./setup_live.sh check` on the camera: shows what is missing and which `/dev/video` the two cameras are.
+2. `python3 livecam.py speed --cal rig.json`: drawing one picture must stay below 33 ms. If not, stop here: the live part needs the graphics chip.
+3. On a Linux PC: `python3 to_rknn.py ...` for both models, copy the `.rknn` files to the camera, then `livecam.py speed` again with `--ball` and `--players`.
+4. Lens, once per camera type: show a chessboard (10 by 7 squares, flat, for example on a TV) all over the view, also at the edges, record it, then
+   `python3 rigstitch.py lens BOARD.mp4 -o lens.json`. The error should be below 1 px.
+5. Angle between the cameras, once per case: record 1 minute with houses or trees where the views meet, then
+   `python3 rigstitch.py calibrate LEFT.mp4 RIGHT.mp4 --lens lens.json --upside-down -o rig_new.json`.
+6. `sudo ./setup_live.sh install /dev/videoL /dev/videoR "wifi-password"`: the page starts by itself at every power-on.
+7. On the page: tap **Mark the pitch**, add the YouTube stream key, press **Start match**. Test 150 minutes on battery before a real match.
+
+What it does when something goes wrong: no internet, the match keeps recording and live comes back by itself; a camera loses a picture, the last one
+is shown twice so sound stays right; the picture stops, a new part of the same match starts by itself.
+
 ## Stitching the two videos
 
 On a laptop (needs Python, `pip install opencv-python-headless numpy scipy`, and ffmpeg):
