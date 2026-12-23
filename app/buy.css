@@ -25,12 +25,12 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 .nums {flex:1;display:grid;grid-template-columns:1fr 1fr;align-content:space-evenly;gap:24px;padding-top:22px} .nums dt {color:var(--mute);font-size:15px;margin-bottom:6px} .nums dd {font-size:clamp(32px,3.3vw,46px);line-height:1;letter-spacing:-.045em;font-weight:620;font-variant-numeric:tabular-nums} .nums small {font-size:.42em;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:.3em}
 
 /* the camera opens up as you scroll */
-.film {height:480vh} .stick {position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,#26262a,#0c0c0d 78%)}
+.film {height:400vh} .stick {position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,#26262a,#0c0c0d 78%)}
 #name {position:absolute;left:0;right:0;top:15%;text-align:center;font:400 16.4vw/.86 HaukBlack,var(--font);letter-spacing:-.035em;white-space:nowrap;will-change:transform,opacity}
 #name sup {font-size:.14em;letter-spacing:0;color:var(--a2);vertical-align:0;position:relative;top:-4.3em;margin-left:.35em}
 #cam {position:absolute;inset:0;width:100%;height:100%}
 .intro {position:absolute;left:0;right:0;bottom:7vh;display:flex;align-items:center;justify-content:center;gap:28px;font-size:19px}
-.say {position:absolute;left:max(24px,6vw);bottom:15vh;width:min(330px,30vw);opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s var(--ease)} .say.r {left:auto;right:max(24px,6vw)} .say.on {opacity:1;transform:none}
+.say {position:absolute;left:max(24px,6vw);bottom:15vh;width:min(330px,30vw);opacity:0;will-change:transform,opacity} .say.r {left:auto;right:max(24px,6vw)}
 .say h2 {font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:620;margin-bottom:12px} .say p {color:var(--ink2)}
 
 .wide {max-width:1320px;margin:auto;padding:clamp(80px,12vw,170px) max(24px,4vw) 0}
@@ -59,8 +59,8 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 .bar.on {transform:translate(-50%,0);visibility:visible} .bar>div {flex:1;min-width:0} .bar b {display:block;font-weight:550;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .bar small {display:block;color:var(--mute);font-size:14px} .bar strong {font-size:23px;font-weight:620;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 @media(max-width:800px) {
   #name {font-size:33vw;top:11%;white-space:normal} #name span {display:block} #name sup {top:-4.4em;margin-left:.2em}
-  .intro {flex-direction:column;gap:16px;bottom:6vh;font-size:18px} .say,.say.r {left:24px;right:24px;width:auto;bottom:8vh} .say h2 {font-size:30px} .film {height:420vh}
+  .intro {flex-direction:column;gap:16px;bottom:6vh;font-size:18px} .say,.say.r {left:24px;right:24px;width:auto;bottom:8vh} .say h2 {font-size:30px} .film {height:380vh}
   .head {flex-direction:column;align-items:flex-start} .can {grid-template-columns:1fr 1fr;gap:26px 20px} .plans,.two,.read,.season {grid-template-columns:minmax(0,1fr)} .map,.card {padding:18px} .ctl {gap:10px;padding:8px 14px 0} .bench {padding:8px 14px 16px} .tabs {gap:20px} .shop .tabs button {font-size:15px} .season p {grid-column:1;grid-row:3;font-size:17px} .scan i::after {transform:scale(.72)} .plans span {padding:24px} .gear article {padding:0 22px 24px} .pic {margin:0 -22px;height:360px} .bags {border-radius:10px} .bags {aspect-ratio:4/3}
   .bar {padding-left:20px;gap:14px} .bar b {white-space:normal;font-size:14px;line-height:1.25} .bar small {font-size:13px;line-height:1.3} .bar strong {font-size:20px} .bar button {padding:0 20px} .shop footer {flex-direction:column}
 }
-@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto} .say,.bar,.pic img {transition:none}}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto} .bar,.pic img {transition:none}}

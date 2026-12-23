@@ -21,30 +21,40 @@ document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
 $("order").onclick = () => { $("more").textContent = "Not on sale yet. Nothing was ordered."; };
 total();
 
-// ---- the camera: 48 pictures, played forward to open it and backward to close it
-const N = 48, cv = $("cam"), g = cv.getContext("2d"), pics = [], film = $("film"), says = [...document.querySelectorAll(".say")];
-let at = 0, want = 0, drawn = "";
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (p, a, b) => clamp((p - a) / (b - a));
-const load = i => { const m = pics[i] = new Image(); m.onload = () => { drawn = ""; tick(); }; m.src = `shop/cam/${String(i).padStart(2, "0")}.webp`; return m; };
-load(0).addEventListener("load", () => { for (let i = 1; i < N; i++) load(i); }, { once:true });
-function draw(i) {
-  while (i > 0 && !(pics[i] && pics[i].complete && pics[i].naturalWidth)) i--;
-  const m = pics[i], r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, key = [i, w, h].join();
-  if (!m || !m.naturalWidth || key === drawn) return; drawn = key;
-  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
-  const s = Math.min(h * 1.02 / m.naturalHeight, w * (w < 800 ? 1.3 : .92) / m.naturalWidth), W = m.naturalWidth * s, H = m.naturalHeight * s;
-  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.drawImage(m, (w - W) / 2, (h - H) / 2 + (w < 800 ? -h * .04 : h * .03), W, H);
+// ---- the camera: a row of pictures, opened by scrolling down and closed again further down
+const N = 48, CUT = [130, 160, 940, 672], cv = $("cam"), g = cv.getContext("2d"), pics = [], film = $("film"), stick = film.firstElementChild, says = [...document.querySelectorAll(".say")];
+// how much each picture differs from the one before, so the camera moves at an even pace and never seems stuck
+const GAP = [.9,1,1.1,1.2,1.2,1.3,1.4,1.5,1.5,1.6,1.7,2,2.8,3.4,4.1,4.7,5.1,5.5,5.9,6,6.1,6.1,6.1,5.9,5.7,5.5,5.4,5.1,4.9,4.8,4.5,4.3,4.1,3.8,3.6,3.4,3.2,2.9,2.7,2.4,2.2,2,1.8,1.6,1.4,1.2,1], SUM = GAP.reduce((a, b) => [...a, a[a.length - 1] + b], [0]);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (p, a, b) => clamp((p - a) / (b - a)), soft = t => t * t * (3 - 2 * t);
+const frameAt = t => { const d = t * SUM[N - 1]; let i = 0; while (i < N - 2 && SUM[i + 1] < d) i++; return i + clamp((d - SUM[i]) / GAP[i]); };
+const SMALL = innerWidth < 800 ? { resizeWidth:720, resizeHeight:Math.round(720 * CUT[3] / CUT[2]), resizeQuality:"high" } : {};
+let at = -1, last = 0, busy = false, drawn = "";
+async function load(i) {
+  const m = new Image(); m.src = `shop/cam/${String(i).padStart(2, "0")}.webp`;
+  try { await m.decode(); pics[i] = await createImageBitmap(m, ...CUT, SMALL); } catch { if (m.naturalWidth) { m.whole = true; pics[i] = m; } }
+  drawn = ""; tick();
 }
-let busy = false;
+// rough steps first, then the ones between, so a quick scroll always has something to show
+(async () => { await load(0); const seen = new Set([0]); for (const s of [8, 4, 2, 1]) { const l = []; for (let i = N - 1; i >= 0; i -= s) if (!seen.has(i)) { seen.add(i); l.push(load(i)); } await Promise.all(l); } })();
+function near(i) { for (let d = 0; d < N; d++) { if (pics[i - d]) return i - d; if (pics[i + d]) return i + d; } return 0; }
+function draw(p, f) {
+  const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1), a = near(Math.round(f)), key = [p.toFixed(4), a, w, h].join(); if (key === drawn || !pics[a]) return; drawn = key;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const phone = w < 800, open = soft(clamp((f / (N - 1) - .2) / .75));
+  // stays large when open, and moves aside for the text
+  const side = phone ? 0 : (soft(part(p, .08, .2)) - soft(part(p, .36, .5)) * 2 + soft(part(p, .62, .76)) * 2) * .1, k = Math.min(h * 1.02 / 1000, w * (phone ? 1.3 : .92) / 1200) * (1 + open * (phone ? .36 : .3)), x = w / 2 + side * w - (phone ? open * w * .02 : 0) - 600 * k, y = h * (phone ? .46 : .53) - 500 * k + open * h * (phone ? 0 : -.03);
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "high";
+  const m = pics[a]; m.whole ? g.drawImage(m, x, y, 1200 * k, 1000 * k) : g.drawImage(m, x + CUT[0] * k, y + CUT[1] * k, CUT[2] * k, CUT[3] * k);
+}
 function tick() { if (!busy) { busy = true; requestAnimationFrame(step); } }
-function step() {
+function step(now) {
   busy = false;
-  const p = clamp(scrollY / Math.max(1, film.offsetHeight - innerHeight));
-  want = (part(p, .08, .56) - part(p, .68, .94)) * (N - 1); at += (want - at) * .22; if (Math.abs(want - at) < .05) at = want;
-  draw(Math.round(at));
-  const out = part(p, .03, .16); $("name").style.opacity = 1 - out; $("name").style.transform = `scale(${1 + out * .12})`;
-  $("intro").style.opacity = 1 - part(p, .02, .08); $("intro").style.visibility = p > .08 ? "hidden" : "visible";
-  says.forEach(s => s.classList.toggle("on", p >= +s.dataset.in && p < +s.dataset.out));
+  const want = clamp(-film.getBoundingClientRect().top / Math.max(1, film.offsetHeight - stick.offsetHeight)), dt = Math.min(50, now - last); last = now;
+  at = at < 0 ? want : at + (want - at) * (1 - Math.exp(-dt / 85)); if (Math.abs(want - at) < .0004) at = want;
+  const p = at; draw(p, frameAt(part(p, .02, .52) - part(p, .58, .97)));
+  const out = part(p, .02, .13); $("name").style.opacity = 1 - out; $("name").style.transform = `translateY(${-out * 6}vh)`;
+  $("intro").style.opacity = 1 - part(p, .01, .06); $("intro").style.visibility = p > .06 ? "hidden" : "visible";
+  says.forEach(s => { const a = +s.dataset.in, b = +s.dataset.out, v = soft(part(p, a, a + .07)) * (1 - soft(part(p, b - .05, b))); s.style.opacity = v; s.style.transform = `translateY(${(1 - part(p, a, a + .07)) * 36 - part(p, b - .05, b) * 24}px)`; s.style.visibility = v ? "visible" : "hidden"; });
   $("bar").classList.toggle("on", $("buy").getBoundingClientRect().top < innerHeight * .55);
   if (at !== want) tick();
 }
