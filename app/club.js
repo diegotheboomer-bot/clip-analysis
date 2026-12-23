@@ -1,6 +1,6 @@
 // Shared club navigation, overview and local setup. Uses dashboard.html's route and dialogs.
 const symbols = {
-  overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  overview:'M3 11 12 3l9 8v8q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
   matches:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M10 9l5 3-5 3Z',
   camera:'M5 6h14q3 0 3 3v7q0 3-3 3H5q-3 0-3-3V9q0-3 3-3Z M10 12.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M19 12.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   members:'M15 20v-1a6 5 0 0 0-12 0v1M12.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a5 5 0 0 1 3.5 5.5',
@@ -11,6 +11,7 @@ const symbols = {
   stats:'M5 19v-6m7 6V5m7 14V9', play:'M7 4L20 12 7 20Z',
   calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z M3 10h18M8 3v4m8-4v4',
   edit:'M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1ZM14 6l4 4',
+  wifi:'M2 9q10-9 20 0M5.5 13q6.5-6 13 0M9 16.8q3-2.8 6 0M12 20.5v.01',
   phone:'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM11 18h2',
   bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
@@ -27,7 +28,7 @@ function changeWorkspace() {
 }
 function navigation(T) {
   const setup = HK.demo && !HK.hasClub();
-  const active = R.page==="game" ? "matches" : R.page;
+  const active = R.page==="game" ? "matches" : R.page==="live" ? "overview" : R.page;
   $("topbar").innerHTML = `<div class="brand">
     <a href="#t/${T.id}/overview" aria-label="Hauk overview"><img src="hauk-wordmark.svg" alt="Hauk"></a>
     <details class="menu"><summary>${HK.crest(club().name,club().kit,27)}<span class="cut">${E(club().name)}</span>${icon("down",14)}</summary>
@@ -36,11 +37,10 @@ function navigation(T) {
       ${!setup ? `<button onclick="changeWorkspace()">${icon("overview")}${HK.demo?"Open my club":"View demo club"}</button>`:""}
       <a href="index.html#home">${icon("phone")}Phone demo</a>
       ${HK.demo?'<button id="restart">Reset demo</button>':""}</div></details></div>
-    <nav>${Object.entries({overview:"Overview",matches:"Matches",members:"Members",camera:"Camera"}).map(([k,label])=>
-       `<a href="#${k==="camera"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}</a>`).join("")}<i class="navPill" aria-hidden="true"></i></nav>
+    <nav>${Object.entries({overview:"Home",matches:"Matches",members:"Members",camera:"Camera"}).map(([k,label])=>
+       `<a href="#${k==="camera"?k:"t/"+T.id+"/"+k}" ${active===k?'aria-current="page"':""}>${icon(k)}${label}${k==="members"&&T.requests.length?`<span class="badge" aria-label="${T.requests.length} waiting">${T.requests.length}</span>`:""}</a>`).join("")}<i class="navPill" aria-hidden="true"></i></nav>
     <div class="account">
       <button class="setupLink" onclick="${HK.demo&&!setup?'changeWorkspace()':'setupClub()'}">${HK.demo?(setup?"Set up club":"My club"):"Settings"}</button>
-      <a class="plain alerts" href="#t/${T.id}/members" title="${T.requests.length} membership requests" aria-label="${T.requests.length} membership requests">${icon("bell",20)}${T.requests.length?'<i></i>':""}</a>
       <details class="menu"><summary class="avatar" aria-label="Profile">${E(HK.ini(coach()))}</summary>
         <div class="pop"><strong>${E(coach())}</strong><small>${HK.demo?"Demo coach":"Local profile"}</small>
         <a href="#t/${T.id}/members">${icon("members")}Team members</a><a href="index.html#home">${icon("phone")}Phone demo</a></div>
@@ -67,96 +67,78 @@ addEventListener("resize", () => { pillAt = null; navPill(); });
 function teamHeader(T, title) {
   const section = R.page;
   return `<div class="teamHead"><h1>${title}</h1>
-    <details class="menu pickTeam"><summary>${icon("shirt")}<span class="cut">${E(T.name)}</span>${icon("down",14)}</summary>
+    <details class="menu pickTeam"><summary><span class="cut">${E(T.name)}</span>${icon("down",14)}</summary>
       <div class="pop"><small>Switch team</small>${HK.S.teams.map(t=>`<a href="#t/${t.id}/${section}">${icon("shirt")}${E(t.name)} ${t.id===T.id?icon("check"):""}</a>`).join("")}
       <button onclick="openModal('teamDlg')">${icon("plus")}New team</button></div></details>
-    <div class="tools">${section==="members" ? `<button class="btn" onclick="copyInv()">${icon("invite")}Copy invite</button>` :
-      `<a class="btn" href="#t/${T.id}/members">${icon("invite")}Invite<span>members</span></a>
-       <button class="btn main" onclick="newMatch()">${icon("plus",19)}Add match</button>`}</div></div>`;
+    <div class="tools">${section==="members" ? `<button class="btn main" onclick="copyInv()">Copy invite link</button>` :
+      `<button class="btn ${goButton()?"":"main"}" onclick="newMatch()">Add match</button>${goButton()}`}</div></div>`;
 }
 function cover(T,m,up) {
   let body;
   if (m) {
-    const [left,right]=teams(m,T), [a,b]=scoreLR(m);
-    body = `<div class="kicker"><i></i>Latest match</div>
-      <div class="vsBoard"><div>${HK.crest(left.n,left.k,61)}<b>${E(left.n)}</b></div>
-        <strong>${a}<span>–</span>${b}</strong><div>${HK.crest(right.n,right.k,61)}<b>${E(right.n)}</b></div></div>
-      <div class="fixtureMeta">${[HK.fmtDate(m.at),m.comp,m.home?"Home":"Away"].filter(Boolean).map(E).join(" <i></i> ")}</div>
-      <div class="coverTools">${m.state==="processing"?'<span class="pill or">Processing video</span>':
-        `<button class="btn watch" data-a="watch">${icon("play",15)}Watch match</button>
-        <button class="btn" data-a="full">${icon("stats")}Analysis</button>`}</div>`;
+    const [left,right]=teams(m,T), [a,b]=scoreLR(m), done=m.state!=="processing";
+    body = `<${done?'button data-a="watch"':"div"} class="coverPic" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="${HK.thumb(m)}">${done?`<span>${icon("play",13)}${E(m.len||"")}</span>`:""}</${done?"button":"div"}>
+      <div class="coverBody"><h2 class="secT">Last match</h2>
+      <div class="scoreRows">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,26)}<b>${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
+      <p>${[HK.fmtDate(m.at),m.comp,m.home?"Home":"Away"].filter(Boolean).map(E).join(" · ")}</p>
+      <div class="coverTools">${done?`<button class="btn watch" data-a="watch">Watch</button>
+        <button class="btn" data-a="full">See stats</button>`:'<span class="pill or">Video is being prepared</span>'}</div></div>`;
   } else {
-    body=`<div class="kicker"><i></i>${up?"Next match":"Getting started"}</div><h2>${up?E(T.name)+" vs "+E(up.opp):"Plan your first match"}</h2>
+    body=`<h2>${up?E(T.name)+" vs "+E(up.opp):"Plan your first match"}</h2>
       <p>${up?HK.fmtDate(up.at)+" · "+HK.fmtTime(up.at):"Set the kick-off time and choose both kits."}</p>
       ${up?`<a class="btn watch" href="${recordingURL(up)}">${icon("camera")}Match setup</a>`:`<button class="btn watch" onclick="newMatch()">${icon("plus")}Add match</button>`}`;
   }
-  return `<section class="cover" ${m?'data-m="'+m.id+'"':""}>${body}</section>`;
+  return `<section class="cover${m?"":" first"}" ${m?'data-m="'+m.id+'"':""}>${body}</section>`;
 }
 function upcoming(up,T,all) {
-  return `<section class="schedule panel"><div class="panelHead"><h2>Upcoming</h2>
-    <button class="plain" aria-label="Schedule a match" title="Schedule a match" onclick="newMatch()">${icon("calendar",19)}</button></div>
+  return `<section class="schedule panel"><div class="panelHead"><h2>Next matches</h2></div>
     <div class="fixtures">${up.slice(0,all?up.length:2).map(m=>{
-      const d=new Date(m.at);
-      return `<a class="fixture" href="${recordingURL(m)}" title="Set up ${E(m.opp)}">
-        <time><span>${d.toLocaleDateString("en-GB",{month:"short"})}</span>${d.getDate()}</time>
-        ${HK.crest(m.opp,m.oppKit,33)}
-        <div><b class="cut">${E(m.opp)}</b><small>${HK.fmtTime(m.at)} · ${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></div>${icon("right",16)}</a>`;
-    }).join("")||'<p class="mute">No matches scheduled.</p>'}</div>
-    ${all?"":`<a class="scheduleLink" href="#t/${T.id}/matches">View schedule ${icon("arrow")}</a>`}</section>`;
+      return `<a class="fixture" href="${recordingURL(m)}" title="Set up ${E(m.opp)}">${HK.crest(m.opp,m.oppKit,26)}
+        <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></span>
+        <time>${HK.fmtDate(m.at)}<small>${HK.fmtTime(m.at)}</small></time></a>`;
+    }).join("")||`<div class="none"><p>Nothing planned yet.</p><button class="btn" onclick="newMatch()">${icon("plus")}Add match</button></div>`}</div>
+    ${all?"":`<a class="scheduleLink" href="#t/${T.id}/matches">See all matches</a>`}</section>`;
 }
 function season(played,T) {
-  const wins=played.filter(m=>HK.result(m)==="W").length;
-  const draws=played.filter(m=>HK.result(m)==="D").length;
-  const rate=Math.round(100*wins/played.length);
-  const recent=played.slice(0,5).reverse(), goals=i=>played.reduce((s,m)=>s+m.score[i],0);
-  const minutes=played.reduce((s,m)=>s+(parseInt(m.len)||0),0);
-  const mx=Math.max(1,...recent.flatMap(m=>m.score));
-  const graph=recent.map(m=>`<div title="${E(m.opp)} · ${m.score.join("–")}">${m.score.map(n=>`<i style="height:${n/mx*100}%"></i>`).join("")}</div>`).join("");
-  return `<section class="summary panel" aria-label="Season totals">
-    <div><div>Matches played<strong>${played.length}</strong><small>${Math.floor(minutes/60)}h ${minutes%60}m recorded</small></div>
-      <svg class="pitchIcon" width="72" height="48" viewBox="0 0 72 48" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="70" height="46" rx="4"/><path d="M36 1v46M1 12h12v24H1M71 12H59v24h12M1 19h5v10H1M71 19h-5v10h5"/><circle cx="36" cy="24" r="8"/><circle cx="36" cy="24" r="1"/></svg></div>
-    <div><div>Win rate<strong>${rate}%</strong><small>${wins}W · ${draws}D · ${played.length-wins-draws}L</small></div>
-      <svg class="rate" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-width="5" aria-hidden="true"><circle cx="28" cy="28" r="24" stroke="#333539"/><circle cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="${rate} 100" stroke="var(--a)" stroke-linecap="round" transform="rotate(-90 28 28)"/></svg></div>
-    <div><div>Goals scored<strong>${goals(0)}</strong><small>${goals(1)} conceded</small></div><div class="goalBars" title="Recent goals scored and conceded">${graph}</div></div>
-    <div><div>Recent form<div class="results">${recent.map(m=>{
-       const tag=m.state==="processing"?"span":"a";
-       const link=tag==="a"?`href="#game/${T.id}/${m.id}"`:"";
-       return `<${tag} ${link} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
-     }).join("")}</div>
-    <small>Last ${recent.length} · newest on right</small></div></div>
-  </section>`;
+  const n=r=>played.filter(m=>HK.result(m)===r).length, goals=i=>played.reduce((s,m)=>s+m.score[i],0);
+  const form=played.slice(0,5).reverse().map(m=>{
+    const tag=m.state==="processing"?"span":"a";
+    return `<${tag} ${tag==="a"?`href="#game/${T.id}/${m.id}"`:""} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
+  }).join("");
+  return `<section class="summary panel" aria-label="Season totals">${[["Played",played.length],["Won",n("W")],["Drawn",n("D")],["Lost",n("L")],["Scored",goals(0)],["Conceded",goals(1)],["Win rate",Math.round(100*n("W")/played.length)+"%"]]
+    .map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}<div>Last ${Math.min(5,played.length)}<div class="form">${form}</div></div></section>`;
 }
 function archive(played,T,all) {
   const rows=played.slice(0,all?played.length:3);
   const filter = `<div class="filters"><label>${icon("search")}<input type="search" placeholder="Opponent" aria-label="Search opponents" id="search"></label>
     <div class="seg" id="rf">${["All","Won","Drawn","Lost"].map((x,i)=>`<button data-f="${i?x[0]:""}" aria-pressed="${!i}">${x}</button>`).join("")}</div></div>`;
-  return `<section class="archive panel"><div class="panelHead"><h2>${all?"Match library":"Recent matches"}</h2>
-    ${all?filter:`<a href="#t/${T.id}/matches">View all ${icon("arrow",16)}</a>`}</div>
+  return `<section class="archive panel"><div class="panelHead"><h2>${all?"All matches":"Recent matches"}</h2>
+    ${all?filter:`<a href="#t/${T.id}/matches">See all</a>`}</div>
+    <div class="cols" aria-hidden="true"><span>Opponent</span><span>Date</span><span class="c2">Competition</span><span>Result</span><span class="duration">Length</span><span></span></div>
     <div id="library">${rows.map(m=>`<article data-m="${m.id}" data-r="${HK.result(m)}" data-opponent="${E(m.opp)}">
-      <button class="matchName" data-a="watch"><span class="shot"><img alt="" loading="lazy" src="${HK.thumb(m)}">${icon("play",14)}</span>
-      <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></span></button>
-      <time>${HK.fmtDate(m.at)}</time>
-      <button class="scoreBtn" data-a="score" aria-label="Edit score against ${E(m.opp)}"><span class="res ${HK.result(m)}">${HK.result(m)}</span>${m.score.join(" – ")} ${icon("edit",14)}</button>
+      <button class="matchName" data-a="watch"><span class="shot"><img alt="" loading="lazy" src="${HK.thumb(m)}"></span>
+      <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}</small></span></button>
+      <time>${HK.fmtDate(m.at)}</time><span class="c2">${E(m.comp||"")}</span>
+      <button class="scoreBtn" data-a="score" aria-label="Edit score against ${E(m.opp)}"><span class="res ${HK.result(m)}">${{W:"Won",D:"Drew",L:"Lost"}[HK.result(m)]}</span>${m.score.join(" – ")}${icon("edit",13)}</button>
       <span class="duration">${m.state==="processing"?"Processing":E(m.len)}</span>
-      ${m.state==="processing"?"":`<button class="reviewBtn" data-a="full">${icon("stats",16)}Analysis</button>`}
-      <button class="plain" data-a="watch" aria-label="Open ${E(m.opp)}">${icon("right")}</button>
+      ${m.state==="processing"?"":'<button class="reviewBtn" data-a="full">See stats</button>'}
     </article>`).join("")}</div><p class="mute" id="noResults" hidden>No matches found. Try another opponent or result.</p></section>`;
 }
 function overview(T,all=false) {
   const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at));
   const up=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at));
   const schedule=upcoming(up,T,all);
-  return teamHeader(T,all?"Matches":"Overview") + realMatch() + (all?schedule:
-    `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`) +
-    (played.length?(!all?season(played,T):"")+archive(played,T,all):"") +
+  return teamHeader(T,all?"Matches":"Home") + (all?"":liveHero()) + (all?schedule:
+    `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`+realMatch()) +
+    (played.length?(!all?season(played,T):"")+archive(played,T,all):"") + (all?realMatch():"") +
     `<footer>${HK.demo?"Demo club · Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser · Recording and invitations are simulated."}
-    <a href="index.html#home">${icon("phone",14)}Phone demo</a></footer>`;
+    <span class="footLinks"><a href="buy.html">Hauk Cam PT2</a><a href="index.html#home">Phone demo</a></span></footer>`;
 }
 // The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
 function realMatch() {
-  return `<section class="archive panel real"><div class="panelHead"><h2>Full match analysed</h2><span class="pill ok">Real recording</span></div>
-    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg">${icon("play",14)}</span>
-      <span class="grow"><b>White v Red</b><small>Ibercup · 11 Dec 2026 · full match</small></span>${icon("right")}</a></section>`;
+  return `<section class="archive panel real">
+    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg"></span>
+      <span class="grow"><b>White v Red</b><small>Real full match from our camera · Ibercup, 11 Dec 2026</small></span><span class="txt">Open match</span></a></section>`;
 }
 function bindOverview() {
   if (!$("rf")) return;
