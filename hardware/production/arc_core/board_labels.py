@@ -24,8 +24,7 @@ L1=[('Power button','on top',505,4,'',0,[('button',(622,96))]),
  ('Battery plug','',800,770,'',0,[('battery',(790,796))])]
 L2=[('4G','sends the live picture',40,20,'',1,[('lte',(250,112))]),
  ('Mic plug','',790,30,'',0,[('mic',(840,84))]),
- ('Storage','256 GB, keeps<br>the matches',838,380,'',1,[('storage',(828,405))]),
- ('Computer','runs the cameras,<br>follows play,<br>records',30,400,'',1,[('computer',(215,425))]),
+ ('Computer','runs the cameras,<br>follows play.<br>64 GB built in,<br>keeps matches<br>until uploaded',30,400,'',1,[('computer',(215,425))]),
  ('Fan plug','',330,900,'',0,[('fan',(385,892))]),
  ('SIM slot','push to click,<br>back',60,800,'',0,[('sim',(235,825))]),
  ('Wi-Fi','phone and upload',560,900,'',1,[('wifi',(600,892))])]

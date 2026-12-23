@@ -147,14 +147,14 @@ for x in np.arange(5,TALL-2,9.4):low=low.cut(bb(x-1.5,x+1.5,-90,90,0,BASE0))    
 sink=sink.union(low).union(plate(fins.intersection(rect(TALL,-90,96.5,90)),FIN1,BASE0-FIN1+.1).intersect(comb));n=len(FINS)
 # Module, chip side down: package positions read from the maker's drawing (chip 23 x 23 turned 45 degrees).
 CX,CY=MX+27.5,MY+30.9
-SSDX,SSDY=(60.3,82.3),(-44,36);WIFI=(29.8,59.8,51.6,73.6);LTE=(9.5,51.5,-49,-19)
+WIFI=(29.8,59.8,51.6,73.6);LTE=(9.5,51.5,-49,-19)
 CARD=(BOARD0-3.6,BOARD0-1.2)      # M.2 cards in low sockets: chips face the heatsink. Socket height to be fixed with the part.
 land=CARD[0]-PAD
-for x0,x1,y0,y1 in ((SSDX[0]+1,SSDX[1]-1,SSDY[0]+4,SSDY[1]-6),(WIFI[0]+3,WIFI[1]-2,WIFI[2]+1,WIFI[3]-1),(LTE[0]+3,LTE[1]-3,LTE[2]+1.5,LTE[3]-1)):
+for x0,x1,y0,y1 in ((WIFI[0]+3,WIFI[1]-2,WIFI[2]+1,WIFI[3]-1),(LTE[0]+3,LTE[1]-3,LTE[2]+1.5,LTE[3]-1)):
     sink=sink.union(plate(rect(x0,y0,x1,y1).intersection(flat),BASE0+BASE-.1,land-BASE0-BASE+.1))
 for x,y in SCREW:sink=sink.cut(zc(x,y,BASE0-1,1.7,14)).cut(cq.Workplane(origin=(x,y,BASE0+1.8)).circle(1.7).workplane(offset=1.71).circle(3.1).loft()).cut(zc(x,y,BASE0+BASE,3.1,9))
 HOLES=[(MX+x,MY+y) for x in (3,52) for y in (3,62)]
-STAND=[(87,24),(90,-28),(55.9,-45),(-1.4,18),(75,62)];STAND=[p for p in STAND if flat.contains(Point(p).buffer(2.8))]
+STAND=[(62.6,30),(62.6,-22),(55.9,-45),(-1.4,18)];STAND=[p for p in STAND if flat.contains(Point(p).buffer(2.8))]
 print('calc board standoffs on the heatsink',STAND)
 for x,y in HOLES:sink=sink.union(zc(x,y,BASE0+BASE-.1,2.6,PAD+CHIP+.1))
 for x,y in STAND:sink=sink.union(zc(x,y,BASE0+BASE-.1,2.8,BOARD0-BASE0-BASE+.1))
@@ -172,19 +172,20 @@ add('Module',mod,'1c3f6e',(0,0,26))
 add('Chip',b(CX,CY,m0-CHIP/2,23,23,CHIP).rotate((CX,CY,0),(CX,CY,1),45),BLACK,(0,0,26))
 add('ModuleChips',cq.Workplane(obj=cq.Compound.makeCompound([b(MX+x,MY+y,m0-.6,w,d,1.2).val() for x,y,w,d in ((14,11,14,11),(42,12,13,11),(21.4,57.3,7,7),(43,55.9,11.5,13))])),BLACK,(0,0,26))
 add('ModuleSockets',cq.Workplane(obj=cq.Compound.makeCompound([b(MX+x,MY+y,m0+MOD+GAP/2,3.4,21.5,GAP).val() for x in (3.4,51.6) for y in (23.2,47.2)])),'3b4650',(0,0,30))
-for n_,(x0,x1,y0,y1),h in (('SSD',(*SSDX,*SSDY),CARD),('Wifi',WIFI,CARD),('LTE',LTE,CARD)):add(n_,bb(x0,x1,y0,y1,*h),'1f5f4a' if n_!='LTE' else '27496d',(0,0,26))
-for n_,q in (('SSDPad',(SSDX[0]+1.5,SSDX[1]-1.5,SSDY[0]+5,SSDY[1]-7)),('WifiPad',(WIFI[0]+4,WIFI[1]-4,WIFI[2]+3.5,WIFI[3]-4)),('LTEPad',(LTE[0]+5,LTE[1]-6,LTE[2]+4,LTE[3]-6))):add(n_,bb(*q,land,CARD[0]),'91babc',(0,0,20))
-add('CardSockets',cq.Workplane(obj=cq.Compound.makeCompound([q.val() for q in (bb(SSDX[0]+.2,SSDX[1]-.2,SSDY[1],SSDY[1]+6,CARD[0]-.4,BOARD0),bb(WIFI[1],WIFI[1]+6,WIFI[2]+.2,WIFI[3]-.2,CARD[0]-.4,BOARD0),bb(LTE[0]-6,LTE[0],LTE[2]+4.2,LTE[3]-4,CARD[0]-.4,BOARD0))])),BLACK,(0,0,30))
+for n_,(x0,x1,y0,y1),h in (('Wifi',WIFI,CARD),('LTE',LTE,CARD)):add(n_,bb(x0,x1,y0,y1,*h),'1f5f4a' if n_!='LTE' else '27496d',(0,0,26))
+for n_,q in (('WifiPad',(WIFI[0]+4,WIFI[1]-4,WIFI[2]+3.5,WIFI[3]-4)),('LTEPad',(LTE[0]+5,LTE[1]-6,LTE[2]+4,LTE[3]-6))):add(n_,bb(*q,land,CARD[0]),'91babc',(0,0,20))
+add('CardSockets',cq.Workplane(obj=cq.Compound.makeCompound([q.val() for q in (bb(WIFI[1],WIFI[1]+6,WIFI[2]+.2,WIFI[3]-.2,CARD[0]-.4,BOARD0),bb(LTE[0]-6,LTE[0],LTE[2]+4.2,LTE[3]-4,CARD[0]-.4,BOARD0))])),BLACK,(0,0,30))
 
 # --- Our board: follows the shell, the screw posts and the backs of both cameras. ---
 def k_(x,y,s):return -s*sin(radians(YAW))*(x-s*EYE)+cos(radians(YAW))*(y-EY)   # distance straight back from a camera window
 EDGE=30.5
+RIGHT=67.5                     # no SSD card: matches wait in the module's own 64 GB until they are uploaded, so the board ends here
 half=lambda s:Polygon([(s*EYE-s*sin(radians(YAW))*EDGE+t*cos(radians(YAW)),EY+cos(radians(YAW))*EDGE+s*t*sin(radians(YAW))) for t in (-200,200)]+[(s*EYE-s*sin(radians(YAW))*300+t*cos(radians(YAW)),EY+cos(radians(YAW))*300+s*t*sin(radians(YAW))) for t in (200,-200)])
 shell_=section(WALL+1.2,BOARD0).intersection(section(WALL+1.2,BTOP))
-want=unary_union([rect(-4.4,-60,120,90),rect(-27,-100,60,-43.2),rect(-15.4,40.2,10,90)])
+want=unary_union([rect(-4.4,-60,RIGHT,90),rect(-27,-100,60,-43.2),rect(-15.4,40.2,10,90)])
 batt=rect(-79,-43.2,-6.6,40.2)
 turn=lambda g:affinity.translate(affinity.rotate(g,YAW,origin=(0,0)),EYE,EY)      # from the right camera's own frame
-corner=rect(44,-74,120,0).difference(turn(rect(-24,-60,24,EDGE)))                 # beside the right camera the board runs on into the corner
+corner=rect(44,-74,RIGHT,0).difference(turn(rect(-24,-60,24,EDGE)))                 # beside the right camera the board runs on into the corner
 brd=soften(shell_.intersection(unary_union([want.intersection(half(1)).intersection(half(-1)),corner])).difference(near(6)).difference(batt),1.5)
 brd=max(getattr(brd,'geoms',[brd]),key=lambda g:g.area)
 pcb=plate(brd,BOARD0,BT)
@@ -200,9 +201,9 @@ def on(name,items,col):
     for x,y,w,d,h in items:assert brd.contains(rect(x-w/2,y-d/2,x+w/2,y+d/2)),(name,x,y)
     add(name,cq.Workplane(obj=cq.Compound.makeCompound([bb(x-w/2,x+w/2,y-d/2,y+d/2,BTOP,BTOP+h).val() for x,y,w,d,h in items])),col,(0,0,34))
 on('Switch',[(*KEY,6.2,6.2,3.5)],SILVER)                                        # sealed switch, C&K KSC type
-on('PowerChips',[(12,60,4,4,1),(20,54,5,6,1.2),(62,46,4,4,1),(74,44,4,4,1),(13,53,5,6,1.2),(80,12,3,3,1)],BLACK)
-on('Coils',[(12.4,67.5,7,7,4.5),(68,47,7,7,4.5),(80,16,5,5,3)],'4b4f55')
-on('Logic',[(30,-34,7,7,1),(44,-34,4,4,1),(20,-52,3,3,1),(74,-34,6,5,1.5),(62,-20,5,5,1)],BLACK)   # button/battery controller, audio, movement sensor
+on('PowerChips',[(12,60,4,4,1),(20,54,5,6,1.2),(30,43,4,4,1),(42,41,4,4,1),(13,53,5,6,1.2),(60.5,5,3,3,1)],BLACK)
+on('Coils',[(12.4,67.5,7,7,4.5),(36,44,7,7,4.5),(60.5,10,5,5,3)],'4b4f55')
+on('Logic',[(30,-34,7,7,1),(44,-34,4,4,1),(20,-52,3,3,1),(62,-34,6,5,1.5),(49,-22,5,5,1)],BLACK)   # button/battery controller, audio, movement sensor
 on('Plugs',[(-6.5,57,9,8,6),(-20.5,-46.5,6,5,2)],'e9e6dc')   # battery, left microphone
 # --- Back strip: everything that is used from outside sits on the back edge of the board. USB-C with the SIM slot right below
 # it, both under one rubber cover, and four lights behind a dark window. ---

@@ -22,7 +22,7 @@ src,out=Path(a.src),Path(a.out)
 P=json.load(open(src/'parameters.json'));m=np.load(src/'mesh.npz')
 AMB=a.ambient
 # As in arc_slim, plus a 4G card sending the live picture (Wi-Fi then only serves the phone).
-LOAD=dict(chip=9,ssd=2,wifi=1,lte=2.5,module=1,pcb=1,battery=a.battery,cams=.6);a.watts=sum(LOAD.values())
+LOAD=dict(chip=9,wifi=1,lte=2.5,module=1,pcb=1,battery=a.battery,cams=.6);a.watts=sum(LOAD.values())
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
 SOLID={'gas':(a.gas,0,[]),
  'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','FrameL','FrameR','RingL','RingR','BaseStripe','FanGuard','WindowSealL','WindowSealR','Visor','Cord','Foot','UsbC','UsbSeal','Key','KeySeal','Bracket','Grommet','VentCover','Plugs','PlugFan','CardSockets']),
@@ -30,8 +30,8 @@ SOLID={'gas':(a.gas,0,[]),
  'cams':(4,LOAD['cams'],['CameraL','CameraR','LensL','LensR']),
  'battery':(3,LOAD['battery'],['Battery']),
  'pcb':(20,LOAD['pcb'],['Board']),'module':(20,LOAD['module'],['Module','ModuleChips','ModuleSockets']),
- 'wifi':(4,LOAD['wifi'],['Wifi']),'lte':(4,LOAD['lte'],['LTE']),'ssd':(4,LOAD['ssd'],['SSD']),'sink':(167,0,['Heatsink','BatteryPlate']),
- 'chip':(5,LOAD['chip'],['Chip']),'pad':(3,0,['ChipPad','SSDPad','WifiPad','LTEPad'])}
+ 'wifi':(4,LOAD['wifi'],['Wifi']),'lte':(4,LOAD['lte'],['LTE']),'sink':(167,0,['Heatsink','BatteryPlate']),
+ 'chip':(5,LOAD['chip'],['Chip']),'pad':(3,0,['ChipPad','WifiPad','LTEPad'])}
 names=['air']+list(SOLID)
 def edges(lo,hi,marks,c):
     q=np.unique([lo,hi,*[v for v in marks if lo<v<hi]]);e=[]
@@ -40,12 +40,12 @@ def edges(lo,hi,marks,c):
 c=a.cell
 bb=lambda k:(m[k+'_v'].min(0),m[k+'_v'].max(0))
 fins=[v for x in P['FINS'] for v in (x-P['FIN_T']/2,x+P['FIN_T']/2)]
-bx=[v for k in ('Battery','Module','SSD') for v in (bb(k)[0][0],bb(k)[1][0])]
-by=[v for k in ('Battery','Module','SSD','LTE') for v in (bb(k)[0][1],bb(k)[1][1])]
+bx=[v for k in ('Battery','Module') for v in (bb(k)[0][0],bb(k)[1][0])]
+by=[v for k in ('Battery','Module','LTE') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
 X=edges(-104,104,bx+[-100.2,-6.8,-2.2,100.2,P['TALL']],c);Y=edges(-146,80,fins+near(by,fins),c)
 B0,B1=P['BASE0'],P['BASE0']+P['BASE']
-Z=edges(0,P['H']+5,[2.8,4,6,10.4,11.6,21,P['FIN0'],P['FIN1'],B0-2.2,B0,B1,B1+.7,B1+2.7,B1+4.3,P['BOARD0'],P['BTOP'],bb('SSD')[0][2]-.7,bb('SSD')[0][2],49.1,P['H']-4,P['H'],P['H']+2],c)
+Z=edges(0,P['H']+5,[2.8,4,6,10.4,11.6,21,P['FIN0'],P['FIN1'],B0-2.2,B0,B1,B1+.7,B1+2.7,B1+4.3,P['BOARD0'],P['BTOP'],bb('LTE')[0][2]-.7,bb('LTE')[0][2],49.1,P['H']-4,P['H'],P['H']+2],c)
 xc,yc,zc=[(e[1:]+e[:-1])/2 for e in (X,Y,Z)]
 # A tiny sideways shift keeps sample lines off mesh edges.
 xs,ys=xc+1.3e-4,yc+1.7e-4
