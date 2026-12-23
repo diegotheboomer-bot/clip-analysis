@@ -8,7 +8,7 @@
 /* Same look as the match report (web/match): Barlow, near-black page and pitches, hairlines, small radii.
    Colour rule: controls neutral; teams in their measured kit colours; orange only for play, playhead, ball and selection. */
 :root{color-scheme:dark;--bg:#060709;--c1:#0f1013;--c2:#15161a;--c3:#1c1d22;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
-  --ink:#f4f5f7;--ink2:#a9aeb6;--mut:#80858e;--acc:#f28c28;--turf:#0b0c0e;--chalk:rgba(255,255,255,.22);
+  --ink:#f4f5f7;--ink2:#a9aeb6;--mut:#80858e;--acc:#c83716;--turf:#0b0c0e;--chalk:rgba(255,255,255,.22);
   --A:#e7e9ec;--B:#c94a44;--num:"Barlow Semi Condensed",Barlow,sans-serif;--safe:env(safe-area-inset-top,0px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -417,7 +417,7 @@ function drawOverlay() {
     // the ball: a thin orange square around it (dashed when the position is estimated)
     const x = X(ball[0]), y = Y(ball[1]), a = clamp(sx * 12, 8, 18) / 2;
     octx.lineWidth = 2; octx.strokeStyle = "rgba(0,0,0,.35)"; octx.strokeRect(x - a, y - a, 2 * a, 2 * a);
-    octx.setLineDash(ball[2] ? [2, 2] : []); octx.lineWidth = 1; octx.strokeStyle = "#f28c28"; octx.strokeRect(x - a, y - a, 2 * a, 2 * a); octx.setLineDash([]);
+    octx.setLineDash(ball[2] ? [2, 2] : []); octx.lineWidth = 1; octx.strokeStyle = "#c83716"; octx.strokeRect(x - a, y - a, 2 * a, 2 * a); octx.setLineDash([]);
   }
 }
 /* boxes: a 1 px rectangle in the kit colour exactly on the detector box, over a faint dark hairline so it reads on grass */
@@ -538,7 +538,7 @@ function drawMap() {
   }
   mctx.globalAlpha = 1;
   const b = ballAt(c.bm, off, 9, 10);
-  if (b) { const x = X(b[0]), y = Y(b[1]); mctx.globalAlpha = b[2] ? .5 : 1; mctx.beginPath(); mctx.moveTo(x - 5, y); mctx.lineTo(x + 5, y); mctx.moveTo(x, y - 5); mctx.lineTo(x, y + 5); mctx.lineWidth = 3.5; mctx.strokeStyle = "#000"; mctx.stroke(); mctx.lineWidth = 1.6; mctx.strokeStyle = "#f28c28"; mctx.stroke(); mctx.globalAlpha = 1; }
+  if (b) { const x = X(b[0]), y = Y(b[1]); mctx.globalAlpha = b[2] ? .5 : 1; mctx.beginPath(); mctx.moveTo(x - 5, y); mctx.lineTo(x + 5, y); mctx.moveTo(x, y - 5); mctx.lineTo(x, y + 5); mctx.lineWidth = 3.5; mctx.strokeStyle = "#000"; mctx.stroke(); mctx.lineWidth = 1.6; mctx.strokeStyle = "#c83716"; mctx.stroke(); mctx.globalAlpha = 1; }
 }
 function drawHeat() {
   if (!D) return;
@@ -583,7 +583,7 @@ function drawStrip() {
   let i = 0;
   while (i < n) { let j = i; while (j < n && st[j] === st[i]) j++; if (cols[st[i]]) { g.fillStyle = cols[st[i]]; g.fillRect(i / n * w, y, Math.max(1, (j - i) / n * w), bh); } i = j; }
   for (const e of D.events) if (e.h === S.h && e.t === "shot") {
-    const x = e.f / D.halves[S.h].frames * w; g.fillStyle = "#f28c28"; g.beginPath(); g.moveTo(x - 4, 3); g.lineTo(x + 4, 3); g.lineTo(x, 9); g.fill();
+    const x = e.f / D.halves[S.h].frames * w; g.fillStyle = "#c83716"; g.beginPath(); g.moveTo(x - 4, 3); g.lineTo(x + 4, 3); g.lineTo(x, 9); g.fill();
   }
 }
 let dragging = false, wasPlaying = false;
@@ -712,7 +712,7 @@ function renderSummary() {
   const th = [0, 1, 2].map(j => hs.reduce((s, i, n) => s + D.per_half[i].thirds[j] * w[n], 0) / wt);
   const L = D.length, Wd = D.width, mx = Math.max(...th);
   let z = "";
-  th.forEach((v, j) => { const x = -L / 2 + j * L / 3; z += `<rect x="${x}" y="${-Wd / 2}" width="${L / 3}" height="${Wd}" fill="#fff" fill-opacity="${(.015 + .1 * v / mx).toFixed(3)}"/><text x="${x + L / 6}" y="2.2" text-anchor="middle" font-family="Barlow Semi Condensed, Barlow, sans-serif" font-weight="600" font-size="6" fill="${v === mx ? "#f28c28" : "#e9eaec"}">${Math.round(v * 100)}%</text>`; });
+  th.forEach((v, j) => { const x = -L / 2 + j * L / 3; z += `<rect x="${x}" y="${-Wd / 2}" width="${L / 3}" height="${Wd}" fill="#fff" fill-opacity="${(.015 + .1 * v / mx).toFixed(3)}"/><text x="${x + L / 6}" y="2.2" text-anchor="middle" font-family="Barlow Semi Condensed, Barlow, sans-serif" font-weight="600" font-size="6" fill="${v === mx ? "#c83716" : "#e9eaec"}">${Math.round(v * 100)}%</text>`; });
   $("thirds").innerHTML = pitchSVG(z) + `<div class="thl"><span>${esc(N.A)}'s third</span><span>Middle</span><span>${esc(N.B)}'s third</span></div>`;
   $("thCap").textContent = `Share of the time the ball was in each third. ${N.A} attacking to the right.`;
 
@@ -762,7 +762,7 @@ function renderMoments() {
   for (const [e, i] of evs) {
     if (e.h !== lastH) { html += `<div class="mh">${HL[e.h]}</div>`; lastH = e.h; }
     const inf = evInfo(e), col = inf.team ? COL[inf.team] : "";
-    const ic = e.t === "contested" ? '<i class="ic ring"></i>' : `<i class="ic${e.t === "intercepted" ? " sq" : ""}" style="background:${e.t === "shot" ? "#f28c28" : col}"></i>`;
+    const ic = e.t === "contested" ? '<i class="ic ring"></i>' : `<i class="ic${e.t === "intercepted" ? " sq" : ""}" style="background:${e.t === "shot" ? "#c83716" : col}"></i>`;
     html += `<button class="mi ${e.t}" data-i="${i}"><time>${fmt(e.f / D.fps)}</time>${ic}<span class="tt">${esc(inf.title)}<small>${esc(inf.sub)}</small></span><span class="go">Watch</span></button>`;
   }
   $("mlist").innerHTML = html || '<p class="empty">Nothing of this kind was found.</p>';

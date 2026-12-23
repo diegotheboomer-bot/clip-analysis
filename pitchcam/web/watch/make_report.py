@@ -80,7 +80,7 @@ def main():
         assert left not in s, f"demo text left in the report: {left}"
     col = page_colours(json.loads(Path(a.summary).read_text())["colours"])
     kit = f'let KIT = {{ A: {{ fill: "{col["A"]}", edge: "#050506", ink: "#111" }}, B: {{ fill: "{col["B"]}", edge: "#050506", ink: "#111" }} }};'
-    s, n = re.subn(r'let KIT = \{ A: \{ fill: "#f28c28".*?\};', kit, s, count=1)
+    s, n = re.subn(r'let KIT = \{ A: \{ fill: "#c83716".*?\};', kit, s, count=1)
     assert n == 1, "KIT line not found"
     # the colours are already lifted the watch page's way: don't lift them a second time
     s = s.replace("<b>Best in this clip</b>", "<b>Best in this match</b>")

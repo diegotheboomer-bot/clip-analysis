@@ -8,7 +8,7 @@ const nextMatches = () => HK.S.teams.flatMap(t => t.matches.filter(m => m.state 
 const onAir = () => { const L = HK.S.live, t = L && HK.S.teams.find(x => x.id === L.team), m = t && t.matches.find(x => x.id === L.match); return m ? { L, t, m } : null; };
 const liveClock = L => { const s = Math.max(0, Math.floor((Date.now() - L.start) / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const GO = { match:null, cam:"off", net:null, ok:false, busy:"", view:"coach", lost:false };
-const goButton = () => !onAir() && !nextMatches().length ? "" : onAir() ? `<button class="btn onair" onclick="location.hash='live'"><i></i>On air</button>` : `<button class="btn main" onclick="location.hash='live'"><i class="dotLive"></i>Go live</button>`;
+const goButton = () => !onAir() && !nextMatches().length ? "" : onAir() ? `<button class="btn onair" onclick="location.hash='live'">On air</button>` : `<button class="btn main" onclick="location.hash='live'">Go live</button>`;
 
 // ---- what everybody sees ----
 function liveHero(page) {
@@ -17,11 +17,11 @@ function liveHero(page) {
   return `<section class="liveNow panel" aria-label="Live now">
     <div class="liveVid"><video src="../follow_clean.mp4" poster="${HK.thumb(m)}" muted loop autoplay playsinline controls></video>
       ${GO.lost ? `<div class="lostNote"><b>Signal lost at the pitch</b><span>The picture comes back by itself. The camera is still recording.</span></div>` : ""}</div>
-    <div class="liveInfo"><div class="liveTag"><span><i></i>LIVE</span><time data-clock>${liveClock(L)}</time></div>
-      <div class="scoreRows">${[[a, s[0]], [b, s[1]]].map(([x, n]) => `<div>${HK.crest(x.n, x.k, 42)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
+    <div class="liveInfo"><div class="liveTag"><span>LIVE</span><time data-clock>${liveClock(L)}</time></div>
+      <div class="scoreRows">${[[a, s[0]], [b, s[1]]].map(([x, n]) => `<div>${HK.crest(x.n, x.k, 26)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
       <p>${[t.name, m.comp, m.home ? "Home" : "Away"].filter(Boolean).map(E).join(" · ")}</p>
-      <div class="liveBtns"><button class="btn" onclick="shareLive()">${icon("arrow")}Share</button>
-        ${page ? "" : `<a class="btn" href="#live">${icon("edit")}Manage</a>`}</div>
+      <div class="liveBtns"><button class="btn" onclick="shareLive()">Share</button>
+        ${page ? "" : `<a class="btn" href="#live">Manage</a>`}</div>
       <small>${ytMark} Streamed through YouTube${L.vis === "public" ? "" : " · unlisted"}</small></div></section>`;
 }
 function shareLive() {
@@ -55,25 +55,24 @@ function drawGo() {
   const at = !pick ? 0 : !cam ? 1 : !q ? 2 : !yt || GO.edit === 3 ? 3 : 4, mins = pick ? pick.t.halves * 2 + 15 : 0;
   const wait = t => `<div class="waiting"><i></i>${t}</div>`;
   $("goSteps").innerHTML = (pick ? `<label class="matchPick"><span>Match</span><select id="goMatch">${list.map(x => `<option value="${x.t.id}/${x.m.id}" ${x === pick ? "selected" : ""}>${E(x.t.name)} v ${E(x.m.opp)} · ${HK.fmtDate(x.m.at)}, ${HK.fmtTime(x.m.at)}</option>`).join("")}</select></label>`
-    : `<section class="panel goStep open"><div class="stepBody"><p>Add the match first, then you can go live.</p><button class="btn main" onclick="newMatch()">${icon("plus")}Add match</button></div></section>`) +
+    : `<section class="panel goStep open"><div class="stepBody"><p>Add the match first, then you can go live.</p><button class="btn main" onclick="newMatch()">Add match</button></div></section>`) +
   step(1, "Turn on the camera", cam, at === 1, "Connected · 212 GB free", GO.busy === "cam" ? wait("Looking for your camera…") :
-    `<ol><li>Click the camera onto the tripod, lenses facing the pitch.</li><li>Press the metal button on top. Its ring lights up blue.</li></ol><button class="btn main" data-do="cam">The ring is blue</button>`) +
+    `<ol><li>Click the camera onto the tripod, lenses facing the pitch.</li><li>Press the metal button on top. Its ring lights up blue.</li></ol><button class="btn main" data-do="cam">The ring is blue, continue</button>`) +
   step(2, "Give it internet", !!q, at === 2, net ? `${E(net.ssid)} · ${net.up} Mbit/s · ${q ? q.name : ""}` : "", GO.busy === "net" ? wait("Joining and testing the upload speed…") :
-    `<p>The camera has Wi-Fi but no SIM card, so it uses one of these.</p><div class="choices">${Object.entries(NETS).map(([k, n]) => `<button data-net="${k}">${icon(k === "phone" ? "phone" : "wifi", 20)}<span><b>${n.label}</b><small>${k === "phone" ? "Leave the phone near the tripod, on a charger or power bank" : "Only if it reaches the pitch"}</small></span></button>`).join("")}</div>
+    `<p>The camera has Wi-Fi but no SIM card, so it uses one of these.</p><div class="choices">${Object.entries(NETS).map(([k, n]) => `<button data-net="${k}"><span><b>${n.label}</b><small>${k === "phone" ? "Leave the phone near the tripod, on a charger or power bank" : "Only if it reaches the pitch"}</small></span></button>`).join("")}</div>
      <details><summary>First time with this camera?</summary><ol><li>On your phone, join the Wi-Fi called HaukCam-7KQ2.</li><li>Type in the name and password of your hotspot or club Wi-Fi.</li></ol><p>The camera remembers it and joins by itself next time.</p></details>`) +
   step(3, "Connect YouTube", !!yt && at !== 3, at === 3, yt ? `${E(yt.name)} · ${yt.vis === "public" ? "Public" : "Unlisted"}` : "", GO.busy === "yt" ? wait("Waiting for you to approve it in the Google window…") : !yt ?
     `<p>You do this once. Sign in with the club’s Google account and allow Hauk to start live streams.</p><button class="btn ytBtn" data-do="yt">${ytMark}Connect YouTube</button>
      <div class="tipBox"><b>New channel? Do this the day before.</b><span>YouTube wants the channel verified by phone, and the first live can take up to 24 hours to be allowed. The account holder must be 16 or older.</span></div>` :
-    `<div class="checks"><span>${icon("check")}Channel verified</span><span>${icon("check")}Live streaming allowed</span></div><fieldset><legend>Who can find it on YouTube?</legend>
+    `<div class="checks"><span>Channel verified</span><span>Live streaming allowed</span></div><fieldset><legend>Who can find it on YouTube?</legend>
       ${[["unlisted", "Unlisted", "Only people with the link or your club page. Best for youth teams."], ["public", "Public", "Anyone can find it on YouTube."]].map(([k, l, d]) => `<label><input type="radio" name="vis" value="${k}" ${yt.vis === k ? "checked" : ""}><span><b>${l}</b><small>${d}</small></span></label>`).join("")}</fieldset>
      <div class="rowBtns"><button class="btn main" data-do="ytok">Continue</button><button class="textBtn" data-do="ytoff">Use another channel</button></div>`) +
   step(4, "Check and start", false, at === 4, "", GO.busy === "go" ? `<ul class="starting">${["Camera is recording in 4K", "Camera is sending the video", "YouTube is receiving it", "On your club page"].map((x, i) => `<li class="${i < GO.n ? "ok" : i === GO.n ? "now" : ""}"><i>${i < GO.n ? icon("check", 13) : ""}</i>${x}</li>`).join("")}</ul>` : pick && q ?
     `<div class="kv"><span>Picture</span><b>${q.name} live, 4K saved on the camera</b></div><div class="kv"><span>Data for the whole match</span><b>about ${(q.rate * mins * 60 / 8000).toFixed(1)} GB</b></div><div class="kv"><span>People watch on</span><b>Your club page and YouTube</b></div>
      <label class="agree"><input type="checkbox" id="agree" ${GO.ok ? "checked" : ""}><span>Both teams know the match is filmed and shown live${pick.t.halves < 45 ? ", and parents have agreed" : ""}.</span></label>
-     <button class="btn main big" data-do="go" ${GO.ok ? "" : "disabled"}><i class="dotLive"></i>Go live now</button>` : "");
-  $("goSide").innerHTML = `<div class="panel sideCam"><div class="camPic ${cam ? "lit" : ""}"><img src="camera-arc.jpg" alt="Hauk Cam"></div>
-    <div class="chain">${[["Camera", cam, "On the tripod"], [net ? net.label : "Internet", !!q, "Hotspot or club Wi-Fi"], ["YouTube", !!yt, "Hosts the video"], ["Club page", false, "Where people watch"]].map(([l, on, d]) => `<div class="${on ? "on" : ""}"><i></i><span><b>${l}</b><small>${d}</small></span></div>`).join("")}</div></div>`;
-  $("goSide").querySelector("img").alt = cam ? "Hauk Cam, switched on" : "Hauk Cam, switched off";
+     <button class="btn main big" data-do="go" ${GO.ok ? "" : "disabled"}>Go live now</button>` : "");
+  $("goSide").innerHTML = `<div class="panel"><h2 class="secT">This stream</h2>${[["Match", pick && `${pick.t.name} v ${pick.m.opp}`], ["Camera", cam && "Connected"], ["Internet", q && net.label], ["Picture", q && q.name], ["YouTube", yt && (yt.vis === "public" ? "Public" : "Unlisted")], ["People watch on", "Your club page"]]
+    .map(([k, v]) => `<div class="kv"><span>${k}</span><b class="${v ? "" : "off"}">${E(v || "Not set")}</b></div>`).join("")}</div>`;
 }
 const later = (busy, ms, then) => { GO.busy = busy; drawGo(); setTimeout(() => { if (GO.busy !== busy) return; GO.busy = ""; then(); HK.save(); drawGo(); }, ms); };
 function goLiveNow() {

@@ -67,22 +67,22 @@ addEventListener("resize", () => { pillAt = null; navPill(); });
 function teamHeader(T, title) {
   const section = R.page;
   return `<div class="teamHead"><h1>${title}</h1>
-    <details class="menu pickTeam"><summary>${icon("shirt")}<span class="cut">${E(T.name)}</span>${icon("down",14)}</summary>
+    <details class="menu pickTeam"><summary><span class="cut">${E(T.name)}</span>${icon("down",14)}</summary>
       <div class="pop"><small>Switch team</small>${HK.S.teams.map(t=>`<a href="#t/${t.id}/${section}">${icon("shirt")}${E(t.name)} ${t.id===T.id?icon("check"):""}</a>`).join("")}
       <button onclick="openModal('teamDlg')">${icon("plus")}New team</button></div></details>
-    <div class="tools">${section==="members" ? `<button class="btn main" onclick="copyInv()">${icon("invite")}Copy invite link</button>` :
-      `<button class="btn ${goButton()?"":"main"}" onclick="newMatch()">${icon("plus",19)}Add match</button>${goButton()}`}</div></div>`;
+    <div class="tools">${section==="members" ? `<button class="btn main" onclick="copyInv()">Copy invite link</button>` :
+      `<button class="btn ${goButton()?"":"main"}" onclick="newMatch()">Add match</button>${goButton()}`}</div></div>`;
 }
 function cover(T,m,up) {
   let body;
   if (m) {
     const [left,right]=teams(m,T), [a,b]=scoreLR(m), done=m.state!=="processing";
-    body = `<${done?'button data-a="watch"':"div"} class="coverPic" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="${HK.thumb(m)}">${done?`<span>${icon("play",26)}</span>`:""}</${done?"button":"div"}>
+    body = `<${done?'button data-a="watch"':"div"} class="coverPic" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="${HK.thumb(m)}">${done?`<span>${icon("play",13)}${E(m.len||"")}</span>`:""}</${done?"button":"div"}>
       <div class="coverBody"><h2 class="secT">Last match</h2>
-      <div class="scoreRows">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,42)}<b>${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
+      <div class="scoreRows">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,26)}<b>${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
       <p>${[HK.fmtDate(m.at),m.comp,m.home?"Home":"Away"].filter(Boolean).map(E).join(" · ")}</p>
-      <div class="coverTools">${done?`<button class="btn watch" data-a="watch">${icon("play",15)}Watch</button>
-        <button class="btn" data-a="full">${icon("stats")}See stats</button>`:'<span class="pill or">Video is being prepared</span>'}</div></div>`;
+      <div class="coverTools">${done?`<button class="btn watch" data-a="watch">Watch</button>
+        <button class="btn" data-a="full">See stats</button>`:'<span class="pill or">Video is being prepared</span>'}</div></div>`;
   } else {
     body=`<h2>${up?E(T.name)+" vs "+E(up.opp):"Plan your first match"}</h2>
       <p>${up?HK.fmtDate(up.at)+" · "+HK.fmtTime(up.at):"Set the kick-off time and choose both kits."}</p>
@@ -93,49 +93,35 @@ function cover(T,m,up) {
 function upcoming(up,T,all) {
   return `<section class="schedule panel"><div class="panelHead"><h2>Next matches</h2></div>
     <div class="fixtures">${up.slice(0,all?up.length:2).map(m=>{
-      const d=new Date(m.at);
-      return `<a class="fixture" href="${recordingURL(m)}" title="Set up ${E(m.opp)}">
-        <time><span>${d.toLocaleDateString("en-GB",{month:"short"})}</span>${d.getDate()}</time>
-        ${HK.crest(m.opp,m.oppKit,33)}
-        <div><b class="cut">${E(m.opp)}</b><small>${HK.fmtTime(m.at)} · ${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></div>${icon("right",16)}</a>`;
+      return `<a class="fixture" href="${recordingURL(m)}" title="Set up ${E(m.opp)}">${HK.crest(m.opp,m.oppKit,26)}
+        <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></span>
+        <time>${HK.fmtDate(m.at)}<small>${HK.fmtTime(m.at)}</small></time></a>`;
     }).join("")||`<div class="none"><p>Nothing planned yet.</p><button class="btn" onclick="newMatch()">${icon("plus")}Add match</button></div>`}</div>
-    ${all?"":`<a class="scheduleLink" href="#t/${T.id}/matches">See all matches ${icon("arrow")}</a>`}</section>`;
+    ${all?"":`<a class="scheduleLink" href="#t/${T.id}/matches">See all matches</a>`}</section>`;
 }
 function season(played,T) {
-  const wins=played.filter(m=>HK.result(m)==="W").length;
-  const draws=played.filter(m=>HK.result(m)==="D").length;
-  const rate=Math.round(100*wins/played.length);
-  const recent=played.slice(0,5).reverse(), goals=i=>played.reduce((s,m)=>s+m.score[i],0);
-  const minutes=played.reduce((s,m)=>s+(parseInt(m.len)||0),0);
-  const mx=Math.max(1,...recent.flatMap(m=>m.score));
-  const graph=recent.map(m=>`<div title="${E(m.opp)} · ${m.score.join("–")}">${m.score.map(n=>`<i style="height:${n/mx*100}%"></i>`).join("")}</div>`).join("");
-  return `<section class="summary panel" aria-label="Season totals">
-    <div><div>Matches played<strong>${played.length}</strong><small>${Math.floor(minutes/60)}h ${minutes%60}m recorded</small></div></div>
-    <div><div>Matches won<strong>${rate}%</strong><small>${wins} won · ${draws} drawn · ${played.length-wins-draws} lost</small></div>
-      <svg class="rate" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-width="5" aria-hidden="true"><circle cx="28" cy="28" r="24" stroke="#333539"/><circle cx="28" cy="28" r="24" pathLength="100" stroke-dasharray="${rate} 100" stroke="var(--a)" stroke-linecap="round" transform="rotate(-90 28 28)"/></svg></div>
-    <div><div>Goals scored<strong>${goals(0)}</strong><small>${goals(1)} conceded</small></div><div class="goalBars" title="Recent goals scored and conceded">${graph}</div></div>
-    <div><div>Last ${recent.length} results<div class="results">${recent.map(m=>{
-       const tag=m.state==="processing"?"span":"a";
-       const link=tag==="a"?`href="#game/${T.id}/${m.id}"`:"";
-       return `<${tag} ${link} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
-     }).join("")}</div>
-    <small>Newest on the right</small></div></div>
-  </section>`;
+  const n=r=>played.filter(m=>HK.result(m)===r).length, goals=i=>played.reduce((s,m)=>s+m.score[i],0);
+  const form=played.slice(0,5).reverse().map(m=>{
+    const tag=m.state==="processing"?"span":"a";
+    return `<${tag} ${tag==="a"?`href="#game/${T.id}/${m.id}"`:""} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
+  }).join("");
+  return `<section class="summary panel" aria-label="Season totals">${[["Played",played.length],["Won",n("W")],["Drawn",n("D")],["Lost",n("L")],["Scored",goals(0)],["Conceded",goals(1)],["Win rate",Math.round(100*n("W")/played.length)+"%"]]
+    .map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}<div>Last ${Math.min(5,played.length)}<div class="form">${form}</div></div></section>`;
 }
 function archive(played,T,all) {
   const rows=played.slice(0,all?played.length:3);
   const filter = `<div class="filters"><label>${icon("search")}<input type="search" placeholder="Opponent" aria-label="Search opponents" id="search"></label>
     <div class="seg" id="rf">${["All","Won","Drawn","Lost"].map((x,i)=>`<button data-f="${i?x[0]:""}" aria-pressed="${!i}">${x}</button>`).join("")}</div></div>`;
   return `<section class="archive panel"><div class="panelHead"><h2>${all?"All matches":"Recent matches"}</h2>
-    ${all?filter:`<a href="#t/${T.id}/matches">See all ${icon("arrow",16)}</a>`}</div>
+    ${all?filter:`<a href="#t/${T.id}/matches">See all</a>`}</div>
+    <div class="cols" aria-hidden="true"><span>Opponent</span><span>Date</span><span class="c2">Competition</span><span>Result</span><span class="duration">Length</span><span></span></div>
     <div id="library">${rows.map(m=>`<article data-m="${m.id}" data-r="${HK.result(m)}" data-opponent="${E(m.opp)}">
-      <button class="matchName" data-a="watch"><span class="shot"><img alt="" loading="lazy" src="${HK.thumb(m)}">${icon("play",14)}</span>
-      <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}${m.comp?" · "+E(m.comp):""}</small></span></button>
-      <time>${HK.fmtDate(m.at)}</time>
-      <button class="scoreBtn" data-a="score" aria-label="Edit score against ${E(m.opp)}"><span class="res word ${HK.result(m)}">${{W:"Won",D:"Drew",L:"Lost"}[HK.result(m)]}</span>${m.score.join(" – ")} ${icon("edit",14)}</button>
+      <button class="matchName" data-a="watch"><span class="shot"><img alt="" loading="lazy" src="${HK.thumb(m)}"></span>
+      <span><b class="cut">${E(m.opp)}</b><small>${m.home?"Home":"Away"}</small></span></button>
+      <time>${HK.fmtDate(m.at)}</time><span class="c2">${E(m.comp||"")}</span>
+      <button class="scoreBtn" data-a="score" aria-label="Edit score against ${E(m.opp)}"><span class="res ${HK.result(m)}">${{W:"Won",D:"Drew",L:"Lost"}[HK.result(m)]}</span>${m.score.join(" – ")}${icon("edit",13)}</button>
       <span class="duration">${m.state==="processing"?"Processing":E(m.len)}</span>
-      ${m.state==="processing"?"":`<button class="reviewBtn" data-a="full">${icon("stats",16)}See stats</button>`}
-      <button class="plain" data-a="watch" aria-label="Open ${E(m.opp)}">${icon("right")}</button>
+      ${m.state==="processing"?"":'<button class="reviewBtn" data-a="full">See stats</button>'}
     </article>`).join("")}</div><p class="mute" id="noResults" hidden>No matches found. Try another opponent or result.</p></section>`;
 }
 function overview(T,all=false) {
@@ -151,8 +137,8 @@ function overview(T,all=false) {
 // The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
 function realMatch() {
   return `<section class="archive panel real">
-    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg">${icon("play",14)}</span>
-      <span class="grow"><b>White v Red</b><small>Real full match from our camera · Ibercup, 11 Dec 2026</small></span><span class="btn">Open match</span></a></section>`;
+    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg"></span>
+      <span class="grow"><b>White v Red</b><small>Real full match from our camera · Ibercup, 11 Dec 2026</small></span><span class="txt">Open match</span></a></section>`;
 }
 function bindOverview() {
   if (!$("rf")) return;

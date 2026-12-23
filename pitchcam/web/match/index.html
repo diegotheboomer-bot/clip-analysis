@@ -12,7 +12,7 @@
   --bg: #050506; --s1: rgba(255,255,255,.045); --s2: rgba(255,255,255,.05); --s3: rgba(255,255,255,.1);
   --ink: #f1f2f4; --ink2: #b3b8c0; --mute: #767c86; --rule: rgba(255,255,255,.07); --rule2: rgba(255,255,255,.12);
   --turf: #09090a; --turf2: #0e0e10; --chalk: rgba(255,255,255,.22); --pitchfill: rgba(255,255,255,.028);
-  --a: #e06d1b; --a2: #f39a55; --asoft: rgba(242,140,40,.14);
+  --a: #e06d1b; --a2: #f39a55; --asoft: rgba(200,55,22,.14);
   --afill: linear-gradient(180deg, #ef8a3e 0%, #e06d1b 55%, #c95d12 100%); --asheen: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18); --b: #c8cdd5; --hot: #f0564b;
   --font: "Geist", "Inter", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.2,.8,.2,1); --r: 18px;
@@ -23,7 +23,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 /* ambient glow: two still, blurred blobs behind the glass (motion only where something happens) */
 body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
 body::before { width: 52vw; height: 52vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(150,155,165,.16), rgba(150,155,165,0) 62%); }
-body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(242,140,40,.13), rgba(242,140,40,0) 62%); }
+body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background: radial-gradient(circle, rgba(200,55,22,.13), rgba(200,55,22,0) 62%); }
 
 /* app shell: sidebar + main */
 .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
@@ -43,8 +43,8 @@ body::after { width: 46vw; height: 46vw; right: -14vw; bottom: -16vw; background
 .sidecard .v { font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .sidecard .s { color: var(--mute); font-size: 12px; margin-top: 3px; }
 .sidecard .live { display: inline-flex; align-items: center; gap: 6px; color: var(--a2); font-size: 12px; margin-top: 10px; }
-.sidecard .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 rgba(242,140,40,.6); animation: ping 2s infinite; }
-@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(242,140,40,0); } 100% { box-shadow: 0 0 0 0 rgba(242,140,40,0); } }
+.sidecard .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 0 rgba(200,55,22,.6); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(200,55,22,0); } 100% { box-shadow: 0 0 0 0 rgba(200,55,22,0); } }
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { position: sticky; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 10px 16px; gap: 14px; border-right: 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
@@ -83,7 +83,7 @@ header .meta { color: var(--mute); font-size: 13px; margin-top: 6px; }
 .kpis { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 14px; }
 .kpi { padding: 16px 18px 18px; overflow: hidden; transition: transform .35s var(--ease), border-color .3s; }
 .kpi:hover { transform: translateY(-3px); border-color: var(--rule2); }
-.kpi.warm { background: linear-gradient(140deg, rgba(242,140,40,.07), transparent 55%), var(--s1); }
+.kpi.warm { background: linear-gradient(140deg, rgba(200,55,22,.07), transparent 55%), var(--s1); }
 .kpi .k { color: var(--ink2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
 .kpi .k svg { width: 14px; height: 14px; color: var(--mute); }
 .kpi .v { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 10px; font-variant-numeric: tabular-nums; }
@@ -248,7 +248,7 @@ table { display: none; }
 .keyrow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); font-size: 12px; }
 .keyrow span { display: inline-flex; align-items: center; gap: 6px; }
 .keyrow i { width: 14px; height: 3px; border-radius: 2px; }
-.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(150,60,15,.5), #e06d1b, #f28c28, #ffab5c, #ffe9cc); }
+.ramp { width: 90px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(150,60,15,.5), #e06d1b, #c83716, #ea6a47, #ffe9cc); }
 /* squad: one small card per player */
 .squad { padding: 10px 20px 20px; display: grid; gap: 18px; }
 .srow { display: grid; gap: 10px; }
@@ -552,7 +552,7 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
 .demo { color: var(--mute); font-size: 13px; margin: -4px 2px 0; }
 @media (max-width: 640px) { .sb { gap: 10px; padding: 20px 14px; } .sb .tm { flex-direction: column; gap: 8px; text-align: center; } .sb .tm.r { flex-direction: column-reverse; text-align: center; } .sb .tm b { font-size: 15px; } }
 .shead { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; padding: 30px 2px 2px; scroll-margin-top: 16px; }
-.shead .ey { font: 500 12px var(--mono); color: var(--a2); border: 1px solid rgba(242,140,40,.4); border-radius: 8px; padding: 3px 7px; align-self: center; }
+.shead .ey { font: 500 12px var(--mono); color: var(--a2); border: 1px solid rgba(200,55,22,.4); border-radius: 8px; padding: 3px 7px; align-self: center; }
 .shead h2 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
 .shead p { grid-column: 2; margin: 4px 0 0; color: var(--mute); font-size: 13px; }
 .subh { margin: 8px 2px -4px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
@@ -734,9 +734,9 @@ dialog.sq .squad .cards { grid-auto-flow: row; grid-template-columns: repeat(aut
    Colour: white/grey text, team kit colours for anything per team, orange only for action + selection + ball,
    red only for a lost ball. Spacing on a 4/8 grid. */
 :root { --bg: #060709; --c1: #0f1013; --c2: #15161a; --c3: #1c1d22; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
-  --ink: #f4f5f7; --ink2: #a9aeb6; --mute: #6f747d; --a: #f28c28; --a2: #ffab5c; --r: 22px;
-  --asoft: rgba(242,140,40,.14); --afill: linear-gradient(180deg, #f8a04a 0%, #f28c28 55%, #dc7414 100%); }
-body { background: radial-gradient(1200px 500px at 70% -200px, rgba(242,140,40,.07), transparent 70%), var(--bg); }
+  --ink: #f4f5f7; --ink2: #a9aeb6; --mute: #6f747d; --a: #c83716; --a2: #ea6a47; --r: 22px;
+  --asoft: rgba(200,55,22,.14); --afill: linear-gradient(180deg, #c83716 0%, #c83716 55%, #c83716 100%); }
+body { background: radial-gradient(1200px 500px at 70% -200px, rgba(200,55,22,.07), transparent 70%), var(--bg); }
 body::before, body::after { display: none; }
 .side { background: #0a0b0d !important; backdrop-filter: none !important; border-right: 1px solid var(--line); }
 .panel { background: var(--c1) !important; border: 1px solid var(--line) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
@@ -1360,7 +1360,7 @@ dialog.sq .slab .arr { display: none; }
   #anSec .replayControls button:enabled:hover {background:#ffffff20}
   #anSec .replayControls button:enabled:active {transform:scale(.91)}
   #anSec .replayControls button svg {width:18px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-  #anSec #runMap {background:var(--afill);box-shadow:var(--ash);color:#110b07}
+  #anSec #runMap {background:var(--afill);box-shadow:var(--ash);color:#fff}
   #anSec #runMap svg {stroke:none}
   #anSec #mapTime {font:500 13px var(--mono);margin:0 3px}
   #anSec .scrub {position:relative;flex:1;min-width:0;height:40px;display:grid;align-items:center}
@@ -1531,7 +1531,7 @@ dialog.sq .slab .arr { display: none; }
   .app .hcta {position:static;gap:9px}
   .app #heroMeta {margin:0;color:var(--mute);font-size:var(--caption);font-variant-numeric:tabular-nums}
   .app #heroWatch,.app #heroAn,#sqCmp {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 17px;border-radius:13px;letter-spacing:-.01em;font:550 14px var(--font);cursor:pointer}
-  .app #heroWatch {background:var(--afill);color:#110b07;border:0;box-shadow:var(--ash)}
+  .app #heroWatch {background:var(--afill);color:#fff;border:0;box-shadow:var(--ash)}
   .app #heroWatch path {fill:currentColor}
   .app #heroAn,#sqCmp {background:var(--glass);color:white;border:1px solid var(--edge);box-shadow:var(--rim)}
   .app #kgrid {padding:18px 0;overflow:hidden}
@@ -2350,7 +2350,7 @@ $("pPhotoFile").onchange = e => {   // shrink to 240 px so it fits in browser st
 
 // Kit colour per team, measured from the chest area of that team's player photos (median), then snapped to a clean
 // map colour: near-white, near-black or the measured hue. Falls back to the UI colours until measured.
-let KIT = { A: { fill: "#f28c28", edge: "#050506", ink: "#111" }, B: { fill: "#c8cdd5", edge: "#050506", ink: "#111" } };
+let KIT = { A: { fill: "#c83716", edge: "#050506", ink: "#111" }, B: { fill: "#c8cdd5", edge: "#050506", ink: "#111" } };
 async function measureKits() {
   const out = {};
   for (const t of ["A", "B"]) {
@@ -2894,7 +2894,7 @@ function heat(p, tr, c = $("pHeat")) {
   vLines(g, c, P, .3);
 }
 // one hue, dark orange -> amber -> warm white (same family as 'Where the ball was'), not a rainbow
-const RAMP = [[0, [150, 60, 15, 0]], [0.12, [150, 60, 15, 0.45]], [0.35, [224, 109, 27, 0.7]], [0.6, [242, 140, 40, 0.82]], [0.82, [255, 171, 92, 0.9]], [1, [255, 233, 204, 0.95]]];
+const RAMP = [[0, [150, 60, 15, 0]], [0.12, [150, 60, 15, 0.45]], [0.35, [224, 109, 27, 0.7]], [0.6, [200,55,22, 0.82]], [0.82, [255, 171, 92, 0.9]], [1, [255, 233, 204, 0.95]]];
 function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
 // ---------- highlights: every moment the player is on the ball ----------
 let reel = null;   // {list, i}: clips being played one after another
@@ -3193,7 +3193,7 @@ function draw() {
   if (f >= D.bk[0] - 3 && f <= D.bk[D.bk.length - 1] + 3) { let [bx, by] = ballAt(f); const pulse = (24 + 4 * Math.sin(performance.now() / 260)) / z;
     const arm = 16 / z;   // orange plus: easy to see on the dark pitch and over white or black kits
     g.lineCap = "round"; g.beginPath(); g.moveTo(X(bx) - arm, Y(by)); g.lineTo(X(bx) + arm, Y(by)); g.moveTo(X(bx), Y(by) - arm); g.lineTo(X(bx), Y(by) + arm);
-    g.strokeStyle = "#050506"; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = "#f28c28"; g.lineWidth = 5 / z; g.stroke(); void pulse; void hxy; }
+    g.strokeStyle = "#050506"; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = "#c83716"; g.lineWidth = 5 / z; g.stroke(); void pulse; void hxy; }
   g.setTransform(1, 0, 0, 1, 0, 0);
   hud(f);
 }

@@ -1,6 +1,6 @@
 /* Club shell */
 :root { --bg:#0b0c0e; --c1:#141518; --mute:#94979f; --ink:#f7f7f8; --line:#ffffff13; --line2:#ffffff20;
-  --gutter:clamp(18px,3.6vw,64px); --radius:20px; --a:#ff8c35; --afill:linear-gradient(175deg,#ffa454,#fb8129) }
+  --gutter:clamp(18px,3.6vw,64px); --radius:20px; --a:#c83716; --afill:linear-gradient(175deg,#c83716,#c83716) }
 body { margin:0; font-size:15.5px; background:radial-gradient(ellipse at 42% -20%,#ffffff07,transparent 58%),var(--bg); min-height:100vh }
 body:has(.modal:not([hidden])),body:has(dialog[open]) {overflow:hidden}
 button,a { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
@@ -38,7 +38,7 @@ nav a {position:relative; z-index:1}
 nav [aria-current] {color:white}
 .navPill {position:absolute; left:0; top:0; z-index:0; border-radius:13px; pointer-events:none; opacity:0;
   background:linear-gradient(160deg,#ffffff1c,#ffffff0a); box-shadow:inset 0 0 0 1px #ffffff14,0 6px 18px -8px #0009;
-  transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),height .3s,opacity .2s}
+  transition:transform .3s var(--ease),width .3s var(--ease),height .3s,opacity .2s}
 @media (prefers-reduced-motion:reduce) {.navPill {transition:none}}
 nav [aria-current] svg {color:var(--a)}
 .account {gap:17px}
@@ -46,8 +46,6 @@ nav [aria-current] svg {color:var(--a)}
 .setupLink {font-size:13.4px;font-weight:550;border:1px solid var(--line2);padding:8px 13px;border-radius:10px;color:#ddd}
 .plain {justify-content:center; width:34px;height:34px;color:#c8c9cd;border-radius:10px;flex:none}
 .alerts {position:relative}
-.alerts i,.kicker i {display:block;width:7px;height:7px;border-radius:50%;background:var(--a)}
-.alerts i {position:absolute;right:6px;top:6px;box-shadow:0 0 0 2px #101113}
 .avatar {height:39px;width:39px;border-radius:50%;justify-content:center;font-size:13.4px!important;font-weight:600!important; background:linear-gradient(145deg,#585962,#303136); border:1px solid #ffffff35 }
 main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .teamHead {gap:18px;margin-bottom:6px}
@@ -57,7 +55,7 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .pickTeam summary svg:first-child {color:var(--ink2)}
 .tools {margin-left:auto;gap:10px}
 .tools .btn span {margin-left:-4px}
-.btn.main {background:var(--afill);color:#1d0e02;box-shadow:inset 0 1px #ffffff3b,0 3px 14px #ff8c350d}
+.btn.main {background:var(--afill);color:#1d0e02;box-shadow:inset 0 1px #ffffff3b,0 3px 14px #c837160d}
 .btn:hover,.pickTeam summary:hover {transform:translateY(-1px);background-color:var(--s3)}
 /* Match-day overview */
 .feature {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(330px,1fr);gap:20px}
@@ -69,15 +67,6 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .cover::after {background:linear-gradient(90deg,rgba(5,8,10,.91),rgba(7,11,11,.59) 35%,transparent 77%),linear-gradient(0deg,#0709098a,transparent 65%)}
 .cover h2 {max-width:80%;overflow-wrap:anywhere}
 .cover p {color:#ddd;margin:12px 0 25px}
-.kicker {font-size:12.3px;letter-spacing:.1em;text-transform:uppercase;gap:10px;color:#f4f4f4;font-weight:600;margin-bottom:auto}
-.kicker i {box-shadow:0 0 12px #fb8329a6;animation:pulse 2s ease-out 2}
-.vsBoard {display:grid;grid-template-columns:104px auto 116px;align-items:start;gap:11px;margin:32px 0 12px -10px}
-.vsBoard div {display:grid;justify-items:center;gap:11px}
-.vsBoard b {font-weight:550;font-size:14.6px;text-align:center;letter-spacing:-.015em;overflow-wrap:anywhere}
-.vsBoard strong {font-weight:570;letter-spacing:-.055em;font-size:60.5px;line-height:61px}
-.vsBoard strong span {font-weight:350; font-size:.78em;vertical-align:6%;color:#e1e2e4;margin-inline:12px}
-.fixtureMeta {gap:10px;color:#c1c3c4;font-size:14px;margin-bottom:29px}
-.fixtureMeta i {border-radius:50%;width:3px;height:3px;background:#b8b8b8}
 .coverTools {gap:10px;margin-top:auto}
 .cover .btn:not(.watch) {background:#ffffff1a;backdrop-filter:blur(14px);border-color:#ffffff30}
 .watch {color:#101113;background:#fafafa}
@@ -91,7 +80,7 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .fixture {gap:14px;padding:17px 0}
 .fixture+.fixture, .scheduleLink {border-top:1px solid var(--line)}
 .fixture time {flex:none;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:12px;background:#ffffff09;border:1px solid var(--line);width:48px;height:56px;font-size:22.4px;font-weight:550;line-height:1}
-.fixture time span {font-size:11.2px;text-transform:uppercase;letter-spacing:.06em;color:#ffa361}
+.fixture time span {font-size:11.2px;text-transform:uppercase;letter-spacing:.06em;color:#ea6a47}
 .fixture b,.matchName b {font-size:15.7px;font-weight:560;letter-spacing:-.015em}
 .fixture small,.matchName small,.summary small {display:block;font-size:13.4px;color:#a1a3aa;margin-top:4px}
 .fixture svg:last-child {margin-left:auto;color:var(--mute)}
@@ -105,12 +94,6 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .summary>div+div {border-left:1px solid var(--line2)}
 .summary strong,.results {display:flex;align-items:center;gap:6px;margin:5px 0;height:34px;font-size:33.6px;font-weight:550;letter-spacing:-.04em;color:white}
 .summary small {font-weight:400}
-.pitchIcon {color:#5d5f66}
-.rate circle+circle {animation:rate .9s .15s var(--ease) backwards}
-.goalBars {display:flex;height:52px;align-items:end;gap:5px;transform-origin:bottom;animation:grow .5s var(--ease)}
-.goalBars div {display:flex;align-items:end;gap:2px;height:100%}
-.goalBars i {display:block;width:6px;background:var(--a);border-radius:2px}
-.goalBars i+i {background:#53545a}
 .results .res {height:27px;width:27px;font-size:13.4px;border-radius:8px}
 .results a:hover {transform:translateY(-3px)}
 .res.W {background:#40d69b20;color:#73e0ad;box-shadow:none}
@@ -158,7 +141,7 @@ legend {padding:0;margin-bottom:12px}
 @keyframes grow {from {transform:scaleY(.5)}}
 @keyframes rate {from {stroke-dasharray:0 100}}
 @keyframes arrive {from {transform:scale(1.055);opacity:.5}}
-@keyframes pulse {50% {box-shadow:0 0 0 7px #fb832900}}
+@keyframes pulse {50% {box-shadow:0 0 0 7px #c8371600}}
 @keyframes select {from {background-color:#ffffff02}}
 @media(max-width:1210px) {
   :root {--gutter:3vw}
@@ -174,11 +157,7 @@ legend {padding:0;margin-bottom:12px}
   nav {order:3;flex:0 0 100%;justify-content:center}
   nav a {padding-inline:18px}
   .summary>div {padding-inline:16px}
-  .pitchIcon {width:52px}
-  .goalBars {gap:3px}
-  .goalBars i {width:4px}
   .cover {padding-inline:24px}
-  .vsBoard {gap:6px}
   .archive {padding-inline:18px}
   #library article:not([hidden]) {grid-template-columns:minmax(0,2fr) 1fr 1fr .8fr 32px}
   .duration {display:none}
@@ -218,11 +197,6 @@ legend {padding:0;margin-bottom:12px}
   .feature {gap:14px}
   .cover {padding:21px 19px;min-height:275px}
   .cover::after {background:linear-gradient(90deg,#070909b8,#07090944),linear-gradient(0deg,#070909a8,transparent)}
-  .vsBoard {margin:25px 0 12px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:min(100%,340px);align-self:center;gap:4px}
-  .vsBoard strong {font-size:45.9px;line-height:50px}
-  .vsBoard .crest {height:50px;width:50px}
-  .vsBoard b {font-size:13.4px}
-  .fixtureMeta {align-self:center;margin-bottom:22px}
   .coverTools {align-self:center;gap:8px}
   .coverTools .btn {padding-inline:12px;font-size:13.4px}
   .schedule {padding-top:13px}
@@ -237,9 +211,6 @@ legend {padding:0;margin-bottom:12px}
   .summary small {font-size:11.8px}
   .results {gap:4px}
   .results .res {width:23px;height:24px;font-size:12.3px}
-  .rate {width:40px}
-  .goalBars {height:36px}
-  .pitchIcon {display:none}
   .panelHead h2 {font-size:17.9px}
   .archive {padding-inline:14px}
   .archive .panelHead {padding-block:17px}
@@ -271,7 +242,6 @@ legend {padding:0;margin-bottom:12px}
   .tools .btn {padding-inline:7px}
   nav a {font-size:12.3px;padding-inline:6px}
   .results .res {width:19px}
-  .goalBars {display:none}
   .coverTools .btn {padding-inline:8px}
   .fields {grid-template-columns:1fr}
   .kit {width:6.5vw}
@@ -315,15 +285,7 @@ legend {padding:0;margin-bottom:12px}
 @media(max-width:680px) {:root {--pad:16px}}
 .cover,.schedule,.archive {padding-inline:var(--pad)}
 .summary>div {padding-inline:var(--pad)}
-.vsBoard {margin-left:0}
-.vsBoard div:first-child {justify-items:start}
-.vsBoard div:first-child b {text-align:left}
-.vsBoard div:last-child {justify-items:end}
-.vsBoard div:last-child b {text-align:right}
 /* season strip graphics: same height, a 0-goal match still shows a stub */
-.pitchIcon,.summary .rate,.goalBars {height:52px}
-.summary .rate {width:52px}
-.goalBars i {min-height:2px}
 
 .real .realRow{display:flex;align-items:center;gap:14px;padding:6px 0;color:inherit;text-decoration:none}
 .real .realRow .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}

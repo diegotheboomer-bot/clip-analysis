@@ -10,14 +10,14 @@
 /* VOICE work, pitch to one investor
    IDEA the product itself: the same dark glass look as the Hauk dashboard
    PICTURE the camera render, then the real pipeline frames, step by step
-   COLOUR near-black ground, cream ink, Hauk orange #f28c28, glass panels
+   COLOUR near-black ground, cream ink, Hauk orange #c83716, glass panels
    TYPE Space Grotesk display + Inter text + JetBrains Mono for tech chips
    LAYOUT hero text left / camera right; full-width step rows below; stacks on phone */
-:root{color-scheme:dark;--bg:#07090b;--ink:#f6f1ea;--mute:#a3a7ad;--dim:#7a7f86;--or:#f28c28;--edge:rgba(255,255,255,.10);--edge2:rgba(255,255,255,.18);--r:20px}
+:root{color-scheme:dark;--bg:#07090b;--ink:#f6f1ea;--mute:#a3a7ad;--dim:#7a7f86;--or:#c83716;--edge:rgba(255,255,255,.10);--edge2:rgba(255,255,255,.18);--r:20px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 600px at 85% -10%,rgba(242,140,40,.18),transparent 60%),radial-gradient(700px 500px at -10% 45%,rgba(242,140,40,.06),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 600px at 85% -10%,rgba(200,55,22,.18),transparent 60%),radial-gradient(700px 500px at -10% 45%,rgba(200,55,22,.06),transparent 60%)}
 h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
 h1{font-size:clamp(38px,5.2vw,62px);font-weight:700}
 h2{font-size:clamp(28px,3.4vw,40px);font-weight:600}
@@ -29,7 +29,7 @@ section{padding-block:clamp(36px,4.5vw,60px)}
 .lead{color:var(--mute);font-size:17px;max-width:64ch}
 .or{color:var(--or)}
 .ico{width:22px;height:22px;flex:none;stroke:var(--or);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(242,140,40,.12);border:1px solid rgba(242,140,40,.35);flex:none}
+.badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(200,55,22,.12);border:1px solid rgba(200,55,22,.35);flex:none}
 .g{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--edge);border-radius:var(--r);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .pic{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--edge)}
 .cap{color:var(--mute);font-size:14px;margin-top:10px}
@@ -44,7 +44,7 @@ nav a:hover{color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;padding-top:clamp(32px,5vw,72px)}
 .hero .lead{margin:18px 0 26px}
 .cam{position:relative}
-.cam::before{content:"";position:absolute;inset:15% 8% 5%;background:radial-gradient(closest-side,rgba(242,140,40,.42),transparent);filter:blur(30px)}
+.cam::before{content:"";position:absolute;inset:15% 8% 5%;background:radial-gradient(closest-side,rgba(200,55,22,.42),transparent);filter:blur(30px)}
 .cam img{position:relative;width:100%;height:auto;display:block}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -61,7 +61,7 @@ nav a:hover{color:var(--ink)}
 .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:22px}
 .rail a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;text-decoration:none;color:var(--ink);font-size:14px;text-align:center;position:relative}
 .rail a:not(:last-child)::after{content:"";position:absolute;right:-8px;top:36px;width:8px;height:2px;background:var(--or)}
-.rail a.on{border-color:rgba(242,140,40,.6);background:linear-gradient(160deg,rgba(242,140,40,.16),rgba(255,255,255,.02))}
+.rail a.on{border-color:rgba(200,55,22,.6);background:linear-gradient(160deg,rgba(200,55,22,.16),rgba(255,255,255,.02))}
 .car{display:flex;align-items:flex-start;overflow-y:hidden;transition:height .3s;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;border-radius:var(--r)}
 .car::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;padding:16px;display:flex;flex-direction:column;gap:18px}
@@ -108,7 +108,7 @@ nav a:hover{color:var(--ink)}
 .risk .fix{color:var(--ink)}
 .risk .fix::before{content:"→ ";color:var(--or)}
 .train.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.est{display:inline-block;font:500 11px "JetBrains Mono",monospace;color:var(--or);border:1px solid rgba(242,140,40,.45);border-radius:6px;padding:1px 6px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.est{display:inline-block;font:500 11px "JetBrains Mono",monospace;color:var(--or);border:1px solid rgba(200,55,22,.45);border-radius:6px;padding:1px 6px;vertical-align:middle;margin-left:6px;letter-spacing:0}
 .dash{padding:14px}
 .dash .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .dash .full{grid-column:1/-1}
@@ -125,13 +125,13 @@ nav a:hover{color:var(--ink)}
 .stage .when{color:var(--dim);font-size:13px}
 .stage .num{font-size:32px;font-weight:700}
 .stage ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
-.stage.on{border-color:rgba(242,140,40,.55);background:linear-gradient(160deg,rgba(242,140,40,.15),rgba(255,255,255,.02))}
+.stage.on{border-color:rgba(200,55,22,.55);background:linear-gradient(160deg,rgba(200,55,22,.15),rgba(255,255,255,.02))}
 .bars{padding:10px 24px}
 .bar{display:grid;grid-template-columns:44px minmax(0,15em) minmax(0,1fr) 5.5em;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--edge)}
 .bar:last-child{border:0}
 .bar small{display:block;color:var(--dim);font-size:13px}
 .track{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f28c28,#ffb15e)}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c83716,#ffb15e)}
 .bar b{font-variant-numeric:tabular-nums;text-align:right}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .card h3{display:flex;gap:10px;align-items:center;margin-bottom:10px}
@@ -144,7 +144,7 @@ tr.tot td{border:0;font-weight:700;font-family:"Space Grotesk";font-size:20px;pa
 .checks li{display:flex;gap:10px;align-items:flex-start;color:var(--mute)}
 .checks .ico{width:18px;height:18px;margin-top:3px}
 .time{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px;padding-top:28px}
-.time::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:2px;background:linear-gradient(90deg,var(--or),rgba(242,140,40,.15))}
+.time::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:2px;background:linear-gradient(90deg,var(--or),rgba(200,55,22,.15))}
 .time div{position:relative;font-size:14px;color:var(--mute)}
 .time div::before{content:"";position:absolute;left:0;top:-26px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--or)}
 .time b{display:block;font-family:"Space Grotesk";color:var(--ink);font-size:16px}
@@ -164,7 +164,7 @@ footer img{height:18px;opacity:.7;margin-bottom:10px;display:block}
 .snav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .snav a.on{color:var(--ink);background:rgba(255,255,255,.08);box-shadow:inset 2px 0 0 var(--or)} .snav a.on .ico{stroke:var(--or);opacity:1}
 .snav a.ext::after{content:"↗";margin-left:auto;font-size:12px;color:var(--dim)}
-.ask{margin-top:auto;padding:14px;border-radius:14px;background:rgba(242,140,40,.1);border:1px solid rgba(242,140,40,.35)}
+.ask{margin-top:auto;padding:14px;border-radius:14px;background:rgba(200,55,22,.1);border:1px solid rgba(200,55,22,.35)}
 .ask small{display:block;color:var(--mute);font-size:12px} .ask b{display:block;font:700 24px "Space Grotesk";color:var(--or);margin:2px 0} .ask span{color:var(--mute);font-size:12px}
 .wrap{max-width:1240px;width:100%}
 footer{padding-block:28px}
@@ -178,12 +178,12 @@ section{scroll-margin-top:12px}
 .lnote{align-self:center}
 @media(max-width:600px){.lgrid{grid-template-columns:minmax(0,1fr)}}
 .tag{display:inline-block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#111;background:var(--or);border-radius:6px;padding:3px 8px}
-.tag.ghost{background:transparent;color:var(--or);border:1px solid rgba(242,140,40,.5)}
+.tag.ghost{background:transparent;color:var(--or);border:1px solid rgba(200,55,22,.5)}
 .tag.sm{font-size:10px;padding:2px 6px;margin-bottom:6px;background:rgba(255,255,255,.08);color:var(--mute)}
 /* two sides */
 .sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .side-card{padding:22px;display:flex;flex-direction:column;gap:18px}
-.side-card.sw{background:linear-gradient(160deg,rgba(242,140,40,.13),rgba(255,255,255,.02))}
+.side-card.sw{background:linear-gradient(160deg,rgba(200,55,22,.13),rgba(255,255,255,.02))}
 .sc-top{display:flex;gap:16px;align-items:center}
 .sc-top h3{font-size:26px;margin:6px 0 4px} .sc-top p{color:var(--mute);font-size:15px}
 .badge.big{width:56px;height:56px;border-radius:16px} .badge.big .ico{width:26px;height:26px}
@@ -192,7 +192,7 @@ section{scroll-margin-top:12px}
 .sc-block h4{margin:0 0 10px;font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;color:var(--ink);font-size:15px}
-.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px "Space Grotesk";color:var(--or);border:1px solid rgba(242,140,40,.5)}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 12px "Space Grotesk";color:var(--or);border:1px solid rgba(200,55,22,.5)}
 .need{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .need li{color:var(--mute);font-size:15px;padding-left:16px;position:relative} .need li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;border-radius:2px;background:var(--or)}
 .need b{color:var(--ink);font-weight:600}
@@ -206,7 +206,7 @@ section{scroll-margin-top:12px}
 /* money */
 .streams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .stream{padding:22px;display:flex;flex-direction:column;gap:12px}
-.stream.now{border-color:rgba(242,140,40,.5);background:linear-gradient(160deg,rgba(242,140,40,.13),rgba(255,255,255,.02))}
+.stream.now{border-color:rgba(200,55,22,.5);background:linear-gradient(160deg,rgba(200,55,22,.13),rgba(255,255,255,.02))}
 .st-top{display:flex;justify-content:space-between;align-items:center;gap:10px} .st-top .when{color:var(--dim);font-size:13px}
 .stream h3{font-size:24px}
 .sp{color:var(--mute)}
@@ -431,7 +431,7 @@ section{scroll-margin-top:12px}
         <li><svg class="ico"><use href="#i-test"/></svg>Live streaming through the coach's phone hotspot</li>
       </ul>
       <div class="swatch">
-        <span><i style="background:#c9ccd1"></i>Light grey body</span><span><i style="background:#f4f4f2"></i>White lid, cooler in sun</span><span><i style="background:#111"></i>Black lens rings</span><span><i style="background:#f28c28"></i>Orange logo</span>
+        <span><i style="background:#c9ccd1"></i>Light grey body</span><span><i style="background:#f4f4f2"></i>White lid, cooler in sun</span><span><i style="background:#111"></i>Black lens rings</span><span><i style="background:#c83716"></i>Orange logo</span>
       </div>
     </div>
   </div>
