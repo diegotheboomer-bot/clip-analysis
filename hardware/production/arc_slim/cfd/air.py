@@ -45,9 +45,10 @@ plugs.append(trimesh.creation.box(bounds=[[-57.8,-42.4,50.8],[-54.2,-40.4,54.6]]
 for x,y,z in P['DUCT_HOLES']:plugs+=[trimesh.creation.box(bounds=[[x-2,y-2.4,z-2.4],[x+2,y+2.4,z+2.4]])]
 for g,ks in groups.items():put(g,*[part(k) for k in ks],*(plugs if g=='tub' else []))
 fx,fy,fz,fr=P['FAN_X'],P['FAN_Y'],P['FAN_Z'],P['FAN_R']
-put('fanframe',trimesh.creation.box(bounds=[[fx-29.8,fy-29.8,fz],[fx+29.8,fy+29.8,fz+15]]))
-# From above the frame to just above the slats, so the slats steer the air in the simulation too.
-c=trimesh.creation.cylinder(radius=fr-.3,height=15.4,sections=72);c.apply_translation([fx,fy,fz+.6+7.7])
+# The frame sits flat on the floor with a 1.9 mm deep recess under the blades. The air leaves inside that recess, 1.3 mm above the slats, so the slats steer it here too.
+rim=trimesh.creation.annulus(r_min=fr-.1,r_max=29.8,height=2.2,sections=72);rim.apply_translation([fx,fy,fz+1.1])
+put('fanframe',trimesh.creation.box(bounds=[[fx-29.8,fy-29.8,fz+1.9],[fx+29.8,fy+29.8,fz+15]]),rim)
+c=trimesh.creation.cylinder(radius=fr-.4,height=14.7,sections=72);c.apply_translation([fx,fy,fz+1.3+7.35])
 n=c.face_normals
 for name,sel in [('fanin',n[:,2]>.9),('fanout',n[:,2]<-.9),('fanside',abs(n[:,2])<.9)]:
     put(name,c.submesh([np.where(sel)[0]],append=True))

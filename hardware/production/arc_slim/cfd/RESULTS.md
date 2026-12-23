@@ -1,44 +1,50 @@
 # Airflow and heat results
 
-Real-parts version: plastic lid, FriendlyElec heatsink on the board, cable stand-ins in the air path.
+Shape of 23 Dec 2026: no openings in the sides, air in through covered slits under the bottom edge at both back corners, one fan behind V-shaped slats, finned SSD cooler.
 
 Simulated with OpenFOAM 1912, not measured. All loads, materials and outside cooling are assumed. Limits used: chip slows at 85 C, battery 60 C discharging and 45 C charging.
 
-![Airflow](../images/airflow.png)
 ![Heat](../images/heat.png)
 
-## Air (`air.py`, 1.13 million cells, real CAD inside and outside, 5 CFM)
+## Before and after (`heat.py`, hottest point, C)
 
-|Shape|Suction at 5 CFM|Real fan flow, no mesh|With mesh allowance|
-|---|---:|---:|---:|
-|First slim shape: 11 mm slot in front of the board, rain wall 41.5 mm|31.7 Pa|5.2 CFM|4.3 CFM|
-|Nose open, rain wall 40 mm, aluminium lid|15.4 Pa|7.0 CFM|5.9 CFM|
-|**Now: real parts and cables, plastic lid**|**16.7 Pa**|**6.8 CFM**|**5.7 CFM**|
-|Same, camera cables drawn at full length|17.2 Pa|not recalculated|about 5.6 CFM|
+40 C outside, strong sun, white lid, 16.6 W (both cameras recording in 4K and streaming, assumed). Each shape runs at the air flow its fan can really move.
 
-- Re-run with the black lens washers and outlet paint: 16.3 Pa, so no loss. The temperatures below are from the version just before them.
-- Fan: Sunon GF60151B6. Flow comes from a straight line between its catalogue free flow and maximum pressure. The mesh is not modelled; 50% more resistance is assumed for it.
-- Left intake 2.0 CFM, right 2.5 CFM at the measuring plane. The rest of the 5 CFM is not accounted for there.
-- No exhaust was drawn back in. Still air, nothing below the case. A tripod head or wind can change this.
+|Shape|Flow|Chip|SSD|Battery|Wi-Fi|Cameras|Lid|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Before: slots in both sides|5.7 CFM|71|67|48|69|51|59|
+|A round hole under the battery instead of slits (dropped)|4.5 CFM|66|63|45|68|54|61|
+|**Now: closed sides, covered slits**|**4.5 CFM**|**65**|**63**|**48**|**70**|**54**|**61**|
 
-## Temperatures (`heat.py`, hottest point, C, white lid, strong sun)
+- The chip is 6 C and the SSD 4 C cooler with **less** air, because the air now has to cross the heatsink. Before, much of it went past. The battery is about the same, the Wi-Fi card 1 C warmer, the cameras and the lid 2 to 3 C warmer.
+- The round hole cooled the battery 3 C better, but it looked like a second fan and showed the inside.
+- The bend above each slit is too narrow for this model's grid, so here the air starts at its top. The run below has the real bend.
+- At another outside temperature, move every number by the same amount: 45 C outside adds 5. The model is linear, and the runs of the shape before this one showed the same.
+- Heat in and out agree within 5%.
+- The SSD cooler's fins are assumed (six fins on a 2 mm base): Akasa gives only the outside size.
 
-|Case|Outside|Chip|SSD|Battery|Lid|
-|---|---:|---:|---:|---:|---:|
-|**5.7 CFM, 16.6 W**|40|**72**|68|**48**|59|
-|Same, finer mesh|40|71|66|48|59|
-|Same|45|77|73|53|64|
-|Same|25|57|53|33|44|
-|Same, shade|25|55|51|30|29|
-|**Fan stopped, 12.1 W**|40|**171**|163|**92**|122|
+## Air
 
-- The finer mesh agrees within 1.5 C on these parts. Heat in and out agree within 5% with the fan running.
-- **The fan-stopped row is only a warning, not a temperature.** It had not settled (heat out was 9.3 of 12.1 W) and heat radiated between parts is left out, so real parts would read lower. The chip would also shut itself down long before that.
+- Fan: Sunon GF60151B6 on the maker's own [curve](https://www.sunonusa.com/wp-content/uploads/2026/01/GF60151B6-1E00U-AE9-D06080140G-01-1.pdf): 28 Pa at 5 CFM, 25 Pa at 6 CFM. Earlier versions of this page used a straight line between its two end points, which gave a little too much flow.
+- With the real slits and bends in (`air.py`, 1.2 million cells) the case needs 29.5 Pa at 4.3 CFM, before the slats under the fan. The fan gives about 31 Pa there, so expect a little over 4 CFM, slightly less than the 4.5 used for the temperatures above. That should add about 1 C.
+- The left and right slits share the air evenly, 49 to 51.
+- **Not known yet:** how much hot air is drawn back in through the slits, and what the slats cost. The first run had no fan outlet by mistake and was thrown away for this. A corrected run is under way.
+
+## Tried and dropped
+
+|Change|Chip|Why not|
+|---|---:|---|
+|Foam block over the heatsink, so all air goes between its fins|63 at 5.7 CFM|Needs 80 Pa. The fan cannot do that|
+|Extra opening in the floor behind the board|64 at 5.7 CFM|5.0 instead of 4.6 CFM, chip no cooler, one more hole|
+|Extra slot under the nose, 10 mm|69 at 5.7 CFM|Cooler cameras, but the air skips the chip|
+
+## If the fan stops
+
+The shape before this one reached 171 C at the chip and 92 C at the battery in a simulated 40 C day with the fan stopped. That run had not settled and is only a warning, and it was not repeated for the new shape. The rule stays: **a stopped fan in the sun is unsafe for the battery.** The camera must watch its temperatures and shut itself down. The battery has its own 60 C cut-off in the design. The fan has two wires, so it has no speed signal: use the chip temperature, or sense the fan current.
 
 ## What this means
 
 - With the fan running, chip and battery stay inside their limits, also at 45 C outside.
-- **A stopped fan in the sun is unsafe for the battery.** The camera must watch its temperatures and shut itself down. The battery has its own 60 C cut-off in the design. The fan has two wires, so it has no speed signal: use the chip temperature, or sense the fan current.
-- The plastic lid costs nothing: chip and battery are as cool as with the aluminium lid, because the fan does the cooling.
-- The lid reaches 59 C in full sun at 40 C outside, 44 C at 25 C. That is under the 77 C limit for a 1 to 10 s touch on plastic, but over the 48 C limit for holding it (UL brief on IEC 62368-1, 2010; check the current edition). Most of that is the sun: in the shade at 25 C it is 29 C.
+- If the real camera runs hotter than this, the next step is a taller heatsink: there are 6 mm free above the 8 mm one.
+- The lid reaches 61 C in full sun at 40 C outside. That is under the 77 C limit for a 1 to 10 s touch on plastic, but over the 48 C limit for holding it (UL brief on IEC 62368-1, 2010; check the current edition). Most of that is the sun.
 - Do not charge the battery in the case while it is hot: 45 C is the charging limit.

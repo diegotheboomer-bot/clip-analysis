@@ -29,7 +29,7 @@ for d in sorted(c.glob('processor*')):
     nxt=np.arange(1,len(l)+1);nxt[o[1:]-1]=o[:-1]
     cr=np.cross(pts[l]-fc[fi],pts[l[nxt]]-fc[fi])/2
     S=np.stack([np.bincount(fi,cr[:,i],nf) for i in range(3)],1)
-    n=own.max()+1
+    n=max(own.max(),nei.max())+1
     vol=np.bincount(own,(fc*S).sum(1)/3,n)-np.bincount(nei,(fc[:len(nei)]*S[:len(nei)]).sum(1)/3,n)
     k=np.bincount(own,minlength=n)+np.bincount(nei,minlength=n)
     ctr=np.stack([(np.bincount(own,fc[:,i],n)+np.bincount(nei,fc[:len(nei),i],n))/k for i in range(3)],1)
@@ -39,7 +39,8 @@ for d in sorted(c.glob('processor*')):
     a,s=int(m[1]),int(m[2])
     if a:
         q=own[s:s+a];w=np.linalg.norm(S[s:s+a],axis=1);fan.append((w.sum(),(w*p[q]).sum(),(w*tr[q]).sum()))
-    m=re.search(r'fanout\s*\{.*?nFaces\s+(\d+);\s*startFace\s+(\d+);',b,re.S);a,s=int(m[1]),int(m[2])
+    m=re.search(r'fanout\s*\{.*?nFaces\s+(\d+);\s*startFace\s+(\d+);',b,re.S);assert m,'the fan has no outlet in this mesh: the result is not usable'
+    a,s=int(m[1]),int(m[2])
     if a:q=own[s:s+a];w=np.linalg.norm(S[s:s+a],axis=1);blow.append((w.sum(),(w*p[q]).sum()))
     C.append(ctr);V.append(vol);U.append(u);p_.append(p);T.append(tr)
 C,V,U,p_,T=[np.concatenate(q) for q in (C,V,U,p_,T)];C=C*1000
