@@ -74,7 +74,7 @@ KEEP=('Aerial-1','Anchor','BaseStripe','Battery','Bolt','Bracket','Brand','Camer
 mat=json.load(open(SLIM/'materials.json'))
 for k,v in old.items():
     if k.startswith('Fan'):v=v.translate(cq.Vector(FAN_X-P['FAN_X'],FAN_Y-P['FAN_Y'],0))
-    if k.startswith(KEEP):add(k,v,ORANGE if mat['colors'][k]=='f28c28' else mat['colors'][k],mat['motion'][k])
+    if k.startswith(KEEP) and k!='LidFoam':add(k,v,ORANGE if mat['colors'][k]=='f28c28' else mat['colors'][k],mat['motion'][k])
 posts=[((q.xmin+q.xmax)/2,(q.ymin+q.ymax)/2) for q in (old[f'Stud{i}'].BoundingBox() for i in range(9))]
 
 # --- Shell: front half as it is, rear half built again from the same formulas without the old vents, duct and board posts. ---
