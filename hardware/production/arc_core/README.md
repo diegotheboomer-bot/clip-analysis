@@ -19,6 +19,8 @@ The future inside for the same outside shape as `arc_slim`. **3D design only: no
 
 - Fit: after the SSD was removed, all 390 pairs of parts that come near each other, except pairs carried over unchanged from `arc_slim`: no overlaps. The largest cable head the USB-C standard allows (12.35 x 6.5 mm) and a SIM card go in without touching the case. A thicker cable head (13 x 7.5 mm) touches the edge.
 - Heat, one simulated case: 40 C outside, full sun, 6 CFM, 15.6 W. Chip 67, 4G card 67, battery 59 at its hottest corner, only 1 degree under its limit. Limits used: chip 85, battery 60. Loads and outside cooling are assumed.
+- Balance, calculated from the 3D parts: about 1.3 kg, balance point 2 mm to the battery side and 29 mm behind the tripod thread. Battery (about 375 g, taken from sister packs) on one side; heatsink, fan and board on the other.
+- Cables: both camera cables 28 mm. Microphone wires 61 and 15 mm, which does not matter for sound.
 
 ## Not done
 
