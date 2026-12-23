@@ -7,8 +7,8 @@
   --line:#2a2a2d; --line2:#3d3d41; --rule:var(--line); --rule2:var(--line2); --glass-edge:var(--line);
   --c1:var(--surface); --c2:var(--inner); --s2:var(--inner); --s3:var(--hover);
   --ink:#f2f2f2; --ink2:#c6c6c8; --mute:#98989d;
-  --a:#c84a08; --a2:#de5a12; --afill:#c84a08; --asoft:#c84a0824; --red:#c84a08;
-  --ok:#5bb583; --win:#5bb583; --loss:#e0685c; --radius:4px; --pad:24px; --font:Archivo,system-ui,sans-serif;
+  --a:#e25a1f; --a2:#e25a1f; --afill:#e25a1f; --asoft:#e25a1f24; --red:#e25a1f;
+  --ok:#5bb583; --win:#5bb583; --loss:#e0685c; --radius:18px; --r:14px; --pad:24px; --font:Archivo,system-ui,sans-serif;
 }
 @media(max-width:680px) {:root {--pad:16px}}
 body.clubPage,body.joinPage,body.phonePage {isolation:isolate;background:var(--bg);position:relative}
@@ -20,18 +20,18 @@ body::before,body::after {content:none;display:none}
 .clubPage main {--pad:0px} .clubPage main .panel,.clubPage main .card {background:none;border:0;border-top:1px solid var(--line2);border-radius:0} /* sections are split by a line, not boxed */
 .modal .card,dialog#settings,.menu .pop {background:#1b1b1d;border-color:var(--line2);box-shadow:0 20px 60px #000b}
 .modal,dialog#settings::backdrop {background:#000000c4;-webkit-backdrop-filter:none;backdrop-filter:none}
-.pop>*,.plain,.clubPage .shot,.clubPage .real .shot {border-radius:4px} .pop svg {display:none} .pop a svg+svg {display:block}
+.pop>*,.plain,.clubPage .shot,.clubPage .real .shot {border-radius:var(--r)} .pop svg {display:none} .pop a svg+svg {display:block}
 
 /* buttons */
-.clubPage .btn,.phonePage .btn,.joinPage .btn {background:none;border:1px solid #55555b;border-radius:4px;box-shadow:none;color:var(--ink);font-weight:550}
+.clubPage .btn,.phonePage .btn,.joinPage .btn {background:var(--inner);border:1px solid transparent;border-radius:var(--r);box-shadow:none;color:var(--ink);font-weight:550}
 .clubPage .btn {height:42px;padding:0 17px;font-size:15px} .clubPage .btn.sm {height:38px;padding:0 14px;font-size:14.5px}
 .clubPage .btn.main,.phonePage .btn.main,.joinPage .btn.main {background:var(--a);border-color:var(--a);color:#fff;box-shadow:none;font-weight:600}
-.clubPage .person .btn.main {background:none;border-color:#6a6a70;color:var(--ink)}
+.clubPage .person .btn.main {background:#f2f2f2;border-color:#f2f2f2;color:#111}
 .clubPage .btn.ghost {border-color:transparent;color:var(--mute)}
 .clubPage .btn.big {height:48px;padding:0 26px;font-size:16px}
 @media(hover:hover) {
-  .clubPage .btn:hover {background:var(--hover);transform:none;filter:none} .clubPage .btn.main:hover {background:#d95a14;filter:none}
-  .clubPage .btn.ghost:hover {color:var(--ink);background:none}
+  .clubPage .btn:hover {background:var(--hover);transform:none;filter:none} .clubPage .btn.main:hover {background:#f06c30;filter:none}
+  .clubPage .btn.ghost:hover {color:var(--ink)} .clubPage .person .btn.main:hover {background:#fff}
 }
 .txt,.clubPage .reviewBtn,.scheduleLink,.archive .panelHead a,.textBtn {color:var(--ink);font-size:14.5px;font-weight:550;text-decoration:underline;text-decoration-color:#6a6a70;text-underline-offset:4px;min-height:40px;display:inline-flex;align-items:center}
 .txt:hover,.clubPage .reviewBtn:hover,.scheduleLink:hover,.archive .panelHead a:hover,.textBtn:hover {color:var(--ink);text-decoration-color:var(--a)}
@@ -53,7 +53,7 @@ nav a svg {display:none} nav [aria-current] {color:var(--ink)}
 .panelHead h2,.clubPage .secT {font-size:22px;line-height:1.25;font-weight:700;font-stretch:92%;letter-spacing:-.01em;margin:0}
 .clubPage .lab {font-size:14px;letter-spacing:0;text-transform:none;font-weight:450;color:var(--mute)}
 .demo-note,footer {font-size:13.5px;color:var(--mute)} footer a {color:var(--mute);text-decoration:underline;text-underline-offset:3px} footer svg {display:none}
-.pill {border-radius:4px}
+.pill {border-radius:9px}
 
 /* home: one block, three parts */
 .feature {gap:0;grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr) minmax(280px,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
@@ -98,21 +98,21 @@ nav a svg {display:none} nav [aria-current] {color:var(--ink)}
 .cols,#library article:not([hidden]) {display:grid;grid-template-columns:minmax(0,2.3fr) 1.1fr 1fr 1.1fr .7fr 120px;align-items:center;gap:16px;padding:0 var(--pad);font-size:15px;color:var(--ink2)}
 .cols {height:34px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
 #library article:not([hidden]) {min-height:64px;border-top:1px solid var(--line)} @media(hover:hover) {#library article:hover {background:#1c1c1e}}
-article:hover .shot img {transform:none} .shot {width:72px;height:41px;border-radius:3px} .shot img {filter:none} .shot svg {display:none}
+article:hover .shot img {transform:none} .shot {width:72px;height:41px;border-radius:9px} .shot img {filter:none} .shot svg {display:none}
 .scoreBtn {font-size:15.5px;font-weight:600;gap:0;min-height:40px;font-variant-numeric:tabular-nums} .scoreBtn svg {margin-left:10px;opacity:.5} .scoreBtn .res {width:50px;text-align:left;font-size:15px}
 .clubPage .reviewBtn {justify-self:end}
-.filters {gap:14px} .filters input {height:40px;font-size:15px;background:var(--bg);border:1px solid var(--line2);border-radius:4px;max-width:220px}
-.clubPage .seg {background:none;border:1px solid var(--line2);border-radius:4px;padding:0;gap:0;overflow:hidden} .clubPage .seg button {min-height:38px;font-size:14.5px;padding:0 14px;border-radius:0;color:var(--mute)} .clubPage .seg button+button {border-left:1px solid var(--line2)}
+.filters {gap:14px} .filters input {height:40px;font-size:15px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);max-width:220px}
+.clubPage .seg {background:none;border:1px solid var(--line2);border-radius:var(--r);padding:0;gap:0;overflow:hidden} .clubPage .seg button {min-height:38px;font-size:14.5px;padding:0 14px;border-radius:0;color:var(--mute)} .clubPage .seg button+button {border-left:1px solid var(--line2)}
 .clubPage .seg button[aria-pressed=true] {background:var(--hover);color:var(--ink);font-weight:550}
 #noResults {padding:0 var(--pad)}
-.archive a.realRow {display:flex;gap:16px;padding:14px var(--pad)} .real .realRow b {font-size:15.5px;font-weight:550} .real .realRow small {font-size:14px;color:var(--mute)} .real .realRow .shot {width:96px;border-radius:3px} .real .realRow .shot img {filter:none}
+.archive a.realRow {display:flex;gap:16px;padding:14px var(--pad)} .real .realRow b {font-size:15.5px;font-weight:550} .real .realRow small {font-size:14px;color:var(--mute)} .real .realRow .shot {width:96px;border-radius:9px} .real .realRow .shot img {filter:none}
 
 /* members */
 .clubPage .mem {gap:26px 56px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)} .mem>div,.mcol {display:grid;gap:26px;align-content:start}
 .clubPage .mem .card {padding:20px var(--pad)} .mem .secT+p {margin:6px 0 14px;color:var(--mute);font-size:14.5px}
 .person,.person:first-child {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;min-height:54px;border-top:1px solid var(--line)} .secT+.person {margin-top:14px} .person b {font-size:15.5px;font-weight:550} .person>span {color:var(--mute);font-size:14.5px} .person>div {display:flex;gap:6px}
 .person .btn,.person .btn.main {padding:0 14px;white-space:nowrap} .person:last-child {margin-bottom:-14px}
-.link {font-size:14.5px;background:var(--bg);border:1px solid var(--line2);border-radius:4px;height:42px;line-height:42px;padding:0 13px;box-sizing:border-box}
+.link {font-size:14.5px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);height:42px;line-height:42px;padding:0 13px;box-sizing:border-box}
 .mem .role,.mem .secT+.role {display:block;padding:12px 0;border-top:1px solid var(--line)} .mem .secT+.role {margin-top:14px} .mem .role:last-child {padding-bottom:0} .mem .role b {font-size:15px;font-weight:550} .mem .role span {font-size:14.5px;color:var(--mute)}
 
 /* camera */
@@ -125,11 +125,11 @@ article:hover .shot img {transform:none} .shot {width:72px;height:41px;border-ra
 
 /* one match */
 .back {font-size:14.5px;margin:0;padding:0;min-height:40px;color:var(--ink2)} .back:hover {background:none} .gsb {margin:0;border-radius:var(--radius);background:var(--surface);border-color:var(--line);padding:20px 24px} .gsb .hbg,.gsb::after {display:none}
-.gscore {font-size:36px;font-weight:640} .gchip {background:none;border:0;padding:0;font-size:14.5px;color:var(--mute)} .gside b {font-size:18px} .gside .crest {width:36px;height:36px} .gside span {color:var(--mute)} .clubPage .gedit {height:36px;border-radius:4px;background:none;border:1px solid var(--line2);font-size:14px}
+.gscore {font-size:36px;font-weight:640} .gchip {background:none;border:0;padding:0;font-size:14.5px;color:var(--mute)} .gside b {font-size:18px} .gside .crest {width:36px;height:36px} .gside span {color:var(--mute)} .clubPage .gedit {height:36px;border-radius:var(--r);background:none;border:1px solid var(--line2);font-size:14px}
 .player,.gwrap .sheet {border-radius:var(--radius)!important} .player {border-color:var(--line)}
 
-input,select,textarea {border-radius:4px!important}
-.joinPage .lab {font-size:14.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2)} .joinPage .role {border-radius:4px;background:none} .joinPage .role[aria-pressed=true] {background:var(--inner);border-color:#f2f2f2} .joinPage .wrap>.card {background:none;border:0;padding:0} .joinPage .inv h1 {font-size:34px;font-weight:750;font-stretch:84%;letter-spacing:-.01em}
+input,select,textarea {border-radius:var(--r)!important}
+.joinPage .lab {font-size:14.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2)} .joinPage .role {border-radius:var(--r);background:none} .joinPage .role[aria-pressed=true] {background:var(--inner);border-color:#f2f2f2} .joinPage .wrap>.card {background:none;border:0;padding:0} .joinPage .inv h1 {font-size:34px;font-weight:750;font-stretch:84%;letter-spacing:-.01em}
 dialog#settings input,dialog#settings select,.modal input,.modal select,.joinPage input {background-color:var(--bg);border-color:var(--line2);box-shadow:none}
 input::placeholder {color:#85858b} option {background:#1b1b1d} .modal h3 {font-size:18px}
 .phonePage .phone {background:transparent;--mute:#a5a5aa} .phonePage .top {text-shadow:0 1px 5px #000}
