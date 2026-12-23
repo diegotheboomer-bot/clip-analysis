@@ -11,29 +11,32 @@ const GO = { match:null, cam:"off", net:null, ok:false, busy:"", view:"coach", l
 const goButton = () => !onAir() && !nextMatches().length ? "" : onAir() ? `<button class="btn onair" onclick="location.hash='live'">On air</button>` : `<button class="btn main" onclick="location.hash='live'">Go live</button>`;
 
 // ---- what everybody sees ----
+// A real YouTube link can be pasted while on air. Its video id travels in the shared link, so visitors see the real stream without any server of ours.
+const ytId = s => (String(s).match(/(?:[?&]v=|live\/|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1] || "";
+const ytFrame = id => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1" title="The match on YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+const ytOpen = id => `<a class="btn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube</a>`;
 function liveHero(page) {
-  const A = onAir(); if (!A) return "";
+  const A = onAir(); if (!A) return !R.yt ? "" : `<section class="liveNow panel" aria-label="Watch the match"><div class="liveVid">${ytFrame(R.yt)}</div><div class="liveInfo"><div class="versus">${HK.crest(club().name, club().kit, 46)}<span><b>${E(club().name)}</b><small>${E(HK.team(R.team).name)}</small></span></div><p>Watch the match here, no account needed.</p><div class="liveBtns">${ytOpen(R.yt)}</div></div></section>`;
   const { L, t, m } = A, us = { n:club().name, k:t.kit }, them = { n:m.opp, k:m.oppKit }, [a, b] = m.home ? [us, them] : [them, us], s = m.home ? L.score : [L.score[1], L.score[0]];
   return `<section class="liveNow panel" aria-label="Live now">
-    <div class="liveVid"><video src="../follow_clean.mp4" poster="${HK.thumb(m)}" muted loop autoplay playsinline controls></video>
+    <div class="liveVid">${L.yt ? ytFrame(L.yt) : `<video src="../follow_clean.mp4" poster="${HK.thumb(m)}" muted loop autoplay playsinline controls></video>`}
       ${GO.lost ? `<div class="lostNote"><b>Signal lost at the pitch</b><span>The picture comes back by itself. The camera is still recording.</span></div>` : ""}</div>
     <div class="liveInfo"><div class="liveTag"><span>LIVE</span><time data-clock>${liveClock(L)}</time></div>
       <div class="scoreRows">${[[a, s[0]], [b, s[1]]].map(([x, n]) => `<div>${HK.crest(x.n, x.k, 26)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
       <p>${[t.name, m.comp, m.home ? "Home" : "Away"].filter(Boolean).map(E).join(" · ")}</p>
       <div class="liveBtns"><button class="btn" onclick="shareLive()">Share</button>
-        ${page ? "" : `<a class="btn" href="#live">Manage</a>`}</div>
+        ${page ? L.yt ? ytOpen(L.yt) : "" : `<a class="btn" href="#live">Manage</a>`}</div>
       <small>${ytMark} Streamed through YouTube${L.vis === "public" ? "" : " · unlisted"}</small></div></section>`;
 }
 function shareLive() {
-  const url = new URL("dashboard.html#t/" + onAir().t.id + "/overview", location.href).href;
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Club page link copied"), () => toast(url));
+  share(clubURL(onAir().t, onAir().L.yt));
 }
 
 // ---- the coach's page ----
 function livePage() {
   const A = onAir();
   if (!A) return `<div class="teamHead"><h1>Go live</h1></div><div class="goLive"><div id="goSteps"></div><aside id="goSide"></aside></div>
-    <p class="demo-note">Demo: no camera or YouTube channel is contacted. Live needs the new camera; its live software is not built yet.</p>`;
+    <p class="demo-note">Demo: no camera or YouTube channel is contacted. The live software runs on test recordings, not yet on the new camera.</p>`;
   const { L, t, m } = A, q = STREAM.find(x => x.name === L.q);
   return `<div class="teamHead"><h1>On air</h1><div class="tools"><div class="seg viewAs">${[["coach", "Coach"], ["fans", "What people see"]].map(([k, l]) => `<button data-view="${k}" aria-pressed="${GO.view === k}">${l}</button>`).join("")}</div></div></div>
     ${liveHero(true)}
@@ -45,6 +48,8 @@ function livePage() {
         <div class="kv"><span>Internet</span><b class="cut">${E(L.net)}</b></div>
         <div class="kv"><span>4K recording on the camera</span><b class="good">Running</b></div>
         <button class="textBtn" id="lose">${GO.lost ? "Demo: bring the signal back" : "Demo: lose the signal"}</button></section></div>
+    <section class="panel ytBox"><h2>Real YouTube stream</h2><p>${L.yt ? "Your stream plays on the club page. Share the page with the button above, the link holds the stream." : "Streaming for real? Paste the YouTube link of the live here and it plays on your club page."}</p>
+      <div class="ytRow"><input id="ytLink" value="${L.yt ? "https://youtu.be/" + L.yt : ""}" placeholder="https://youtube.com/live/..." aria-label="YouTube link" inputmode="url"><button class="btn" id="ytSet">${L.yt ? "Change" : "Show it"}</button></div></section>
     <div class="endRow"><button class="btn stop" id="endLive">End live</button><span>Ends the YouTube stream and the recording. The match then goes to analysis.</span></div>`}`;
 }
 const step = (n, title, done, open, sum, body) => `<section class="panel goStep${done ? " done" : ""}${open ? " open" : ""}"><header><span class="num">${done ? icon("check", 15) : n}</span><h2>${title}</h2>${done ? `<span class="sum cut">${sum}</span>` : ""}</header>${open ? `<div class="stepBody">${body}</div>` : ""}</section>`;
@@ -91,6 +96,7 @@ function wireLive() {
     const L = HK.S.live;
     document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { GO.view = b.dataset.view; redraw(); });
     document.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { const [i, d] = b.dataset.goal.split(",").map(Number); L.score[i] = Math.max(0, L.score[i] + d); HK.save(); redraw(); });
+    if ($("ytSet")) $("ytSet").onclick = () => { const t = $("ytLink").value.trim(), id = ytId(t); if (t && !id) return toast("That is not a YouTube video link"); L.yt = id; HK.save(); redraw(); };
     if ($("lose")) $("lose").onclick = () => { GO.lost = !GO.lost; redraw(); };
     if ($("endLive")) $("endLive").onclick = () => { if (!confirm("End the live stream and the recording?")) return;
       const { t, m } = onAir(); Object.assign(m, { state:"processing", score:L.score, len:Math.max(1, Math.round((Date.now() - L.start) / 60000)) + " min", at:new Date(L.start).toISOString() });

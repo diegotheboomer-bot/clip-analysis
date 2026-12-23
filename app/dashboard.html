@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=81">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -38,24 +38,6 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .gh { display:flex; align-items:center; gap:18px; margin-bottom:18px; flex-wrap:wrap }
 .gh .sb { display:flex; align-items:center; gap:14px } .gh .sb b { font-size:19px; font-weight:600 } .gh .big { font-size:33.6px; font-weight:600; letter-spacing:-.02em; padding:0 6px }
 .gh .act { margin-left:auto; display:flex; gap:8px }
-.player { position:relative; border-radius:20px; overflow:hidden; background:#000; border:1px solid var(--rule) }
-.player video { display:block; width:100%; aspect-ratio:16/9; background:#000; cursor:pointer }
-.ctl { padding:12px 16px 14px; border-top:1px solid var(--rule); background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)) }
-.row1 { display:flex; align-items:center; gap:12px }
-.pp { width:36px; height:36px; border-radius:50%; border:0; background:#fff; color:#000; display:grid; place-items:center; cursor:pointer; flex:none; transition:transform .15s } .pp:active { transform:scale(.92) }
-.tm { font-size:14px; color:var(--ink2); width:86px; flex:none }
-.track { position:relative; flex:1; height:34px; cursor:pointer; touch-action:none }
-.track .rail { position:absolute; left:0; right:0; top:15px; height:4px; border-radius:3px; background:rgba(255,255,255,.12) }
-.track .fill { position:absolute; left:0; top:15px; height:4px; border-radius:3px; background:var(--a) }
-.track .head2 { position:absolute; top:10px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(200,55,22,.35); pointer-events:none }
-.mk { position:absolute; top:2px; width:10px; height:10px; margin-left:-5px; border-radius:50%; border:0; padding:0; cursor:pointer; transition:transform .2s var(--ease) }
-.mk:hover { transform:scale(1.5) } .mk.int { border-radius:2px; transform:rotate(45deg) } .mk.int:hover { transform:rotate(45deg) scale(1.5) }
-.mk.duel { top:24px; height:6px; border-radius:3px; margin-left:0; background:rgba(255,255,255,.35) } .mk.duel:hover { transform:scaleY(1.6) }
-.tip { position:absolute; bottom:40px; transform:translateX(-50%); white-space:nowrap; font-size:13.4px; padding:6px 9px; border-radius:9px; background:rgba(20,20,24,.85); backdrop-filter:blur(10px); border:1px solid var(--rule2); pointer-events:none; opacity:0; transition:opacity .15s }
-.leg { display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:13.4px; color:var(--mute); align-items:center }
-.leg i, .ev i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.3) } .leg i.int, .ev i.int { border-radius:1px; transform:rotate(45deg); background:var(--a) } .leg i.duel, .ev i.duel { width:14px; height:5px; border-radius:3px; background:rgba(255,255,255,.35); box-shadow:none }
-.leg .sp { margin-left:auto }
-.evl { margin-top:16px; border:1px solid var(--rule); border-radius:16px; background:var(--s1); overflow:hidden }
 .mvh { display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; border-bottom:1px solid var(--rule); font-size:14px } .mvh b { font-weight:600; font-size:15.1px }
 .mvf { margin-left:auto; display:flex; gap:2px; background:rgba(255,255,255,.04); border-radius:10px; padding:2px } .mvf button { border:0; background:none; color:var(--mute); font:500 12px var(--font); padding:5px 10px; border-radius:8px; cursor:pointer } .mvf button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
 .mvl { max-height:360px; overflow-y:auto; scrollbar-width:thin }
@@ -63,25 +45,10 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .mv .t { width:34px; flex:none; color:var(--mute); font-size:13.4px; font-variant-numeric:tabular-nums } .mv .bar { width:3px; height:18px; border-radius:2px; flex:none; box-shadow:0 0 0 1px rgba(255,255,255,.25) }
 .mv .w { display:flex; gap:10px; min-width:0; flex:1; align-items:baseline } .mv .w b { font-weight:500; color:var(--ink); white-space:nowrap } .mv .w em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tags { display:flex; gap:6px; flex:none } .tg { font-size:12.3px; padding:3px 8px; border-radius:6px; background:rgba(255,255,255,.06); color:var(--ink2) } .tg.lo { color:var(--a); background:var(--asoft) }
-.ev { display:flex; align-items:center; gap:9px; height:40px; padding:0 10px; border-radius:12px; cursor:pointer; border:1px solid var(--rule); background:var(--s1); color:var(--ink2); font:13px var(--font); text-align:left; transition:background .2s, border-color .2s }
-.ev:hover { background:var(--s2); color:var(--ink) } .ev.on { border-color:rgba(200,55,22,.6); background:var(--asoft); color:var(--ink) } .ev .t { width:30px; flex:none; color:var(--mute); font-size:12.9px; font-variant-numeric:tabular-nums } .ev em { font-style:normal; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .ev b { font-weight:500; color:var(--ink) }
-.eic { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; flex:none; background:rgba(255,255,255,.06) } .eic svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
-.leg .eic { width:16px; height:16px; border-radius:5px; margin-right:6px } .leg .eic svg { width:10px; height:10px } .leg > span { display:flex; align-items:center }
-.gwrap.ins.wide .sheet.on { height:var(--ph,auto); z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1) }
-.gwrap.ins .sheet { background:rgba(18,18,20,.5) !important; backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); border-color:rgba(255,255,255,.12) } 
+ 
 .stab { display:flex; gap:16px; border-bottom:1px solid var(--rule); margin:0 0 10px } .stab button { border:0; background:none; padding:6px 0 8px; color:var(--mute); font:500 12px var(--font); cursor:pointer; border-bottom:1.5px solid transparent; margin-bottom:-1px } .stab button[aria-pressed=true] { color:var(--ink); border-color:var(--ink) }
 .prow { display:grid; grid-template-columns:1fr 44px 44px 44px; align-items:center; height:34px; border-top:1px solid var(--rule); font-size:14px } .prow span { text-align:right; color:var(--ink2); font-variant-numeric:tabular-nums } .prow.h { border-top:0; height:24px; font-size:11.8px; color:var(--mute); letter-spacing:.04em; text-transform:uppercase } .prow.h span { color:var(--mute) } .prow b { font-weight:500; display:flex; align-items:center; gap:7px }
-/* insights: a panel beside the video (below it on narrow screens), never over it */
-.gwrap { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start }
-.gwrap.ins { grid-template-columns:minmax(0,1fr) 340px }
-.gwrap .sheet { position:static; transform:none; width:auto; max-height:none; border-radius:20px; border:1px solid var(--rule); padding:14px 16px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); display:none; visibility:visible; transition:none }
-.gwrap .sheet.on { display:block; transform:none; animation:slidein .45s cubic-bezier(.2,.9,.25,1) } @keyframes slidein { from { opacity:0; transform:translateX(24px) } }
-.gwrap .grab { display:none } .gwrap .sgrid { grid-template-columns:1fr; gap:14px }
-.gwrap { position:relative }
-.gwrap .sheet.on { display:flex; flex-direction:column; height:var(--ph,auto); overflow:hidden }
-.gwrap .sheet .sh { margin-bottom:10px; gap:8px } .gwrap .sh .seg button { white-space:nowrap; padding:7px 10px } .gwrap .kpi .lab { letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .gwrap .sgrid { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px }
-.gwrap .sgrid canvas { flex:0 1 auto; min-height:0; width:100%; height:auto; aspect-ratio:105/68; object-fit:contain }
-.gwrap #shSide p { margin:0 0 8px !important; font-size:13.4px } .gwrap .kpis { grid-template-columns:repeat(3,1fr) } .gwrap .kpi { height:56px; padding:9px 10px } .gwrap .kpi b { font-size:17.9px }
+ @keyframes slidein { from { opacity:0; transform:translateX(24px) } }
 .now { display:flex; align-items:center; gap:10px; height:38px; border-top:1px solid var(--rule); font-size:14.6px } .now:first-child { border-top:0 } .now .lab { width:38px; flex:none }
 .now b { font-weight:500; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .nx2 { border:0; background:none; color:var(--ink); font:500 13px var(--font); cursor:pointer; padding:4px 8px; margin-left:-8px; border-radius:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .nx2:hover { background:var(--s2) }
@@ -89,28 +56,9 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .sthead { display:flex; justify-content:space-between; font-size:13.4px; color:var(--ink2); margin:2px 0 8px } .sthead span { display:flex; align-items:center; gap:6px }
 .srow { padding:5px 0 } .sv { display:grid; grid-template-columns:52px 1fr 52px; align-items:baseline; font-size:14px } .sv span { text-align:center; color:var(--mute) } .sv b { font-weight:600 } .sv b:last-child { text-align:right }
 .sbar { display:flex; gap:4px; margin-top:5px } .sbar i { height:3px; border-radius:2px; opacity:.85 } .sbar i[style*="flex:0;"] { display:none }
-.gwrap #shSide { overflow-y:auto; min-height:0 }
-.gwrap.ins.wide .sheet { position:absolute; left:auto; right:0; top:0; width:480px; z-index:5; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); animation:grow .4s cubic-bezier(.2,.9,.25,1) }
-@keyframes grow { from { width:340px } } .gwrap.ins.wide.shr .sheet { animation:shrink .32s cubic-bezier(.4,0,.2,1) forwards } @keyframes shrink { to { width:340px; box-shadow:none } }
-.vlink { display:flex; gap:6px; margin-left:auto } .vlink .btn { height:30px; padding:0 12px; font-size:14px; border-radius:15px } .leg { align-items:center }
+@keyframes grow { from { width:340px } } @keyframes shrink { to { width:340px; box-shadow:none } }
 .spick { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px } .spick button { height:26px; padding:0 10px; border-radius:13px; border:1px solid var(--rule); background:none; color:var(--mute); font:500 11.5px var(--font); cursor:pointer } .spick button[aria-pressed=true] { background:rgba(255,255,255,.1); color:var(--ink) }
 .fa { display:flex; justify-content:center; height:36px; align-items:center; margin-top:10px; border-radius:12px; background:rgba(255,255,255,.06); color:var(--ink); font-size:14px; font-weight:500; text-decoration:none; flex:none } .fa:hover { background:rgba(255,255,255,.1) }
-.gwrap.ins.wide #shSide p { display:block } .gwrap .sgrid { align-items:stretch } .gwrap #shSide { width:100% }
-.ico { width:32px; height:32px; border-radius:50%; border:1px solid var(--rule); background:rgba(255,255,255,.04); color:var(--ink2); display:grid; place-items:center; cursor:pointer; transition:background .2s, color .2s, transform .35s var(--ease) }
-.ico:hover { background:rgba(255,255,255,.1); color:var(--ink) } .ico svg { width:15px; height:15px }
-.gwrap.wide #shExp { transform:rotate(180deg) }
-@media (max-width:1100px) { #shExp { display:none } .gwrap.ins.wide .sheet { position:static; width:auto } .gwrap .sheet.on { height:auto } .gwrap .sgrid canvas { aspect-ratio:105/68 } }
-@media (max-width:1100px) { .gwrap.ins { grid-template-columns:minmax(0,1fr) } }
-.sheet { position:fixed; left:50%; bottom:0; width:min(920px,calc(100% - 24px)); transform:translate(-50%,calc(100% + 20px)); z-index:30; border-radius:24px 24px 0 0; padding:10px 20px 22px; max-height:88vh; overflow-y:auto;
-  background:rgba(5,5,6,.95); backdrop-filter:blur(30px) saturate(170%); -webkit-backdrop-filter:blur(30px) saturate(170%); border:1px solid rgba(255,255,255,.12); border-bottom:0;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 -30px 60px -20px rgba(0,0,0,.8); transition:transform .5s cubic-bezier(.2,.9,.25,1); visibility:hidden }
-.sheet.on { transform:translate(-50%,0); visibility:visible }
-.grab { width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); margin:0 auto 12px; cursor:pointer }
-.sh { display:flex; align-items:center; gap:12px; margin-bottom:14px } .sh .seg { background:rgba(0,0,0,.25) } .sh .x { margin-left:auto } .sh .ico + .ico { margin-left:-4px }
-.sgrid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; align-items:center }
-.sgrid canvas { width:100%; aspect-ratio:105/68; display:block }
-.kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px }
-.kpi { border-radius:14px; padding:12px; height:72px; display:flex; flex-direction:column; justify-content:space-between; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06) } .kpi b { font-size:21.3px; font-weight:600 }
 .share { height:8px; border-radius:5px; overflow:hidden; display:flex; margin:8px 0 4px } .share i { display:block; height:100% }
 .fab { position:fixed; right:24px; bottom:24px; z-index:25; display:flex; gap:8px; transition:opacity .3s, transform .3s var(--ease) } .fab.hide { opacity:0; transform:translateY(16px); pointer-events:none }
 .fab .btn { height:44px; border-radius:22px; padding:0 18px; backdrop-filter:blur(16px); box-shadow:0 10px 30px -10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.15) }
@@ -127,8 +75,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .stp b { font-size:33.6px; font-weight:600; width:36px; text-align:center }
 .empty { padding:26px; text-align:center; color:var(--mute) }
 @media (max-width:900px) {
-  .mem,.cam,.sgrid { grid-template-columns:1fr } .cam .info { border-left:0; border-top:1px solid var(--rule) } .stat3 { grid-template-columns:1fr } .gm .acts { opacity:1; transform:none } .gm .dur { display:none } .fab { right:12px; bottom:12px } .leg .sp { display:none } }
-
+  .mem,.cam { grid-template-columns:1fr } .cam .info { border-left:0; border-top:1px solid var(--rule) } .stat3 { grid-template-columns:1fr } .gm .acts { opacity:1; transform:none } .gm .dur { display:none } .fab { right:12px; bottom:12px } }
 /* ══ v2: same surfaces and colours as the match pages. Solid cards, glass only on things that float over a picture. ══ */
 :root { --bg:#060709; --c1:#0f1013; --c2:#15161a; --c3:#1c1d22; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12); --ink:#f4f5f7; --ink2:#a9aeb6; --mute:#6f747d;
   --spring:cubic-bezier(.34,1.4,.64,1) }
@@ -137,7 +84,6 @@ main { max-width:1360px; display:grid; gap:0; align-content:start }
 main .card, main .glass { background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:none; -webkit-backdrop-filter:none }
 .head { margin-bottom:20px }
 .cnt { font-size:13.4px; color:var(--mute); font-weight:500; padding:2px 8px; border-radius:999px; background:var(--c2) }
-.gsb .hbg { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover }
 /* members */
 .mcol { display:grid; gap:16px }
 .roles { display:grid; gap:2px } .roles > b { margin-bottom:8px }
@@ -146,48 +92,27 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 .role b { display:block; font-size:15.1px; font-weight:600 } .role span:not(.rn) { font-size:14px; color:var(--mute) }
 .person .av { background:var(--c2) }
 .cam .info { border-left-color:var(--line) } .st { background:var(--c2); border-color:var(--line) }
-
-/* match view: broadcast-style scoreboard over the blurred picture */
-.gsb { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:28px;
-  padding:22px 28px; margin-bottom:16px; border-radius:24px; border:1px solid var(--line); background:#0b0c0f }
-.gsb .hbg { filter:blur(26px) saturate(1.2) brightness(.42); transform:scale(1.15) }
-.gsb::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(6,7,9,.25), rgba(6,7,9,.6)) }
-.gside { display:flex; align-items:center; gap:14px; justify-content:flex-end; text-align:right; min-width:0 } .gside.r { justify-content:flex-start; text-align:left }
-.gside b { display:block; font-size:21.3px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .gside span { font-size:14px; color:rgba(255,255,255,.6) }
-.gside > div { min-width:0 }
-.gmid { display:grid; justify-items:center; gap:8px }
-.gscore { display:flex; align-items:center; gap:14px; font:600 46px/1 var(--font); letter-spacing:-.04em; font-variant-numeric:tabular-nums } .gscore i { width:16px; height:3px; border-radius:2px; background:rgba(255,255,255,.35) }
-.gchip { font-size:13.4px; color:rgba(255,255,255,.7); padding:4px 11px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); white-space:nowrap }
-.gedit { position:absolute; right:16px; top:16px; height:30px; padding:0 12px; border-radius:15px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.08); color:var(--ink);
-  font:500 12.5px var(--font); cursor:pointer; backdrop-filter:blur(10px); transition:background .2s } .gedit:hover { background:rgba(255,255,255,.16) }
-.player { background:#000; border-color:var(--line) } .ctl { background:var(--c1); border-top-color:var(--line) }
-.gwrap .sheet { background:var(--c1) !important; border-color:var(--line) !important; backdrop-filter:none !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.04) !important }
-.gwrap.ins.wide .sheet { background:rgba(15,16,19,.97) !important; box-shadow:-24px 0 60px -10px rgba(0,0,0,.85) !important }
-.gwrap .sh .seg { background:var(--c2) }
-.gwrap #shSide { flex:1; display:flex; flex-direction:column }
 .lsum { margin-top:auto; display:grid; gap:8px; padding-top:10px; border-top:1px solid var(--line) }
 .lsh { display:flex; justify-content:space-between; font-size:14px; color:var(--ink2) } .lsh b { font-weight:600; color:var(--ink) }
 .lsum .share { margin:0; height:6px; gap:3px; background:none } .lsum .share i { border-radius:3px }
 .l3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px } .l3 div { display:grid; gap:1px; padding:8px 12px; border-radius:12px; background:var(--c2) }
 .l3 b { font-size:19px; font-weight:600; font-variant-numeric:tabular-nums } .l3 span { font-size:12.9px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.evl { background:var(--c1); border-color:var(--line); border-radius:20px } .mv.on { background:rgba(200,55,22,.1) }
+ .mv.on { background:rgba(200,55,22,.1) }
 .modal .card { background:rgba(22,23,27,.96) }
-.gwrap.ins.wide .sheet.on { height:auto; bottom:auto; min-height:var(--ph, auto) } .gwrap.ins.wide .sgrid, .gwrap.ins.wide #shSide { flex:none; overflow:visible }
-@media (max-width:1240px) { #shExp { display:none } .sh .ico:last-of-type { margin-left:auto } .gwrap.ins { grid-template-columns:minmax(0, 1fr) } .gwrap.ins.wide .sheet { position:static; width:auto } .gwrap .sheet.on { height:auto }
-  .gwrap .sgrid { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); align-items:stretch; gap:20px } }
 @media (max-width:900px) {
-  .gsb { grid-template-columns:1fr; justify-items:center; text-align:center } .gside, .gside.r { justify-content:center } .mcol { order:-1 } }
-
+ .mcol { order:-1 } }
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
-.evl { background:none !important; border:0; border-radius:0; margin-top:28px; overflow:visible } .evl .mvh { padding-left:0; padding-right:0 } .evl .mvh b { font-size:20.2px; letter-spacing:-.01em } .evl .mv { padding:0 4px }
 </style>
-<link rel="stylesheet" href="club.css">
-<link rel="stylesheet" href="glass.css">
-<link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="club.css?v=81">
+<link rel="stylesheet" href="glass.css?v=81">
+<link rel="stylesheet" href="live.css?v=81">
+<link rel="stylesheet" href="match.css?v=81">
+<link rel="stylesheet" href="home.css?v=81">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
+<img class="haze" src="shop/hero.webp" alt="">
 <main id="main"></main>
 <dialog id="settings" aria-labelledby="setupTitle">
   <form id="clubForm">
@@ -220,16 +145,13 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 <div class="modal" id="scoreDlg" hidden><div class="card"><h3>Edit score</h3><div class="scored" id="scoreBody"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn main" id="scSave">Save</button></div></div></div>
 
-<div class="sheet" id="sheet" aria-hidden="true"><div class="grab" onclick="sheet(false)"></div>
-  <div class="sh"><div class="seg" id="shTab"><button data-v="live" aria-pressed="true">Map</button><button data-v="stats" aria-pressed="false">Stats</button><button data-v="players" aria-pressed="false">Players</button></div>
-    <button class="ico x" id="shExp" onclick="expand()" aria-label="Expand" title="Expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button class="ico" onclick="sheet(false)" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="sgrid"><canvas id="pc" width="1050" height="680"></canvas><div id="shSide"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js"></script>
-<script src="club.js"></script>
-<script src="live.js"></script>
+<script src="store.js?v=81"></script>
+<script src="club.js?v=81"></script>
+<script src="live.js?v=81"></script>
+<script src="rings.js?v=81"></script>
+<script src="match.js?v=81"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -253,15 +175,17 @@ document.querySelectorAll(".modal").forEach(m => {
   m.setAttribute("aria-modal","true");
   m.onclick = e => { if (e.target === m) closeModal(); };
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("settings").open) { if (opener) closeModal(); else sheet(false); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("settings").open) { if (opener) closeModal(); } });
 function kitPicker(el, pick, on) { el.innerHTML = HK.KITS.map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === on}" aria-label="Kit colour ${k}"></button>`).join("");
   el.querySelectorAll(".kit").forEach(b => b.onclick = () => { pick(b.dataset.k); el.querySelectorAll(".kit").forEach(x => x.setAttribute("aria-pressed", x === b)); }); }
 
 function route() {
-  const [type,team,page] = location.hash.slice(1).split("/");
+  const [type,team,page,at] = location.hash.slice(1).split("/");
+  if (type === "club") return { page:"overview", team, fan:true, yt:/^[\w-]{11}$/.test(page) ? page : "" };
+  if (type === "watch") return { page:"game", team, id:page, at, fan:true };
   if (type === "camera") return { page:"camera" };
   if (type === "live") return { page:"live" };
-  if (type === "game") return { page:"game", team, id:page };
+  if (type === "game") return { page:"game", team, id:page, at };
   return { page:["members","matches"].includes(page) ? page : "overview", team:team || HK.S.cur };
 }
 let R = route();
@@ -302,38 +226,20 @@ const PAGES = {
   live: livePage,
   game(T) {
     const m = T.matches.find(x => x.id === R.id);
-    if (!m) return `<a class="back" href="#t/${T.id}/matches">‹ Matches</a><div class="card empty">Match not found.</div>`;
-    const [L, Rt] = teams(m, T), [sl, sr] = scoreLR(m);
-    return `<a class="back" href="#t/${T.id}/matches">‹ ${E(T.name)} matches</a>
-      <section class="gsb"><img class="hbg" src="${HK.thumb(m)}" alt="">
-        <div class="gside"><div><b>${E(L.n)}</b><span>Home</span></div>${HK.crest(L.n, L.k, 48)}</div>
-        <div class="gmid"><div class="gscore">${sl}<i></i>${sr}</div><span class="gchip">${m.score ? "Full time" : "Not played"} · ${HK.fmtDate(m.at)}${m.comp ? " · " + E(m.comp) : ""} · ${E(m.len || "")}</span></div>
-        <div class="gside r">${HK.crest(Rt.n, Rt.k, 48)}<div><b>${E(Rt.n)}</b><span>Away</span></div></div>
-        <button class="gedit" onclick="editScore('${m.id}')">Edit score</button></section>
-      <div class="gwrap" id="gwrap"><div class="player"><video id="gv" src="../follow_clean.mp4" playsinline preload="auto"></video>
-        <div class="ctl"><div class="row1"><button class="pp" id="pp" aria-label="Play or pause"></button><span class="tm" id="tm">0:00 / 0:00</span>
-          <div class="track" id="trk"><div class="rail"></div><div class="fill" id="fill"></div><div id="mks"></div><div class="head2" id="ph"></div><div class="tip" id="tip"></div></div></div>
-          <div class="leg"><span>${eic("pass", T.kit)}${E(club().name)} pass</span><span>${eic("pass", m.oppKit)}${E(m.opp)} pass</span><span>${eic("intercepted", "var(--a)")}Interception</span><span>${eic("contested", "var(--ink2)")}Challenge</span><span class="vlink"><button class="btn" id="insB" onclick="sheet(!SH.on)">Map and stats</button><a class="btn main" href="../index.html#analysis">See all stats</a></span></div></div></div></div>
-      <div class="evl" id="evl"></div>
-      <p class="demo-note" style="margin-top:18px">Demo: our 29-second test clip with events from the current event detector (test version, not fully checked). A real match would show the whole game.</p>`;
+    return m ? Match.page(T, m) : `<a class="txt" href="#t/${T.id}/matches">All matches</a><div class="card empty">Match not found.</div>`;
   },
 };
 
 function render(sync = false) {
-  const previous = $("gv");
-  if (previous) {
-    previous.onpause = previous.onplay = previous.ontimeupdate = previous.onloadedmetadata = null;
-    previous.pause();
-  }
-  closeModal(); R = route();
+  Match.close(); closeModal(); R = route();
   if (R.team && HK.S.teams.some(t => t.id === R.team)) { HK.S.cur = R.team; if (sync !== true) HK.save(); }
   const T = HK.team(R.team);
-  navigation(T); sheet(false); $("fab")?.remove(); document.body.append($("sheet"));
+  navigation(T);
   const mn = $("main"); mn.style.animation = "none"; void mn.offsetHeight; mn.style.animation = "";
   mn.innerHTML = PAGES[R.page](T);
   wire(T); window.scrollTo(0, 0);
   if (location.hash === "#setup" && !$("settings").open) setupClub();
-  if (R.page === "game" && $("gv")) { game(T); if (innerWidth >= 1100) sheet(true); }
+  if (R.page === "game") Match.open(T, T.matches.find(x => x.id === R.id));
 }
 function wire(T) {
   bindOverview(); wireLive();
@@ -342,189 +248,13 @@ function wire(T) {
     const act = a => {
       if (a === "score") return editScore(id);
       if (m.state === "processing") return toast("Processing is simulated. No video is uploaded.");
-      if (a === "full") location.href = "../index.html#analysis"; else location.hash = `game/${T.id}/${id}`;
+      location.hash = `game/${T.id}/${id}`;
     };
     c.onclick = e => { const b = e.target.closest("[data-a]"); act(b ? b.dataset.a : "watch"); };
     c.onkeydown = e => { if (e.key === "Enter" && e.target === c) act("watch"); };
   });
 }
 addEventListener("hashchange", render);
-
-// ---- game view: video + event bar + insights sheet, all from the real sample match.json ----
-// The demo's own team is Team A of the sample clip, the opponent Team B; colours come from the fixture's kits.
-let D = null;
-const loadD = () => D ? Promise.resolve(D) : fetch("../match.json").then(r => r.json()).then(j => (D = j));
-const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const IC = { pass: '<path d="M5 12h13M13 7l5 5-5 5"/>', intercepted: '<path d="M4 12h6M14 7l5 5-5 5M11 6v12"/>', contested: '<path d="M4 9h12l-3-3M20 15H8l3 3"/>' };
-const eic = (type, col) => `<span class="eic" style="color:${col}"><svg viewBox="0 0 24 24">${IC[type]}</svg></span>`;
-const KIND = { tackle: "Tackle", loose: "Loose ball", shielding: "Shielding" };
-const evRich = e => e.type === "contested" ? `<b>${KIND[e.kind] || "Challenge"}</b>${e.player ? `<em>${e.player}</em>` : ""}` : `<b>${e.type === "pass" ? "Pass" : "Interception"}</b><em>${e.from_player} → ${e.to_player}</em>`;
-const evLabel = e => e.type === "contested" ? `${KIND[e.kind] || "Challenge"}${e.player ? " · " + e.player : ""}` : `${e.type === "pass" ? "Pass" : "Interception"} ${e.from_player} → ${e.to_player}`;
-function game(T) {
-  const m = T.matches.find(x => x.id === R.id); if (!m) return;
-  const V = $("gv"), kit = { A: T.kit, B: m.oppKit };
-  const ppIcon = () => $("pp").innerHTML = V.paused ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M7 4v16l13-8z"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-  ppIcon(); $("pp").onclick = () => V.paused ? V.play().catch(() => {}) : V.pause(); V.onclick = () => $("pp").click();
-  V.onplay = V.onpause = ppIcon;
-  const upd = () => { const d = V.duration || 1, p = V.currentTime / d * 100; $("fill").style.width = p + "%"; $("ph").style.left = p + "%"; $("tm").textContent = `${mmss(V.currentTime)} / ${mmss(V.duration || 0)}`; };
-  V.ontimeupdate = upd; V.onloadedmetadata = () => { upd(); marks(); };
-  const trk = $("trk"), seekAt = e => { const r = trk.getBoundingClientRect(); if (V.duration) V.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * V.duration; };
-  trk.onpointerdown = e => { if (e.target.closest(".mk")) return; trk.setPointerCapture(e.pointerId); seekAt(e); trk.onpointermove = seekAt; };
-  trk.onpointerup = () => trk.onpointermove = null;
-  function marks() {
-    if (!D || !V.duration) return;
-    const dur = V.duration, evs = D.events.map((e, i) => ({ e, i, t: (e.frame ?? e.start) / D.fps }));
-    $("mks").innerHTML = evs.map(({ e, i, t }) => e.type === "contested"
-      ? `<button class="mk duel" data-i="${i}" style="left:${t / dur * 100}%;width:max(6px,${(e.end - e.start) / D.fps / dur * 100}%)" aria-label="${E(evLabel(e))}"></button>`
-      : `<button class="mk ${e.type === "intercepted" ? "int" : ""}" data-i="${i}" style="left:${t / dur * 100}%;background:${e.type === "intercepted" ? "var(--a)" : kit[e.team]};box-shadow:0 0 0 1.5px rgba(0,0,0,.75), 0 0 0 2.5px rgba(255,255,255,.25)" aria-label="${E(evLabel(e))}"></button>`).join("");
-    moves(evs);
-    const go = i => { V.currentTime = Math.max(0, evs[i].t - 1.5); V.play().catch(() => {}); document.querySelectorAll(".ev").forEach(b => b.classList.toggle("on", +b.dataset.i === i)); };
-    document.querySelectorAll(".mk").forEach(b => { b.onclick = e => { e.stopPropagation(); go(+b.dataset.i); };
-      if (b.classList.contains("mk")) { b.onmouseenter = () => { const tp = $("tip"); tp.textContent = `${mmss(evs[+b.dataset.i].t)} · ${b.getAttribute("aria-label")}`; tp.style.left = b.style.left; tp.style.opacity = 1; }; b.onmouseleave = () => $("tip").style.opacity = 0; } });
-  }
-  // Moments grouped by relation: a "move" = one team's passes in a row (new move after a turnover or 8 s without a pass);
-  // challenges inside a move are attached to it, so a 90-minute match reads as a few hundred rows instead of thousands.
-  function moves(evs) {
-    const out = []; let cur = null;
-    for (const x of evs) { const e = x.e;
-      if (e.type === "pass") { if (!cur || cur.done || cur.team !== e.team || x.t - cur.end > 8) out.push(cur = { team: e.team, start: x.t, end: x.t, chain: [e.from_player], n: 0, ch: 0 });
-        cur.n++; if (cur.chain[cur.chain.length - 1] !== e.from_player) cur.chain.push(e.from_player); cur.chain.push(e.to_player); cur.end = x.t; }
-      else if (e.type === "intercepted") { if (cur && !cur.done && cur.team === e.team) { cur.lost = e.to_player; cur.end = x.t; cur.done = 1; }
-        else out.push({ team: e.team, start: x.t, end: x.t, chain: [e.from_player], n: 0, ch: 0, lost: e.to_player, done: 1 });
-        out.push(cur = { team: e.team === "A" ? "B" : "A", start: x.t, end: x.t, chain: [e.to_player], n: 0, ch: 0, won: 1 }); }
-      else { const t2 = (e.end ?? e.start) / D.fps; if (cur && x.t <= cur.end + 3) { cur.ch++; cur.end = Math.max(cur.end, t2); } else out.push({ team: e.team, start: x.t, end: t2, chain: e.player ? [e.player] : [], n: 0, ch: 1, solo: KIND[e.kind] || "Challenge" }); }
-    }
-    const name = t => t === "A" ? club().name : SH.opp, F = SH.mf || "all";
-    const show = out.filter(m => F === "all" || (F === "lost" ? m.lost : m.team === F && !m.solo));
-    const cnt = { mv: out.filter(m => m.n).length, lost: out.filter(m => m.lost).length, ch: out.reduce((a, m) => a + m.ch, 0) };
-    const chainTxt = c => (c.length > 6 ? [...c.slice(0, 3), "…", ...c.slice(-2)] : c).join(" → ");
-    $("evl").innerHTML = `<div class="mvh"><b>Moments</b><span class="mute">${cnt.mv} moves · ${cnt.lost} turnovers · ${cnt.ch} challenges</span>
-      <div class="mvf">${[["all", "All"], ["A", name("A")], ["B", name("B")], ["lost", "Turnovers"]].map(([k, l]) => `<button aria-pressed="${k === F}" data-f="${k}">${E(l)}</button>`).join("")}</div></div>
-      <div class="mvl">${show.map(m => `<button class="mv" data-s="${m.start}" data-e="${m.end}"><span class="t">${mmss(m.start)}</span><i class="bar" style="background:${kit[m.team]}"></i>
-        <span class="w">${m.solo ? `<b>${m.solo}</b>` : `<b>${m.n ? `${m.n} pass${m.n > 1 ? "es" : ""}` : m.won ? "Won the ball" : "On the ball"}</b>`}<em>${E(chainTxt(m.chain))}</em></span>
-        <span class="tags">${m.ch && !m.solo ? `<span class="tg">${m.ch} challenge${m.ch > 1 ? "s" : ""}</span>` : ""}${m.lost ? `<span class="tg lo">Lost · ${m.lost}</span>` : ""}</span></button>`).join("") || `<p class="mute" style="padding:14px 4px;margin:0">Nothing here.</p>`}</div>`;
-    $("evl").querySelectorAll(".mvf button").forEach(b => b.onclick = () => { SH.mf = b.dataset.f; moves(evs); });
-    $("evl").querySelectorAll(".mv").forEach(b => b.onclick = () => { V.currentTime = Math.max(0, +b.dataset.s - 1.5); V.play().catch(() => {}); });
-  }
-  V.addEventListener("timeupdate", () => document.querySelectorAll(".mv").forEach(b => b.classList.toggle("on", V.currentTime >= +b.dataset.s - 1.5 && V.currentTime <= +b.dataset.e + 1)));
-  $("gwrap").append($("sheet"));
-  const fit = () => $("gwrap")?.style.setProperty("--ph", document.querySelector(".player").offsetHeight + "px") || $("gwrap")?.style.setProperty("--vh", $("gv").offsetHeight + "px");
-  new ResizeObserver(fit).observe(document.querySelector(".player")); fit();
-  SH.kit = kit; SH.opp = m.opp; SH.us = club().name; SH.V = V;
-  loadD().then(() => { if (!V.isConnected) return; marks(); if (SH.on) drawSheet(); }).catch(() => toast("Could not load the match data"));
-}
-
-// Insights sheet: a small pitch (live positions, heatmap or average shape) next to a few numbers for the clip.
-const SH = { on: false, tab: "live" };
-const TC = { A: "#c9c6bf", B: "#5f6b7a" };   // calm neutral pair for split bars: warm light grey vs slate
-function expand() { const g = $("gwrap"), done = () => requestAnimationFrame(() => { drawSheet(); liveLoop(); });
-  if (!g.classList.contains("wide")) { g.classList.add("wide"); return done(); }
-  g.classList.add("shr"); $("sheet").addEventListener("animationend", () => { g.classList.remove("wide", "shr"); done(); }, { once: true }); }
-function sheet(on) {
-  SH.on = on; $("sheet").classList.toggle("on", on); $("sheet").setAttribute("aria-hidden", !on); $("insB")?.setAttribute("aria-pressed", on); $("gwrap")?.classList.toggle("ins", on); if (!on) $("gwrap")?.classList.remove("wide");
-  if (on) loadD().then(() => { if (SH.on) { drawSheet(); liveLoop(); } }).catch(() => toast("Match data unavailable")); else cancelAnimationFrame(raf);
-}
-$("shTab").querySelectorAll("button").forEach(b => b.onclick = () => { SH.tab = b.dataset.v; $("shTab").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSheet(); liveLoop(); });
-// Same look as the analysis page: near-black rounded pitch, thin chalk lines, blue -> red heat ramp.
-function pitch(g, W, H, P, alpha = .22) {
-  g.clearRect(0, 0, W, H);
-  const L = D.length, Wd = D.width, m = 3.2 * P.s, [x0, y0] = P.q(-L / 2, Wd / 2);
-  g.beginPath(); g.roundRect(x0 - m, y0 - m, L * P.s + 2 * m, Wd * P.s + 2 * m, W / 30); g.fillStyle = "rgba(8,8,10,.35)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = W / 600; g.stroke();
-  lines(g, W, P, alpha);
-}
-function lines(g, W, P, alpha) {
-  const L = D.length, Wd = D.width, { q, s } = P;
-  g.strokeStyle = `rgba(255,255,255,${alpha})`; g.lineWidth = W / 500;
-  { const [x0, y0] = q(-L / 2, Wd / 2); g.beginPath(); g.roundRect(x0, y0, L * s, Wd * s, 1.2 * s); g.stroke(); }
-  g.beginPath(); g.moveTo(...q(0, -Wd / 2)); g.lineTo(...q(0, Wd / 2)); g.stroke();
-  g.beginPath(); g.arc(...q(0, 0), 9.15 * s, 0, 7); g.stroke();
-  for (const e of [-1, 1]) {
-    for (const [dd, hw] of [[16.5, 20.16], [5.5, 9.16]]) { g.beginPath(); g.moveTo(...q(e * L / 2, -hw)); g.lineTo(...q(e * (L / 2 - dd), -hw)); g.lineTo(...q(e * (L / 2 - dd), hw)); g.lineTo(...q(e * L / 2, hw)); g.stroke(); }
-    const [cx, cy] = q(e * (L / 2 - 11), 0), a0 = Math.acos(5.5 / 9.15); g.beginPath(); g.arc(cx, cy, 9.15 * s, e > 0 ? Math.PI - a0 : -a0, e > 0 ? Math.PI + a0 : a0); g.stroke();
-  }
-}
-const RAMP = [[0, [30, 58, 138, 0]], [0.12, [30, 58, 138, 0.55]], [0.32, [6, 182, 212, 0.7]], [0.52, [34, 197, 94, 0.78]], [0.74, [250, 204, 21, 0.85]], [1, [239, 68, 68, 0.92]]];
-function ramp(v) { for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return RAMP[RAMP.length - 1][1]; }
-function curve(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); }   // straight segments player to player
-let KEYS = null;
-// positions at any time: each player blended between the two stored samples around it (stored every 3 frames)
-function posAt(f) {
-  if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
-  let i = KEYS.findIndex(k => k > f); if (i <= 0) i = i === 0 ? 1 : KEYS.length - 1;
-  const k0 = KEYS[i - 1], k1 = KEYS[i], t = Math.max(0, Math.min(1, (f - k0) / (k1 - k0)));
-  const B = Object.fromEntries(D.positions[k1].map(p => [p[0], p]));
-  const pl = D.positions[k0].map(p => { const q = B[p[0]]; return q ? [p[0], p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t] : p; });
-  const b0 = D.ball[k0], b1 = D.ball[k1], ball = b0 && b1 ? [b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t] : b0 || b1;
-  return { pl, ball };
-}
-let raf = 0;
-function liveLoop() { cancelAnimationFrame(raf); if (!SH.on || SH.tab !== "live") return; drawSheet(true); raf = requestAnimationFrame(liveLoop); }
-function drawSheet(frameOnly) {
-  if (!D || !SH.kit) return;
-  const c = $("pc"), g = c.getContext("2d"), W = c.width, H = c.height;
-  const pad = W * .04, sc = Math.min((W - 2 * pad) / D.length, (H - 2 * pad) / D.width);
-  // same orientation as the match page map (y up = far side of the video)
-  const P = { s: sc, q: (x, y) => [W / 2 + x * sc, H / 2 - y * sc] };
-  const X = x => W / 2 + x * sc, Y = y => H / 2 - y * sc;
-  if (!KEYS) KEYS = Object.keys(D.positions).map(Number).sort((a, b) => a - b);
-  const team = id => id.startsWith("GK ") ? id[3] : id[0];
-  const dotc = (x, y, t, r = 10, a = 1) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = SH.kit[t]; g.fill(); g.lineWidth = 2; g.strokeStyle = HK.lum(SH.kit[t]) > .5 ? "rgba(0,0,0,.85)" : "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1; };
-  c.style.display = SH.tab === "live" ? "" : "none";
-  if (SH.tab === "live") {
-    // map: players and ball at this moment of the video, blended between samples so they glide
-    const f = SH.V ? SH.V.currentTime * D.fps : 0;
-    pitch(g, W, H, P);
-    const { pl, ball } = posAt(f);
-    for (const p of pl) if (p[0] !== "REF") dotc(X(p[1]), Y(p[2]), team(p[0]));
-    if (ball) { const x = X(ball[0]), y = Y(ball[1]); g.strokeStyle = "#c83716"; g.lineWidth = 3.5; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.moveTo(x, y - 9); g.lineTo(x, y + 9); g.stroke(); }
-    // what matters while watching: who has the ball now, the last thing that happened, what's next
-    const pk = KEYS.reduce((b, k) => k <= f ? k : b, KEYS[0]), who = (D.possession || {})[pk];
-    const evs = D.events.map(e => ({ e, t: (e.frame ?? e.start) })), last = evs.filter(x => x.t <= f).pop(), nxt = evs.find(x => x.t > f);
-    const nameT = t => t === "A" ? SH.us : SH.opp;
-    const html = `<div class="now"><span class="lab">Ball</span><b>${who === "A" || who === "B" ? `<i class="tdot" style="background:${TC[who]}"></i>${E(nameT(who))}` : `<span class="mute">Contested</span>`}</b></div>
-      <div class="now"><span class="lab">Last</span><b>${last ? `<span class="mute">${mmss(last.t / D.fps)}</span> ${E(evLabel(last.e))}` : `<span class="mute">–</span>`}</b></div>
-      <div class="now"><span class="lab">Next</span>${nxt ? `<button class="nx2" onclick="SH.V.currentTime=${Math.max(0, nxt.t / D.fps - 1.5)};SH.V.play()"><span class="mute">${mmss(nxt.t / D.fps)}</span> ${E(evLabel(nxt.e))} ›</button>` : `<b class="mute">–</b>`}</div>`;
-    if (!SH.sum) { const sh = D.share, ps = sh.A + sh.B || 1, pa = Math.round(sh.A / ps * 100), n = (ty, t) => D.events.filter(e => e.type === ty && (!t || e.team === t)).length;
-      SH.sum = `<div class="lsum"><div class="lsh"><span>Possession</span><b>${pa}% <span class="mute">·</span> ${100 - pa}%</b></div>
-        <div class="share"><i style="width:${pa}%;background:${TC.A}"></i><i style="width:${100 - pa}%;background:${TC.B}"></i></div>
-        <div class="l3"><div><b>${n("pass", "A")}<span class="mute">–</span>${n("pass", "B")}</b><span>Passes</span></div><div><b>${n("intercepted")}</b><span>Interceptions</span></div><div><b>${n("contested")}</b><span>Challenges</span></div></div>
-        </div>`; }
-    if (html !== SH.lastHtml) { $("shSide").innerHTML = html + SH.sum; SH.lastHtml = html; }
-    return;
-  }
-  SH.lastHtml = "";
-  if (SH.tab === "players") {   // most involved players in the clip, from the same per-player stats
-    const P = Object.entries(D.stats).filter(([id]) => id !== "REF").sort((x, y) => (y[1].touches + y[1].passes) - (x[1].touches + x[1].passes)).slice(0, 8);
-    $("shSide").innerHTML = `<div class="prow h"><b>Most involved</b><span>Touch</span><span>Pass</span><span>km</span></div>` +
-      P.map(([id, v]) => `<div class="prow"><b><i class="tdot" style="background:${TC[team(id)]}"></i>${id}</b><span>${v.touches}</span><span>${v.completed}/${v.passes}</span><span>${(v.km || 0).toFixed(2)}</span></div>`).join("") +
-      `<p class="demo-note" style="margin:8px 0 0">Tracker ids: A = ${E(SH.us)}, B = ${E(SH.opp)}.</p>`;
-    return;
-  }
-  // Stats for the whole clip, team A left, team B right, as thin split bars
-  const S = { A: {}, B: {} }; for (const [id, v] of Object.entries(D.stats)) { if (id === "REF") continue; const t = team(id); for (const k in v) S[t][k] = (S[t][k] || 0) + v[k]; }
-  const n = (type, t) => D.events.filter(e => e.type === type && e.team === t).length;
-  const duelsWon = t => D.events.filter(e => e.type === "contested" && e.kind === "tackle" && ((e.won && e.team === t) || (!e.won && e.team && e.team !== t))).length;
-  const sh = D.share, ps = sh.A + sh.B;
-  // interceptions: the event's team is the side that lost the ball, so team A's interceptions = events with team B
-  const cnt = (f, t) => D.events.filter(e => e.type === "contested" && f(e) && e.team === t).length;
-  const pl = t => D.events.filter(e => e.type === "pass" && e.team === t && e.metres), avgL = t => { const p = pl(t); return p.length ? Math.round(p.reduce((x, e) => x + e.metres, 0) / p.length) : null; };
-  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
-  const G = {
-    Key: [["Possession", Math.round(sh.A / ps * 100), Math.round(sh.B / ps * 100), "%"], ["Shots", n("shot", "A"), n("shot", "B")], ["Passes", n("pass", "A"), n("pass", "B")], ["Pass accuracy", pct(S.A.completed, S.A.passes), pct(S.B.completed, S.B.passes), "%"], ["Interceptions", n("intercepted", "B"), n("intercepted", "A")], ["Tackles won", duelsWon("A"), duelsWon("B")], ["Touches", S.A.touches || 0, S.B.touches || 0], ["Distance", +(S.A.km || 0).toFixed(1), +(S.B.km || 0).toFixed(1), " km"]],
-    Passing: [["Passes", n("pass", "A"), n("pass", "B")], ["Pass accuracy", pct(S.A.completed, S.A.passes), pct(S.B.completed, S.B.passes), "%"], ["Avg length", avgL("A"), avgL("B"), " m"], ["Long 25 m+", pl("A").filter(e => e.metres >= 25).length, pl("B").filter(e => e.metres >= 25).length], ["Balls lost", S.A.lost || 0, S.B.lost || 0]],
-    Defending: [["Interceptions", n("intercepted", "B"), n("intercepted", "A")], ["Tackles won", duelsWon("A"), duelsWon("B")], ["Tackles tried", cnt(e => e.kind === "tackle", "A"), cnt(e => e.kind === "tackle", "B")], ["Shielding", cnt(e => e.kind === "shielding", "A"), cnt(e => e.kind === "shielding", "B")], ["Balls won", S.A.won || 0, S.B.won || 0]],
-    Physical: [["Distance", +(S.A.km || 0).toFixed(1), +(S.B.km || 0).toFixed(1), " km"], ["Touches", S.A.touches || 0, S.B.touches || 0], ["Time on ball", Math.round(S.A.poss_s || 0), Math.round(S.B.poss_s || 0), " s"]],
-  };
-  let pick = "Key"; try { pick = localStorage.getItem("hauk.statTab") || "Key" } catch { } if (!G[pick]) pick = "Key";
-  const rows = G[pick];
-  SH.pick = k => { try { localStorage.setItem("hauk.statTab", k) } catch { } drawSheet(); };
-  const chips = `<div class="stab">${Object.keys(G).map(k => `<button aria-pressed="${k === pick}" onclick="SH.pick('${k}')">${k}</button>`).join("")}</div>`;
-  $("shSide").innerHTML = chips + `<div class="sthead"><span><i class="tdot" style="background:${TC.A}"></i>${E(SH.us)}</span><span>${E(SH.opp)}<i class="tdot" style="background:${TC.B}"></i></span></div>` +
-    rows.map(([k, a, b, u = ""]) => { const tot = (a || 0) + (b || 0), v = x => x == null ? "–" : x + u;
-      const bar = tot ? `<i style="flex:${a / tot};background:${TC.A}"></i><i style="flex:${b / tot};background:${TC.B}"></i>` : `<i style="flex:1;background:rgba(255,255,255,.08)"></i>`;
-      return `<div class="srow"><div class="sv"><b>${v(a)}</b><span>${k}</span><b>${v(b)}</b></div><div class="sbar">${bar}</div></div>`; }).join("") +
-    `<p class="demo-note" style="margin:8px 0 0">Whole ${Math.round(D.frames / D.fps)} s test clip. Contested time (${Math.round(sh.contested / (ps + sh.contested) * 100)}%) left out of possession.</p>`;
-}
 
 let edit = null;
 function editScore(id) {
@@ -534,6 +264,10 @@ function editScore(id) {
   draw(); openModal("scoreDlg");
 }
 $("scSave").onclick = () => { edit.m.score = edit.s; HK.save(); closeModal(); render(); toast("Score saved"); };
+function share(url) {   // the phone's own share sheet, otherwise copy the link
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ url }).catch(() => {});
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Link copied"), () => toast(url));
+}
 function decide(i, ok) { const T = HK.team(R.team), p = T.requests.splice(i, 1)[0]; if (ok) T.members.push({ n: p.n, r: p.r }); HK.save(); render(); toast(ok ? `${p.n} joined ${T.name}` : "Request declined"); }
 function copyInv() { navigator.clipboard?.writeText($("inv").textContent).then(() => toast("Invite link copied"), () => toast("Copy not allowed here")); }
 let ntKit = "#f4f4f2", nmKit = "#d7263d", nmHome = 1;

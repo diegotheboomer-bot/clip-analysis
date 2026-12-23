@@ -69,7 +69,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
   let pick = null, tab = "live", touched = false, seen = 0, shown = false, spots = [], cardKey = "", mapKey = "";
 
   // ---- on the video: a ring on the grass under each player, a beam on the chosen one, passes drawn between them
-  function tag(x, t, cx, y, w, dark, s) { x.font = `600 ${s}px ${font}`; const tw = x.measureText(t).width + s * 1.2, h = s * 1.75, l = Math.min(w - tw - 4, Math.max(4, cx - tw / 2)); x.fillStyle = dark ? "rgba(12,12,14,.86)" : "#fff"; x.beginPath(); x.roundRect(l, y, tw, h, h * .24); x.fill(); x.fillStyle = dark ? "#fff" : "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, l + tw / 2, y + h / 2 + .5); x.textAlign = "left"; }
+  function tag(x, t, cx, y, w, s) { x.font = `600 ${s}px ${font}`; const tw = x.measureText(t).width + s * 1.2, h = s * 1.75, l = Math.min(w - tw - 4, Math.max(4, cx - tw / 2)); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(l, y, tw, h, h * .24); x.fill(); x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, l + tw / 2, y + h / 2 + .5); x.textAlign = "left"; }
   function marks(F, N, u, f) {
     if (mk.clientWidth < 40 || mk.clientHeight < 40) return; const [x, w, h] = fit(mk), cut = w * wipe.value / 100, S = Math.max(.5, Math.min(1, w / 1200)), nx = byId((N || F).b), sp = byId(F.p); $("edge").style.left = wipe.value + "%";
     x.save(); x.beginPath(); x.rect(cut, 0, w - cut, h); x.clip(); x.fillStyle = "rgba(8,8,10,.26)"; x.fillRect(0, 0, w, h);
@@ -78,15 +78,10 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
     const at = Object.fromEntries(spots.map(s => [s.id, s])), pass = D.passes.find(p => f >= p.s && f <= p.f + 14);
     if (pass && at[pass.p] && at[pass.q]) { const a = at[pass.p], b = at[pass.q], g = Math.min(1, (f - pass.s) / Math.max(6, (pass.f - pass.s) * .5)), ex = mix(a.x, b.x, g), ey = mix(a.y, b.y, g);
       x.lineCap = "round"; x.strokeStyle = "rgba(0,0,0,.4)"; x.lineWidth = 6 * S; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(ex, ey); x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 3 * S; x.stroke(); }
-    for (const s of spots.sort((a, b) => a.y - b.y)) {
-      const me = s.id === on, rx = s.r * (me ? 1.18 : 1), ry = rx * .3, gap = Math.min(1.2, Math.asin(Math.min(.95, s.half * .8 / rx)));
-      if (me) { const g = x.createLinearGradient(0, s.y, 0, s.top - s.r); g.addColorStop(0, isA(s.id) ? "rgba(255,255,255,.5)" : "rgba(234,106,71,.62)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.ellipse(s.x, s.y, rx, ry, 0, 0, Math.PI); x.lineTo(s.x - rx, s.top - s.r); x.lineTo(s.x + rx, s.top - s.r); x.closePath(); x.fill(); }
-      // the back of the ring is hidden where the player stands in front of it
-      const ring = () => { x.beginPath(); x.ellipse(s.x, s.y, rx, ry, 0, -Math.PI / 2 + gap, Math.PI * 1.5 - gap); x.stroke(); }; x.lineCap = "round";
-      x.globalAlpha = me || !pick ? 1 : .5; x.strokeStyle = "rgba(0,0,0,.45)"; x.lineWidth = (me ? 6 : 4) * S; ring(); x.strokeStyle = col(s.id); x.lineWidth = (me ? 4 : 2.2) * S; ring(); x.globalAlpha = 1;
+    for (const s of spots.sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) {
+      const me = s.id === on; Rings.draw(x, s, { me, dim:!me && pick, dark:!isA(s.id), no:no(s.id), speed:sp[s.id] ? sp[s.id][3] : null, id:s.id, S, font });
     }
-    if (pass && at[pass.p] && at[pass.q]) tag(x, pass.m + " m", (at[pass.p].x + at[pass.q].x) / 2, (at[pass.p].y + at[pass.q].y) / 2 - 12 * S, w, false, Math.max(10, 15 * S));
-    if (at[on]) { const s = at[on]; tag(x, `${no(on) === "GK" ? "Goalkeeper" : "Player " + no(on)}   ${sp[on] ? sp[on][3] : 0} km/h`, s.x, s.y + s.r * .36 + 7 * S, w, true, Math.max(10, 15 * S)); }
+    if (pass && at[pass.p] && at[pass.q]) tag(x, pass.m + " m", (at[pass.p].x + at[pass.q].x) / 2, (at[pass.p].y + at[pass.q].y) / 2 - 12 * S, w, Math.max(10, 15 * S));
     x.restore();
   }
 
@@ -139,13 +134,14 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
   edge.onpointerdown = e => { edge.setPointerCapture(e.pointerId); edge.onpointermove = slide; }; edge.onpointerup = edge.onpointercancel = () => { edge.onpointermove = null; }; wipe.step = "any"; wipe.oninput = () => { touched = true; paint(); };
   let hold = still; const btn = $("play"), face = () => { btn.innerHTML = v.paused ? '<svg viewBox="0 0 20 20"><path d="M5 2.5v15l12-7.5z"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>'; btn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
   btn.onclick = () => { hold = !v.paused; hold ? v.pause() : v.play().catch(() => {}); }; v.onplay = v.onpause = face; v.onseeked = () => paint(); face();
+  const sync = Rings.follow(v, () => {});   // the time of the picture on screen, so rings and players stay together
   const ln = $("line"), go = t => { v.currentTime = Math.max(0, Math.min(LEN - .1, t)); };
   D.events.forEach(([f, n, p, q, m]) => { const b = document.createElement("button"); b.style.left = f / D.fps / LEN * 100 + "%"; b.className = isA(p) ? "" : "b"; b.dataset.t = n + (m ? `, ${m} m` : ""); b.dataset.f = f; b.setAttribute("aria-label", `${b.dataset.t}, player ${no(p)}`); b.onclick = e => { e.stopPropagation(); go(f / D.fps - .6); if (pick !== p) choose(p); }; ln.append(b); });
   ln.onpointerdown = e => { if (e.target.closest("button")) return; ln.setPointerCapture(e.pointerId); const mv = q => { const r = ln.getBoundingClientRect(); go(clamp((q.clientX - r.left) / r.width) * LEN); }; mv(e); ln.onpointermove = mv; }; ln.onpointerup = ln.onpointercancel = () => { ln.onpointermove = null; };
 
   function paint() {
-    const f = v.currentTime * D.fps, g = Math.max(0, (f - D.first) / D.step), i = Math.min(D.frames.length - 1, Math.floor(g)), F = D.frames[i], N = D.frames[i + 1], u = N ? g - i : 0;
-    marks(F, N, u, f); map(F, N, u, f); card(F, f); $("done").style.width = clamp(v.currentTime / LEN) * 100 + "%"; set("clock", "0:" + String(Math.floor(v.currentTime)).padStart(2, "0"));
+    const at = sync.at, f = at * D.fps, g = Math.max(0, (f - D.first) / D.step), i = Math.min(D.frames.length - 1, Math.floor(g)), F = D.frames[i], N = D.frames[i + 1], u = N ? g - i : 0;
+    marks(F, N, u, f); map(F, N, u, f); card(F, f); $("done").style.width = clamp(at / LEN) * 100 + "%"; set("clock", "0:" + String(Math.floor(at)).padStart(2, "0"));
     ln.querySelectorAll("button").forEach(b => b.classList.toggle("on", f >= b.dataset.f - 6 && f < +b.dataset.f + 30));
   }
   function loop(now) {
