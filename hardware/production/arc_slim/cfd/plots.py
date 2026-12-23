@@ -23,7 +23,7 @@ def draw(q,cut,at):
     q.quiver(cc[o[0]][A][ok],cc[o[1]][B][ok],(p[0]*k)[ok],(p[1]*k)[ok],color='white',angles='xy',scale=16,width=.0022,headwidth=4)
     q.contour(cc[o[0]],cc[o[1]],(t>0).astype(float),[.5],colors='k',linewidths=.5)
     q.set_aspect('equal');q.set_xlabel('xyz'[o[0]]+' mm');q.set_ylabel('xyz'[o[1]]+' mm');return im
-im=draw(ax[0,0],1,-11);ax[0,0].set_title('Across the case through the chip: air in at both sides')
+im=draw(ax[0,0],1,-11);ax[0,0].set_title('Across the case, through the battery and the chip')
 draw(ax[0,1],0,37.3);ax[0,1].set_title('Front to back through the chip side: air out through the floor fan')
 draw(ax[1,0],2,49);ax[1,0].set_title('From above, under the lid')
 draw(ax[1,1],2,30);ax[1,1].set_title('From above, under the board (SSD level)')

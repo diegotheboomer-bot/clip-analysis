@@ -8,7 +8,8 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |---|---|---|---|
 |Main board|[FriendlyElec NanoPC-T6 LTS](https://www.friendlyelec.com/index.php?route=product/product&product_id=292), **4 GB** + 64 GB storage, bare board|Two camera ports, video encoder and AI chip on one board. 8 GB costs US$90 more. Our estimate is about 2 GB in use, not measured. Memory cannot be added later|US$179|
 |Wi-Fi card|RTL8822CE, option on the same page|The card the maker supports. Its aerial plugs are MHF4, same as our aerials|US$7.90|
-|SSD|Any brand-name 256 GB M.2 2280 NVMe|Two 4K videos at 30 Mbit/s each are 27 GB an hour, so about 9 hours. 500 GB is not needed if matches upload|about EUR 50-70, check|
+|SSD|Any brand-name 250 GB M.2 2280 NVMe with chips on **one side only**, for example [WD Blue SN580](https://www.tomshardware.com/reviews/wd-blue-sn580-ssd)|Two 4K videos at 30 Mbit/s each are 27 GB an hour, so about 9 hours. 500 GB is not needed if matches upload. Two-sided ones do not take the cooler below|[EUR 54.20](https://arvutitark.ee/en/pc-components/hard-drives-hddssd/pooljuhtkettad-ssd/wd-blue-sn580-nvme-ssd-250gb-m2-1280093), date of that price unknown|
+|**SSD cooler (new)**|[Akasa A-M2HS01-BK](https://aio.lv/en/product--akasa-a-m2hs01-bk--1015783.md), aluminium with fins, sticks on with its own thermal tape|71 x 22 x 6.4 on the shop page. The fin shape in the model is assumed|EUR 8.99|
 |Bench adapter|12 V 4 A, same page|For testing without the battery|US$10|
 
 There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone hotspot or club Wi-Fi. A 4G USB stick would be the next step; no room is drawn for one.
@@ -52,8 +53,8 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |White, black and orange ASA|1 kg white, small amounts of black and orange|About 0.4 kg of white if printed solid, under 40 g of the others, before supports|not checked|
 |Glue for the coloured pieces|Glue made for ASA/ABS|Test on a scrap|not checked|
 |2 window glasses|Flat mineral watch glass, 34.8 mm across, 2.0 mm thick, sold in 0.1 mm steps, for example [Masar](https://masar-shop.com/en/collections/flat-watch-glass)|Check the 34.8 size is in stock|EUR 8.95 each|
-|Tripod plate|47 x 38 x 8 mm metal, one 1/4"-20 thread, four M3 holes|**The only custom metal part.** Local machine shop or CNC service|EUR 30-60, guess|
-|Outlet mesh|Black steel, 0.5 mm, 3 mm holes at 3.8 mm, cut to 56.6 mm round|Cut to size|not checked|
+|Tripod plate|Round steel, 40 mm wide: 4.5 mm thick rim, 8 mm thick middle (27 mm wide), one 1/4"-20 thread, four M3 holes on 20 x 27.5 mm|**The only custom metal part.** Turned by a local machine shop or CNC service|EUR 30-60, guess|
+|**Foam strip (new)**|[Black EPDM tape, 10 x 3 mm, 10 m roll](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720)|On the inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, on the battery 3 layers. One roll does it all|EUR 17.23 plus VAT|
 |Screws, 1.8 mm silicone cord, foot strip, thermal pad|M3 x 55 for the lid; the rest are in `model.py`|-|EUR 40-60 with glue, foam and board coating, guess|
 |Window seal|Black neutral-cure silicone|Glass and window frame|not checked|
 

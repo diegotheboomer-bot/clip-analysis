@@ -6,7 +6,7 @@
 <title>Hauk Cam slim in 3D</title>
 <meta name="claude:search" content="Interactive 3D model of the slim white Hauk Cam sports camera case. Spin and zoom it, open the lid, pull the parts apart, tap a part to see what it is, then stand it on a pole beside a football pitch and look through its two cameras. Full-screen 3D viewer, product configurator style, made for phones.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d9dddf,#14171a);--ink:light-dark(#121921,#f3f5f6);--soft:light-dark(#4d565f,#aeb6bd);--glass:light-dark(#ffffffd9,#20252ad9);--line:light-dark(#12192122,#ffffff24);--on:light-dark(#121921,#f3f5f6);--onink:light-dark(#fff,#121921);--hot:#f28c28}
+:root{color-scheme:light dark;--bg:light-dark(#d9dddf,#14171a);--ink:light-dark(#121921,#f3f5f6);--soft:light-dark(#4d565f,#aeb6bd);--glass:light-dark(#ffffffd9,#20252ad9);--line:light-dark(#12192122,#ffffff24);--on:light-dark(#121921,#f3f5f6);--onink:light-dark(#fff,#121921);--hot:#e25a1f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
@@ -76,10 +76,11 @@ const PARTS={
  sink:['Heatsink','Aluminium, made for this board. Its fins run along the air stream and keep the chip cool.',[0,0,0],[0,186,0],.5],
  board:['Main board','NanoPC-T6 with the RK3588 chip. Records both cameras and runs the live stream.',[0,0,0],[0,160,0],.5],
  cams:['Cameras','Two cameras, turned 44 degrees each way and 25 degrees down. They lift out as one piece. A black washer behind each window hides the inside. Mounted upside down so standard flat cables plug straight in.',[0,0,0],[0,95,60],.5],
- fan:['Fan','60 mm, rain-rated. Pulls air in at the sides and blows it out through the floor.',[0,0,0],[0,72,0],1],
- ssd:['SSD','Stores the match. Fixed under the board, in the air stream.',[0,0,0],[0,122,0],1],
+ fan:['Fan','60 mm, rain-rated. The only fan. Pulls air in through thin slits under the back edge, across the chip, and blows it out through the floor.',[0,0,0],[0,72,0],1],
+ ssd:['SSD','Stores the match. Fixed under the board, in the air stream, with a finned cooler on top.',[0,0,0],[0,122,0],1],
  wifi:['Wi-Fi card','For your phone, live stream and uploads.',[0,0,0],[0,122,0],1],
  foam:['Air guide','Foam seal under the board, so air cannot skip the hot parts.',[0,0,0],[0,100,0],1],
+ seal:['Lid foam','Black foam strips under the lid. They push the air over the chip and hold the battery down.',[0,0,0],[0,205,0],.5],
  aerials:['Aerials','Thin stick-on strips, one inside each side wall. Range is not tested yet.',[0,0,0],[0,75,0],.5],
  mics:['Microphones','Two small ones behind pinholes in the black band.',[0,0,0],[0,70,75],1],
  cord:['Rain seal','Soft cord in a groove all round the lid.',[0,0,0],[0,212,0],.5],
@@ -87,10 +88,10 @@ const PARTS={
  power:['Power parts','Bought parts behind the battery: fuse, heat cut-out, on/off switch, 12 V converter for the fan and a wire connector.',[0,0,0],[-55,60,-45],.5],
  wires:['Wires','Drawn at real thickness, to prove there is room for normal cables. Exact routes will differ.',[0,0,0],[0,128,0],.5],
  front:['Front','The black front and the two orange rings are separate 3D printed pieces, coloured all the way through. No paint or stickers.',[0,0,0],[0,0,95],0],
- shell:['Shell','White plastic, 3D printed. Side slots let air in and keep falling rain out. The orange line is a printed hoop that snaps into a groove.',[0,0,0],[0,0,0],0],
+ shell:['Shell','White plastic, 3D printed. No openings in the sides. Air enters through thin slits that face down under the back edge, so rain cannot fall in. The orange line is a printed hoop that snaps into a groove.',[0,0,0],[0,0,0],0],
  socket:['Charge socket','Real 5.5 x 2.1 mm charging socket, rated IP67, held by a nut inside. Add a rubber cap.',[0,0,0],[0,0,-60],0],
- mesh:['Air outlet','Black steel mesh under the fan. Behind it sits a black printed guard, so you do not see white inside.',[0,0,0],[0,-55,0],1],
- mount:['Tripod mount','Metal plate in the middle, with a standard 1/4 inch tripod thread cut into it. Your quick-release plate screws straight onto it.',[0,0,0],[0,-62,0],1],
+ slats:['Air outlet','V-shaped black slats under the fan. They hide the inside, keep fingers out and blow the warm air forward, away from the intake slits.',[0,0,0],[0,-55,0],1],
+ mount:['Tripod mount','Round metal plate in the middle of the underside, close to the balance point, with a standard 1/4 inch tripod thread cut into it. Your quick-release plate screws straight onto it.',[0,0,0],[0,-62,0],1],
  bolts:['Lid screws','Nine screws from below, hidden by the foot strip.',[0,0,0],[0,-110,0],1],
  trim:['Foot strip','Rubber ring. Hides the screws and stops it sliding.',[0,0,0],[0,-185,0],1]};
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});

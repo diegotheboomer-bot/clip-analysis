@@ -9,8 +9,8 @@ from matplotlib.path import Path
 from matplotlib.patches import PathPatch
 d=np.load(sys.argv[1]+'/cells.npz');C,U,T=d['C'],d['U'],d['T'];m=np.load(sys.argv[2]+'/mesh.npz');P=json.load(open(sys.argv[2]+'/parameters.json'))
 fig,ax=plt.subplots(1,2,figsize=(16,6.2),layout='constrained')
-parts=['Tub','Lid','Battery','T6','RK','GapPad','Heatsink','SSD','Wifi','NVMeSink','Bracket','Fan','DC','HDMI1','LAN0','Foot','DuctFoam','USB3']
-for q,cut,at,lim,ti in ((ax[0],1,P['SLOT'][2]-14,(-150,150,-60,120),'Across, through the slots'),(ax[1],0,P['FAN_X'],(-150,150,-90,120),'Front to back, through the fan')):
+parts=['Tub','Lid','Battery','T6','RK','GapPad','Heatsink','SSD','Wifi','NVMeSink','Bracket','Fan','DC','HDMI1','LAN0','Foot','DuctFoam','USB3','LidFoam']
+for q,cut,at,lim,ti in ((ax[0],1,P['FAN_Y'],(-150,150,-60,120),'Across, through the slits and the fan'),(ax[1],0,P['FAN_X'],(-150,150,-90,120),'Front to back, through the fan')):
     o=[k for k in range(3) if k!=cut];s=abs(C[:,cut]-at)<9
     u=np.linspace(lim[0],lim[1],700);v=np.linspace(lim[2],lim[3],420);A,B=np.meshgrid(u,v)
     w=np.array([1,1,1.]);w[cut]=.6

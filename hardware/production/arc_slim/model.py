@@ -1,5 +1,6 @@
-"""Slim ARC: battery beside the board instead of under it. Air comes in at both sides, is ducted
-over the chip, down the front edge of the board, back past the SSD and out through the floor fan. All mm.
+"""Slim ARC: battery beside the board instead of under it. Air comes in through thin slits hidden under the
+bottom edge at both back corners, goes behind the board, forward over the chip, down the front edge of the board, back past the SSD and
+out through the one floor fan. The sides have no openings. All mm.
 
 Vented and splash-shielded, not sealed. Based on arc_proto/model.py.
 Assumed design geometry unless attributed in README or arc_proto/PARTS."""
@@ -12,6 +13,7 @@ import common
 from common import add,finish,logo
 from math import *
 from shapely.geometry import LineString
+from shapely.ops import substring
 from scipy.interpolate import CubicSpline,PchipInterpolator
 
 # DXF 2310, top viewed from above. Heights and z offsets TODO: measure
@@ -43,15 +45,14 @@ EZ=28.2
 EY=-NOSE+EYE*SIDE+FRONT/NY
 UP=(0,0,84)
 # Fan body and 50 mm hole pitch from the Sunon 60x60x15 drawing. The rest are design choices.
-FAN=(60,15); FAN_PITCH=50; FAN_X=37.3; FAN_Y=19.0; FAN_Z=6.0; FAN_R=28.5
+FAN=(60,15); FAN_PITCH=50; FAN_X=44.4; FAN_Y=20.4; FAN_Z=6.0; FAN_R=28.5
 PACK_X=-42.8; PACK_Y=-2.3       # left of the board, 34 mm of plug and wiring space behind
-MOUNT_X=0.0; MOUNT_Y=-35.0     # tripod thread, centred left to right, clear of the outlet
+MOUNT_X=0.0; MOUNT_Y=-18.0     # tripod thread: the middle of the underside, about 5 mm from the balance point (balance.py)
+FOOT_R=20.0                     # round steel plate, so it always looks straight; clear of the outlet
 MIC_U=29.0                      # microphone distance from the lens axis, outboard (Adafruit 3421, 16.7 x 12.7 x 1.8 board)
-SLIDE=(60,50)                   # flat landing kept free for the quick-release plate
-SLOT=(3.0,56,20,(9.5,15.5,21.5,27.5,33.5))  # intake slots: height, length, centre y, lower edges
-LEFT_OPEN=34.0  # length of the inner opening on the battery side, so most air takes the chip side
+SLIDE=(38,50)                   # flat landing kept free for the quick-release plate (common 38 x 50 mm size)
+SLIT=(3.9,4.5,-14,32,65,4.5)     # air intake: thin slits under the bottom edge at both back corners. Distance in from the outside, width, front end (y), back end (x), pitch and bridge between them
 KEY_Y=-62.0  # button: centred, with the full 37 mm depth free under the lid, ahead of the board
-BAFFLE_X=87.0; BAFFLE_TOP=40.0  # inner wall behind the slots: air goes up and over, water runs back out
 GAP=.15; FRONT_T=1.0   # colour pieces: play around each printed piece, thickness of the black front
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
@@ -212,7 +213,9 @@ for i,x in enumerate((3.5,9.2)):top('CSI'+str(i),x,39.7,3.4,20.6,FPC_H)
 for name,x,y,l,h in [('SSD',45.55,18.1,80,DRIVE_H),('Wifi',89.25,42.8,30,CARD_H)]:
     add(name,place(b(x,y,Z-h/2,l,22,h)),PCB_C,(0,0,30))
     add(name+'Slot',place(b(x+(-l/2 if l==80 else l/2),y,Z-2,5,21,4).cut(b(x,y,Z-h/2,l,22,h))),BLACK,(0,0,30))
-add('NVMeSink',place(b(45,18,Z-DRIVE_H-.9,66,21,1.8)),SS,(0,0,30))
+# Akasa A-M2HS01-BK, 71 x 22 x 6.4 mm, sticks on. Its fin shape is not published: base 2 mm and six fins are assumed.
+SSDFINS=[51.2,54.1,57.0,60.7,64.4,67.3]
+add('NVMeSink',place(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,18.1,Z-DRIVE_H-1,71,22,2).val()])).union(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,BX-x,Z-DRIVE_H-4,71,1.2,4.8).val() for x in SSDFINS])))),BLACK,(0,0,30))
 # 40-pin header with a ribbon-cable (IDC) plug: a row of loose jumper plugs would be too tall for the lid.
 top('GPIO',31.3,2.95,50.8,5.1,8.5)
 add('GpioPlug',place(b(31.3,2.95,Z+1.6+2.6+5.5,51,6.6,11).cut(b(31.3,2.95,Z+1.6+4.5,50.9,5.2,8.2))),BLACK,(0,0,46))
@@ -234,22 +237,25 @@ for i,(u,v) in enumerate(HOLES):   # reopen the board screw holes and shoulders 
     tub=tub.cut(zc(BX-v,BY+u,level-7,1.3,9)).cut(zc(BX-v,BY+u,level,3.4,12))
 # One metal plate, flush with the floor, with the tripod thread cut straight into it: the quick-release plate clamps metal
 # to metal and its screw grips from the first turn. Four screws from inside hold it.
-foot=b(MOUNT_X,MOUNT_Y,4,47,38,8,6)
-tub=tub.cut(foot).union(b(MOUNT_X,MOUNT_Y,6.6,52,40.4,8,6).cut(foot))
-for x in (MOUNT_X-17,MOUNT_X+17):
-    for y in (MOUNT_Y-12,MOUNT_Y+12):
-        foot=foot.cut(zc(x,y,2,1.4,8))
-        tub=tub.cut(zc(x,y,7,1.7,5)).cut(zc(x,y,9.6,3.2,4))
-        add(f'FootBolt{x:g}_{y:g}',zc(x,y,9.6,3,1).union(zc(x,y,2.5,1.4,7.1)),SS,(0,0,-35))
+foot=zc(MOUNT_X,MOUNT_Y,0,FOOT_R,4.5).union(zc(MOUNT_X,MOUNT_Y,0,13.5,8));FOOT_SPACE=foot
+tub=tub.cut(foot).union(zc(MOUNT_X,MOUNT_Y,0,FOOT_R+1.8,7.2).union(zc(MOUNT_X,MOUNT_Y,0,15.3,10.6)).cut(foot).cut(b(FAN_X,FAN_Y,FAN_Z+9.7,60.2,60.2,20)))
+for x in (MOUNT_X-10,MOUNT_X+10):
+    for y in (MOUNT_Y-13.75,MOUNT_Y+13.75):
+        foot=foot.cut(zc(x,y,1,1.4,8))
+        tub=tub.cut(zc(x,y,4,1.7,5)).cut(zc(x,y,7.2,3.2,4))
+        add(f'FootBolt{x:g}_{y:g}',zc(x,y,7.2,3,1).union(zc(x,y,1.2,1.4,6)),SS,(0,0,-35))
 add('Foot',foot.cut(zc(MOUNT_X,MOUNT_Y,-1,THREAD_R,10)),SS,(0,0,-34))
 add('Battery',b(PACK_X,PACK_Y,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to lid',top_in-PACK_Z-PACK[2])
-for y in (-10,24):tub=tub.union(b(PACK_X,y,6.4,64,3,8.8))      # rests under the pack
+for x in (-66,-22):
+    for y in (-13,20):tub=tub.union(b(x,y,6.4,14,3,8.8))      # rests under the pack, thin so air can pass under it
 for s_,h in ((-1,24),(1,24)):
-    tub=tub.union(b(PACK_X+s_*(PACK[0]/2+(2.1 if s_<0 else 1.7)),PACK_Y,2+h/2,3 if s_<0 else 2,PACK[1],h).cut(b(MOUNT_X,MOUNT_Y,4,47,38,8,6)))
+    side=b(PACK_X+s_*(PACK[0]/2+(2.1 if s_<0 else 1.7)),PACK_Y,2+h/2,3 if s_<0 else 2,PACK[1],h)
+    for y in (-24,-2,20):side=side.cut(b(PACK_X+s_*37.6,y,7.2,9,18,8.8))     # fresh air from under the pack also rises along its sides
+    tub=tub.union(side)
 for s_ in (-1,1):
     for x in (-24,24):
-        tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24).cut(b(MOUNT_X,MOUNT_Y,4,47,38,8,6)))
+        tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24))
 for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,44.6,ANT[1],ANT[0],ANT[2]),PCB_C)
 # Charge socket: Tensility 54-00526, 5.5 x 2.1 mm, IP67, panel nut inside. Centred on the back.
 tub=tub.cut(yc(0,R-10,PORT_Z,6.95,15).intersect(b(0,R,PORT_Z,20,60,12.8)))
@@ -261,9 +267,9 @@ add('ChargeNut',hexnut(R-WALL-5.05,3.5).union(yc(0,R-WALL-1.55,PORT_Z,9,1.5).cut
 BAY=PACK_Y+PACK[1]/2     # back face of the battery
 add('ThermalCut',b(-30,BAY+2,40,20,3.8,7.5),SS)                                  # 60 C cut-out strapped to the pack
 add('Fuse',b(-49,55,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,55,22))),BLACK)   # Littelfuse FHM
-add('Splice',b(-60,51,7.1,30,18.6,8.4),'d9822b')                                 # WAGO 221-415
-for x,y in ((-41,45.7),(-27.8,58.9)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
-add('Converter',b(-34.4,52.3,6.5,17.8,17.8,1).union(b(-34.4,52.3,9.9,13,13,5.8)),PCB_C)   # room for Pololu 2834 (smaller), 12 V for the fan and the button light
+add('Splice',b(-58.1,47.3,7.1,30,18.6,8.4),'d9822b')                                 # WAGO 221-415
+for x,y in ((-39.5,44.2),(-26.3,57.4)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
+add('Converter',b(-32.9,50.8,6.5,17.8,17.8,1).union(b(-32.9,50.8,9.9,13,13,5.8)),PCB_C)   # room for Pololu 2834 (smaller), 12 V for the fan and the button light
 add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # Pololu 2809
 add('ButtonPlug',b(-33,-48.6,22,30,9,11),BLACK)                                    # 4-way in-line plug so the lid comes off
 WZ=52.7
@@ -271,7 +277,7 @@ for name,pts,rad in [
     ('WireBattery',[(-70,BAY+.3,30),(-70,BAY+5,30),(-70,BAY+5,12)],2.4),
     ('WireCharge',[(0,R-15.2,PORT_Z),(0,60.6,PORT_Z),(-9,60.6,25),(-11,54.4,18),(-11,54.4,7)],1.9),
     ('WireBoard',[(-50.6,49.6,44.3),(-70,49.6,44.3),(-72,53,38),(-73,54,30)],2.4),
-    ('WireFan',[(7,50.2,14.5),(-1,50.2,14.5),(-20,50.2,14.5),(-24.9,51,11)],1.6),
+    ('WireFan',[(14.2,50.2,14.5),(-1,50.2,14.5),(-20,50.2,14.5),(-23.4,51,11)],1.6),
     ('WireButton',[(0,KEY_Y,H+POCKET+3-BUTTON[3]-.2),(0,KEY_Y,19),(-8,-54,19),(-14,-48.6,22),(-17.8,-48.6,22)],1.5),
     ('WireButton2',[(-48.2,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-24,40.6,WZ-6),(-18,41.5,30),(-18,46,18),(-18,46,7)],1.5),
     ('WireSignal',[(77.8,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,59.2,46.5),(12,59.2,46.5),(-12,57.5,40),(-11,45,24),(-11,45,7)],1.3),
@@ -295,13 +301,14 @@ collar=ring(FAN_X,FAN_Y,1.5,FAN_R+2.6,FAN_R,FAN_Z-1.5)
 tub=tub.union(pads.intersect(outer)).union(collar.intersect(outer)).cut(zc(FAN_X,FAN_Y,-1,FAN_R,FAN_Z+1))
 # The finger guard is its own black piece, dropped in from inside on a small ledge and held down by the fan. Same openings as before.
 tub=tub.cut(zc(FAN_X,FAN_Y,1.95,FAN_R+1.3,FAN_Z))
-guard=ring(FAN_X,FAN_Y,2,FAN_R+1.15,FAN_R,FAN_Z-2.05)
-for q in (0,60,120):guard=guard.union(b(0,0,3.3,2*FAN_R+1,2,2.6).rotate((0,0,0),(0,0,1),q).translate((FAN_X,FAN_Y,0)))
+# V-shaped slats: they hide the inside from every angle and keep fingers out. The lower half blows forward, away from the intake slits.
+guard=ring(FAN_X,FAN_Y,2,FAN_R+1.15,FAN_R-.6,FAN_Z-2.05)
+_hole=zc(FAN_X,FAN_Y,0,FAN_R-.2,10);LEAN=2.9;SP=4.3;ST=1.6;Z0,Z1=.3,FAN_Z-.05;ZM=(Z0+Z1)/2      # lean of each half, pitch, thickness seen from below: lean > gap, so nothing shows
+for i in range(-8,8):
+    y=FAN_Y+i*SP-1.4;q=cq.Workplane('YZ',origin=(FAN_X-30,0,0)).polyline([(y,Z0),(y+ST,Z0),(y+ST+LEAN,ZM),(y+ST,Z1),(y,Z1),(y+LEAN,ZM)]).close().extrude(60).intersect(_hole)
+    if q.solids().vals():guard=guard.union(q)
+for x in (-11,11):guard=guard.union(b(FAN_X+x,FAN_Y,(3+Z1)/2,1.6,60,Z1-3).intersect(_hole))      # two ribs tie the slats together
 add('FanGuard',guard,BLACK,(0,0,14),printed=True)
-mesh=zc(FAN_X,FAN_Y,1.4,FAN_R-.2,.5)     # punched stainless sheet, 3 mm holes on a 3.8 mm hex grid (52 % open, calc)
-holes=[(FAN_X+3.8*(i+.5*(j%2)),FAN_Y+3.8*.866*j) for j in range(-9,10) for i in range(-9,10) if hypot(3.8*(i+.5*(j%2)),3.29*j)<FAN_R-2.4]
-mesh=mesh.cut(cq.Workplane(origin=(0,0,1)).pushPoints(holes).circle(1.5).extrude(2))
-add('FanMesh',mesh,'20262c',(0,0,-60))
 fan=b(0,FAN_Y,FAN_Z+FAN[1]/2,FAN[0]-.4,FAN[0]-.4,FAN[1],3).cut(zc(0,FAN_Y,FAN_Z-1,FAN_R,FAN[1]+2))
 fan=fan.union(zc(0,FAN_Y,FAN_Z+1,13,FAN[1]-2))
 for q in (45,135):fan=fan.union(b(0,0,FAN_Z+1,59,3,1.6).rotate((0,0,0),(0,0,1),q).translate((0,FAN_Y,0)))
@@ -314,16 +321,60 @@ for u in (-1,1):
         fan=fan.cut(zc(x,y,FAN_Z-1,2.15,FAN[1]+2)); tub=tub.cut(zc(x,y,1.6,1.3,6))
         add(f'FanScrew{u}{v}',zc(x,y,FAN_Z+FAN[1],3.2,2.2).union(zc(x,y,2,1.25,FAN_Z+FAN[1]-2)),SS,(0,0,20))
 add('Fan',fan,'2b333b',(0,0,8))
-# Side intakes. The slots slope up going in, the pocket floor drains out of the lowest slot.
-sh,sl,sy,sz=SLOT
-for s in (-1,1):
-    pocket=b(s*(BAFFLE_X+7),sy,(sz[0]-3+BAFFLE_TOP)/2,14,sl+8,BAFFLE_TOP-sz[0]+3).intersect(outer)
-    room=b(s*(BAFFLE_X+1.6+20),sy,(sz[0]-1+90)/2,40,sl+4.8,90-sz[0]+1).intersect(skin(WALL)).cut(b(0,sy,90,300,100,2*(90-H+LEDGE)))
-    tub=tub.union(pocket.cut(room).cut(b(s*(BAFFLE_X+7),sy,H,60,100,2*(H-BAFFLE_TOP))))
-    if s<0:tub=tub.union(b(s*(BAFFLE_X+.8),sy+LEFT_OPEN/2+1.6,(BAFFLE_TOP-1+top_in-.3)/2,1.6,sl+4.8-LEFT_OPEN,top_in+.7-BAFFLE_TOP))
-    for z in sz:
-        cutter=b(0,0,0,24,sl,sh).edges('|X').fillet(1.45).rotate((0,0,0),(0,1,0),s*25).translate((s*(W-1),sy,z+sh/2))
-        tub=tub.cut(cutter.intersect(b(s*(BAFFLE_X+1.7+30),sy,45,60,100,90)))
+tub=tub.cut(ring(FAN_X,FAN_Y,-1,FAN_R+3.4,FAN_R+2,2.1))   # drip groove: water creeping along the underside stops here
+# Air intake: slits straight up through the floor, hidden under the rounded bottom edge. They face down, so rain cannot fall in,
+# and they are the lowest point, so water inside runs out there. The edge outside them is where water on the wall drips off.
+D0,DW,Y0,X1,PITCH,BRIDGE=SLIT
+_ring=Polygon(path(plan(D0,0,1).faces('<Z').wires().val())).difference(Polygon(path(plan(D0+DW,0,1).faces('<Z').wires().val())))
+_mid=LineString(path(plan(D0+DW/2,0,1).faces('<Z').wires().val()))
+LINES={-1:[],1:[]}
+def slits(s_):
+    side=Polygon([(s_*X1,0),(s_*60,Y0),(s_*200,Y0),(s_*200,200),(s_*X1,200)])
+    p=list(_mid.coords)[:-1];k=[side.contains(Point(q)) for q in p];a=next(i for i in range(len(p)) if k[i] and not k[i-1])
+    line=LineString([p[(a+i)%len(p)] for i in range(sum(k))]);n=round(line.length/PITCH);out=[]
+    for i in range(n):
+        q=substring(line,i*line.length/n+BRIDGE/2+DW/2,(i+1)*line.length/n-BRIDGE/2-DW/2)
+        LINES[s_].append(q);out.append(q.buffer(DW/2,16))      # round ends: easier to print and no sharp corner to crack from
+    return out
+SLITS=[[(round(x,2),round(y,2)) for x,y in g.simplify(.02).exterior.coords] for s_ in (-1,1) for g in slits(s_)]
+# Above each slit the air passes a bend: in and up, then out and up. No straight view inside, splashes hit a wall and run back out,
+# and every face leans 57 degrees or more, so it prints without supports.
+CZ,CH,CS=1.2,7.0,4.6      # start height, height of each half, sideways shift of each half (more than the slit width: nothing shows)
+def loft(da,za,db,zb):
+    return cq.Workplane().add(cq.Solid.makeLoft([plan(d,z,1).faces('<Z').wires().val() for d,z in ((da,za),(db,zb))],True))
+def bend(da,db):      # everything between two lines that follow the bend
+    f=lambda d:loft(d,CZ,d+CS,CZ+CH).union(loft(d+CS,CZ+CH,d,CZ+2*CH))
+    return f(da).cut(f(db))
+_pipe=bend(D0,D0+DW);_shell=bend(1.5,D0+DW+1.8).union(plan(1.5,1.2,CZ+2*CH-1.2).cut(plan(D0+1,1,CZ+2*CH)))
+_keep=cq.Workplane(obj=cq.Compound.makeCompound([zc(x,y,-1,5.0,30).val() for x,y in centers]))      # solid round the lid screws
+def longer(q,e):
+    c=np.array(q.coords);u=c[0]-c[1];v=c[-1]-c[-2];c[0]+=u/np.linalg.norm(u)*e;c[-1]+=v/np.linalg.norm(v)*e;return LineString(c)
+COVER=[]
+for s_ in (-1,1):
+    for q in LINES[s_]:
+        for solid,ext in ((_shell,1.8),(_pipe,0)):
+            pg=longer(q.simplify(.05),ext).buffer(18,cap_style='flat',quad_segs=32).simplify(.05)
+            cutter=cq.Workplane(origin=(0,0,0)).polyline(list(pg.exterior.coords)[:-1]).close().extrude(30)
+            COVER.append((ext,solid.intersect(cutter)))
+for ext,q in COVER:
+    if ext:tub=tub.union(q.intersect(outer))
+for ext,q in COVER:
+    if not ext:tub=tub.cut(q.cut(_keep))
+for s_ in (-1,1):      # the visible slit is 0.15 mm wider all round than the bend above it: a clean step instead of two faces almost on top of each other
+    for q in LINES[s_]:tub=tub.cut(cq.Workplane(origin=(0,0,-1)).polyline(list(q.buffer(DW/2+.15,16).simplify(.02).exterior.coords)[:-1]).close().extrude(1+CZ+.1))
+print('calc intake slits',len(SLITS),'area mm2',round(sum(Polygon(g).area for g in SLITS)),'nearest to foot strip mm',round(min(Polygon(g).distance(Polygon(_o)) for g in SLITS),2),'to a lid screw',round(min(Polygon(g).distance(Point(c)) for g in SLITS for c in centers)-3.2,2))
+# Two inner walls from floor to lid. Without them the air would go straight from the intake to the nose and miss the chip.
+WT=54.4;inner_=skin(WALL-.5).cut(b(0,0,75,400,400,50)).union(plan(7,49,6))      # reaches the shell below and the rim above
+air=b(-54.6,-41.4,(2+WT)/2,98,1.6,WT-2).intersect(inner_).cut(b(-56,-41.4,WT,3.2,5,2*(WT-51)))      # notch: button wires
+air=air.union(b(91.3,-19.5,(2+WT)/2,26.4,1.6,WT-2).intersect(inner_))
+tub=tub.union(air).cut(FOOT_SPACE)
+seal=b(-54.6,-41.4,(WT+top_in)/2,98,3,top_in-WT).union(b(91.2,-19.5,(WT+top_in)/2,26.6,3,top_in-WT))
+# The same foam over the front network socket and over the 40-pin plug, so no air slips past beside the heatsink
+seal=seal.union(b(6.4,-39.5,(52.9+top_in)/2,24,3,top_in-52.9)).union(b(17.3,-39.5,(42.8+top_in)/2,2.2,3,top_in-42.8)).union(b(74.6,-19.5,(52.5+top_in)/2,7,3,top_in-52.5))
+# Two strips on the battery: the closed lid presses them down, so the pack cannot lift out of its rests.
+hold=[b(-35,y,(PACK_Z+PACK[2]+top_in)/2,34,10,top_in-PACK_Z-PACK[2]) for y in (-17,12)]      # clear of the button wire, the aerial cable and the ribs
+hold=hold[0].union(hold[1])
+add('LidFoam',seal.intersect(plan(OPEN+1.7,40,H+POCKET-40)).union(hold).cut(lid).cut(cq.Workplane(obj=cq.Compound.makeCompound(rib))).cut(cq.Workplane(obj=cq.Compound.makeCompound(boss))),'2b333b',(0,0,60))
 tub=tub.cut(band(GROOVE[0],WIDTH,H-GROOVE[1],4)).cut(band(-3,OPEN+8,H,5))
 # Colours are separate printed pieces set into the white shell, all flush. No paint.
 def mask(d):
@@ -419,7 +470,7 @@ add('Visor',visor,BLACK,(0,-55,0),printed=True)
 add('Tub',tub.cut(cq.Workplane(obj=cq.Compound.makeCompound(tc))),WHITE,printed=True)
 BOARD_BOX=(DL,DR,DF,DB)
 import json
-json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','DEPTH','BUTTON','DUCT_HOLES','FAN_X','PACK_X','MOUNT_X','FINS','FIN_T','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLOT','BAFFLE_X','BAFFLE_TOP','LEFT_OPEN','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
+json.dump({k:globals()[k] for k in ('TILT','YAW','EYE','EY','EZ','H','BX','BY','Z','POCKET','PORT_Z','KEY_Y','DEPTH','BUTTON','DUCT_HOLES','FAN_X','PACK_X','MOUNT_X','FINS','FIN_T','FIN_LOW','S','NOSE','SLOPE','SIDE','GLASS','BASELINE','PUPIL_R','BEND','FLAT_T','CRUSH','CORD','GD','WIDTH','R','W','WALL','FAN','FAN_Y','FAN_Z','FAN_R','PACK','PACK_Y','PACK_Z','MOUNT_Y','SLIDE','SLITS','SLIT','FOOT_R','CZ','CH','CS','SSDFINS','LEDGE','OPEN','BOARD_BOX')},open('parameters.json','w'))
 # Check connector bodies against the complete housing, including ribs and bosses.
 for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD','CSI0','CSI1','SSDSlot','WifiSlot','DCPlug','GpioPlug'):
     clearance=min(common.parts[k].distance(common.parts[part]) for part in ('Tub','Lid','BoardBolt0','BoardBolt1','BoardBolt2','BoardBolt3'))

@@ -9,12 +9,14 @@ import argparse,json,re
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import label
+from shapely import contains_xy
+from shapely.geometry import MultiPoint,MultiPolygon,Polygon
 ap=argparse.ArgumentParser()
 ap.add_argument('src');ap.add_argument('out')
 ap.add_argument('--cfm',type=float,default=5);ap.add_argument('--watts',type=float,default=12.1)
 ap.add_argument('--sun',action='store_true');ap.add_argument('--cell',type=float,default=2)
 ap.add_argument('--intake',type=float,default=None);ap.add_argument('--ambient',type=float,default=40)
-ap.add_argument('--lid-sun',type=float,default=.35);ap.add_argument('--iters',type=int,default=600)
+ap.add_argument('--lid-sun',type=float,default=.35);ap.add_argument('--iters',type=int,default=220)
 a=ap.parse_args()
 if a.intake is None:a.intake=a.ambient
 src,out=Path(a.src),Path(a.out)
@@ -25,7 +27,7 @@ LOAD={8.4:(5,1,.5,1,.3,.6),12.1:(7,1.5,1,1.5,.5,.6),16.6:(9,2,2,2,1,.6)}[a.watts
 # name: conductivity W/mK, heat W, CAD parts. Later entries win where parts touch.
 SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','FrameL','FrameR','RingL','RingR','BaseStripe','FanGuard','WindowSealL','WindowSealR','Visor','Cord','Foot','Charge','ChargeNut','Key','KeyNut','DuctFoam','Bracket',
   'GPIO','GpioPlug','Fuse','Splice','ButtonPlug','ThermalCut']),
- 'lid':(.2,0,['Lid']),
+ 'lid':(.2,0,['Lid']),'foam':(.035,0,['LidFoam']),
  'cams':(4,LOAD[5],['CameraL','CameraR','LensL','LensR']),
  'battery':(3,LOAD[4],['Battery']),
  'pcb':(20,LOAD[3],['T6','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug']),
@@ -38,13 +40,14 @@ def edges(lo,hi,marks,c):
     return np.array(e+[hi])
 c=a.cell
 bb=lambda k:(m[k+'_v'].min(0),m[k+'_v'].max(0))
-fins=[v for x in P['FINS'] for v in (x-P['FIN_T']/2,x+P['FIN_T']/2)]
+fins=[v for x in sorted(P['FINS']+[q for q in P['SSDFINS'] if min(abs(q-f) for f in P['FINS'])>1.5]) for v in (x-P['FIN_T']/2,x+P['FIN_T']/2)]
 walls=[v for q in P['BOARD_BOX'] for v in (q-1,q+1)]   # duct under the board
 bx=[v for k in ('Battery','T6','RK','SSD','GapPad') for v in (bb(k)[0][0],bb(k)[1][0])]
 by=[v for k in ('Battery','T6','RK','GapPad') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
-X=edges(-104,104,fins+walls[:4]+near(bx,fins+walls[:4]),c);Y=edges(-146,80,walls[4:]+near(by,walls[4:]),c)
-z0=P['Z'];Z=edges(0,P['H']+5,[2.8,6,11.6,21,z0-6.8,z0-5,z0-3,z0,z0+1.6,z0+5,z0+5.5,P['BAFFLE_TOP'],P['FIN_LOW'],P['FIN_LOW']+5.8,49.1,P['H']-4,P['H'],P['H']+2],c)
+SL=MultiPolygon([Polygon(g) for g in P['SLITS']]);sb=SL.bounds;sw=P['SLIT'][1]      # intake slits: grid lines on both edges of their straight parts
+fins_=fins+walls[:4]+[-sb[2],-sb[2]+sw,sb[2]-sw,sb[2]];X=edges(-104,104,fins_+near(bx,fins_),c);div=[-42.2,-40.6,-20.3,-18.7,sb[3]-sw,sb[3]];Y=edges(-146,80,walls[4:]+div+near(by,walls[4:]+div),c)   # div: the two inner walls
+z0=P['Z'];Z=edges(0,P['H']+5,[2.8,6,11.6,P['CZ']+2*P['CH'],21,z0-11.4,z0-7,z0-5,z0-3,z0,z0+1.6,z0+5,z0+5.5,41,P['FIN_LOW'],P['FIN_LOW']+5.8,49.1,P['H']-4,P['H'],P['H']+2],c)
 xc,yc,zc=[(e[1:]+e[:-1])/2 for e in (X,Y,Z)]
 # A tiny sideways shift keeps sample lines off mesh edges.
 xs,ys=xc+1.3e-4,yc+1.7e-4
@@ -78,13 +81,21 @@ rim=foot&(edt(foot,sampling=[np.diff(X).mean(),np.diff(Y).mean()])<P['OPEN']-6.5
 sel=rim[:,:,None]&(zc>P['H']-4)&(zc<P['H'])&(tag==-1);tag[sel]=1
 for x,y,z in P['DUCT_HOLES']:                      # cable holes in the duct wall are sealed
     tag[(tag==-1)&(abs(gx-x)<1.3)&(abs(gy-y)<3)&(abs(gz-z)<3)]=1
+from scipy.ndimage import binary_closing
+for k in np.where(zc<P['H']-4)[0]:                 # the wall is thinner than a cell behind the orange stripe and the black front
+    q=tag[:,:,k];q[binary_closing(np.pad(q==1,2),np.ones((3,3)))[2:-2,2:-2]&(q==-1)&((gy[:,:,k]<-8)|(zc[k]<9))&(np.hypot(gx[:,:,k]-P['FAN_X'],gy[:,:,k]-P['FAN_Y'])>33)]=1
 tag[(tag==-1)&(np.hypot(gx,gy-P['KEY_Y'])<9.5)&(gz>P['H']+2)&(gz<P['H']+5)]=2   # the button's own seal closes its hole
-sh,sl,sy,sz=P['SLOT']
-pocket=(abs(gx)>P['BAFFLE_X']+.8)&(abs(gy-sy)<sl/2+3.2)&(gz>sz[0]-2.5)&(gz<P['BAFFLE_TOP'])
+# The bend above each slit is narrower than two grid cells, so it is not modelled here (air.py does): its block is solid and
+# the outside air starts at its top, over the slit's own footprint.
+sx=lambda g:contains_xy(g,gx[:,:,0],gy[:,:,0])[:,:,None]&np.ones(tag.shape,bool)
+ZT=P['CZ']+2*P['CH'];slit=sx(SL);tv=m['Tub_v'];case=MultiPoint(tv[(tv[:,2]>9)&(tv[:,2]<30)&(tv[:,1]<78.7)][:,:2]).convex_hull.buffer(-.3)
+block=sx(SL.buffer(6.4).intersection(case))&(gz<ZT)&(gz>.6);tag[block&(tag==-1)&~slit]=1;mouth=slit&(gz<ZT)
+tag[sx(case.difference(case.buffer(-2)))&(gz>6)&(gz<8.2)&(tag==-1)]=1      # the 0.15 mm gap behind the orange line is closed by the line itself
+tag[slit&(gz>=ZT)&(gz<ZT+4)&(tag==1)]=-1
 fanbox=(abs(gx-P['FAN_X'])<30)&(abs(gy-P['FAN_Y'])<30)&(gz<P['FAN_Z']+15)
 VOID=-2
-tag[(tag==-1)&(pocket|fanbox)]=VOID
-tag[fanbox]=VOID
+tag[fanbox|mouth]=VOID
+for (x,y),(w_,d_),(lo,hi) in (((-56,-41.4),(4.4,3),(50.6,54.4)),):tag[(tag==-1)&(abs(gx-x)<w_/2)&(abs(gy-y)<d_/2)&(gz>lo)&(gz<hi)]=1   # wire notch, filled by the wires
 # Air = empty cells joined to the middle of the case.
 lab,n=label(tag==-1)
 seed=lab[np.argmin(abs(xc-82)),np.argmin(abs(yc+30)),np.argmin(abs(zc-30))]
@@ -120,7 +131,7 @@ ex,ey=[ (xc[np.minimum(E[:,9],len(xc)-1)]),(yc[np.minimum(E[:,10],len(yc)-1)])]
 top=(E[:,8]==2)
 r=np.hypot(ex-P['FAN_X'],ey-P['FAN_Y'])
 isout=(ot==0)&(nt==VOID)&top&(r<P['FAN_R'])&(E[:,11]>2)
-isin=(ot==0)&(nt==VOID)&(abs(ex)>P['BAFFLE_X'])&~isout
+isin=(ot==0)&(nt==VOID)&top&contains_xy(SL,ex,ey)&(E[:,11]>2)
 if a.cfm==0:isin[:]=isout[:]=False
 patch=np.select([isin,isout,(ot==2)&(nt==-1),(ot>0)&(nt==-1)],[0,1,2,3],4)
 pn=['intake','fan','lidOut','tubOut','rest']
@@ -191,9 +202,9 @@ for k in solids:
 W='".*"'
 Ti=a.intake+K0
 fld('air','T','318.15',{W:'type zeroGradient;','intake':f'type fixedValue;value uniform {Ti};','fan':'type zeroGradient;','"air_to_.*"':cp('air')})
-fld('air','U','(0 0 0)',{W:'type noSlip;','intake':f'type flowRateInletVelocity;volumetricFlowRate {q};value uniform (0 0 0);','fan':'type inletOutlet;inletValue uniform (0 0 0);value uniform (0 0 0);'})
+fld('air','U','(0 0 0)',{W:'type noSlip;','intake':'type pressureInletVelocity;value uniform (0 0 .5);','fan':f'type flowRateOutletVelocity;volumetricFlowRate {q};value uniform (0 0 -1);'})
 fld('air','p','101325',{W:'type calculated;value uniform 101325;'})
-fld('air','p_rgh','101325',{W:'type fixedFluxPressure;value uniform 101325;','fan':'type fixedValue;value uniform 101325;'})
+fld('air','p_rgh','101325',{W:'type fixedFluxPressure;value uniform 101325;','intake':'type prghTotalPressure;p0 uniform 101325;value uniform 101325;'})
 fld('air','k','1e-3',{W:'type fixedValue;value uniform 1e-10;','intake':'type fixedValue;value uniform .02;','fan':'type zeroGradient;'})
 fld('air','omega','100',{W:'type omegaWallFunction;blended true;value uniform 100;','intake':'type fixedValue;value uniform 200;','fan':'type zeroGradient;'})
 fld('air','nut','0',{W:'type nutLowReWallFunction;value uniform 0;','intake':'type calculated;value uniform 0;','fan':'type calculated;value uniform 0;'})

@@ -48,14 +48,14 @@
     "SSDSlot": "121921",
     "Wifi": "165342",
     "WifiSlot": "121921",
-    "NVMeSink": "56606c",
+    "NVMeSink": "121921",
     "GPIO": "56606c",
     "GpioPlug": "121921",
     "DCPlug": "121921",
-    "FootBolt-17_-47": "56606c",
-    "FootBolt-17_-23": "56606c",
-    "FootBolt17_-47": "56606c",
-    "FootBolt17_-23": "56606c",
+    "FootBolt-10_-31.75": "56606c",
+    "FootBolt-10_-4.25": "56606c",
+    "FootBolt10_-31.75": "56606c",
+    "FootBolt10_-4.25": "56606c",
     "Foot": "56606c",
     "Battery": "26394b",
     "Aerial-1": "165342",
@@ -83,12 +83,12 @@
     "KeyRing": "2f7fd6",
     "KeyNut": "56606c",
     "FanGuard": "121921",
-    "FanMesh": "20262c",
     "FanScrew-1-1": "56606c",
     "FanScrew-11": "56606c",
     "FanScrew1-1": "56606c",
     "FanScrew11": "56606c",
     "Fan": "2b333b",
+    "LidFoam": "2b333b",
     "BaseStripe": "f28c28",
     "RingL": "f28c28",
     "GlassL": "223344",
@@ -386,22 +386,22 @@
       0,
       32
     ],
-    "FootBolt-17_-47": [
+    "FootBolt-10_-31.75": [
       0,
       0,
       -35
     ],
-    "FootBolt-17_-23": [
+    "FootBolt-10_-4.25": [
       0,
       0,
       -35
     ],
-    "FootBolt17_-47": [
+    "FootBolt10_-31.75": [
       0,
       0,
       -35
     ],
-    "FootBolt17_-23": [
+    "FootBolt10_-4.25": [
       0,
       0,
       -35
@@ -541,11 +541,6 @@
       0,
       14
     ],
-    "FanMesh": [
-      0,
-      0,
-      -60
-    ],
     "FanScrew-1-1": [
       0,
       0,
@@ -570,6 +565,11 @@
       0,
       0,
       8
+    ],
+    "LidFoam": [
+      0,
+      0,
+      60
     ],
     "BaseStripe": [
       0,

@@ -19,7 +19,7 @@ keys=sorted({k[:-2] for k in m.files})
 part=lambda k:trimesh.Trimesh(m[k+'_v'],m[k+'_f'])
 def put(name,*meshes):
     q=trimesh.util.concatenate(meshes);q.apply_scale(.001);q.export(tri/(name+'.stl'))
-groups={'tub':['Tub','Foot','Visor','BaseStripe','RingL','RingR','FanGuard'],'lid':['Lid','GapPad'],'battery':['Battery'],
+groups={'tub':['Tub','Foot','Visor','BaseStripe','RingL','RingR','FanGuard','LidFoam'],'lid':['Lid','GapPad'],'battery':['Battery'],
  'board':['T6','RK','Heatsink','SSD','NVMeSink','Wifi','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug','DuctFoam','GPIO','GpioPlug'],
  'front':['Bracket','CameraL','CameraR','LensL','LensR','ShadeL','ShadeR','GlassL','GlassR','FrameL','FrameR','WindowSealL','WindowSealR'],
  'ports':['Charge','ChargeNut','Key','KeyNut','Fuse','Splice','ButtonPlug']}
@@ -41,12 +41,13 @@ for k in keys:
 for k in ('CableL','CableR'):
     for q in part(k).split(only_watertight=False):
         v=np.asarray(q.vertices);n=np.linalg.svd(v-v.mean(0))[2][2];plugs.append(trimesh.convex.convex_hull(np.vstack([v+1.2*n,v-1.2*n])))
+plugs.append(trimesh.creation.box(bounds=[[-57.8,-42.4,50.8],[-54.2,-40.4,54.6]]))      # wire notch in the inner wall, filled by the wires
 for x,y,z in P['DUCT_HOLES']:plugs+=[trimesh.creation.box(bounds=[[x-2,y-2.4,z-2.4],[x+2,y+2.4,z+2.4]])]
 for g,ks in groups.items():put(g,*[part(k) for k in ks],*(plugs if g=='tub' else []))
 fx,fy,fz,fr=P['FAN_X'],P['FAN_Y'],P['FAN_Z'],P['FAN_R']
 put('fanframe',trimesh.creation.box(bounds=[[fx-29.8,fy-29.8,fz],[fx+29.8,fy+29.8,fz+15]]))
-# From above the frame to just below the finger guard, so no air is trapped between fan and bars.
-c=trimesh.creation.cylinder(radius=fr-.3,height=fz+15,sections=72);c.apply_translation([fx,fy,(fz+17)/2])
+# From above the frame to just above the slats, so the slats steer the air in the simulation too.
+c=trimesh.creation.cylinder(radius=fr-.3,height=15.4,sections=72);c.apply_translation([fx,fy,fz+.6+7.7])
 n=c.face_normals
 for name,sel in [('fanin',n[:,2]>.9),('fanout',n[:,2]<-.9),('fanside',abs(n[:,2])<.9)]:
     put(name,c.submesh([np.where(sel)[0]],append=True))
@@ -62,10 +63,10 @@ x0,y0,z0=B0/1000;x1,y1,z1=B1/1000
 w('system/blockMeshDict','dictionary',f'''vertices(({x0} {y0} {z0})({x1} {y0} {z0})({x1} {y1} {z0})({x0} {y1} {z0})({x0} {y0} {z1})({x1} {y0} {z1})({x1} {y1} {z1})({x0} {y1} {z1}));
 blocks(hex(0 1 2 3 4 5 6 7)({N[0]} {N[1]} {N[2]}) simpleGrading(1 1 1));edges();
 boundary(far{{type patch;faces((0 4 7 3)(1 2 6 5)(0 1 5 4)(3 7 6 2)(0 3 2 1)(4 5 6 7));}});mergePatchPairs();''')
-sh,sl,sy,sz=P['SLOT'];top=P['H']+P['POCKET']
-box={'inside':([-101,-100,3],[101,77,top],2),'finsbox':([P['FINS'][0]-6,-50,P['Z']+2],[P['FINS'][-1]+6,30,top],3)}
-for s,k in ((-1,'slotL'),(1,'slotR')):
-    xs=sorted((s*85,s*106));box[k]=([xs[0],sy-sl/2-3,sz[0]-4],[xs[1],sy+sl/2+3,top],3)
+top=P['H']+P['POCKET'];
+box={'slats':([P['FAN_X']-32,P['FAN_Y']-32,-4],[P['FAN_X']+32,P['FAN_Y']+32,8],3),'inside':([-101,-100,3],[101,77,top],2),'finsbox':([P['FINS'][0]-6,-50,P['Z']+2],[P['FINS'][-1]+6,30,top],3)}
+for i,g in enumerate(P['SLITS']):      # the slits are narrow: the finest cells around each
+    g=np.array(g);box['in%d'%i]=([*(g.min(0)-6),-3],[*(g.max(0)+6),P['CZ']+2*P['CH']+3],3)
 f=lambda q:'(%g %g %g)'%tuple(np.array(q)/1000)
 w('system/snappyHexMeshDict','dictionary','castellatedMesh true;snap true;addLayers false;geometry{'+''.join(f'{n}.stl{{type triSurfaceMesh;name {n};}}' for n in names)+
  ''.join(f'{k}{{type searchableBox;min {f(q[0])};max {f(q[1])};}}' for k,q in box.items())+

@@ -3,6 +3,8 @@ usage: air_post.py CASE_DIR MESH_DIR [picture folder]"""
 import json,sys,re
 from pathlib import Path
 import numpy as np
+from shapely import contains_xy
+from shapely.geometry import MultiPolygon,Polygon
 from post import read
 c=Path(sys.argv[1]);P=json.load(open(Path(sys.argv[2])/'parameters.json'))
 def parse(p,typ,k):
@@ -17,7 +19,7 @@ def faces(p):
         m=re.search(rb'\n\s*(\d+)\s*\n?\(',b[j+4*n:]);k=int(m[1]);return o,np.frombuffer(b,'<i4',k,j+4*n+m.end())
     raise SystemExit('expected binary faces')
 C=[];V=[];U=[];p_=[];T=[]
-fan=[]
+fan=[];blow=[]
 for d in sorted(c.glob('processor*')):
     t=max((float(q.name),q) for q in d.iterdir() if re.fullmatch(r'\d+',q.name))[1]
     M=d/'constant/polyMesh';pts=parse(M/'points','<f8',3);o,l=faces(M/'faces')
@@ -37,15 +39,17 @@ for d in sorted(c.glob('processor*')):
     a,s=int(m[1]),int(m[2])
     if a:
         q=own[s:s+a];w=np.linalg.norm(S[s:s+a],axis=1);fan.append((w.sum(),(w*p[q]).sum(),(w*tr[q]).sum()))
+    m=re.search(r'fanout\s*\{.*?nFaces\s+(\d+);\s*startFace\s+(\d+);',b,re.S);a,s=int(m[1]),int(m[2])
+    if a:q=own[s:s+a];w=np.linalg.norm(S[s:s+a],axis=1);blow.append((w.sum(),(w*p[q]).sum()))
     C.append(ctr);V.append(vol);U.append(u);p_.append(p);T.append(tr)
 C,V,U,p_,T=[np.concatenate(q) for q in (C,V,U,p_,T)];C=C*1000
-f=np.sum(fan,0);a=json.load(open(c/'args.json'))
-sh,sl,sy,sz=P['SLOT']
+f=np.sum(fan,0);a=json.load(open(c/'args.json'));o_=np.sum(blow,0);print('push needed below the fan, through the slats: Pa %.2f'%(1.127*o_[1]/o_[0]))
 print('step',t.name,'cells',len(V),'fan suction Pa %.2f'%(-1.127*f[1]/f[0]),'inH2O %.3f'%(-1.127*f[1]/f[0]/249.1))
-for s,k in ((-1,'left'),(1,'right')):
-    q=(abs(C[:,0]*s-(P['BAFFLE_X']-.0))<1.5)&(abs(C[:,1]-sy)<sl/2+3)&(C[:,2]>P['BAFFLE_TOP'])&(C[:,2]<P['H']+P['POCKET'])
-    flow=(-s*U[q,0]*V[q]).sum()/3e-3
-    print(k,'mouth flow CFM %.2f'%(flow/4.719474e-4),'share of exhaust in it %.3f'%((T[q]*V[q]).sum()/V[q].sum()))
+up=[]
+for name,sg in (('left slits',-1),('right slits',1)):
+    q=contains_xy(MultiPolygon([Polygon(g) for g in P['SLITS'] if g[0][0]*sg>0]),C[:,0],C[:,1])&(C[:,2]>.3)&(C[:,2]<2.4)
+    w=V[q]*U[q,2].clip(0);up.append(w.sum());print(name,'share of exhaust in the air %.3f'%((T[q]*w).sum()/w.sum()))
+print('left slits take %.0f %% of the air'%(100*up[0]/sum(up)))
 F=P['FINS'];g=(C[:,0]>F[0])&(C[:,0]<F[-1])&(abs(C[:,1]+10)<36)&(C[:,2]>P['FIN_LOW'])&(C[:,2]<P['H']+1)
 print('mean speed in fin channel m/s %.2f'%((np.linalg.norm(U[g],axis=1)*V[g]).sum()/V[g].sum()))
 a_,b_,c_,d_=P['BOARD_BOX'];g=(C[:,0]>a_+3)&(C[:,0]<b_-3)&(C[:,1]>-45)&(C[:,1]<50)&(C[:,2]>25)&(C[:,2]<P['Z']-1)

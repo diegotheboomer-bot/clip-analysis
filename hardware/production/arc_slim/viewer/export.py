@@ -1,13 +1,11 @@
 """Pack the built case into one file for the 3D page. usage: export.py BUILD_DIR OUT_JSON"""
 import base64,json,sys
 import numpy as np,trimesh
-from math import hypot
-from shapely.geometry import Point
-from shapely.ops import unary_union
-b,out=sys.argv[1:3];M=np.load(b+'/mesh.npz');C=json.load(open(b+'/materials.json'))['colors'];P=json.load(open(b+'/parameters.json'))
+b,out=sys.argv[1:3];M=np.load(b+'/mesh.npz');C={k:'e25a1f' if v=='f28c28' else v for k,v in json.load(open(b+'/materials.json'))['colors'].items()};P=json.load(open(b+'/parameters.json'))
 # Which parts move and get tapped together.
 def group(n):
     s=lambda *a:n.startswith(a)
+    if n=='LidFoam':return 'seal'
     if s('BoardBolt'):return 'board'
     if s('FootBolt','Foot') and n!='FootTrim':return 'mount'
     if n=='FootTrim':return 'trim'
@@ -19,8 +17,7 @@ def group(n):
     if s('Heatsink','SinkBolt','GapPad'):return 'sink'
     if s('Visor','Ring'):return 'front'
     if s('Bolt'):return 'bolts'
-    if s('FanMesh'):return 'mesh'
-    if s('FanGuard'):return 'shell'
+    if s('FanGuard'):return 'slats'
     if s('Fan'):return 'fan'
     if s('SSD','NVMe') and n!='SSDSlot':return 'ssd'
     if n=='Wifi':return 'wifi'
@@ -45,15 +42,9 @@ def smooth(v,f,deg=32):
     N/=np.maximum(np.linalg.norm(N,axis=1),1e-12)[:,None];corner=np.empty((len(f)*3,3));corner[o]=N
     key=np.c_[f.ravel(),np.round(corner*127)].astype(int);u,j=np.unique(key,axis=0,return_inverse=True)
     return v[u[:,0]],u[:,1:],j.reshape(-1,3)
-def plate():
-    # The real hole pattern from model.py with eight-sided holes: a tenth of the triangles.
-    R=float(M['FanMesh_v'][:,0].max())-P['FAN_X'];pts=[(3.8*(i+.5*(j%2)),3.8*.866*j) for j in range(-9,10) for i in range(-9,10)]
-    s=Point(0,0).buffer(R,32).difference(unary_union([Point(p).buffer(1.5,2) for p in pts if hypot(*p)<R-2.2]))
-    t=trimesh.creation.extrude_polygon(s,.5);z=M['FanMesh_v'][:,2].min();c=(M['FanMesh_v'].min(0)+M['FanMesh_v'].max(0))/2
-    return t.vertices+[c[0],c[1],z],t.faces
 bag={}
 for n in C:
-    v,f=plate() if n=='FanMesh' else (M[n+'_v'],M[n+'_f'])
+    v,f=M[n+'_v'],M[n+'_f']
     kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','NVMeSink','Heatsink','Key','KeyNut','ChargeNut','ThermalCut') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Insert')) else 'plain'
     v,N,f=smooth(np.asarray(v,float),np.asarray(f));bag.setdefault((group(n),C[n],kind),[]).append((v,N,f))
 lo=np.min([v.min(0) for L in bag.values() for v,_,_ in L],0);hi=np.max([v.max(0) for L in bag.values() for v,_,_ in L],0);st=(hi-lo).max()/65535

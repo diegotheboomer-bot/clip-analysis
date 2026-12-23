@@ -1,21 +1,28 @@
-"""Straight-line rain test on the slots. Drops fall at any angle from straight down to dead level.
-Counts drops that pass the slot wall, and of those any that clear the inner baffle in a straight line.
-Splash, wind-driven film and spray from below are not covered. Run from the build folder."""
+"""Straight-line rain test. Drops are aimed at the whole case from every direction and height angle.
+Counts drops that end up inside. The case has two kinds of openings, both in the floor: the intake slits under the bottom edge and the fan outlet, which blows out.
+Not covered: splash, water creeping along the surface, fine mist drawn in by the fan. Run from the build folder."""
 import json,numpy as np,trimesh
-P=json.load(open('parameters.json'));m=np.load('mesh.npz')
-t=trimesh.Trimesh(m['Tub_v'],m['Tub_f']);l=trimesh.Trimesh(m['Lid_v'],m['Lid_f'])
-s=trimesh.util.concatenate([t,l]);rng=np.random.default_rng(0)
 from scipy.spatial import Delaunay
-# Shell outline shrunk by about 1.5 mm: a hit counts only if the drop really ended up inside.
-c=t.bounds.mean(0);inside=Delaunay((t.convex_hull.vertices-c)*.985+c)
-h,L,cy,z=P['SLOT'];n=60000
-y=rng.uniform(cy-L/2,cy+L/2,n);zz=rng.uniform(z[0]-3,z[-1]+7,n)
-for lo,hi,name in ((0,90,'rain'),(-15,0,'spray 15 degrees upwards'),(-30,-15,'spray 15-30 degrees upwards')):
-    el=np.radians(rng.uniform(lo,hi,n));az=np.radians(rng.uniform(-70,70,n))
-    d=np.c_[-np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),-np.sin(el)]
-    o=np.c_[np.full(n,P['W']-2),y,zz]-d*40
-    p,r,_=s.ray.intersects_location(o,d,multiple_hits=False)
-    q=p-d[r]*.3;x=np.where(inside.find_simplex(q)>=0,q[:,0],999)
-    over=x<P['BAFFLE_X']-1
-    print(name,'aimed',n,'through the wall',int((x<P['W']-4.5).sum()),'past the baffle',int(over.sum()),*(['where',q[over].min(0).round(),q[over].max(0).round()] if over.any() else []))
-    if over.any():print(q[over][:4].round(1).tolist())
+from shapely import contains_xy
+from shapely.geometry import MultiPolygon,Polygon
+P=json.load(open('parameters.json'));m=np.load('mesh.npz')
+names=['Tub','Lid','Visor','BaseStripe','RingL','RingR','GlassL','GlassR','FrameL','FrameR','WindowSealL','WindowSealR','Brand','Key','KeyNut','Charge','ChargeNut','Cord','Foot','FootTrim',
+       'FanGuard','Fan','MicSealL','MicSealR']+[k[:-2] for k in m.files if k.startswith(('Bolt','Stud','FootBolt')) and k.endswith('_v')]
+s=trimesh.util.concatenate([trimesh.Trimesh(m[k+'_v'],m[k+'_f']) for k in names])
+t=trimesh.Trimesh(m['Tub_v'],m['Tub_f']);rng=np.random.default_rng(0)
+# Shell outline shrunk by about 3 mm: a hit counts only if the drop really ended up inside.
+v=t.vertices[t.vertices[:,1]<P['R']+.1];c=(v.min(0)+v.max(0))/2;inside=Delaunay((v[::7]-c)*.965+c)   # without the strap loop
+SL=[Polygon(g) for g in P['SLITS']];n=30000
+bad=0
+for lo,hi,name in ((0,90,'rain, straight down to dead level'),(-30,0,'spray up to 30 degrees upwards'),(-90,-30,'spray from below')):
+    el=np.radians(rng.uniform(lo,hi,n));az=rng.uniform(0,2*np.pi,n)
+    d=np.c_[np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),-np.sin(el)]
+    # half aimed at any point of the case, half at the slits themselves
+    aim=rng.uniform(t.bounds[0],t.bounds[1],(n,3));k=n//2;x0,y0,x1,y1=MultiPolygon(SL).bounds;c_=np.c_[rng.uniform(x0,x1,60*k),rng.uniform(y0,y1,60*k)]
+    aim[:k]=np.c_[c_[contains_xy(MultiPolygon(SL),c_[:,0],c_[:,1])][:k],np.full(k,.8)]
+    p,i,f=s.ray.intersects_location(aim-d*400,d,multiple_hits=False)
+    into=(p[:,2]>6)&(inside.find_simplex(p)>=0);g=np.arange(n)[i]<k
+    stop=into&(f<len(t.faces))&contains_xy(MultiPolygon(SL).buffer(6.2),p[:,0],p[:,1])&(p[:,2]<P['CZ']+2*P['CH']);into&=~stop      # hit the wall of the bend above a slit: runs back out
+    print(name,'| aimed',n,'| stopped in the bend above the slits',int(stop.sum()),'| got inside',int(into.sum()),*(['of which aimed at the slits',int((into&g).sum()),'where',p[into][:3].round(1).tolist()] if into.any() else []))
+    if lo==0:bad=int(into.sum())
+assert bad==0,'rain gets in'
