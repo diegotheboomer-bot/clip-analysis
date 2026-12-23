@@ -48,7 +48,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   for (const k of ["pos","won","lost","shape","run"]) {await click(`#tiles .v[data-k=${k}][data-v=A]`);assert.equal(await page.locator(`#tiles .v[data-k=${k}][data-v=A]`).getAttribute("aria-pressed"),"true");assert.ok((await page.locator("#fact").innerText()).length>20);}
   await click("#mSide [data-v=B]");assert.equal(await page.locator("#mTeam [data-v=B]").getAttribute("aria-pressed"),"true");await click("#mSide [data-v=A]");
   // a temporary number becomes the shirt number once it is typed, and no number is used twice in a team
-  await click('#tab [data-p="A3"]');assert.equal(await page.locator("#pnr").inputValue(),"80");
+  await click('#tab [data-p="A3"]');await click("#nameB");assert.equal(await page.locator("#pnr").inputValue(),"80");
   await page.fill("#pnr","7");await page.press("#pnr","Enter");assert.equal(await page.locator("#pnr").inputValue(),"80");
   await page.fill("#pnr","5");await page.press("#pnr","Enter");await contains("#tab","Finn Becker");   // the name comes from the squad list
   assert.equal(await page.locator('#tab [data-p="A3"] .c.q').count(),0);
