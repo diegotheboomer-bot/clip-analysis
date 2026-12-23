@@ -37,7 +37,8 @@ for loc,e,s in(((-220,-160,420),2.6e6,200),((280,80,300),1.1e6,160),((0,330,260)
     l=bpy.data.lights.new('a','AREA');l.energy=e;l.size=s;o=bpy.data.objects.new('a',l);o.location=loc;o.rotation_euler=(Vector((0,-10,30))-Vector(loc)).to_track_quat('-Z','Y').to_euler();bpy.context.collection.objects.link(o)
 cam=bpy.data.cameras.new('c');cam.lens=85;cam.clip_end=1e5;o=bpy.data.objects.new('c',cam);bpy.context.collection.objects.link(o)
 a=math.radians(24);c=Vector((0,-12,30));d=Vector((0,math.sin(a),math.cos(a)))*640
-if bottom:c=Vector((0,-14,0));d=Vector((0,.001,-700));o.location=c+d;z=d.normalized();x=Vector((0,-1,0)).cross(z).normalized();o.rotation_euler=Matrix((x,z.cross(x),z)).transposed().to_euler()
+if bottom:c=Vector((0,-14,0));d=Vector((0,.001,-700))
+o.location=c+d;z=d.normalized();x=Vector((0,-1,0)).cross(z).normalized();o.rotation_euler=Matrix((x,z.cross(x),z)).transposed().to_euler()
 s=bpy.context.scene;s.camera=o;s.render.engine='CYCLES';s.cycles.samples=n;s.cycles.use_denoising=True;s.render.resolution_x,s.render.resolution_y=W,H;s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.render.filepath=str(out/('bottom.png' if bottom else 'inside.png'));bpy.context.view_layer.update()
 f=lambda p:(lambda q:(round(q.x,4),round(1-q.y,4)))(view(s,o,Vector(p)))
 (out/('bottom.json' if bottom else 'inside.json')).write_text(json.dumps({k:f(p) for k,p in dict(screw=(0,-6,0),old=(0,-35,0),front=(0,-90,4),back=(0,60,4),battery=(-43,0,48),board=(30,8,46),camL=(-23,-81,50),camR=(23,-81,50),micL=(-59,-76,33),micR=(59,-76,33),cabL=(-21,-79,53),cabR=(21,-79,53),balance=(-2.1,-6.3,46),sink=(88,20,36),

@@ -22,7 +22,7 @@ The future inside for the same outside shape as `arc_slim`. **3D design only: no
 ## Checked so far
 
 - Fit: all 391 pairs of parts that come near each other, except pairs carried over unchanged from `arc_slim`: no overlaps. The largest cable head the USB-C standard allows (12.35 x 6.5 mm) and a SIM card go in without touching the case. A thicker cable head (13 x 7.5 mm) touches the edge.
-- Heat, one simulated case: 40 C outside, full sun, 6 CFM, 15.6 W. Chip 68, 4G card 69, battery 59.6 at its hottest corner: only 0.4 degrees under its limit, too tight. The air opening under the battery was then made 4 mm wider; that version is not simulated yet. Limits used: chip 85, battery 60. Loads and outside cooling are assumed.
+- Heat, one simulated case: 40 C outside, full sun, 6 CFM, 15.6 W. Chip 68, 4G card 69, battery 59.6 at its hottest corner. **Only 0.4 degrees under the battery limit: too tight.** Before the tripod thread moved it was 58.6. A 4 mm wider air opening under the battery was tried and did not help (22 % instead of 20 % of the air, same temperature). Needs a real fix before this version is built. Limits used: chip 85, battery 60. Loads and outside cooling are assumed.
 - Balance, calculated from the 3D parts: about 1.3 kg. The tripod thread sits at the balance point (0.3 mm off front to back, 2 mm off sideways). For that the thread moved 29 mm back and the fan moved 7 mm out and 8 mm back. Battery (about 375 g, taken from sister packs) on one side; heatsink, fan and board on the other.
 - Cables: both camera cables 28 mm. Microphone wires 61 and 15 mm, which does not matter for sound.
 
