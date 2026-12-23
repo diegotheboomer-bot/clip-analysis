@@ -1,6 +1,6 @@
 /* Club shell */
 :root { --bg:#0b0c0e; --c1:#141518; --mute:#94979f; --ink:#f7f7f8; --line:#ffffff13; --line2:#ffffff20;
-  --gutter:clamp(18px,3.6vw,64px); --radius:20px; --a:#d9330a; --afill:linear-gradient(175deg,#d9330a,#d9330a) }
+  --gutter:clamp(18px,3.6vw,64px); --radius:20px; --a:#c84a08; --afill:linear-gradient(175deg,#c84a08,#c84a08) }
 body { margin:0; font-size:15.5px; background:radial-gradient(ellipse at 42% -20%,#ffffff07,transparent 58%),var(--bg); min-height:100vh }
 body:has(.modal:not([hidden])),body:has(dialog[open]) {overflow:hidden}
 button,a { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
@@ -55,7 +55,7 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .pickTeam summary svg:first-child {color:var(--ink2)}
 .tools {margin-left:auto;gap:10px}
 .tools .btn span {margin-left:-4px}
-.btn.main {background:var(--afill);color:#1d0e02;box-shadow:inset 0 1px #ffffff3b,0 3px 14px #d9330a0d}
+.btn.main {background:var(--afill);color:#1d0e02;box-shadow:inset 0 1px #ffffff3b,0 3px 14px #c84a080d}
 .btn:hover,.pickTeam summary:hover {transform:translateY(-1px);background-color:var(--s3)}
 /* Match-day overview */
 .feature {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(330px,1fr);gap:20px}
@@ -80,7 +80,7 @@ main {padding-block:34px 36px;grid-template-columns:minmax(0,1fr);gap:20px}
 .fixture {gap:14px;padding:17px 0}
 .fixture+.fixture, .scheduleLink {border-top:1px solid var(--line)}
 .fixture time {flex:none;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:12px;background:#ffffff09;border:1px solid var(--line);width:48px;height:56px;font-size:22.4px;font-weight:550;line-height:1}
-.fixture time span {font-size:11.2px;text-transform:uppercase;letter-spacing:.06em;color:#ee4a20}
+.fixture time span {font-size:11.2px;text-transform:uppercase;letter-spacing:.06em;color:#de5a12}
 .fixture b,.matchName b {font-size:15.7px;font-weight:560;letter-spacing:-.015em}
 .fixture small,.matchName small,.summary small {display:block;font-size:13.4px;color:#a1a3aa;margin-top:4px}
 .fixture svg:last-child {margin-left:auto;color:var(--mute)}
@@ -141,7 +141,7 @@ legend {padding:0;margin-bottom:12px}
 @keyframes grow {from {transform:scaleY(.5)}}
 @keyframes rate {from {stroke-dasharray:0 100}}
 @keyframes arrive {from {transform:scale(1.055);opacity:.5}}
-@keyframes pulse {50% {box-shadow:0 0 0 7px #d9330a00}}
+@keyframes pulse {50% {box-shadow:0 0 0 7px #c84a0800}}
 @keyframes select {from {background-color:#ffffff02}}
 @media(max-width:1210px) {
   :root {--gutter:3vw}

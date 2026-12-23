@@ -27,7 +27,7 @@ const HK = (() => {
       { id: "u18", name: "U18", kit: "#f4f4f2", halves: 45,
         members: [{ n: "Alex Moreno", r: "Head coach", me: 1 }, { n: "Chris Hale", r: "Assistant coach" }], requests: [{ n: "Tom Price", r: "Player" }],
         matches: [
-          { id: "n1", opp: "Lakeside FC", oppKit: "#1f5fbf", at: d(-3, 14, 0), home: 0, comp: "League", state: "processing", score: [1, 0], len: "93 min" },
+          { id: "n1", opp: "Lakeside FC", oppKit: "#1f5fbf", at: d(-1, 14, 0), home: 0, comp: "League", state: "processing", score: [1, 0], len: "93 min" },
           { id: "n2", opp: "Northgate", oppKit: "#d7263d", at: d(-10, 14, 0), home: 1, comp: "League", state: "done", score: [2, 2], analysed: 1, len: "92 min" },
           { id: "n3", opp: "Oakfield", oppKit: "#111214", at: d(4, 14, 0), home: 1, comp: "League", state: "next" },
         ] },
@@ -48,6 +48,15 @@ const HK = (() => {
     }
   }
   const save = () => write(KEY, S);
+  // The sample club keeps up with the calendar: a planned match that has passed moves on by whole weeks, and a video is ready after two days.
+  if (demo) {
+    const day = 864e5; let moved = 0;
+    for (const m of S.teams.flatMap(t => t.matches)) if (new Date(m.at) < Date.now() - day) {
+      if (m.state === "next") { const t = new Date(m.at); while (t < Date.now()) t.setDate(t.getDate() + 7); m.at = t.toISOString(); moved = 1; }
+      else if (m.state === "processing" && new Date(m.at) < Date.now() - 2 * day) { m.state = "done"; m.analysed = 1; moved = 1; }
+    }
+    if (moved) save();
+  }
   const reset = () => { if (demo) { S = seed(); save(); } };
   function switchClub(toDemo) {
     if (!toDemo && !hasClub()) return false;

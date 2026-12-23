@@ -1,12 +1,12 @@
 /* Club surfaces: the one place for colours and shared shapes.
-   Neutral greys, thin lines, small corners. One accent (deep red-orange): the main action, the current page and LIVE.
+   Neutral greys, thin lines, small corners. One accent (dark orange): the main action, the current page and LIVE.
    Results are words or letters in green / grey / red, not filled badges. */
 :root {
   --bg:#0c0c0d; --surface:#161617; --inner:#202022; --hover:#29292c;
   --line:#2a2a2d; --line2:#3d3d41; --rule:var(--line); --rule2:var(--line2); --glass-edge:var(--line);
   --c1:var(--surface); --c2:var(--inner); --s2:var(--inner); --s3:var(--hover);
   --ink:#f2f2f2; --ink2:#c6c6c8; --mute:#98989d;
-  --a:#d9330a; --a2:#ee4a20; --afill:#d9330a; --asoft:#d9330a24; --red:#d9330a;
+  --a:#c84a08; --a2:#de5a12; --afill:#c84a08; --asoft:#c84a0824; --red:#c84a08;
   --ok:#5bb583; --win:#5bb583; --loss:#e0685c; --radius:14px; --pad:24px;
 }
 @media(max-width:680px) {:root {--pad:16px}}
@@ -28,7 +28,7 @@ body::before,body::after {content:none;display:none}
 .clubPage .btn.ghost {border-color:transparent;color:var(--mute)}
 .clubPage .btn.big {height:48px;padding:0 26px;font-size:16px}
 @media(hover:hover) {
-  .clubPage .btn:hover {background:var(--hover);transform:none;filter:none} .clubPage .btn.main:hover {background:#d94420;filter:none}
+  .clubPage .btn:hover {background:var(--hover);transform:none;filter:none} .clubPage .btn.main:hover {background:#d95a14;filter:none}
   .clubPage .btn.ghost:hover {color:var(--ink);background:none}
 }
 .txt,.clubPage .reviewBtn,.scheduleLink,.archive .panelHead a,.textBtn {color:var(--ink);font-size:14.5px;font-weight:550;text-decoration:underline;text-decoration-color:#6a6a70;text-underline-offset:4px;min-height:40px;display:inline-flex;align-items:center}
@@ -45,7 +45,7 @@ nav a svg {display:none} nav [aria-current] {color:var(--ink)}
 .avatar {width:34px;height:34px;background:var(--inner);border:0;box-shadow:none;font-size:12.5px!important}
 
 /* page */
-.clubPage main {gap:20px;padding-block:30px 48px;max-width:1360px} #topbar {max-width:1360px}
+.clubPage main {gap:20px;padding-block:30px 48px;max-width:2400px} #topbar {max-width:2400px}
 .teamHead {margin:0 0 4px;gap:16px} .teamHead h1,.clubPage .head h1 {font-size:38px;font-weight:640;letter-spacing:-.04em;line-height:1.1;margin:0} .clubPage .head {margin:0 0 4px}
 .pickTeam summary,.pickTeam summary:hover {height:36px;padding:0 0 0 16px;border:0;border-left:1px solid var(--line2);border-radius:0;background:none;box-shadow:none;font-size:16px;color:var(--ink2);max-width:260px;transform:none}
 .panelHead h2,.clubPage .secT {font-size:18.5px;line-height:1.35;font-weight:620;letter-spacing:-.02em;margin:0}
@@ -114,8 +114,8 @@ article:hover .shot img {transform:none} .shot {width:72px;height:41px;border-ra
 .mem .role,.mem .secT+.role {display:block;padding:12px 0;border-top:1px solid var(--line)} .mem .secT+.role {margin-top:14px} .mem .role:last-child {padding-bottom:0} .mem .role b {font-size:15px;font-weight:550} .mem .role span {font-size:14.5px;color:var(--mute)}
 
 /* camera */
-.clubPage .cam {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} .clubPage .cam .pic {background:#000;min-height:400px;padding:0} .clubPage .cam .pic img.arc {width:100%;max-width:620px;filter:none;animation:none;-webkit-mask:linear-gradient(transparent,#000 22%,#000 80%,transparent);mask:linear-gradient(transparent,#000 22%,#000 80%,transparent)}
-.clubPage .cam .info {padding:26px 30px;gap:0;border-color:var(--line)} .clubPage .cam h2 {margin:0;font-size:20px;font-weight:620;letter-spacing:-.015em}
+.clubPage .cam {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} .clubPage .cam .pic {background:#000;min-height:400px;padding:0} .clubPage .cam .pic img.arc {width:100%;max-width:620px;filter:none;animation:none;-webkit-mask:linear-gradient(transparent,#000 22%,#000 80%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 22%,#000 80%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.clubPage .cam .info {padding:26px 30px;gap:0;border:0;border-radius:0;box-shadow:none} .clubPage .cam h2 {margin:0;font-size:20px;font-weight:620;letter-spacing:-.015em}
 .state {margin:6px 0 20px;display:flex;align-items:center;gap:9px;color:var(--ok);font-size:15.5px;font-weight:550} .state::before {content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .clubPage .kv,.clubPage .kv:first-child {font-size:15px;height:auto;min-height:48px;gap:20px;border-top:1px solid var(--line)} .kv b {text-align:right;font-weight:550} .kv b small {display:block;font-size:14px;font-weight:400;color:var(--mute)} .info .kv {padding-block:9px;box-sizing:border-box}
 .more {border-top:1px solid var(--line)} .more summary {display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;color:var(--ink2);list-style:none} .more summary::-webkit-details-marker {display:none} .more[open] summary svg {transform:rotate(180deg)}
