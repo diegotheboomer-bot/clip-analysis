@@ -18,16 +18,22 @@
   <div class="say" data-in=".80" data-out="2"><h2>Live on YouTube</h2><p>Over a phone hotspot or the club Wi-Fi.</p></div>
 </div></section>
 
-<section class="wide"><div class="head"><h2>It follows the play.</h2><p>No operator. The picture moves with the game, and the stats are ready after it.</p></div>
-  <video src="../follow_clean.mp4" poster="thumbs/g1.jpg" muted loop autoplay playsinline aria-label="Follow cam picture from a test clip"></video>
-  <dl class="can"><div><dt>Follow cam</dt><dd>The picture stays with the ball and the players.</dd></div><div><dt>Match stats</dt><dd>Possession, passes, shots and distance, with a 2D map.</dd></div>
+<section class="wide" id="analysis"><div class="head"><h2>Every match,<br>broken down.</h2><p>The camera follows the play. The analysis turns it into passes, possession, runs and speed for every player.</p></div>
+  <div class="scan" id="scan"><video id="clip" src="../follow_clean.mp4" poster="thumbs/g1.jpg" muted loop autoplay playsinline></video><canvas id="marks" aria-hidden="true"></canvas><i id="edge"></i>
+    <input id="wipe" type="range" min="0" max="100" value="100" aria-label="Drag to compare the plain video with the analysed video"></div>
+  <div class="read"><div class="map"><canvas id="map" role="img" aria-label="Pitch map with players, ball and passes, moving with the video"></canvas></div>
+    <dl class="nums"><div class="poss"><dt>Possession</dt><dd><span id="pa"></span><i><b id="pbar"></b></i><span id="pb"></span></dd></div>
+      <div><dt>Passes completed</dt><dd id="np"></dd></div><div><dt>Interceptions</dt><dd id="ni"></dd></div><div><dt>Distance, all players</dt><dd><span id="nd"></span><small> m</small></dd></div><div><dt>Top speed</dt><dd><span id="nt"></span><small> km/h</small></dd></div></dl></div>
+  <p class="hint">Real output from a 29-second test clip, still a test version. Drag the line on the video to compare.</p>
+  <dl class="can"><div><dt>Follow cam</dt><dd>The picture stays with the ball and the players.</dd></div><div><dt>Every player</dt><dd>Passes, distance and speed, one page each.</dd></div>
     <div><dt>Evening matches</dt><dd>Bright F1.0 lenses, picked for floodlit pitches.</dd></div><div><dt>Club page</dt><dd>Players and parents watch live or later, in one place.</dd></div></dl></section>
 
 <section class="wide buy" id="buy"><div class="head"><h2>Hauk Cam <small>PT2</small></h2><p class="cost" data-price="cam"></p></div>
-  <fieldset class="plans"><legend>How do you want to pay for match analysis?</legend>
-    <label><input type="radio" name="plan" value="once" checked><span><b>One payment</b><strong data-price="once"></strong><em>Every match analysed. No monthly fee.</em></span></label>
-    <label><input type="radio" name="plan" value="match"><span><b>Per match</b><strong data-price="match"></strong><em>Pay only for the matches you analyse.</em></span></label></fieldset>
-  <p class="hint" id="hint"></p></section>
+  <fieldset class="plans"><legend>Add match analysis</legend>
+    <label><input type="radio" name="plan" value="once" checked><span><b>One payment</b><strong data-price="once"></strong><em>Every match analysed, season after season. No monthly fee.</em></span></label>
+    <label><input type="radio" name="plan" value="match"><span><b>Per match</b><strong data-price="match"></strong><em>Pay only for the matches you want analysed.</em></span></label></fieldset>
+  <ul class="both" aria-label="Both include"><li>Passes and shots</li><li>Possession</li><li>Distance and speed</li><li>2D map</li><li>Player pages</li></ul>
+  <div class="season"><label for="games">We play <output id="gamesN"></output> matches a year</label><input id="games" type="range" min="5" max="80" value="30"><p id="hint"></p></div></section>
 
 <section class="wide gear"><div class="head"><h2>Add the gear.</h2></div><div class="two">
   <article><div class="pic"><img src="shop/case.webp" alt="Black hard case with a red zip and the Hauk logo" loading="lazy"></div><div class="info"><div><h3>Travel case</h3><p>Hard shell, with foam cut to the camera.</p></div><strong data-price="case"></strong></div><button data-add="case" aria-pressed="false">Add</button></article>
