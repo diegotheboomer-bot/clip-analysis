@@ -79,7 +79,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
     if (pass && at[pass.p] && at[pass.q]) { const a = at[pass.p], b = at[pass.q], g = Math.min(1, (f - pass.s) / Math.max(6, (pass.f - pass.s) * .5)), ex = mix(a.x, b.x, g), ey = mix(a.y, b.y, g);
       x.lineCap = "round"; x.strokeStyle = "rgba(0,0,0,.4)"; x.lineWidth = 6 * S; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(ex, ey); x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 3 * S; x.stroke(); }
     for (const s of spots.sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) {
-      const me = s.id === on; Rings.draw(x, s, { me, dim:!me && pick, dark:!isA(s.id), no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, id:s.id, S, font });
+      const me = s.id === on; Rings.draw(x, s, { me, dim:!me && pick, dark:!isA(s.id), no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, id:s.id, S, font, all:spots, box:[cut, w, h] });
     }
     if (pass && at[pass.p] && at[pass.q]) tag(x, pass.m + " m", (at[pass.p].x + at[pass.q].x) / 2, (at[pass.p].y + at[pass.q].y) / 2 - 12 * S, w, Math.max(10, 15 * S));
     x.restore();
