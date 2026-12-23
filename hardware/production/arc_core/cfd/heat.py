@@ -101,7 +101,7 @@ tag[fanbox]=VOID
 # Two closed spaces: the cooling pocket (moving air) and the dry side (still air).
 lab,n=label(tag==-1)
 at=lambda x,y,z:lab[np.argmin(abs(xc-x)),np.argmin(abs(yc-y)),np.argmin(abs(zc-z))]
-wet,dry=at(68.5,20,12),at(80,-45,50)
+wet,dry=at(fx,fy,fz+16.3),at(80,-45,50)
 border=np.unique(np.r_[lab[0].ravel(),lab[-1].ravel(),lab[:,0].ravel(),lab[:,-1].ravel(),lab[...,-1].ravel()])
 assert wet>0 and dry>0 and wet!=dry and wet not in border and dry not in border,('not closed',wet,dry,wet in border,dry in border)
 tag[lab==wet]=0
