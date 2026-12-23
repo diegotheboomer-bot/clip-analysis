@@ -99,19 +99,21 @@ else:
 # --- Cooling pocket: open to the outside, closed off from the electronics by the heatsink. ---
 near=lambda r:unary_union([Point(p).buffer(r) for p in posts])
 # It reaches past the fan on three sides, so the air can spread before it goes out through the tall fins and the slots.
-zone=lambda g:unary_union([rect(-2.2-g,-11.3-g,120,61+g),rect(28.5-g,-34.5-g,120,0)])
+BACK=(38,71)                   # here the fan room runs on to the back wall, for the exits there
+zone=lambda g:unary_union([rect(-2.2-g,-11.3-g,120,61+g),rect(28.5-g,-34.5-g,120,0),rect(BACK[0]-g,50,BACK[1]+g,90)])
 shut=unary_union([near(7.4),rect(89,-21,120,-6.2),rect(85.4,39.4,120,90)])
 pocket=soften(full.intersection(zone(0)).difference(shut),1.5);pocket=max(getattr(pocket,'geoms',[pocket]),key=lambda g:g.area)
 wall_=soften(full.buffer(1).intersection(unary_union([zone(2.3),rect(-6.8,-13.6,5,63.3)])),.5)
 tub=tub.union(plate(wall_.difference(pocket),2,BASE0-2).intersect(skin(1.5)))
 ledge=pocket.difference(pocket.buffer(-3.4))   # the heatsink rests on this step, on a soft cord
-tub=tub.union(plate(ledge.intersection(rect(70,-38,120,66)),BASE0-2.2,2.2).intersect(skin(1.5)))
-SCREW=[(4,-17),(24,-17.6),(45,-40.2),(75,-40.2),(11,66.7),(40,66.7),(68,66.7)]
+tub=tub.union(plate(ledge.intersection(unary_union([rect(70,-38,120,66),rect(BACK[0]-1,64,120,90)])),BASE0-2.2,2.2).intersect(skin(1.5)))
+SCREW=[(4,-17),(24,-17.6),(45,-40.2),(75,-40.2),(11,66.7),(33,66.7),(75.5,63.5)]
 for x,y in SCREW:tub=tub.union(zc(x,y,2,3.4,BASE0-2)).cut(zc(x,y,BASE0-9,1.25,10))
 SLOTS=(8.6,14.6,20.6,26.4);SL=((-4.6,37.8),)      # between two screw posts; further forward the black front would cover them
-def slot(y0,y1,z,x0,x1):return b(0,0,0,24,y1-y0,4).edges('|X').fillet(1.9).rotate((0,0,0),(0,1,0),20).translate((W-1,(y0+y1)/2,z+2)).intersect(bb(x0,x1,-60,60,0,BASE0-2.3))
+def slot(y0,y1,z,x0,x1,h=4):return b(0,0,0,24,y1-y0,h).edges('|X').fillet(min(1.9,h/2-.1)).rotate((0,0,0),(0,1,0),20).translate((W-1,(y0+y1)/2,z+h/2)).intersect(bb(x0,x1,-60,60,0,BASE0-2.3))
 for z in SLOTS:
     for y0,y1 in SL:tub=tub.cut(slot(y0,y1,z,W-9,W+20))
+    tub=tub.cut(b(0,0,0,BACK[1]-BACK[0]-2,24,4).edges('|Y').fillet(1.9).rotate((0,0,0),(1,0,0),-20).translate((sum(BACK)/2,R-1,z+2)).intersect(bb(-150,150,64,120,0,BASE0-2.3)))   # same slots in the back wall
 holes=cq.Compound.makeCompound([zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4.5)).val() for x,y in posts]);_m=rect(-23.5,-43,23.5,-5).buffer(-6).buffer(6).union(rect(-12,-20,12,2).buffer(-5).buffer(5))
 metal=plate(_m,-1,9);BOSS=10.4                       # tripod plate: a tongue between fan and battery channel carries the thread
 FB=[(x,y) for x in (-17,17) for y in (-37,-20)]
@@ -126,21 +128,23 @@ FANS=[(FAN_X+u*25,FAN_Y+v*25) for u in (-1,1) for v in (-1,1)]
 pads=cq.Workplane(obj=cq.Compound.makeCompound([zc(x,y,0,5.5,FAN_Z).val() for x,y in FANS]))
 tub=tub.union(pads).union(ring(FAN_X,FAN_Y,1.5,FAN_R+2.6,FAN_R,FAN_Z-1.5)).cut(zc(FAN_X,FAN_Y,-1,FAN_R,8)).cut(zc(FAN_X,FAN_Y,1.95,FAN_R+1.3,8))
 for x,y in FANS:tub=tub.cut(zc(x,y,1.6,1.3,6))
-area=len(SLOTS)*4*sum(q-p for p,q in SL);print('calc outlet slots mm2',round(area),'pocket mm2',round(pocket.area))
+area=len(SLOTS)*4*(sum(q-p for p,q in SL)+BACK[1]-BACK[0]-2);print('calc outlet slots mm2',round(area),'pocket mm2',round(pocket.area))
 
 # --- Battery compartment: a wall keeps the warm air of the electronics away from the battery. ---
 bay=full.buffer(1).intersection(unary_union([rect(-120,-40.8,-6.8,37.8),rect(-120,37,-18.5,90)]))
 rim=soften(full.buffer(1).intersection(bay.buffer(1.9,join_style=2)).difference(bay),.01)
 tub=tub.union(plate(rim,2,TOP-2.1).intersect(inner.union(skin(1.5).intersect(bb(-120,20,-60,90,2,46)))).cut(metal))
 # Under the battery runs a closed channel: part of the fresh air from the fan passes below an aluminium plate the battery
-# lies on and leaves through one slot on the left. The battery itself stays on the dry side.
+# lies on and leaves through two slots on the left. Fins under the plate carry the battery's heat into that air. The battery itself stays on the dry side.
 PLATE0,CH=10.4,full.buffer(1).intersection(rect(-120,-11.3,-6.8,37.8))
+LEFT,ROOF=((8.6,3.6),(14.2,3.6)),19.0             # left slots (bottom, height) and the roof of the room behind them
 STOP=-81.4                                         # left battery stop; left of it the channel is higher, to reach the slot
 chw=full.buffer(1).intersection(CH.buffer(1.9,join_style=2)).difference(CH)
 high=CH.intersection(rect(-120,-90,STOP+.1,90));hw=high.buffer(1.9,join_style=2).difference(high).intersection(full.buffer(1)).intersection(rect(-120,-90,STOP+.1,90))
 chw,hw=(unary_union([g for g in getattr(q,'geoms',[q]) if g.area>1]) for q in (chw,hw))
-tub=tub.union(plate(chw,2,PLATE0-2).union(plate(hw,2,12)).intersect(skin(1.5))).cut(bb(-7.5,-1.8,5.2,36.8,3,PLATE0-.4)).cut(metal)
-tub=tub.cut(slot(*SL[0],SLOTS[0],W-9,W+20).mirror('YZ')).cut(zc(-90,13,-1,1.7,6)).cut(holes)
+tub=tub.union(plate(chw,2,PLATE0-2).union(plate(hw,2,ROOF-2)).intersect(skin(1.5))).cut(bb(-7.5,-1.8,5.2,36.8,3,PLATE0-.4)).cut(metal)
+for z,h in LEFT:tub=tub.cut(slot(*SL[0],z,W-9,W+20,h).mirror('YZ'))
+tub=tub.cut(zc(-90,13,-1,1.7,6)).cut(holes)
 
 # --- Heatsink: one piece of aluminium, cut to the inside of the shell. ---
 inside=full.buffer(-.5).difference(near(5.6))
@@ -148,7 +152,7 @@ flat=unary_union([rect(-4.5,-21,120,64),rect(8,-50,120,0),rect(6,50,120,71),rect
 flat=soften(inside.intersection(flat),1.5)
 sink=plate(flat,BASE0,BASE)
 fins=soften(pocket.buffer(-1.2),.4).difference(ledge.buffer(.6));FIN_T,PITCH=1.2,3.9
-FINS=[20.35+PITCH*i for i in range(-15,11)];FINS=[y for y in FINS if fins.intersects(rect(-10,y-.7,120,y+.7))]
+FINS=[20.35+PITCH*i for i in range(-15,13)];FINS=[y for y in FINS if fins.intersects(rect(-10,y-.7,120,y+.7))]
 comb=cq.Workplane(obj=cq.Compound.makeCompound([bb(-10,110,y-FIN_T/2,y+FIN_T/2,0,BASE0+.1).val() for y in FINS]))
 TALL,FIN1=77.0,9.0             # right of the fan the fins reach almost down to the floor
 low=plate(fins,FIN0,BASE0-FIN0+.1).intersect(comb)
@@ -182,7 +186,7 @@ add('Chip',b(CX,CY,m0-CHIP/2,23,23,CHIP).rotate((CX,CY,0),(CX,CY,1),45),BLACK,(0
 add('ModuleChips',cq.Workplane(obj=cq.Compound.makeCompound([b(MX+x,MY+y,m0-.6,w,d,1.2).val() for x,y,w,d in ((14,11,14,11),(42,12,13,11),(21.4,57.3,7,7),(43,55.9,11.5,13))])),BLACK,(0,0,26))
 add('ModuleSockets',cq.Workplane(obj=cq.Compound.makeCompound([b(MX+x,MY+y,m0+MOD+GAP/2,3.4,21.5,GAP).val() for x in (3.4,51.6) for y in (23.2,47.2)])),'3b4650',(0,0,30))
 for n_,(x0,x1,y0,y1),h in (('Wifi',WIFI,CARD),('LTE',LTE,CARD)):add(n_,bb(x0,x1,y0,y1,*h),'1f5f4a' if n_!='LTE' else '27496d',(0,0,26))
-for n_,q in (('WifiPad',(WIFI[0]+4,WIFI[1]-4,WIFI[2]+3.5,WIFI[3]-4)),('LTEPad',(LTE[0]+5,LTE[1]-6,LTE[2]+4,LTE[3]-6))):add(n_,bb(*q,land,CARD[0]),'91babc',(0,0,20))
+for n_,q in (('WifiPad',(WIFI[0]+3.3,WIFI[1]-2.3,WIFI[2]+1.3,WIFI[3]-1.3)),('LTEPad',(LTE[0]+3.3,LTE[1]-3.3,LTE[2]+1.8,LTE[3]-1.3))):add(n_,bb(*q,land,CARD[0]),'91babc',(0,0,20))
 add('CardSockets',cq.Workplane(obj=cq.Compound.makeCompound([q.val() for q in (bb(WIFI[1],WIFI[1]+6,WIFI[2]+.2,WIFI[3]-.2,CARD[0]-.4,BOARD0),bb(LTE[0]-6,LTE[0],LTE[2]+4.2,LTE[3]-4,CARD[0]-.4,BOARD0))])),BLACK,(0,0,30))
 
 # --- Our board: follows the shell, the screw posts and the backs of both cameras. ---
@@ -252,13 +256,21 @@ add('KeySeal',ring(*KEY,TOP-1.6,11,2.65,1.5),BLACK,(0,0,70))
 
 # --- Battery seat, as in the prototype. ---
 bx,by=P['PACK_X'],P['PACK_Y'];pk=(71,74.5,37.5);keepout=metal
-for y in (-10,24):tub=tub.union(b(bx,y,6.2,64,3,8.4))
+tub=tub.union(b(bx,-10,6.2,64,3,8.4))
+for y in (-25,-38):tub=tub.union(b(-53.5,y,6.2,46,3,8.4))        # carry the front of the plate
 tub=tub.cut(metal)                                 # the front rib stops at the tripod plate
 tub=tub.union(bb(STOP,STOP+3,by-pk[1]/2,39.7,2,26).intersect(outer)).cut(bb(STOP-.1,STOP+3.1,-11.3,37.8,2.8,PLATE0))
-clips=cq.Workplane(obj=cq.Compound.makeCompound([b(bx+x,by+pk[1]/2+1.6,14,14.3,2.3,24).val() for x in (-24,24)]))
-add('BatteryPlate',bb(STOP+3.2,-7,-13.1,39.6,PLATE0,PLATE0+1.2).cut(clips).cut(bb(-18.7,0,37.75,50,0,20)),ALU,(0,0,40))
-add('VentCover',plate(high.union(hw).buffer(-.05).intersection(rect(-120,-90,STOP-.1,90)).difference(near(5.1)),14,1.5).intersect(skin(WALL+.05)),'e9e9e6',(0,0,30))
-for x in (-24,24):tub=tub.union(b(bx+x,by+pk[1]/2+1.6,14,14,2,24))
+CLIP=2.4                                           # holders behind the battery, with room for its metal cover
+clips=cq.Workplane(obj=cq.Compound.makeCompound([b(bx+x,by+pk[1]/2+CLIP,14,14.3,2.3,24).val() for x in (-24,24)]))
+bp=bb(STOP+3.2,-7,-40.4,39.6,PLATE0,PLATE0+1.2).cut(clips).cut(bb(-18.7,0,37.75,50,0,20))
+for y in (q for q in FINS if -9<q<35):bp=bp.union(bb(STOP+3.4,-9.5,y-FIN_T/2,y+FIN_T/2,4,PLATE0+.05).cut(plate(_m.buffer(3),0,PLATE0)))     # in the wind, along it, clear of the tripod plate
+for x,y in FB:bp=bp.cut(zc(x,y,PLATE0-1,3.4,4))
+add('BatteryPlate',bp,ALU,(0,0,40));print('calc battery plate g',round(common.parts['BatteryPlate'].Volume()*2.7e-3))
+# Bent 1 mm aluminium over the battery: takes the heat from the top to the cold plate below. It ends before the battery's lead.
+y_=by+pk[1]/2+.2;cover=bb(-78,-8.2,-39.3,y_+1,49.3,50.3).union(bb(-64,-9,y_,y_+1,PLATE0+1.3,50.3)).union(bb(-59,-26.6,y_,39.4,PLATE0+1.3,PLATE0+2.3))
+add('BatteryCover',cover,ALU,(0,0,62));print('calc battery cover g',round(common.parts['BatteryCover'].Volume()*2.7e-3))
+add('VentCover',plate(high.union(hw).buffer(-.05).intersection(rect(-120,-90,STOP-.1,90)).difference(near(5.1)),ROOF,1.5).intersect(skin(WALL+.05)),'e9e9e6',(0,0,30))
+for x in (-24,24):tub=tub.union(b(bx+x,by+pk[1]/2+CLIP,14,14,2,24))
 
 # --- Cables: every one is made to length. ---
 lens={}
@@ -303,7 +315,7 @@ add('LidFoam',plate(soften(foam,2),TOP-4.2,4.1).cut(cq.Workplane(obj=old['Lid'])
 for k in ('LeadBattery','CoaxWifi1','CoaxWifi2','Coax4G1','Coax4G2'):     # notches where they pass the battery wall
     q=cable(route[k],1.0+(1.3 if k=='LeadBattery' else 0))[0];tub=tub.cut(q.intersect(plate(rim.buffer(.3),3,TOP-3)))
 add('Tub',tub,WHITE,printed=True)
-json.dump({'cables_mm':{k:round(v) for k,v in lens.items()},'BASE0':BASE0,'BASE':BASE,'FIN0':FIN0,'FINS':FINS,'FIN_T':FIN_T,'FILL':[[flat_(g),z0,z1] for g,z0,z1 in ((rim.buffer(.8),2,H+6),(chw.buffer(.4),2,PLATE0),(hw.buffer(.4),2,14),(high.union(hw),14,15.5),(rect(STOP-.6,-13.2,STOP+3.6,39.7),PLATE0,26))],'GATE':[-9,-1,5.2,36.8,3,PLATE0-.4],'MODULE':(MX,MY),'POCKET':P['POCKET'],'TALL':TALL,'FIN1':FIN1,'BOARD0':BOARD0,'BTOP':BTOP,'SLOTS':SLOTS,'SL':SL,'H':H,'W':W,'R':R,'KEY':KEY,'FAN':(FAN_X,FAN_Y,FAN_Z,FAN_R),'board_mm':(x1-x0,y1-y0),'board_cm2':brd.area/100,'heatsink_g':common.parts['Heatsink'].Volume()*2.7e-3},open('parameters.json','w'),indent=1)
+json.dump({'cables_mm':{k:round(v) for k,v in lens.items()},'BASE0':BASE0,'BASE':BASE,'FIN0':FIN0,'FINS':FINS,'FIN_T':FIN_T,'FILL':[[flat_(g),z0,z1] for g,z0,z1 in ((rim.buffer(.8),2,H+6),(chw.buffer(.4),2,PLATE0),(hw.buffer(.4),2,ROOF),(high.union(hw),ROOF,ROOF+1.5),(rect(STOP-.6,-13.2,STOP+3.6,39.7),PLATE0,26))],'GATE':[-9,-1,5.2,36.8,3,PLATE0-.4],'MODULE':(MX,MY),'POCKET':P['POCKET'],'TALL':TALL,'FIN1':FIN1,'BOARD0':BOARD0,'BTOP':BTOP,'SLOTS':SLOTS,'SL':SL,'LEFT':LEFT,'BACK':BACK,'FULL':flat_(full),'H':H,'W':W,'R':R,'KEY':KEY,'FAN':(FAN_X,FAN_Y,FAN_Z,FAN_R),'board_mm':(x1-x0,y1-y0),'board_cm2':brd.area/100,'heatsink_g':common.parts['Heatsink'].Volume()*2.7e-3},open('parameters.json','w'),indent=1)
 if '--quick' in sys.argv:      # parts only, for a fast look while designing
     Path('brep').mkdir(exist_ok=True)
     for k,v in common.parts.items():v.exportBrep(f'brep/{k}.brep')

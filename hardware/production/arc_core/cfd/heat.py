@@ -2,9 +2,9 @@
 Based on arc_slim/cfd/heat.py.
 
 usage: heat.py MESH_DIR CASE_DIR --cfm 6 [--sun] [--intake 43] [--gas .1]
-Outside air enters through the fan, runs along the fins and leaves through the slots on the right side. The electronics sit in
+Outside air enters through the fan, runs along the fins and leaves through the slots on the right side and in the back wall; part of it runs under the battery and out on the left. The electronics sit in
 still, closed-in air: it is modelled as a solid that conducts like slowly moving air plus radiation between walls (--gas, W/mK,
-assumed, see RESULTS). Outside surfaces lose heat by a fixed film coefficient. All loads and materials are assumed."""
+assumed, see RESULTS). With --inner that air really moves, driven round by the small inner fan (no radiation, so on the safe side). Outside surfaces lose heat by a fixed film coefficient. All loads and materials are assumed."""
 import argparse,json,re
 from pathlib import Path
 import numpy as np
@@ -16,6 +16,7 @@ ap.add_argument('--sun',action='store_true');ap.add_argument('--cell',type=float
 ap.add_argument('--intake',type=float,default=None);ap.add_argument('--ambient',type=float,default=40)
 ap.add_argument('--lid-sun',type=float,default=.25);ap.add_argument('--iters',type=int,default=300)
 ap.add_argument('--battery',type=float,default=.5)      # 1.4 A through about 0.15 ohm is 0.3 W; taken higher for an old pack
+ap.add_argument('--inner',type=float,default=0)        # CFM through the small fan inside, 0 = still air
 a=ap.parse_args()
 if a.intake is None:a.intake=a.ambient
 src,out=Path(a.src),Path(a.out)
@@ -30,9 +31,10 @@ SOLID={'gas':(a.gas,0,[]),
  'cams':(4,LOAD['cams'],['CameraL','CameraR','LensL','LensR']),
  'battery':(3,LOAD['battery'],['Battery']),
  'pcb':(20,LOAD['pcb'],['Board']),'module':(20,LOAD['module'],['Module','ModuleChips','ModuleSockets']),
- 'wifi':(4,LOAD['wifi'],['Wifi']),'lte':(4,LOAD['lte'],['LTE']),'sink':(167,0,['Heatsink','BatteryPlate']),
+ 'wifi':(4,LOAD['wifi'],['Wifi']),'lte':(4,LOAD['lte'],['LTE']),'sink':(167,0,['Heatsink','BatteryPlate']),'cover':(115,0,['BatteryCover']),   # 1 mm of 5052 (138 W/mK) in cells of 1.2 mm
+ 
  'chip':(5,LOAD['chip'],['Chip']),'pad':(3,0,['ChipPad','WifiPad','LTEPad'])}
-names=['air']+list(SOLID)
+names=['air']+list(SOLID)+(['inner'] if a.inner else [])
 def edges(lo,hi,marks,c):
     q=np.unique([lo,hi,*[v for v in marks if lo<v<hi]]);e=[]
     for u,v in zip(q,q[1:]):e+=list(np.linspace(u,v,max(1,int(np.ceil((v-u)/c-.2))),endpoint=False))
@@ -45,7 +47,7 @@ by=[v for k in ('Battery','Module','LTE') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
 X=edges(-104,104,bx+[-100.2,-6.8,-2.2,100.2,P['TALL']],c);Y=edges(-146,80,fins+near(by,fins),c)
 B0,B1=P['BASE0'],P['BASE0']+P['BASE']
-Z=edges(0,P['H']+5,[2.8,4,6,10.4,11.6,21,P['FIN0'],P['FIN1'],B0-2.2,B0,B1,B1+.7,B1+2.7,B1+4.3,P['BOARD0'],P['BTOP'],bb('LTE')[0][2]-.7,bb('LTE')[0][2],49.1,P['H']-4,P['H'],P['H']+2],c)
+Z=edges(0,P['H']+5,[2.8,4,6,10.4,11.6,21,P['FIN0'],P['FIN1'],B0-2.2,B0,B1,B1+.7,B1+2.7,B1+4.3,P['BOARD0'],P['BTOP'],bb('LTE')[0][2]-.7,bb('LTE')[0][2],49.1,50.1,P['H']-4,P['H'],P['H']+2],c)
 xc,yc,zc=[(e[1:]+e[:-1])/2 for e in (X,Y,Z)]
 # A tiny sideways shift keeps sample lines off mesh edges.
 xs,ys=xc+1.3e-4,yc+1.7e-4
@@ -80,13 +82,14 @@ sel=rim[:,:,None]&(zc>P['H']-4)&(zc<P['H'])&(tag==-1);tag[sel]=1
 from scipy.ndimage import binary_closing
 for k in np.where(zc<P['H']-4)[0]:                 # the wall is thinner than a cell behind the orange stripe and the black front
     tag[:,:,k][binary_closing(np.pad(tag[:,:,k]==2,2),np.ones((3,3)))[2:-2,2:-2]&(tag[:,:,k]==-1)&((gy[:,:,k]<-8)|(zc[k]<9))&(np.hypot(gx[:,:,k]-P['FAN'][0],gy[:,:,k]-P['FAN'][1])>33)]=2
-tag[(tag==-1)&(abs(gx)<17)&(gy>74.7)&(gz>40)&(gz<50.4)]=2             # back strip with its sockets, cover and seals
+tag[(tag==-1)&(abs(gx)<17)&(gy>74.7)&(gz>40)&(gz<50.9)]=2             # back strip with its sockets, cover and seals
 tag[(tag==-1)&(abs(gx-1)<4)&(abs(gy-62.2)<2.6)&(abs(gz-14)<4)]=2      # fan lead in its grommet
 for y in (-3,40):tag[(tag==-1)&(np.hypot(gx-78,gy-y)<4)&(gz<2.8)]=2        # rain drains, too small for these cells
 tag[(tag==-1)&(np.hypot(gx-P['KEY'][0],gy-P['KEY'][1])<9.5)&(gz>P['H']+2)&(gz<P['H']+5)]=3   # the key's rubber seal closes its hole
 # The walls round the battery and its air channel are as thin as one cell, so fill their plans by hand.
 import shapely
 from shapely.geometry import Polygon
+tag[(gx>-64)&(gx<-9)&(gy>35.35)&(gy<36.55)&(gz>11.6)&(gz<50.1)]=1+list(SOLID).index('cover')     # its back is thinner than a cell
 x0,x1,y0,y1,z0,z1=P['GATE'];gate=(gx>x0)&(gx<x1)&(gy>y0)&(gy<y1)&(gz>z0)&(gz<z1)
 for rings,lo,hi in P['FILL']:
     for ring in rings:tag[shapely.contains_xy(Polygon(ring),gx[:,:,0],gy[:,:,0])[:,:,None]&(gz>lo)&(gz<hi)&(tag==-1)&~gate]=2
@@ -95,8 +98,11 @@ slot=(gx>100.2)&np.any([(gy>u)&(gy<v) for u,v in P['SL']],0)&np.any([(gz>z-.2)&(
 tag[slot&((tag==2)|(tag==-1))]=VOID
 tag[(tag==-1)&(gx>100.2)&np.any([(gy>u-2.5)&(gy<v+2.5) for u,v in P['SL']],0)&(gz>5)&(gz<P['BASE0'])]=VOID   # the slots lean down going out
 fanbox=(abs(gx-fx)<30)&(abs(gy-fy)<30)&(gz<fz+15)
-z=P['SLOTS'][0];left=(gx<-100.2)&(gy>P['SL'][0][0])&(gy<P['SL'][0][1])
-tag[left&(((tag==2)&(gz>z-.2)&(gz<z+4.2))|((tag==-1)&(gz>z-3)&(gz<z+4.2)))]=VOID     # the one slot on the left
+left=(gx<-100.2)&(gy>P['SL'][0][0])&(gy<P['SL'][0][1])
+for z,q in P['LEFT']:tag[left&(tag==2)&(gz>z-.2)&(gz<z+q+.2)]=VOID
+z,q=P['LEFT'][-1];tag[left&(tag==-1)&(gz>P['LEFT'][0][0]-3)&(gz<z+q+1.4)]=VOID      # they lean up going in
+OUT=-3                                             # the slots in the back wall, which is curved
+tag[~shapely.contains_xy(Polygon(P['FULL'][0]).buffer(.2),gx[:,:,0],gy[:,:,0])[:,:,None]&(gy>60)&(gx>P['BACK'][0]+1)&(gx<P['BACK'][1]-1)&((tag==2)|(tag==-1))&np.any([(gz>z-.2)&(gz<z+4.2) for z in P['SLOTS']],0)]=OUT
 tag[fanbox]=VOID
 # Two closed spaces: the cooling pocket (moving air) and the dry side (still air).
 lab,n=label(tag==-1)
@@ -107,6 +113,12 @@ assert wet>0 and dry>0 and wet!=dry and wet not in border and dry not in border,
 tag[lab==wet]=0
 for l in range(1,n+1):
     if l!=wet and l not in border:tag[lab==l]=1
+if a.inner:                                        # tray at board height that makes the air go round the board, with the fan in it
+    ix,iy,iz,ir=83.5,17,42.3,13.8;q=lab==dry;tag[q]=len(names)-1
+    e=(gx>ix-15)&(gx<ix+15)&(gy>iy-15)&(gy<iy+15)&(gz>iz)&(gz<iz+10);rr=np.hypot(gx-ix,gy-iy)
+    tag[(tag==4)&(abs(gx-ix)<18)&(abs(gy-iy)<18)]=len(names)-1         # the foam is cut away above it
+    x0,x1,y0,y1=67.4,101,-45,76;z0=P['BOARD0'];tag[q&(gx>x0)&(gx<x1)&(gy>y0)&(gy<y1)&(gz>z0)&(gz<z0+1.7)&~e]=2
+    tag[q&e&((rr>ir)|(rr<ir*.45))]=2;blow=q&e&(tag==len(names)-1)
 lab,n=label(tag>=0);big=np.argmax(np.bincount(lab[lab>0]));tag[(lab>0)&(lab!=big)]=-1
 keep=tag>=0;ids=np.full(tag.shape,-1);order=np.argwhere(keep);ids[keep]=np.arange(keep.sum())
 t=tag[keep];dv=(np.diff(X)[:,None,None]*np.diff(Y)[None,:,None]*np.diff(Z)[None,None,:])[keep]*1e-9
@@ -134,7 +146,7 @@ ex,ey=[ (xc[np.minimum(E[:,9],len(xc)-1)]),(yc[np.minimum(E[:,10],len(yc)-1)])]
 top=(E[:,8]==2)
 r=np.hypot(ex-fx,ey-fy)
 isin=(ot==0)&(nt==VOID)&top&(r<fr)&(r>13)          # ring of the fan, blowing up
-isout=(ot==0)&(nt==VOID)&(E[:,8]==0)&(abs(ex)>99)
+isout=(ot==0)&(((nt==VOID)&(E[:,8]==0)&(abs(ex)>99))|(nt==OUT))
 if a.cfm==0:isin[:]=False
 patch=np.select([isin,isout,(ot==3)&(nt==-1),(ot>0)&(nt==-1)&~((E[:,8]==2)&(E[:,11]<3)),(ot>0)&(nt==-1)],[0,1,2,3,4],5)
 print('trapped faces',int((patch==5).sum()))
@@ -166,13 +178,14 @@ lst(M/'cellZones','regIOobject',[f'{k}{{type cellZone;cellLabels List<label> {(t
 def w(p,cls,s):
     q=out/p;q.parent.mkdir(parents=True,exist_ok=True)
     q.write_text(H(cls,q.name,str(Path(p).parent))+re.sub(r'\b(libs|fields|patches|fluid|solid|regions)\(',r'\1 (',s))
-solids=names[1:]
-w('constant/regionProperties','dictionary',f'regions(fluid(air) solid({" ".join(solids)}));')
+solids=list(SOLID);fluids=[k for k in names if k not in SOLID]
+w('constant/regionProperties','dictionary',f'regions(fluid({" ".join(fluids)}) solid({" ".join(solids)}));')
 w('constant/g','uniformDimensionedVectorField','dimensions [0 1 -2 0 0 0 0];value (0 0 -9.81);')
-w('constant/air/g','uniformDimensionedVectorField','dimensions [0 1 -2 0 0 0 0];value (0 0 -9.81);')
-w('constant/air/thermophysicalProperties','dictionary','thermoType{type heRhoThermo;mixture pureMixture;transport const;thermo hConst;equationOfState perfectGas;specie specie;energy sensibleEnthalpy;}mixture{specie{molWeight 28.96;}thermodynamics{Cp 1007;Hf 0;}transport{mu 1.95e-5;Pr .705;}}')
-w('constant/air/turbulenceProperties','dictionary','simulationType RAS;RAS{RASModel kOmegaSST;turbulence on;printCoeffs off;}' if a.cfm else 'simulationType laminar;')
-w('constant/air/radiationProperties','dictionary','radiation off;radiationModel none;')
+for k in fluids:
+    w(f'constant/{k}/g','uniformDimensionedVectorField','dimensions [0 1 -2 0 0 0 0];value (0 0 -9.81);')
+    w(f'constant/{k}/thermophysicalProperties','dictionary','thermoType{type heRhoThermo;mixture pureMixture;transport const;thermo hConst;equationOfState perfectGas;specie specie;energy sensibleEnthalpy;}mixture{specie{molWeight 28.96;}thermodynamics{Cp 1007;Hf 0;}transport{mu 1.95e-5;Pr .705;}}')
+    w(f'constant/{k}/turbulenceProperties','dictionary','simulationType RAS;RAS{RASModel kOmegaSST;turbulence on;printCoeffs off;}' if a.cfm else 'simulationType laminar;')
+    w(f'constant/{k}/radiationProperties','dictionary','radiation off;radiationModel none;')
 vol={k:dv[t==i].sum() for i,k in enumerate(names)}
 kap={k:v[0] for k,v in SOLID.items()}
 for k in solids:
@@ -213,6 +226,14 @@ fld('air','k','1e-3',{W:'type fixedValue;value uniform 1e-10;','intake':'type fi
 fld('air','omega','100',{W:'type omegaWallFunction;blended true;value uniform 100;','intake':'type fixedValue;value uniform 200;','fan':'type zeroGradient;'})
 fld('air','nut','0',{W:'type nutLowReWallFunction;value uniform 0;','intake':'type calculated;value uniform 0;','fan':'type calculated;value uniform 0;'})
 fld('air','alphat','0',{W:'type calculated;value uniform 0;'})
+if a.inner:
+    fld('inner','T','333.15',{W:'type zeroGradient;','"inner_to_.*"':cp('air')});fld('inner','U','(0 0 0)',{W:'type noSlip;'})
+    fld('inner','p','101325',{W:'type calculated;value uniform 101325;'});fld('inner','p_rgh','101325',{W:'type fixedFluxPressure;value uniform 101325;'})
+    fld('inner','k','1e-3',{W:'type fixedValue;value uniform 1e-10;'});fld('inner','omega','100',{W:'type omegaWallFunction;blended true;value uniform 100;'})
+    fld('inner','nut','0',{W:'type nutLowReWallFunction;value uniform 0;'});fld('inner','alphat','0',{W:'type calculated;value uniform 0;'})
+    c_=np.argwhere(blow);area_=(np.diff(X)[c_[:,0]]*np.diff(Y)[c_[:,1]])[c_[:,2]==c_[0,2]].sum()*1e-6;v_=a.inner*4.719474e-4/area_
+    print('inner fan',len(c_),'cells, open area mm2',round(area_*1e6),'speed m/s',round(v_,2))
+    w('constant/inner/fvOptions','dictionary','fan{type meanVelocityForce;active yes;selectionMode points;points ('+' '.join('(%.6g %.6g %.6g)'%(xc[i]/1e3,yc[j]/1e3,zc[k]/1e3) for i,j,k in c_)+f');fields (U);Ubar (0 0 {-v_});relaxation .3;}}motor{{type scalarSemiImplicitSource;active yes;selectionMode all;volumeMode absolute;injectionRateSuSp{{h (.25 0);}}}}')
 fs='''ddtSchemes{default steadyState;}gradSchemes{default cellLimited Gauss linear 1;}divSchemes{default none;div(phi,U) bounded Gauss linearUpwind default;div(phi,h) bounded Gauss linearUpwind default;div(phi,K) bounded Gauss upwind;div(phi,k) bounded Gauss upwind;div(phi,omega) bounded Gauss upwind;div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;}
 laplacianSchemes{default Gauss linear uncorrected;}interpolationSchemes{default linear;}snGradSchemes{default uncorrected;}wallDist{method meshWave;}'''
 w('system/fvSchemes','dictionary',fs);w('system/fvSolution','dictionary','SIMPLE{}')
@@ -220,8 +241,8 @@ dec='numberOfSubdomains 4;method hierarchical;coeffs{n (2 2 1);delta .001;order 
 w('system/decomposeParDict','dictionary',dec)
 for k in names:
     w(f'system/{k}/fvSchemes','dictionary',fs);w(f'system/{k}/decomposeParDict','dictionary',dec)
-    if k!='air':w(f'system/{k}/fvSolution','dictionary','solvers{h{solver PCG;preconditioner DIC;tolerance 1e-10;relTol .01;}}SIMPLE{nNonOrthogonalCorrectors 0;}relaxationFactors{equations{h 1;}}')
-w('system/air/fvSolution','dictionary',f'''solvers{{p_rgh{{solver GAMG;smoother GaussSeidel;tolerance 1e-9;relTol .05;}}"(U|h|k|omega)"{{solver PBiCGStab;preconditioner DILU;tolerance 1e-10;relTol .05;}}}}
+    if k in SOLID:w(f'system/{k}/fvSolution','dictionary','solvers{h{solver PCG;preconditioner DIC;tolerance 1e-10;relTol .01;}}SIMPLE{nNonOrthogonalCorrectors 0;}relaxationFactors{equations{h 1;}}')
+for k in fluids:w(f'system/{k}/fvSolution','dictionary',f'''solvers{{p_rgh{{solver GAMG;smoother GaussSeidel;tolerance 1e-9;relTol .05;}}"(U|h|k|omega)"{{solver PBiCGStab;preconditioner DILU;tolerance 1e-10;relTol .05;}}}}
 SIMPLE{{momentumPredictor yes;nNonOrthogonalCorrectors 0;frozenFlow no;pRefCell 0;pRefValue 101325;}}relaxationFactors{{fields{{rho 1;p_rgh .3;}}equations{{U .6;h {".95" if a.cfm else ".8"};"(k|omega)" .6;}}}}''')
 # The packaged OpenFOAM build fails on function objects, so results are read by post.py.
 w('system/controlDict','dictionary',f'application chtMultiRegionSimpleFoam;startFrom latestTime;stopAt endTime;endTime {a.iters};deltaT 1;writeControl timeStep;writeInterval {a.iters};purgeWrite 1;writeFormat binary;writePrecision 8;timeFormat general;runTimeModifiable true;')

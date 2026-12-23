@@ -18,7 +18,10 @@ if __name__=='__main__':
             for sg in (1,-1):                          # right outlet after the fins, left outlet after the battery channel
                 i=np.searchsorted(X,sg*100.2+1e-6)-(2 if sg>0 else 1);sel=(tag[i]==0)&(tag[i+sg]==-2);w=np.maximum(sg*Ux[i][sel],0)*(dy[:,None]*dz[None])[sel]
                 tf+=(w*F[i][sel]).sum();G+=w.sum()
-            share=w.sum()/G;tf/=G;air=Q*101325/287.1/(a['intake']+273.15)*1007*(tf-a['intake'])
+            left,Uy=w.sum(),np.zeros(tag.shape);Uy[tag>=0]=U[:,1]                        # and the back wall
+            for nb,V,ar in((np.roll(tag,-1,1),Uy,dx[:,None,None]*dz[None,None]),(np.roll(tag,-1,0),Ux,dy[None,:,None]*dz[None,None])):
+                sel=(tag==0)&(nb==-3);w=np.maximum(V[sel],0)*np.broadcast_to(ar,tag.shape)[sel];tf+=(w*F[sel]).sum();G+=w.sum()
+            share=left/G;tf/=G;air=Q*101325/287.1/(a['intake']+273.15)*1007*(tf-a['intake'])
             k=np.searchsorted(Z,21+1e-6)-1;top=(tag[:,:,k]==0)&(tag[:,:,k-1]==-2);dp=Pr[:,:,k][top].mean()-101325
         q=0
         for ax in range(3):

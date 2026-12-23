@@ -31,7 +31,7 @@ empty=[p['id'] for p in P if not any(owner(n)==p['id'] for n in S)];assert not e
 bag={}
 for n,s in S.items():
     big=n in('Tub','Lid','Visor','LidFoam','Heatsink');v,f=s.tessellate(.12 if big else .06,.35 if big else .45)
-    kind='glass' if n.startswith('Glass') else 'metal' if n.startswith(('Foot','Heatsink','Key','Bolt','Stud','Fix','Anchor','FanScrew','SinkBolt','BoardBolt','ModuleBolt','UsbC','SimSocket','Bracket','BatteryPlate','Switch','Spacer')) and n not in('FootTrim','KeySeal') else 'plain'
+    kind='glass' if n.startswith('Glass') else 'metal' if n.startswith(('Foot','Heatsink','Key','Bolt','Stud','Fix','Anchor','FanScrew','SinkBolt','BoardBolt','ModuleBolt','UsbC','SimSocket','Bracket','BatteryPlate','BatteryCover','Switch','Spacer')) and n not in('FootTrim','KeySeal') else 'plain'
     c=TINT.get(n,C[n]).replace('c84a08','e25a1f');bag.setdefault((owner(n),c,kind),[]).append(smooth(np.array([q.toTuple() for q in v]),np.array(f)))
 allv=np.concatenate([v for L in bag.values() for v,_,_ in L]);lo=allv.min(0);st=(allv.max(0)-lo).max()/65535;e=lambda a:base64.b64encode(a.tobytes()).decode();rows=[];T=0
 for (g,c,k),L in bag.items():
