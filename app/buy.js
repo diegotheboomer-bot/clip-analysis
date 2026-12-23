@@ -22,15 +22,15 @@ $("order").onclick = () => { $("more").textContent = "Not on sale yet. Nothing w
 total();
 
 // ---- the camera: a row of pictures, opened by scrolling down and closed again further down
-const N = 48, CUT = [130, 160, 940, 672], cv = $("cam"), g = cv.getContext("2d"), pics = [], film = $("film"), stick = film.firstElementChild, says = [...document.querySelectorAll(".say")];
+const N = 71, CUT = [130, 160, 940, 672], cv = $("cam"), g = cv.getContext("2d"), pics = [], film = $("film"), stick = film.firstElementChild, says = [...document.querySelectorAll(".say")];
 // how much each picture differs from the one before, so the camera moves at an even pace and never seems stuck
-const GAP = [.9,1,1.1,1.2,1.2,1.3,1.4,1.5,1.5,1.6,1.7,2,2.8,3.4,4.1,4.7,5.1,5.5,5.9,6,6.1,6.1,6.1,5.9,5.7,5.5,5.4,5.1,4.9,4.8,4.5,4.3,4.1,3.8,3.6,3.4,3.2,2.9,2.7,2.4,2.2,2,1.8,1.6,1.4,1.2,1], SUM = GAP.reduce((a, b) => [...a, a[a.length - 1] + b], [0]);
+const GAP = [0.5,0.6,0.7,0.8,0.9,1,1.1,1.1,1.2,1.3,1.4,1.9,3,2.2,2.3,2.6,2.7,2.9,3.1,3.2,3.4,3.5,3.7,3.8,3.9,3.9,4,4,4,4,4,4,3.9,3.9,3.8,3.8,3.7,3.7,3.6,3.6,3.5,3.4,3.3,3.3,3.2,3.2,3.1,3.1,3,2.9,2.8,2.8,2.7,2.7,2.5,2.5,2.4,2.4,2.3,3.5,3.2,3,2.8,2.5,2.3,2,1.7,1.4,1.1,0.7], SUM = GAP.reduce((a, b) => [...a, a[a.length - 1] + b], [0]);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (p, a, b) => clamp((p - a) / (b - a)), soft = t => t * t * (3 - 2 * t);
 const frameAt = t => { const d = t * SUM[N - 1]; let i = 0; while (i < N - 2 && SUM[i + 1] < d) i++; return i + clamp((d - SUM[i]) / GAP[i]); };
 const SMALL = innerWidth < 800 ? { resizeWidth:720, resizeHeight:Math.round(720 * CUT[3] / CUT[2]), resizeQuality:"high" } : {};
 let at = -1, last = 0, busy = false, drawn = "";
 async function load(i) {
-  const m = new Image(); m.src = `shop/cam/${String(i).padStart(2, "0")}.webp`;
+  const m = new Image(); m.src = `shop/cam/${String(i).padStart(2, "0")}.webp?v=71`;
   try { await m.decode(); pics[i] = await createImageBitmap(m, ...CUT, SMALL); } catch { if (m.naturalWidth) { m.whole = true; pics[i] = m; } }
   drawn = ""; tick();
 }
