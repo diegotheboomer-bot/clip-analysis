@@ -18,7 +18,7 @@ function liveHero(page) {
     <div class="liveVid"><video src="../follow_clean.mp4" poster="${HK.thumb(m)}" muted loop autoplay playsinline controls></video>
       ${GO.lost ? `<div class="lostNote"><b>Signal lost at the pitch</b><span>The picture comes back by itself. The camera is still recording.</span></div>` : ""}</div>
     <div class="liveInfo"><div class="liveTag"><span><i></i>LIVE</span><time data-clock>${liveClock(L)}</time></div>
-      <div class="liveRows">${[[a, s[0]], [b, s[1]]].map(([x, n]) => `<div>${HK.crest(x.n, x.k, 40)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
+      <div class="scoreRows">${[[a, s[0]], [b, s[1]]].map(([x, n]) => `<div>${HK.crest(x.n, x.k, 42)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
       <p>${[t.name, m.comp, m.home ? "Home" : "Away"].filter(Boolean).map(E).join(" · ")}</p>
       <div class="liveBtns"><button class="btn" onclick="shareLive()">${icon("arrow")}Share</button>
         ${page ? "" : `<a class="btn" href="#live">${icon("edit")}Manage</a>`}</div>

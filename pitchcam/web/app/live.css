@@ -1,8 +1,7 @@
 /* Go live and the live match on the club page */
-:root {--red:#ff3b3f}
 .dotLive,.onair i,.liveTag i {display:block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .clubPage .btn.onair {background:#ff3b3f1f;border-color:#ff3b3f70;color:#ff8a8c}
-.liveNow {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(290px,1fr);overflow:hidden;margin-bottom:20px;padding:0}
+.liveNow {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(290px,1fr);overflow:hidden;padding:0}
 .liveVid {position:relative;background:#000;aspect-ratio:16/9}
 .liveVid video {width:100%;height:100%;object-fit:cover;display:block}
 .lostNote {position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:20px;background:#050607d9}
@@ -11,17 +10,14 @@
 .liveTag {display:flex;align-items:center;justify-content:space-between}
 .liveTag span {display:flex;align-items:center;gap:8px;color:var(--red);font-weight:700;font-size:17px;letter-spacing:.02em}
 .liveTag time {font-size:17px;font-weight:550;font-variant-numeric:tabular-nums}
-.liveRows {display:grid;gap:14px}
-.liveRows>div {display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:13px;align-items:center;font-size:17px}
-.liveRows strong {font-size:36px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
 .liveInfo p,.liveInfo small {margin:0;color:var(--mute);font-size:14.6px}
 .liveInfo small {display:flex;align-items:center;gap:9px;font-size:13.4px}
 .liveBtns {display:flex;gap:10px} .liveBtns .btn {flex:1}
 .goLive {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:20px;align-items:start}
 #goSteps {display:grid;gap:12px;min-width:0} #goSide {position:sticky;top:20px}
 .matchPick {display:flex;align-items:center;gap:16px;margin-bottom:6px;color:var(--mute)}
-.matchPick select {flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;background:#17181b;color:var(--ink);border:1px solid var(--line2);font:550 15.5px var(--font);text-overflow:ellipsis}
-.goStep {padding:18px 24px} .goStep:not(.open):not(.done) {opacity:.55}
+.matchPick select {flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);font:550 15.5px var(--font);text-overflow:ellipsis}
+.goStep {padding:18px 24px} .goStep:not(.open):not(.done) {background:none;border-style:dashed;border-color:var(--line2)} .goStep:not(.open):not(.done) h2 {color:var(--mute);font-weight:500}
 .goStep header {display:flex;align-items:center;gap:14px;min-width:0}
 .goStep h2,.control h2 {font-size:18px;font-weight:580;letter-spacing:-.02em;margin:0;flex:none}
 .goStep .num {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--line2);font-size:14.6px;font-weight:600}
@@ -32,7 +28,7 @@
 .stepBody>* {max-width:100%} .stepBody p,.stepBody ol {margin:0;color:var(--ink2);line-height:1.55}
 .stepBody ol {padding-left:20px;display:grid;gap:7px} .stepBody .kv,.stepBody .choices,.stepBody fieldset,.stepBody .tipBox {width:100%;box-sizing:border-box}
 .choices {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choices button {display:flex;align-items:flex-start;gap:13px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line2);background:#ffffff08}
+.choices button {display:flex;align-items:flex-start;gap:13px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line2);background:var(--inner)}
 .choices button:hover {border-color:var(--a)} .choices svg {color:var(--a);margin-top:1px}
 .goStep small {display:block;color:var(--mute);font-size:13.6px;line-height:1.45;margin-top:3px}
 .stepBody details {color:var(--ink2)} .stepBody summary {cursor:pointer;color:var(--ink);font-size:14.6px} .stepBody details ol {margin:12px 0 8px}
@@ -54,8 +50,8 @@
 .cam .pic img.arc {width:min(460px,100%);filter:none}
 .camPic img {width:min(360px,96%);filter:brightness(.55);transition:filter .5s} .camPic.lit img {filter:none}
 .chain {padding:6px 26px 26px} .chain>div {display:flex;gap:16px;position:relative;padding-bottom:20px;color:var(--mute)} .chain>div:last-child {padding:0}
-.chain i {width:12px;height:12px;margin-top:5px;border-radius:50%;background:#3a3c42;flex:none;z-index:1}
-.chain>div:not(:last-child)::before {content:"";position:absolute;left:5px;top:12px;bottom:-6px;width:2px;background:#2c2e33}
+.chain i {width:12px;height:12px;margin-top:5px;border-radius:50%;background:#4a525f;flex:none;z-index:1}
+.chain>div:not(:last-child)::before {content:"";position:absolute;left:5px;top:12px;bottom:-6px;width:2px;background:var(--line2)}
 .chain .on {color:var(--ink)} .chain .on i,.chain .on:not(:last-child)::before {background:var(--ok)}
 .chain b {font-weight:550} .chain small {display:block;font-size:13.6px;color:var(--mute)}
 .control {display:grid;grid-template-columns:1fr 1fr;gap:20px} .control .panel {padding:24px 28px} .control h2 {margin-bottom:16px}
@@ -64,6 +60,6 @@
 .control .good {color:var(--ok)} .control .bad {color:var(--a)}
 .endRow {display:flex;align-items:center;gap:18px;margin-top:22px;color:var(--mute);font-size:14.6px} .clubPage .btn.stop {background:var(--red);border-color:var(--red);color:#fff;flex:none}
 .fanNote {color:var(--mute)} .viewAs button {white-space:nowrap}
-@media(max-width:900px) {.liveNow,.goLive,.control {grid-template-columns:minmax(0,1fr)} #goSide {position:static} .liveNow {margin-bottom:14px} .liveInfo {padding:20px} .control {gap:14px} .camPic {display:none} .chain {padding:22px}}
+@media(max-width:900px) {.liveNow,.goLive,.control {grid-template-columns:minmax(0,1fr)} #goSide {position:static} .liveInfo {padding:20px} .control {gap:14px} .camPic {display:none} .chain {padding:22px}}
 @media(max-width:600px) {.goStep {padding:16px} .stepBody {padding-left:0} .choices {grid-template-columns:1fr} .goStep.done header {flex-wrap:wrap;row-gap:2px} .goStep .sum {width:100%;margin-left:44px} .matchPick span {display:none} .control .panel {padding:20px} .endRow {align-items:flex-start} .stepBody .kv b {text-align:right}}
 @media(prefers-reduced-motion:reduce) {.waiting i,.starting .now i {animation-duration:3s}}

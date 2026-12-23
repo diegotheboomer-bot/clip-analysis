@@ -25,7 +25,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
     if (process.env.CLUB_SHOTS) await page.screenshot({path:process.env.CLUB_SHOTS+"/"+name+"-"+width+".png",fullPage:true});
   };
   await page.goto(base);
-  await contains(".teamHead","Overview");
+  await contains(".teamHead","Home");
   await check("overview");
   assert.equal(await page.locator(".goalBars i").count(),10);
   assert.equal(await page.locator("video").count(),0);
