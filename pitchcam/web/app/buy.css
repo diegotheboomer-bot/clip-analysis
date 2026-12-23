@@ -4,7 +4,7 @@ html {scroll-behavior:smooth;background:#0c0c0d}
 body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 .shop * {box-sizing:border-box} .shop a {color:inherit;text-decoration:none} .shop h1,.shop h2,.shop h3,.shop p,.shop dl,.shop dd {margin:0}
 .top {position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px max(24px,4vw)} .top img {width:88px;display:block} .top .toBuy {font-weight:550;padding:10px 0}
-.go,.shop button {display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border:0;border-radius:4px;background:var(--a);color:#fff;font:600 16px var(--font);cursor:pointer;transition:background .2s}
+.go,.shop button {display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border:0;border-radius:var(--r);background:var(--a);color:#fff;font:600 16px var(--font);cursor:pointer;transition:background .2s}
 .go span {margin-left:.3em} .go:hover,.shop button:hover {background:#d95a14} .shop :focus-visible {outline:2px solid #fff;outline-offset:3px}
 
 /* the clip, analysed live: plain video left of the line, analysis right of it */
@@ -27,7 +27,7 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 /* the camera opens up as you scroll */
 .film {height:400vh} .stick {position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,#26262a,#0c0c0d 78%)}
 #name {position:absolute;left:0;right:0;top:15%;text-align:center;font:400 16.4vw/.86 HaukBlack,var(--font);letter-spacing:-.035em;white-space:nowrap;will-change:transform,opacity}
-#name sup {font-size:.14em;letter-spacing:0;color:var(--a2);vertical-align:0;position:relative;top:-4.3em;margin-left:.35em}
+#name sup {font-size:.14em;letter-spacing:0;color:var(--a2);vertical-align:0;position:relative;top:-4.3em;margin-left:.75em}
 #cam {position:absolute;inset:0;width:100%;height:100%}
 .intro {position:absolute;left:0;right:0;bottom:7vh;display:flex;align-items:center;justify-content:center;gap:28px;font-size:19px}
 .say {position:absolute;left:max(24px,6vw);bottom:15vh;width:min(330px,30vw);opacity:0;will-change:transform,opacity} .say.r {left:auto;right:max(24px,6vw)}
@@ -41,7 +41,7 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 .plans {border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px} .plans legend {padding:0 0 18px;font-size:19px;color:var(--ink2)}
 .plans b::before {content:"";display:inline-block;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mute);margin-right:12px;vertical-align:-4px;transition:box-shadow .2s} .plans input:checked+span b::before {box-shadow:inset 0 0 0 6px var(--a),inset 0 0 0 20px #fff}
 .plans label {cursor:pointer;position:relative} .plans input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.plans span {display:grid;gap:6px;padding:26px 28px 28px;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,box-shadow .25s} .plans b {font-size:19px;font-weight:600}
+.plans span {display:grid;gap:6px;padding:26px 28px 28px;border-radius:var(--r);background:none;box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,box-shadow .25s} .plans b {font-size:19px;font-weight:600}
 .plans strong {font-size:clamp(46px,6.4vw,86px);line-height:1.05;letter-spacing:-.01em;font-weight:750;font-stretch:76%} .plans em {font-style:normal;color:var(--mute)}
 .plans input:checked+span {background:none;box-shadow:inset 0 0 0 2px var(--a)} .plans input:focus-visible+span {outline:2px solid #fff;outline-offset:3px} .hint {margin-top:18px!important;color:var(--mute);font-size:15px}
 

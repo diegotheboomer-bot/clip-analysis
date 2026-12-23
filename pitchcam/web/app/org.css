@@ -5,7 +5,7 @@
 .lines4 {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:14px} .squadCard h3 {margin:0 0 4px;font-size:14px;font-weight:450;color:var(--mute)}
 .pl {all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;min-height:54px;border-top:1px solid var(--line);cursor:pointer}
 .pl>b {font-size:21px;font-weight:620;letter-spacing:-.03em;font-variant-numeric:tabular-nums} .pl i {display:block;font-style:normal;font-size:15.5px;font-weight:500} .pl small {display:block;font-size:13.5px;color:var(--mute)}
-.pl:hover i {text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--a)} .pl:focus-visible {outline:2px solid var(--a2);outline-offset:2px;border-radius:4px}
+.pl:hover i {text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--a)} .pl:focus-visible {outline:2px solid var(--a2);outline-offset:2px;border-radius:var(--r)}
 .noPos {margin-top:16px} .noPos>div {display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 22px} .mem .why {margin:16px 0 0;font-size:14px}
 .squadCard .none p {max-width:60ch}
 
@@ -16,7 +16,7 @@
 .orgRow.top {min-height:34px;margin-top:10px;font-size:13.5px;color:var(--mute)} a.orgRow:hover {background:#ffffff08}
 .people .filters {display:flex;gap:12px} #plist {margin-top:12px} #plist>div>.person {margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) 74px}
 .access .person,.access .person:first-child {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 74px}
-.access .person .btn,#plist .btn {padding:0!important;width:74px;justify-content:flex-end} #plist .person>span {line-height:1.35;padding:6px 0} .mem .people {padding-bottom:8px}
+.access .person .btn,#plist .btn {padding:0 14px!important} #plist .person>span {line-height:1.35;padding:6px 0} .mem .people {padding-bottom:8px}
 .slot {display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px} .slot small {display:block;font-size:14px;color:var(--mute)} .slot b {display:block;font-weight:550} .slot em {display:block;font-style:normal;font-size:14px;color:var(--a2);font-weight:550;margin-top:2px} .slot:hover b {text-decoration:underline;text-underline-offset:3px}
 .can {width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:14.5px} .can th {font-weight:450;font-size:13.5px;color:var(--mute);height:34px} .can th:first-child {width:46%} .can td {height:46px;border-top:1px solid var(--line);text-align:center;color:var(--ink2);position:relative} .can td:first-child {text-align:left;padding-right:10px;line-height:1.3} .can svg {color:var(--ink)}
 textarea {width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line2);padding:12px;font:16px/1.6 inherit;font-family:inherit;resize:vertical} textarea::placeholder {color:#85858b}

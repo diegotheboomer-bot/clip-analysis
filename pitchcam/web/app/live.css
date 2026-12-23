@@ -18,7 +18,7 @@
 .goStep .sum {margin-left:auto;color:var(--mute);font-size:14.5px;min-width:0}
 .stepBody {padding:14px 0 8px 32px;display:grid;gap:16px;justify-items:start} .stepBody>* {max-width:100%} .stepBody p,.stepBody ol {margin:0;color:var(--ink2);line-height:1.55}
 .stepBody ol {padding-left:20px;display:grid;gap:6px} .stepBody .kv,.stepBody .choices,.stepBody fieldset,.stepBody .tipBox {width:100%;box-sizing:border-box}
-.choices {border:1px solid var(--line2);border-radius:4px;overflow:hidden} .choices button {display:block;width:100%;text-align:left;padding:14px 16px} .choices button+button {border-top:1px solid var(--line2)} .choices button:hover {background:var(--hover)} .choices b {font-weight:550}
+.choices {border:1px solid var(--line2);border-radius:var(--r);overflow:hidden} .choices button {display:block;width:100%;text-align:left;padding:14px 16px} .choices button+button {border-top:1px solid var(--line2)} .choices button:hover {background:var(--hover)} .choices b {font-weight:550}
 .goStep small {display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:2px}
 .stepBody details {color:var(--ink2)} .stepBody summary {cursor:pointer;color:var(--ink);font-size:14.5px;min-height:28px} .stepBody details ol {margin:10px 0 8px}
 .tipBox {display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5} .tipBox b {font-weight:550} .tipBox span {color:var(--mute)}

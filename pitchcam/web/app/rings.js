@@ -2,7 +2,7 @@
 // brighter in front and fading out behind the legs. The chosen player also gets soft light and a small tag with number and speed.
 // The tag grows and shrinks with the player and sits above the head, or beside the player when it would cover somebody else there.
 const Rings = (() => {
-  const RED = [228, 94, 22], WHITE = [255, 255, 255], rgba = (c, a) => `rgba(${c},${a})`;
+  const RED = [226, 90, 31], WHITE = [255, 255, 255], rgba = (c, a) => `rgba(${c},${a})`;
   let shown = {}, seen = 0, tagAt = {};
   // the speed glides to the measured value and the text changes at most three times a second, so it can be read
   const glide = (id, v) => { const now = performance.now(), dt = Math.min(200, now - (seen || now)), same = shown.id === id, p = same ? shown.v : v; seen = now; const n = p + (v - p) * (1 - Math.exp(-dt / 250)), late = !same || now - shown.at > 330; shown = { id, v:n, at:late ? now : shown.at, text:late ? Math.round(n) : shown.text }; return shown.text; };
