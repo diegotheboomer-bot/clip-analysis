@@ -159,7 +159,7 @@ const Match = (() => {
     function marks(F, N, u, f) {
       if (cv.clientWidth < 40) return; const [x, w, h] = fit(cv), Z = Math.max(.5, Math.min(1.15, w / 1100)), nx = byId((N || F).b), sp = byId(F.p), own = D.touch.filter(t => t[0] <= f).pop(), on = S.pick || (own && f - own[1] < 6 ? own[2] : null);
       S.spots = F.b.map(b => { const q = nx[b[0]] || b, [a, t, c, d] = [1, 2, 3, 4].map(i => mix(b[i], q[i], u) / 9999 * (i % 2 ? w : h)); return { id:b[0], x:(a + c) / 2, y:d, top:t, half:(c - a) / 2, r:Math.max(5, (d - t) * .36) }; }); if (!S.rings) return;
-      for (const s of [...S.spots].sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) Rings.draw(x, s, { me:s.id === on, dim:S.pick && s.id !== on, dark:!mine(s.id), no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, still:v.paused, id:s.id, S:Z, font });
+      for (const s of [...S.spots].sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) Rings.draw(x, s, { me:s.id === on, dim:S.pick && s.id !== on, dark:!mine(s.id), no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, still:v.paused, id:s.id, S:Z, font, all:S.spots, box:[0, w, h] });
     }
     cv.onclick = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = S.spots.filter(s => Math.abs(s.x - x) < Math.max(16, s.r * 1.1) && y > s.top - 10 && y < s.y + 16).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; s ? choose(s.id) : $("pp").click(); };
     function choose(p) { S.pick = S.pick === p ? null : p; if (S.pick) S.team = team(p); S.open = null; all(); }
