@@ -287,7 +287,7 @@ const PAGES = {
   },
   camera() {
     const bat = 64, used = 44, total = 256;   // a match (105 min of two 4K videos) takes about 47 GB
-    return `<div class="head"><div><h1>Camera</h1></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button>${goButton()}</div></div>
+    return `<div class="head"><div><h1>Camera</h1></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button><a class="btn" href="buy.html">Buy a camera</a>${goButton()}</div></div>
       <div class="cam glass"><div class="pic"><img class="arc" src="camera-arc.jpg" alt="Hauk Cam ARC design"><span class="cap">Design render</span></div>
         <div class="info"><h2>${E(club().name)} camera</h2><div class="state">Ready to record</div>
           <div class="kv"><span>Battery</span><b>${bat}%<small>Charging, full in about 50 min</small></b></div>

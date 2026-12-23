@@ -132,7 +132,7 @@ function overview(T,all=false) {
     `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`+realMatch()) +
     (played.length?(!all?season(played,T):"")+archive(played,T,all):"") + (all?realMatch():"") +
     `<footer>${HK.demo?"Demo club · Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser · Recording and invitations are simulated."}
-    <a href="index.html#home">${icon("phone",14)}Phone demo</a></footer>`;
+    <span class="footLinks"><a href="buy.html">Hauk Cam PT2</a><a href="index.html#home">Phone demo</a></span></footer>`;
 }
 // The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
 function realMatch() {
