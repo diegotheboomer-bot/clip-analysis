@@ -4,6 +4,8 @@ The future inside for the same outside shape as `arc_slim`. **3D design only: no
 
 ![Our board](images/our_board.jpg)
 
+![Inside with the lid off](images/inside.jpg)
+
 - **We make:** the board (113 cm2, cut to our case), its short cables, the aluminium heatsink (177 g).
 - **We buy and click on:** a computer module (FriendlyElec CM3588 with 64 GB built in, same chip family as the prototype board), Wi-Fi card, 4G card.
 - **No SSD** (owner's decision): matches upload to the dashboard and are then deleted from the camera. The 64 GB in the computer module keeps them until the upload is confirmed. At today's settings (wide video 25 Mbit/s, follow cam 6 Mbit/s) a 110 minute recording is about 26 GB, so two fit. The follow cam alone is about 5 GB. The wide video is too fast to send live over most mobile connections: it goes over Wi-Fi, or later over the SIM. The software for upload, confirm and delete is not written yet. The prototype keeps its SSD.
@@ -28,4 +30,4 @@ The future inside for the same outside shape as `arc_slim`. **3D design only: no
 - STEP file of the whole assembly.
 - Rain check (also of the rubber cover), assembly check, circuit drawing, radio test.
 
-`python3 model.py` rebuilds the parts. `cfd/heat.py` and `cfd/post.py` run and read the heat simulation. `board_picture.py`, `board_labels.py`, `back_picture.py` and `back_labels.py` make the pictures.
+`python3 model.py` rebuilds the parts. `cfd/heat.py` and `cfd/post.py` run and read the heat simulation. `board_picture.py`, `board_labels.py`, `back_picture.py`, `back_labels.py`, `inside_picture.py` and `inside_labels.py` make the pictures.
