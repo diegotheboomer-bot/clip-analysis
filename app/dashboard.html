@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=83">
+<link rel="stylesheet" href="app.css?v=84">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -18,7 +18,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 .link { font-size:14px; background:var(--s2); border:1px solid var(--rule); border-radius:10px; padding:10px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 /* camera */
 .cam { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); border-radius:22px; overflow:hidden }
-.cam .pic { background:radial-gradient(circle at 50% 58%, rgba(200,55,22,.22), transparent 58%); display:grid; place-items:center; padding:30px; min-height:340px; position:relative }
+.cam .pic { background:radial-gradient(circle at 50% 58%, rgba(217,51,10,.22), transparent 58%); display:grid; place-items:center; padding:30px; min-height:340px; position:relative }
 .cam .pic img { width:min(340px,90%); filter:drop-shadow(0 28px 30px rgba(0,0,0,.65)); animation:float 6s ease-in-out infinite } @keyframes float { 50% { transform:translateY(-6px) } }
 .cam .pic .cap { position:absolute; left:16px; bottom:12px; font-size:12.9px; color:var(--mute) }
 .cam .info { padding:26px; display:flex; flex-direction:column; gap:18px; border-left:1px solid var(--rule) }
@@ -79,7 +79,7 @@ main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; a
 /* ══ v2: same surfaces and colours as the match pages. Solid cards, glass only on things that float over a picture. ══ */
 :root { --bg:#060709; --c1:#0f1013; --c2:#15161a; --c3:#1c1d22; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12); --ink:#f4f5f7; --ink2:#a9aeb6; --mute:#6f747d;
   --spring:cubic-bezier(.34,1.4,.64,1) }
-body { background:radial-gradient(1200px 500px at 70% -200px, rgba(200,55,22,.07), transparent 70%), var(--bg) }
+body { background:radial-gradient(1200px 500px at 70% -200px, rgba(217,51,10,.07), transparent 70%), var(--bg) }
 main { max-width:1360px; display:grid; gap:0; align-content:start }
 main .card, main .glass { background:var(--c1); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:none; -webkit-backdrop-filter:none }
 .head { margin-bottom:20px }
@@ -97,18 +97,18 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 .lsum .share { margin:0; height:6px; gap:3px; background:none } .lsum .share i { border-radius:3px }
 .l3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px } .l3 div { display:grid; gap:1px; padding:8px 12px; border-radius:12px; background:var(--c2) }
 .l3 b { font-size:19px; font-weight:600; font-variant-numeric:tabular-nums } .l3 span { font-size:12.9px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
- .mv.on { background:rgba(200,55,22,.1) }
+ .mv.on { background:rgba(217,51,10,.1) }
 .modal .card { background:rgba(22,23,27,.96) }
 @media (max-width:900px) {
  .mcol { order:-1 } }
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=83">
-<link rel="stylesheet" href="glass.css?v=83">
-<link rel="stylesheet" href="live.css?v=83">
-<link rel="stylesheet" href="match.css?v=83">
-<link rel="stylesheet" href="home.css?v=83">
+<link rel="stylesheet" href="club.css?v=84">
+<link rel="stylesheet" href="glass.css?v=84">
+<link rel="stylesheet" href="live.css?v=84">
+<link rel="stylesheet" href="match.css?v=84">
+<link rel="stylesheet" href="home.css?v=84">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -147,11 +147,11 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=83"></script>
-<script src="club.js?v=83"></script>
-<script src="live.js?v=83"></script>
-<script src="rings.js?v=83"></script>
-<script src="match.js?v=83"></script>
+<script src="store.js?v=84"></script>
+<script src="club.js?v=84"></script>
+<script src="live.js?v=84"></script>
+<script src="rings.js?v=84"></script>
+<script src="match.js?v=84"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;

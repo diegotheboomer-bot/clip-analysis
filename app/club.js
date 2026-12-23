@@ -106,7 +106,7 @@ function results(T,l) {
 // Four real moments of the test clip; each opens the match at that second.
 const STILLS=[[127,"Pass","19 m"],[490,"Interception","Player 68"],[625,"Tackle won","Number 40"],[736,"Pass","6 m"]];
 const moments=(T,m)=>`<section class="block"><div class="hd"><h2>Moments from the last match</h2></div><div class="stills">${STILLS.map(([f,n,d],i)=>
-  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp?v=83"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
+  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp?v=84"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
 const squads=()=>`<section class="block"><div class="hd"><h2>Teams</h2></div><div class="squads">${HK.S.teams.map(t=>{
   const last=t.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at))[0], next=t.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at))[0];
   return `<a class="squad panel" href="${teamLink(t)}"><b class="cut">${E(t.name)}</b><p><span>Last</span><i class="cut">${last?`${last.score.join(" – ")} v ${E(last.opp)}`:"No match yet"}</i><span>Next</span><i class="cut">${next?`${HK.fmtDate(next.at)}, ${E(next.opp)}`:"Not planned"}</i></p></a>`;
