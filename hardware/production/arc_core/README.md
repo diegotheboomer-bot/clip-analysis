@@ -19,6 +19,15 @@ The future inside for the same outside shape as `arc_slim`. **3D design only: no
 
 ![From below](images/bottom.jpg)
 
+## All parts in 3D, board plan and issues
+
+`viewer/` is one page with every part in 3D (tap it: what it is, size, price, heat result, open issue), the board plan to scale (both sides, measures, connections) and the list of issues. Texts and issues are in `viewer/parts.json`: change them there. `python3 viewer/export.py BREP_DIR viewer` packs the shapes again after a change in `model.py`. Open it through a web server, not as a file.
+
+- **Placement plan, not a circuit.** An electronics engineer still has to draw it.
+- **Computer module:** [CM3588](https://wiki.friendlyelec.com/wiki/index.php/CM3588), 4 GB + 64 GB about [US$149](https://www.friendlyelec.com/index.php?route=product%2Fproduct&product_id=294). 5 to 20 V, 20 W at most, rated for 0 to 70 C around it.
+- **Battery:** the [same family](https://uk.farnell.com/ansmann/2447-3035/battery-li-ion-5-2ah-14-4v/dp/2484241) may only be charged between 0 and 45 C. The charger needs a heat sensor on the battery and must wait after a hot match. Not confirmed for the exact -60 part.
+- **EU battery law:** from 18 February 2027 people must be able to swap the battery with [normal tools](https://eur-lex.europa.eu/eli/C/2025/214/oj/eng). Ours comes out after nine screws and one plug.
+
 ## Checked so far
 
 - Fit: all 391 pairs of parts that come near each other, except pairs carried over unchanged from `arc_slim`: no overlaps. The largest cable head the USB-C standard allows (12.35 x 6.5 mm) and a SIM card go in without touching the case. A thicker cable head (13 x 7.5 mm) touches the edge.
