@@ -14,7 +14,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
 - **Cooling, new on 23 Dec: no openings in the sides, one fan.** Air comes in through four thin slits (4.5 mm) hidden under the bottom edge at the two back corners, crosses the heatsink on the board, drops through the open nose, runs back past the SSD and leaves through the one fan in the floor. Two inner walls with foam on top stop it taking a short cut. Blue and orange arrows in the picture above show the path.
 - **Rain:** the slits face straight down and are the lowest point, so rain cannot fall in. Splashes from below hit the bend above the slit and run back out. In `rain_check.py`, 0 of 30,000 drops from any direction above level get inside, and no straight splash from below reaches the electronics. It does not cover fine mist drawn in by the fan, so keep it off wet grass and puddles.
-- **SSD cooler:** a bought finned one, see PARTS.md.
+- **No SSD (24 Dec):** the camera records to the 64 GB on the board and uploads afterwards. The SSD and its cooler are still drawn, so one can be added. See PARTS.md.
 - **Battery is held down** by two foam strips under the lid. Before this nothing held it from above.
 - **Lid is white plastic, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2).
 - **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
