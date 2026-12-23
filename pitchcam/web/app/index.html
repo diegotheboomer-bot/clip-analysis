@@ -222,7 +222,7 @@ html,body { height:100% } body { display:grid; grid-template-columns:minmax(0,1f
   .settingUp .toast {position:fixed}
 }
 </style>
-<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="glass.css?v=88">
 </head>
 <body class="phonePage">
 <div class="side">
@@ -280,7 +280,7 @@ const V = {
     <div class="lab sl">Kits today</div>
     <div class="card"><div class="kitrow"><b class="grow">${E(t.name)}</b><div class="kits" id="k1">${[m.myKit || t.kit,...HK.KITS.filter(k=>k!==(m.myKit || t.kit))].map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === (m.myKit || t.kit)}" aria-label="Kit ${k}"></button>`).join("")}</div></div>
       <div class="kitrow"><b class="grow">${E(m.opp)}</b><div class="kits" id="k2">${[m.oppKit, ...HK.KITS.filter(k => k !== m.oppKit)].map(k => `<button class="kit" style="background:${k}" data-k="${k}" aria-pressed="${k === m.oppKit}" aria-label="Kit ${k}"></button>`).join("")}</div></div>
-      <p class="demo-note" style="margin:6px 0 0">The AI uses both colours to split the teams. Away kit or bibs? Change them here, just for this match.</p></div>
+      <p class="demo-note" style="margin:6px 0 0">Both colours are used to tell the teams apart. Away kit or bibs? Change them here, just for this match.</p></div>
     <div class="card row"><div class="grow"><b>Pause at half time</b><div class="sm mute">Recording pauses by itself after ${t.halves} min, so the break isn't filmed. Tap to start the 2nd half.</div></div><button class="toggle" id="autoHt" aria-pressed="${R.auto}"></button></div>
     <button class="btn main full" onclick="go('connect')">Connect camera →</button><a class="clubBack" href="dashboard.html">Back to club</a></div>`; },
   connect: () => `${hdr("Connect the camera", `${E(T().name)} ${M().home ? "vs" : "at"} ${E(M().opp)}`, "setup")}<div class="body">

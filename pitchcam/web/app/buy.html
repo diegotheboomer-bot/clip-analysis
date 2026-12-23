@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hauk Cam PT2</title>
 <meta name="description" content="Preview of the Hauk Cam shop page. Not on sale yet.">
-<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="buy.css?v=87">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="glass.css?v=88"><link rel="stylesheet" href="buy.css?v=88">
 </head>
 <body class="shop">
 <header class="top"><a href="dashboard.html" aria-label="Back to the club site"><img src="hauk-wordmark.svg" alt="Hauk"></a><a class="toBuy" href="#buy">Buy</a></header>
@@ -14,11 +14,11 @@
   <canvas id="cam" role="img" aria-label="Hauk Cam turning, opening up to show the parts inside, and closing again"></canvas>
   <div class="intro" id="intro"><p>Films the whole match by itself.</p><a class="go" href="#buy">Buy, from <span data-price="cam"></span></a></div>
   <div class="say" data-in=".12" data-out=".38"><h2>Two 4K cameras</h2><p>Side by side they cover the whole pitch. Nobody has to film.</p></div>
-  <div class="say r" data-in=".42" data-out=".66"><h2>Room for 9 hours</h2><p>Every match is saved in 4K on the 256 GB drive, even if the internet drops.</p></div>
-  <div class="say" data-in=".74" data-out="2"><h2>Live on YouTube</h2><p>Over a phone hotspot or the club Wi-Fi.</p></div>
+  <div class="say r" data-in=".42" data-out=".66"><h2>Uploads by itself</h2><p>After the match the video goes to your club page. The camera keeps it until the upload is done.</p></div>
+  <div class="say" data-in=".74" data-out="2"><h2>Live on YouTube</h2><p>Over a SIM card or the club Wi-Fi.</p></div>
 </div></section>
 
-<section class="wide" id="analysis"><div class="head"><h2>Every match,<br>broken down.</h2><p>The camera follows the play. The analysis turns it into passes, possession, runs and speed for every player.</p></div>
+<section class="wide" id="analysis"><div class="head"><h2>Match analysis</h2><p>The camera follows the play. The analysis turns it into passes, possession, runs and speed for every player.</p></div>
   <div class="view">
     <div class="scan" id="scan"><video id="clip" src="../follow_clean.mp4" poster="thumbs/g1.jpg" muted loop autoplay playsinline></video><canvas id="marks"></canvas><i id="edge"></i>
       <input id="wipe" type="range" min="0" max="100" value="100" aria-label="Compare the plain video with the analysed video"></div>
@@ -40,14 +40,14 @@
   <ul class="both" aria-label="Both include"><li>Passes and shots</li><li>Possession</li><li>Distance and speed</li><li>2D map</li><li>Passing network</li><li>Heatmaps</li><li>Player pages</li></ul>
   <div class="season"><label for="games">We play <output id="gamesN"></output> matches a year</label><input id="games" type="range" min="5" max="80" value="30"><p id="hint"></p></div></section>
 
-<section class="wide gear"><div class="head"><h2>Add the gear.</h2></div>
-  <article class="incl"><div class="pic"><img src="shop/small.webp?v=87" alt="White hard case in the shape of the camera, closed and open with the camera inside" loading="lazy"></div><div class="info"><div><h3>Camera case</h3><p>Shaped like the camera. Comes with every Hauk Cam.</p></div><strong>Included</strong></div></article><div class="two">
-  <article><div class="pic"><img src="shop/case.webp?v=87" alt="White hard case with a red-orange zip and black handle, open with the camera, battery and cable in foam" loading="lazy"></div><div class="info"><div><h3>Travel case</h3><p>Hard shell with room for the camera, battery and cables.</p></div><strong data-price="case"></strong></div><button data-add="case" aria-pressed="false">Add</button></article>
+<section class="wide gear"><div class="head"><h2>Gear</h2></div>
+  <article class="incl"><div class="pic"><img src="shop/small.webp?v=88" alt="White hard case in the shape of the camera, closed and open with the camera inside" loading="lazy"></div><div class="info"><div><h3>Camera case</h3><p>Shaped like the camera. Comes with every Hauk Cam.</p></div><strong>Included</strong></div></article><div class="two">
+  <article><div class="pic"><img src="shop/case.webp?v=88" alt="White hard case with a red-orange zip and black handle, open with the camera, battery and cable in foam" loading="lazy"></div><div class="info"><div><h3>Travel case</h3><p>Hard shell with room for the camera, battery and cables.</p></div><strong data-price="case"></strong></div><button data-add="case" aria-pressed="false">Add</button></article>
   <article><div class="pic"><img src="shop/tripod.webp" alt="Black telescopic tripod with the Hauk logo, camera on top" loading="lazy"></div><div class="info"><div><h3>Tripod</h3><p>Goes up to 7 m. Comes with a pole bag.</p></div><strong data-price="tripod"></strong></div><button data-add="tripod" aria-pressed="false">Add</button></article></div>
-  <img class="bags" src="shop/bags.webp?v=87" alt="White pole bag, travel case and camera case with red-orange zips and black handles" loading="lazy"></section>
+  <img class="bags" src="shop/bags.webp?v=88" alt="White pole bag, travel case and camera case with red-orange zips and black handles" loading="lazy"></section>
 
 <footer><p>Preview page. Nothing is on sale yet. Pictures are design renders. Live streaming and the follow cam on the camera are still being built, and prices and features can change.</p><a href="dashboard.html">Club site</a></footer>
 <aside class="bar" id="bar" aria-live="polite"><div><b id="what"></b><small id="more"></small></div><strong id="total"></strong><button id="order">Reserve</button></aside>
-<script src="rings.js?v=87"></script>
-<script src="buy.js?v=87"></script>
+<script src="rings.js?v=88"></script>
+<script src="buy.js?v=88"></script>
 </body></html>

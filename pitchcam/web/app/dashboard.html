@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=87">
+<link rel="stylesheet" href="app.css?v=88">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -104,16 +104,15 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=87">
-<link rel="stylesheet" href="glass.css?v=87">
-<link rel="stylesheet" href="live.css?v=87">
-<link rel="stylesheet" href="match.css?v=87">
-<link rel="stylesheet" href="home.css?v=87">
-<link rel="stylesheet" href="org.css?v=87">
+<link rel="stylesheet" href="club.css?v=88">
+<link rel="stylesheet" href="glass.css?v=88">
+<link rel="stylesheet" href="live.css?v=88">
+<link rel="stylesheet" href="match.css?v=88">
+<link rel="stylesheet" href="home.css?v=88">
+<link rel="stylesheet" href="org.css?v=88">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
-<img class="haze" src="shop/hero.webp" alt="">
 <main id="main"></main>
 <dialog id="settings" aria-labelledby="setupTitle">
   <form id="clubForm">
@@ -140,7 +139,7 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
   <div class="fld"><label class="lab" for="nmOpp">Opponent</label><input id="nmOpp" placeholder="e.g. Brookfield Athletic" maxlength="40"></div>
   <div class="fld" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lab" for="nmDate">Date</label><input id="nmDate" type="date"></div><div><label class="lab" for="nmTime">Kick-off</label><input id="nmTime" type="time" value="10:30"></div></div>
   <div class="fld"><div class="seg" id="nmHome"><button data-v="1" aria-pressed="true">Home</button><button data-v="0" aria-pressed="false">Away</button></div></div>
-  <div class="fld"><span class="lab">Their kit</span><div class="kits" id="nmKit"></div><p class="demo-note" style="margin:8px 0 0">Both kit colours help the AI tell the teams apart.</p></div>
+  <div class="fld"><span class="lab">Their kit</span><div class="kits" id="nmKit"></div><p class="demo-note" style="margin:8px 0 0">Kit colours are used to tell the teams apart.</p></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="nmSave">Save for later</button><button class="btn main" id="nmNow">Start now</button></div></div></div>
 
 <div class="modal" id="scoreDlg" hidden><div class="card"><h3>Edit score</h3><div class="scored" id="scoreBody"></div>
@@ -148,12 +147,12 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=87"></script>
-<script src="club.js?v=87"></script>
-<script src="org.js?v=87"></script>
-<script src="live.js?v=87"></script>
-<script src="rings.js?v=87"></script>
-<script src="match.js?v=87"></script>
+<script src="store.js?v=88"></script>
+<script src="club.js?v=88"></script>
+<script src="org.js?v=88"></script>
+<script src="live.js?v=88"></script>
+<script src="rings.js?v=88"></script>
+<script src="match.js?v=88"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -269,7 +268,7 @@ $("ntSave").onclick = () => { const n = $("ntName").value.trim(); if (!n) { toas
 function newMatch() { if (nmKit === HK.team().kit) nmKit = HK.KITS.find(k => k !== nmKit); const d = new Date(); d.setDate(d.getDate() + 7); $("nmDate").value = d.toISOString().slice(0, 10); $("nmOpp").value = ""; kitPicker($("nmKit"), k => nmKit = k, nmKit); openModal("matchDlg"); }
 $("nmHome").querySelectorAll("button").forEach(b => b.onclick = () => { nmHome = +b.dataset.v; $("nmHome").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 function saveMatch(now) { const T = HK.team(R.team), o = $("nmOpp").value.trim(); if (!o) { toast("Add the opponent's name"); return; }
-  if (nmKit === T.kit) { toast("Same colour as your kit: pick another so the AI can split the teams"); return; }
+  if (nmKit === T.kit) { toast("Same colour as your kit: pick another so the teams can be told apart"); return; }
   if (!now && (!$("nmDate").value || !$("nmTime").value)) return toast("Choose a date and kick-off time");
   const m = { id: "x" + Date.now().toString(36), opp: o, oppKit: nmKit, at: now ? new Date().toISOString() : new Date(`${$("nmDate").value}T${$("nmTime").value}`).toISOString(), home: nmHome, state: "next" };
   T.matches.push(m); return m; }
