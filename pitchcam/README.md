@@ -91,7 +91,7 @@ When the prototype is here, in this order:
 5. Angle between the cameras, once per case: record 1 minute with houses or trees where the views meet, then
    `python3 rigstitch.py calibrate LEFT.mp4 RIGHT.mp4 --lens lens.json --upside-down -o rig_new.json`.
 6. `sudo ./setup_live.sh install /dev/videoL /dev/videoR "wifi-password"`: the page starts by itself at every power-on.
-7. On the page: tap **Mark the pitch**, add the YouTube stream key, press **Start match**. Test 150 minutes on battery before a real match.
+7. On the page: tap **Mark the pitch** (drag the picture to each corner and tap it), add the YouTube stream key, press **Start match**. Test 150 minutes on battery before a real match.
 
 What it does when something goes wrong: no internet, the match keeps recording and live comes back by itself; a camera loses a picture, the last one
 is shown twice so sound stays right; the picture stops, a new part of the same match starts by itself.

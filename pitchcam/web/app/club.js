@@ -104,9 +104,9 @@ function results(T,l) {
   }).join("")}</section>`;
 }
 // Four real moments of the test clip; each opens the match at that second.
-const STILLS=[[127,"Pass","19 m"],[490,"Interception","no. 6"],[625,"Tackle won","no. 1"],[736,"Pass","6 m"]];
+const STILLS=[[127,"Pass","19 m"],[490,"Interception","Player 68"],[625,"Tackle won","Number 40"],[736,"Pass","6 m"]];
 const moments=(T,m)=>`<section class="block"><div class="hd"><h2>Moments from the last match</h2></div><div class="stills">${STILLS.map(([f,n,d],i)=>
-  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
+  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp?v=83"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
 const squads=()=>`<section class="block"><div class="hd"><h2>Teams</h2></div><div class="squads">${HK.S.teams.map(t=>{
   const last=t.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at))[0], next=t.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at))[0];
   return `<a class="squad panel" href="${teamLink(t)}"><b class="cut">${E(t.name)}</b><p><span>Last</span><i class="cut">${last?`${last.score.join(" – ")} v ${E(last.opp)}`:"No match yet"}</i><span>Next</span><i class="cut">${next?`${HK.fmtDate(next.at)}, ${E(next.opp)}`:"Not planned"}</i></p></a>`;
@@ -119,7 +119,7 @@ function home(T) {
       <details class="menu pickTeam"><summary><span class="cut">${E(T.name)}</span>${icon("down",15)}</summary><div class="pop"><small>Switch team</small>${HK.S.teams.map(t=>`<a href="${teamLink(t)}">${E(t.name)} ${t.id===T.id?icon("check"):""}</a>`).join("")}
       ${fan?"":`<button onclick="openModal('teamDlg')">${icon("plus")}New team</button>`}</div></details></div></div>${nextUp(T,next)}</section>`+
     (played.length?`<div class="homeRow">${cover(T,played[0])}${results(T,played.slice(0,5))}</div>${HK.demo&&played[0].state==="done"?moments(T,played[0]):""}${season(played,T)}`:"")+
-    (HK.S.teams.length>1?squads():"")+(HK.demo&&!fan?realMatch():"")+
+    (HK.S.teams.length>1?squads():"")+
     `<footer>${HK.demo?"Demo club. Names, scores and fixtures are samples. Every replay uses the same 29-second test clip.":"Saved in this browser only. Recording and invitations are simulated."}
     <span class="footLinks">${fan?"":'<a href="buy.html">Hauk Cam PT2</a><a href="index.html#home">Phone demo</a>'}</span></footer>`;
 }
@@ -161,14 +161,8 @@ function overview(T,all=false) {
   if (!all) return home(T);
   const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at));
   const up=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at));
-  return teamHeader(T,"Matches")+upcoming(up,T,true)+(played.length?archive(played,T,true):"")+realMatch()+
+  return teamHeader(T,"Matches")+upcoming(up,T,true)+(played.length?archive(played,T,true):"")+
     `<footer>${HK.demo?"Demo club. Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser only. Recording and invitations are simulated."}</footer>`;
-}
-// The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
-function realMatch() {
-  return `<section class="archive panel real">
-    <a class="realRow" href="../watch/"><span class="shot"><img alt="" loading="lazy" src="thumbs/ibercup.jpg"></span>
-      <span class="grow"><b>White v Red</b><small>Real full match from our camera · Ibercup, 11 Dec 2026</small></span><span class="txt">Open match</span></a></section>`;
 }
 function bindOverview() {
   if (!$("rf")) return;

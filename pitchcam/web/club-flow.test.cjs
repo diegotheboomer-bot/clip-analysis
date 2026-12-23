@@ -39,12 +39,20 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   await click("#pp");await page.waitForFunction(()=>document.querySelector("#gv").currentTime>0);
   await page.waitForSelector("#mks button");
   // a wrong event can be removed and put back, and the numbers follow
-  const passes = () => page.locator(".duo .n").first().innerText();
+  const passes = () => page.locator("[data-k=pass] b").innerText();
   assert.equal(await passes(),"6");
   await click(".mo .fix");await click("[data-del]");
   assert.equal(await passes(),"5");
   await click("#undo");assert.equal(await passes(),"6");
-  await click('#tab tr[data-p="A3"] button');await contains(".who","3");
+  // every number opens its own picture and clips, for both teams
+  for (const k of ["pos","won","lost","shape","run"]) {await click(`[data-k=${k}]`);assert.equal(await page.locator(`[data-k=${k}]`).getAttribute("aria-pressed"),"true");assert.ok((await page.locator("#fact").innerText()).length>20);}
+  await click("#mSide [data-v=B]");assert.equal(await page.locator("#mTeam [data-v=B]").getAttribute("aria-pressed"),"true");await click("#mSide [data-v=A]");
+  // a temporary number becomes the shirt number once it is typed, and no number is used twice in a team
+  await click('#tab tr[data-p="A3"] button');assert.equal(await page.locator("#pnr").inputValue(),"80");
+  await page.fill("#pnr","7");await page.press("#pnr","Enter");assert.equal(await page.locator("#pnr").inputValue(),"80");
+  await page.fill("#pnr","5");await page.press("#pnr","Enter");await contains("#tab","Number 5");
+  assert.equal(await page.locator('#tab tr[data-p="A3"] .c.q').count(),0);
+  assert.equal(await page.locator("body").innerText().then(t=>/\bwide\b/i.test(t)),false);
   await page.fill("#pn","Jonas");await page.press("#pn","Enter");await contains("#tab","Jonas");
   await click("#px");
   await check("replay");

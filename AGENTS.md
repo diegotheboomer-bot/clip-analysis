@@ -20,6 +20,8 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 - Players never vanish or teleport (11 v 11 plus referee, fixed slots). A hidden player is behind whoever is in front of them.
 - The ball only changes direction when kicked, touched or bouncing.
 - Kit colours differ per match: never hard-code them.
+- A player's id becomes the shirt number once it is read, so both halves can be joined. Until then a random temporary number, shown as an outline.
+- Clubs only ever see the follow cam, never a wide or whole-pitch video.
 - Judge only on footage the models were not trained on. For the test clip that is frames >= 450 (players) and >= 451 (ball).
 
 ## Hard rules
@@ -43,13 +45,13 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 - **Ball:** model v2b with `balltrack.py`. Weakest with the ball between feet: needs more labelled footage.
 - **Lens (Pi rig):** plain rectilinear, f about 818 px at 1080p. Use `pitchcam/stitch_rot/`, not the old fisheye model.
 - **Live software for the new rig:** `pitchcam/livecam.py` (stitch, follow, record, stream) and `liveserver.py` (phone page). Tested on recordings on a PC, never on the NanoPC-T6. First steps when the board arrives: `pitchcam/README.md`, "Live on the new camera".
-- **Club site** (`pitchcam/web/app/`, published to `app/` on `gh-pages`): demo data. `match.js` is the analysis page, `club.js` the club page, `#club/<team>` the visitor view, `buy.html` the shop preview (nothing is on sale).
+- **Club site** (`pitchcam/web/app/`, published to `app/` on `gh-pages`): demo data. `match.js` is the analysis page (shirt numbers in `shop/demo.json` were read by hand), `club.js` the club page, `#club/<team>` the visitor view, `buy.html` the shop preview (nothing is on sale).
 - **Match site:** branch `gh-pages`, public, limit 1 GB. Videos in `watch/` were pushed by hand; `pitchcam/web/publish_pages.sh` does not build that folder.
 
 ## Next, in order
 
 1. Ball: more labelled footage with the ball between feet, air and ground handling, a full ball answer key.
-2. Identity: review page for unclear swaps, then a swap score.
+2. Identity: read shirt numbers (many frames per player, vote, keep only clear ones), join both halves by number, review page for unclear swaps, then a swap score. In the 29 s test clip only 3 of 21 numbers were clearly readable by eye (40, 7, 35), all on players close to the camera.
 3. Data: 1,000 to 1,500 corrected frames from 10 or more of our own matches.
 4. New rig: run the live software on the board (speed, camera driver, AI chip), button and safe-shutdown software, 150 minute heat and power test.
 

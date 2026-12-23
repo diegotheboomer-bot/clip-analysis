@@ -62,9 +62,9 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 
 // ---- the analysed clip: everything below is read from shop/demo.json, made from the real tracking of this clip
 (async () => {
-  const D = await fetch("shop/demo.json").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
+  const D = await fetch("shop/demo.json?v=83").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
   const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), RED = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : RED, no = p => p.startsWith("GK") ? "GK" : p.slice(1), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
+  const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : RED, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
   const set = (id, t) => { t = String(t); if ($(id).textContent !== t) $(id).textContent = t; }, fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
   let pick = null, tab = "live", touched = false, seen = 0, shown = false, spots = [], cardKey = "", mapKey = "";
 
@@ -118,13 +118,13 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
   const row = (t, n, s = "") => `<div><dt>${t}</dt><dd>${n}${s && `<small>${s}</small>`}</dd></div>`;
   function card(F, f) {
     const P = pick && D.players[pick], key = pick || [F.a, F.d, F.t, D.passes.filter(p => p.f <= f).length, D.cuts.filter(c => c <= f).length].join(); if (key === cardKey) return; cardKey = key;
-    $("poss").hidden = !!P; $("whoX").hidden = !P; set("whoN", P ? no(pick) : ""); $("whoN").className = P && !isA(pick) ? "b" : ""; set("whoT", P ? (no(pick) === "GK" ? "Goalkeeper" : "Player " + no(pick)) : "Both teams"); set("whoS", P ? (isA(pick) ? "White team" : "Dark team") + ", whole clip" : "Possession and numbers so far");
+    $("poss").hidden = !!P; $("whoX").hidden = !P; set("whoN", P ? no(pick) : ""); $("whoN").className = P && !isA(pick) ? "b" : ""; set("whoT", P ? (no(pick) === "GK" ? "Goalkeeper" : (known(pick) ? "Number " : "Player ") + no(pick)) : "Both teams"); set("whoS", P ? (isA(pick) ? "White team" : "Dark team") + ", whole clip" : "Possession and numbers so far");
     $("nums").innerHTML = P ? row("Distance", P.m, "m") + row("Top speed", P.t.toFixed(1), "km/h") + row("Passes completed", P.done) + row("Passes received", P.got) + row("Balls won", P.won) + row("On the ball", P.ball.toFixed(1), "s")
       : row("Passes completed", D.passes.filter(p => p.f <= f).length) + row("Interceptions", D.cuts.filter(c => c <= f).length) + row("Distance, all players", F.d.toLocaleString("en-GB"), "m") + row("Top speed", F.t.toFixed(1), "km/h");
     set("pa", F.a + "%"); set("pb", 100 - F.a + "%"); $("pbar").style.width = F.a + "%";
   }
   function choose(p) { pick = p === pick ? null : p; document.querySelectorAll(".bench button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === pick)); if (pick) touched || (wipe.value = 0, touched = true); paint(); }
-  for (const t of ["A", "B"]) { $("bench" + t).innerHTML = Object.keys(D.players).filter(p => isA(p) === (t === "A")).sort((a, b) => (parseInt(no(a)) || 0) - (parseInt(no(b)) || 0)).map(p => `<button data-p="${p}" aria-pressed="false" aria-label="${t === "A" ? "White" : "Dark"} team, ${no(p) === "GK" ? "goalkeeper" : "player " + no(p)}">${no(p)}</button>`).join(""); }
+  for (const t of ["A", "B"]) { $("bench" + t).innerHTML = Object.keys(D.players).filter(p => isA(p) === (t === "A")).sort((a, b) => known(b) - known(a) || (parseInt(no(a)) || 0) - (parseInt(no(b)) || 0)).map(p => `<button data-p="${p}" aria-pressed="false" aria-label="${t === "A" ? "White" : "Dark"} team, ${no(p) === "GK" ? "goalkeeper" : "player " + no(p)}">${no(p)}</button>`).join(""); }
   document.querySelectorAll(".bench button").forEach(b => b.onclick = () => choose(b.dataset.p)); $("whoX").onclick = () => choose(pick);
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(q => q.setAttribute("aria-pressed", q === b)); mapKey = ""; paint(); });
   mk.onclick = e => { const r = mk.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = spots.filter(s => Math.abs(s.x - x) < Math.max(18, s.r * 1.2) && y > s.top - 12 && y < s.y + 18).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (s) choose(s.id); };

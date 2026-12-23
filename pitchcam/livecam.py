@@ -123,9 +123,6 @@ class Rig:
         return cv2.pointPolygonTest(self.pitch.reshape(-1, 1, 2), (float(yaw), float(tilt)), True) > -margin
 
 
-WHOLE = (-1560, -330, 3120, 820)     # the strip with the whole pitch on the phone page: x, y, width, height at PANO px per radian
-
-
 def turn(v, yaw, tilt):
     """Rays of a camera looking straight ahead -> looking at (yaw, tilt)."""
     ct, st, cy, sy = np.cos(tilt), np.sin(tilt), np.cos(yaw), np.sin(yaw)
@@ -222,7 +219,7 @@ class Painter:
         return out
 
     def wide(self, L, R, x0, y0, w, h, scale=1.0):
-        """Part of the wide view (PANO px per radian, x 0 = straight ahead) as a colour picture, for the detectors and the phone."""
+        """Part of the wide view (PANO px per radian, x 0 = straight ahead) as a colour picture, for the detectors only: clubs never see a wide picture."""
         key = (x0, y0, w, h, scale)
         maps = getattr(self, "_wide", None)
         if maps is None:
@@ -593,7 +590,7 @@ class Live(threading.Thread):
         self.src, self.rig = source, rig_for(cal, source.w, source.h)
         self.paint, self.eyes, self.follow = Painter(self.rig), Painter(self.rig), Follow(self.rig)
         self.out, self.finder, self.looks, self.paced = Sender(file, url, mbit, mic) if file else None, finder, looks, paced
-        self.buf, self.last, self.wide_on, self.n, self.t0, self.err, self.halt = deque(), None, False, 0, time.time(), "", False
+        self.buf, self.last, self.n, self.t0, self.err, self.halt = deque(), None, 0, time.time(), "", False
         self.ms, self.look_ms, self.now, self.first, self.sent = 0.0, 0.0, None, None, 0
 
     def _eyes(self):
@@ -622,7 +619,7 @@ class Live(threading.Thread):
             return
         if self.n % 15 == 0 or self.paint.gain is None:
             self.paint.match(L, R)
-        v = self.rig.clamp(0, .16, FOV_MAX * 1.0) if self.wide_on else self.follow.view(t)
+        v = self.follow.view(t)
         self.last = self.paint.draw(L, R, *v)
         self.view = v
         self.ms = self.ms * .95 + (time.time() - a) * 50
@@ -657,22 +654,17 @@ class Live(threading.Thread):
         self.halt = True
         self.join(25)
 
-    def jpeg(self, whole=False, width=960):
-        now = self.now
-        if now is None or (self.last is None and not whole):
+    def jpeg(self, width=960):
+        if self.last is None:
             return None
-        if whole:
-            self.eyes.lut, self.eyes.uv, self.eyes.gain = self.paint.lut, self.paint.uv, self.paint.gain
-            im = Painter.wide(self.eyes, now[1], now[2], *WHOLE, .4)
-        else:
-            im = cv2.resize(cv2.cvtColor(self.last, cv2.COLOR_YUV2BGR_NV12), (width, width * 9 // 16))
+        im = cv2.resize(cv2.cvtColor(self.last, cv2.COLOR_YUV2BGR_NV12), (width, width * 9 // 16))
         return cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 72])[1].tobytes()
 
     def status(self):
         s, f = max(1e-3, time.time() - self.t0), self.follow
         t = self.now[0] if self.now else 0
         return dict(on=not self.halt, seconds=round(s), pictures=self.n, fps=round(self.n / s, 1), draw_ms=round(self.ms, 1), look_ms=round(self.look_ms),
-                    ball="seen" if t - f.seen < .8 else "searching", view="whole pitch" if self.wide_on else "you steer" if f.manual and t < f.manual[1] else "follow cam",
+                    ball="seen" if t - f.seen < .8 else "searching", view="you steer" if f.manual and t < f.manual[1] else "follow cam",
                     stream=None if not self.out or not self.out.url else "reconnecting" if time.time() - self.out.bad < 5 else "sending", lone=getattr(getattr(self.src, "pairs", None), "lone", [0, 0]),
                     error=self.err, at=[round(float(x), 4) for x in getattr(self, "view", (0, 0, 0))])
 

@@ -157,12 +157,11 @@ class Match:
         s = self.live.status()
         r = self.live.rig
         return dict(space=round(self.free_min()), saving=self.saving, recording=self.on, seconds=round(time.time() - self.t0) if self.on else 0, live=self.want_live, key=KEY.exists(), pitch=r.pitch.tolist() if r.pitch is not None else None,
-                    checks=self.checks(), whole=[v / lc.PANO for v in lc.WHOLE], **{k: v for k, v in s.items() if k not in ("seconds", "on")})
+                    checks=self.checks(), **{k: v for k, v in s.items() if k not in ("seconds", "on")})
 
     def set_pitch(self, pts):
-        """Corners tapped on the whole-pitch picture (0..1). Detections outside them are ignored."""
-        x0, y0, w, h = (v / lc.PANO for v in lc.WHOLE)
-        p = [[x0 + float(x) * w, float(np.arctan(y0 + float(y) * h))] for x, y in pts] if pts else None
+        """Corners tapped in the follow picture, as directions (yaw, tilt) in radians. Detections outside them are ignored."""
+        p = [[float(np.clip(y, -1.7, 1.7)), float(np.clip(t, -.8, 1.3))] for y, t in pts] if pts else None
         if p is not None and len(p) != 4:
             return False, "Tap the four corners"
         cal = json.loads(self.cal_file.read_text())
@@ -182,8 +181,8 @@ def handler(match):
                 return self.send(200, (HERE / "static" / "live.html").read_bytes(), "text/html; charset=utf-8")
             if p == "/api/live":
                 return self.send(200, match.state())
-            if p in ("/view.jpg", "/whole.jpg"):
-                j = match.live.jpeg(p == "/whole.jpg")
+            if p == "/view.jpg":
+                j = match.live.jpeg()
                 return self.send(200, j, "image/jpeg") if j else self.send(503, {"error": "starting"})
             if p == "/view.mjpg":
                 return self.stream()
@@ -223,13 +222,8 @@ def handler(match):
                 ok, msg = match.start()
             elif p == "/api/stop":
                 ok, msg = match.stop()
-            elif p == "/api/view":
-                match.live.wide_on = d.get("view") == "whole"
-                f.manual = None
-                ok, msg = True, ""
             elif p == "/api/steer":
                 f.manual, ok, msg = (float(np.clip(d.get("yaw", 0), -1.5, 1.5)), match.live.now[0] + 8), True, ""
-                match.live.wide_on = False
             elif p == "/api/live":
                 match.want_live, ok, msg = bool(d.get("on")), True, "Changes when the next match starts" if match.on else ""
             elif p == "/api/key":
