@@ -19,20 +19,25 @@
 </div></section>
 
 <section class="wide" id="analysis"><div class="head"><h2>Every match,<br>broken down.</h2><p>The camera follows the play. The analysis turns it into passes, possession, runs and speed for every player.</p></div>
-  <div class="scan" id="scan"><video id="clip" src="../follow_clean.mp4" poster="thumbs/g1.jpg" muted loop autoplay playsinline></video><canvas id="marks" aria-hidden="true"></canvas><i id="edge"></i>
-    <input id="wipe" type="range" min="0" max="100" value="100" aria-label="Drag to compare the plain video with the analysed video"></div>
-  <div class="read"><div class="map"><canvas id="map" role="img" aria-label="Pitch map with players, ball and passes, moving with the video"></canvas></div>
-    <dl class="nums"><div class="poss"><dt>Possession</dt><dd><span id="pa"></span><i><b id="pbar"></b></i><span id="pb"></span></dd></div>
-      <div><dt>Passes completed</dt><dd id="np"></dd></div><div><dt>Interceptions</dt><dd id="ni"></dd></div><div><dt>Distance, all players</dt><dd><span id="nd"></span><small> m</small></dd></div><div><dt>Top speed</dt><dd><span id="nt"></span><small> km/h</small></dd></div></dl></div>
-  <p class="hint">Real output from a 29-second test clip, still a test version. Drag the line on the video to compare.</p>
-  <dl class="can"><div><dt>Follow cam</dt><dd>The picture stays with the ball and the players.</dd></div><div><dt>Every player</dt><dd>Passes, distance and speed, one page each.</dd></div>
+  <div class="view">
+    <div class="scan" id="scan"><video id="clip" src="../follow_clean.mp4" poster="thumbs/g1.jpg" muted loop autoplay playsinline></video><canvas id="marks"></canvas><i id="edge"></i>
+      <input id="wipe" type="range" min="0" max="100" value="100" aria-label="Compare the plain video with the analysed video"></div>
+    <div class="ctl"><button id="play" aria-label="Pause"></button><div class="line" id="line"><b id="done"></b></div><time id="clock">0:00</time></div>
+    <div class="bench" role="group" aria-label="Pick a player"><div id="benchA"></div><div id="benchB"></div></div>
+  </div>
+  <div class="read"><div class="map"><div class="tabs" role="group" aria-label="Pitch view"><button data-tab="live" aria-pressed="true">Live</button><button data-tab="net" aria-pressed="false">Passing network</button><button data-tab="heat" aria-pressed="false">Heatmap</button></div>
+      <canvas id="map" role="img" aria-label="Pitch with players, ball and passes"></canvas></div>
+    <div class="card"><div class="who"><span id="whoN"></span><div><h3 id="whoT"></h3><p id="whoS"></p></div><button id="whoX" hidden>Show all</button></div>
+      <div class="poss" id="poss"><span id="pa"></span><i><b id="pbar"></b></i><span id="pb"></span></div><dl class="nums" id="nums"></dl></div></div>
+  <p class="hint">Real output from a 29-second test clip, still a test version. The numbers on the players are ours, not their shirt numbers.</p>
+  <dl class="can"><div><dt>Follow cam</dt><dd>The picture stays with the ball and the players.</dd></div><div><dt>Every player</dt><dd>Tap a player to follow them and see their numbers.</dd></div>
     <div><dt>Evening matches</dt><dd>Bright F1.0 lenses, picked for floodlit pitches.</dd></div><div><dt>Club page</dt><dd>Players and parents watch live or later, in one place.</dd></div></dl></section>
 
 <section class="wide buy" id="buy"><div class="head"><h2>Hauk Cam <small>PT2</small></h2><p class="cost" data-price="cam"></p></div>
   <fieldset class="plans"><legend>Add match analysis</legend>
     <label><input type="radio" name="plan" value="once" checked><span><b>One payment</b><strong data-price="once"></strong><em>Every match analysed, season after season. No monthly fee.</em></span></label>
     <label><input type="radio" name="plan" value="match"><span><b>Per match</b><strong data-price="match"></strong><em>Pay only for the matches you want analysed.</em></span></label></fieldset>
-  <ul class="both" aria-label="Both include"><li>Passes and shots</li><li>Possession</li><li>Distance and speed</li><li>2D map</li><li>Player pages</li></ul>
+  <ul class="both" aria-label="Both include"><li>Passes and shots</li><li>Possession</li><li>Distance and speed</li><li>2D map</li><li>Passing network</li><li>Heatmaps</li><li>Player pages</li></ul>
   <div class="season"><label for="games">We play <output id="gamesN"></output> matches a year</label><input id="games" type="range" min="5" max="80" value="30"><p id="hint"></p></div></section>
 
 <section class="wide gear"><div class="head"><h2>Add the gear.</h2></div><div class="two">
