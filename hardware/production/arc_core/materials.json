@@ -1,0 +1,828 @@
+{
+  "colors": {
+    "Cord": "121921",
+    "Stud0": "c28c43",
+    "Bolt0": "56606c",
+    "Stud1": "c28c43",
+    "Bolt1": "56606c",
+    "Stud2": "c28c43",
+    "Bolt2": "56606c",
+    "Stud3": "c28c43",
+    "Bolt3": "56606c",
+    "Stud4": "c28c43",
+    "Bolt4": "56606c",
+    "Stud5": "c28c43",
+    "Bolt5": "56606c",
+    "Stud6": "c28c43",
+    "Bolt6": "56606c",
+    "Stud7": "c28c43",
+    "Bolt7": "56606c",
+    "Stud8": "c28c43",
+    "Bolt8": "56606c",
+    "FootTrim": "414953",
+    "Brand": "121921",
+    "Lid": "edf0ef",
+    "FootBolt-17_-47": "56606c",
+    "FootBolt-17_-23": "56606c",
+    "FootBolt17_-47": "56606c",
+    "FootBolt17_-23": "56606c",
+    "Foot": "56606c",
+    "Battery": "26394b",
+    "Aerial-1": "165342",
+    "FanGuard": "121921",
+    "FanMesh": "20262c",
+    "FanScrew-1-1": "56606c",
+    "FanScrew-11": "56606c",
+    "FanScrew1-1": "56606c",
+    "FanScrew11": "56606c",
+    "Fan": "2b333b",
+    "BaseStripe": "c84a08",
+    "RingL": "c84a08",
+    "GlassL": "223344",
+    "WindowSealL": "121921",
+    "FrameL": "121921",
+    "MicSealL": "c7cdd2",
+    "MicL": "165342",
+    "LensL": "121921",
+    "ShadeL": "121921",
+    "FixL0": "56606c",
+    "FixL1": "56606c",
+    "FixL2": "56606c",
+    "FixL3": "56606c",
+    "CameraL": "165342",
+    "RingR": "c84a08",
+    "GlassR": "223344",
+    "WindowSealR": "121921",
+    "FrameR": "121921",
+    "MicSealR": "c7cdd2",
+    "MicR": "165342",
+    "LensR": "121921",
+    "ShadeR": "121921",
+    "FixR0": "56606c",
+    "FixR1": "56606c",
+    "FixR2": "56606c",
+    "FixR3": "56606c",
+    "CameraR": "165342",
+    "Anchor-1": "56606c",
+    "Anchor1": "56606c",
+    "Bracket": "8d979f",
+    "Visor": "121921",
+    "Heatsink": "d3d8dc",
+    "SinkBolt0": "56606c",
+    "SinkBolt1": "56606c",
+    "SinkBolt2": "56606c",
+    "SinkBolt3": "56606c",
+    "SinkBolt4": "56606c",
+    "SinkBolt5": "56606c",
+    "SinkBolt6": "56606c",
+    "ChipPad": "91babc",
+    "Module": "1c3f6e",
+    "Chip": "121921",
+    "ModuleChips": "121921",
+    "ModuleSockets": "3b4650",
+    "SSD": "1f5f4a",
+    "Wifi": "1f5f4a",
+    "LTE": "27496d",
+    "SSDPad": "91babc",
+    "WifiPad": "91babc",
+    "LTEPad": "91babc",
+    "CardSockets": "121921",
+    "Board": "165342",
+    "Spacer0": "c28c43",
+    "ModuleBolt0": "56606c",
+    "Spacer1": "c28c43",
+    "ModuleBolt1": "56606c",
+    "Spacer2": "c28c43",
+    "ModuleBolt2": "56606c",
+    "Spacer3": "c28c43",
+    "ModuleBolt3": "56606c",
+    "BoardBolt0": "56606c",
+    "BoardBolt1": "56606c",
+    "BoardBolt2": "56606c",
+    "BoardBolt3": "56606c",
+    "BoardBolt4": "56606c",
+    "BoardBolt5": "56606c",
+    "BoardBolt6": "56606c",
+    "Switch": "c7cdd2",
+    "PowerChips": "121921",
+    "Coils": "4b4f55",
+    "Logic": "121921",
+    "SimSocket": "c7cdd2",
+    "Plugs": "e9e6dc",
+    "Lights": "ffffff",
+    "UsbC": "c7cdd2",
+    "UsbSeal": "121921",
+    "Key": "c7cdd2",
+    "KeySeal": "121921",
+    "KeyRing": "2f7fd6",
+    "BatteryPlate": "d3d8dc",
+    "VentCover": "e9e9e6",
+    "CableL": "c84a08",
+    "SocketL": "121921",
+    "CableR": "c84a08",
+    "SocketR": "121921",
+    "LeadBattery": "c84a08",
+    "PlugFan": "e9e6dc",
+    "PlugMicR": "e9e6dc",
+    "LeadFan": "3b4650",
+    "Grommet": "121921",
+    "Aerial4G1": "2a6f57",
+    "Aerial4G2": "2a6f57",
+    "AerialWifi2": "165342",
+    "CoaxWifi1": "3b4650",
+    "CoaxWifi2": "3b4650",
+    "Coax4G1": "3b4650",
+    "Coax4G2": "3b4650",
+    "LeadMicR": "c84a08",
+    "LeadMicL": "c84a08",
+    "LidFoam": "c9ccd0",
+    "Tub": "edf0ef"
+  },
+  "motion": {
+    "Cord": [
+      0,
+      0,
+      58
+    ],
+    "Stud0": [
+      0,
+      0,
+      84
+    ],
+    "Bolt0": [
+      0,
+      0,
+      -98
+    ],
+    "Stud1": [
+      0,
+      0,
+      84
+    ],
+    "Bolt1": [
+      0,
+      0,
+      -98
+    ],
+    "Stud2": [
+      0,
+      0,
+      84
+    ],
+    "Bolt2": [
+      0,
+      0,
+      -98
+    ],
+    "Stud3": [
+      0,
+      0,
+      84
+    ],
+    "Bolt3": [
+      0,
+      0,
+      -98
+    ],
+    "Stud4": [
+      0,
+      0,
+      84
+    ],
+    "Bolt4": [
+      0,
+      0,
+      -98
+    ],
+    "Stud5": [
+      0,
+      0,
+      84
+    ],
+    "Bolt5": [
+      0,
+      0,
+      -98
+    ],
+    "Stud6": [
+      0,
+      0,
+      84
+    ],
+    "Bolt6": [
+      0,
+      0,
+      -98
+    ],
+    "Stud7": [
+      0,
+      0,
+      84
+    ],
+    "Bolt7": [
+      0,
+      0,
+      -98
+    ],
+    "Stud8": [
+      0,
+      0,
+      84
+    ],
+    "Bolt8": [
+      0,
+      0,
+      -98
+    ],
+    "FootTrim": [
+      0,
+      0,
+      -103
+    ],
+    "Brand": [
+      0,
+      0,
+      84
+    ],
+    "Lid": [
+      0,
+      0,
+      84
+    ],
+    "FootBolt-17_-47": [
+      0,
+      0,
+      -35
+    ],
+    "FootBolt-17_-23": [
+      0,
+      0,
+      -35
+    ],
+    "FootBolt17_-47": [
+      0,
+      0,
+      -35
+    ],
+    "FootBolt17_-23": [
+      0,
+      0,
+      -35
+    ],
+    "Foot": [
+      0,
+      0,
+      -34
+    ],
+    "Battery": [
+      0,
+      0,
+      12
+    ],
+    "Aerial-1": [
+      0,
+      0,
+      0
+    ],
+    "FanGuard": [
+      0,
+      0,
+      14
+    ],
+    "FanMesh": [
+      0,
+      0,
+      -60
+    ],
+    "FanScrew-1-1": [
+      0,
+      0,
+      20
+    ],
+    "FanScrew-11": [
+      0,
+      0,
+      20
+    ],
+    "FanScrew1-1": [
+      0,
+      0,
+      20
+    ],
+    "FanScrew11": [
+      0,
+      0,
+      20
+    ],
+    "Fan": [
+      0,
+      0,
+      8
+    ],
+    "BaseStripe": [
+      0,
+      0,
+      0
+    ],
+    "RingL": [
+      0,
+      -95,
+      0
+    ],
+    "GlassL": [
+      0,
+      0,
+      0
+    ],
+    "WindowSealL": [
+      0,
+      0,
+      0
+    ],
+    "FrameL": [
+      0,
+      0,
+      0
+    ],
+    "MicSealL": [
+      0,
+      0,
+      0
+    ],
+    "MicL": [
+      0,
+      0,
+      0
+    ],
+    "LensL": [
+      0,
+      0,
+      20
+    ],
+    "ShadeL": [
+      0,
+      0,
+      20
+    ],
+    "FixL0": [
+      0,
+      0,
+      22
+    ],
+    "FixL1": [
+      0,
+      0,
+      22
+    ],
+    "FixL2": [
+      0,
+      0,
+      22
+    ],
+    "FixL3": [
+      0,
+      0,
+      22
+    ],
+    "CameraL": [
+      0,
+      0,
+      22
+    ],
+    "RingR": [
+      0,
+      -95,
+      0
+    ],
+    "GlassR": [
+      0,
+      0,
+      0
+    ],
+    "WindowSealR": [
+      0,
+      0,
+      0
+    ],
+    "FrameR": [
+      0,
+      0,
+      0
+    ],
+    "MicSealR": [
+      0,
+      0,
+      0
+    ],
+    "MicR": [
+      0,
+      0,
+      0
+    ],
+    "LensR": [
+      0,
+      0,
+      20
+    ],
+    "ShadeR": [
+      0,
+      0,
+      20
+    ],
+    "FixR0": [
+      0,
+      0,
+      22
+    ],
+    "FixR1": [
+      0,
+      0,
+      22
+    ],
+    "FixR2": [
+      0,
+      0,
+      22
+    ],
+    "FixR3": [
+      0,
+      0,
+      22
+    ],
+    "CameraR": [
+      0,
+      0,
+      22
+    ],
+    "Anchor-1": [
+      0,
+      0,
+      33
+    ],
+    "Anchor1": [
+      0,
+      0,
+      33
+    ],
+    "Bracket": [
+      0,
+      0,
+      22
+    ],
+    "Visor": [
+      0,
+      -55,
+      0
+    ],
+    "Heatsink": [
+      0,
+      0,
+      12
+    ],
+    "SinkBolt0": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt1": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt2": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt3": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt4": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt5": [
+      0,
+      0,
+      20
+    ],
+    "SinkBolt6": [
+      0,
+      0,
+      20
+    ],
+    "ChipPad": [
+      0,
+      0,
+      18
+    ],
+    "Module": [
+      0,
+      0,
+      26
+    ],
+    "Chip": [
+      0,
+      0,
+      26
+    ],
+    "ModuleChips": [
+      0,
+      0,
+      26
+    ],
+    "ModuleSockets": [
+      0,
+      0,
+      30
+    ],
+    "SSD": [
+      0,
+      0,
+      26
+    ],
+    "Wifi": [
+      0,
+      0,
+      26
+    ],
+    "LTE": [
+      0,
+      0,
+      26
+    ],
+    "SSDPad": [
+      0,
+      0,
+      20
+    ],
+    "WifiPad": [
+      0,
+      0,
+      20
+    ],
+    "LTEPad": [
+      0,
+      0,
+      20
+    ],
+    "CardSockets": [
+      0,
+      0,
+      30
+    ],
+    "Board": [
+      0,
+      0,
+      34
+    ],
+    "Spacer0": [
+      0,
+      0,
+      30
+    ],
+    "ModuleBolt0": [
+      0,
+      0,
+      44
+    ],
+    "Spacer1": [
+      0,
+      0,
+      30
+    ],
+    "ModuleBolt1": [
+      0,
+      0,
+      44
+    ],
+    "Spacer2": [
+      0,
+      0,
+      30
+    ],
+    "ModuleBolt2": [
+      0,
+      0,
+      44
+    ],
+    "Spacer3": [
+      0,
+      0,
+      30
+    ],
+    "ModuleBolt3": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt0": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt1": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt2": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt3": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt4": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt5": [
+      0,
+      0,
+      44
+    ],
+    "BoardBolt6": [
+      0,
+      0,
+      44
+    ],
+    "Switch": [
+      0,
+      0,
+      34
+    ],
+    "PowerChips": [
+      0,
+      0,
+      34
+    ],
+    "Coils": [
+      0,
+      0,
+      34
+    ],
+    "Logic": [
+      0,
+      0,
+      34
+    ],
+    "SimSocket": [
+      0,
+      0,
+      34
+    ],
+    "Plugs": [
+      0,
+      0,
+      34
+    ],
+    "Lights": [
+      0,
+      0,
+      34
+    ],
+    "UsbC": [
+      0,
+      0,
+      34
+    ],
+    "UsbSeal": [
+      0,
+      0,
+      34
+    ],
+    "Key": [
+      0,
+      0,
+      84
+    ],
+    "KeySeal": [
+      0,
+      0,
+      70
+    ],
+    "KeyRing": [
+      0,
+      0,
+      84
+    ],
+    "BatteryPlate": [
+      0,
+      0,
+      40
+    ],
+    "VentCover": [
+      0,
+      0,
+      30
+    ],
+    "CableL": [
+      0,
+      0,
+      40
+    ],
+    "SocketL": [
+      0,
+      0,
+      34
+    ],
+    "CableR": [
+      0,
+      0,
+      40
+    ],
+    "SocketR": [
+      0,
+      0,
+      34
+    ],
+    "LeadBattery": [
+      0,
+      0,
+      30
+    ],
+    "PlugFan": [
+      0,
+      0,
+      34
+    ],
+    "PlugMicR": [
+      0,
+      0,
+      34
+    ],
+    "LeadFan": [
+      0,
+      0,
+      30
+    ],
+    "Grommet": [
+      0,
+      0,
+      0
+    ],
+    "Aerial4G1": [
+      0,
+      0,
+      0
+    ],
+    "Aerial4G2": [
+      0,
+      0,
+      0
+    ],
+    "AerialWifi2": [
+      0,
+      0,
+      0
+    ],
+    "CoaxWifi1": [
+      0,
+      0,
+      30
+    ],
+    "CoaxWifi2": [
+      0,
+      0,
+      30
+    ],
+    "Coax4G1": [
+      0,
+      0,
+      30
+    ],
+    "Coax4G2": [
+      0,
+      0,
+      30
+    ],
+    "LeadMicR": [
+      0,
+      0,
+      30
+    ],
+    "LeadMicL": [
+      0,
+      0,
+      30
+    ],
+    "LidFoam": [
+      0,
+      0,
+      60
+    ],
+    "Tub": [
+      0,
+      0,
+      0
+    ]
+  }
+}
