@@ -34,7 +34,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
   Check with `python3.11 -m py_compile pitchcam/pitchmap.py`.
 - Don't put AI model names/IDs in commit messages or code comments. Open pull requests only when asked.
 
-## Where things stand (22 Dec 2026)
+## Where things stand (23 Dec 2026)
 
 - **Goal:** retail about EUR 999, good under floodlights, live streaming, automatic upload.
 - **Current rig:** Raspberry Pi 5 with two Camera Module 3 Wide. The views overlap only about 8 degrees, frames drift between the cameras, and the 5 V 1 A power bank is too weak.
@@ -42,6 +42,8 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 - **Players:** `player_v2.onnx` with slot tracking. Weakest where players overlap. Slots are not fixed people over a half: that needs re-identification.
 - **Ball:** model v2b with `balltrack.py`. Weakest with the ball between feet: needs more labelled footage.
 - **Lens (Pi rig):** plain rectilinear, f about 818 px at 1080p. Use `pitchcam/stitch_rot/`, not the old fisheye model.
+- **Live software for the new rig:** `pitchcam/livecam.py` (stitch, follow, record, stream) and `liveserver.py` (phone page). Tested on recordings on a PC, never on the NanoPC-T6. First steps when the board arrives: `pitchcam/README.md`, "Live on the new camera".
+- **Club site** (`pitchcam/web/app/`, published to `app/` on `gh-pages`): demo data. `match.js` is the analysis page, `club.js` the club page, `#club/<team>` the visitor view, `buy.html` the shop preview (nothing is on sale).
 - **Match site:** branch `gh-pages`, public, limit 1 GB. Videos in `watch/` were pushed by hand; `pitchcam/web/publish_pages.sh` does not build that folder.
 
 ## Next, in order
@@ -49,7 +51,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 1. Ball: more labelled footage with the ball between feet, air and ground handling, a full ball answer key.
 2. Identity: review page for unclear swaps, then a swap score.
 3. Data: 1,000 to 1,500 corrected frames from 10 or more of our own matches.
-4. New rig: live follow cam and stream, button and safe-shutdown software, 150 minute heat and power test.
+4. New rig: run the live software on the board (speed, camera driver, AI chip), button and safe-shutdown software, 150 minute heat and power test.
 
 ## Things the code does not tell you
 

@@ -27,6 +27,8 @@ function changeWorkspace() {
   if (HK.switchClub(!HK.demo)) location.assign("dashboard.html");
 }
 function navigation(T) {
+  document.body.classList.toggle("fan",!!R.fan);
+  if (R.fan) { $("topbar").innerHTML=`<div class="fanBar"><a href="#club/${T.id}">${HK.crest(club().name,club().kit,28)}<span class="cut">${E(club().name)}</span></a><a class="txt" href="#t/${T.id}/overview">Coach view</a></div>`; pillAt=null; return; }
   const setup = HK.demo && !HK.hasClub();
   const active = R.page==="game" ? "matches" : R.page==="live" ? "overview" : R.page;
   $("topbar").innerHTML = `<div class="brand">
@@ -73,22 +75,53 @@ function teamHeader(T, title) {
     <div class="tools">${section==="members" ? `<button class="btn main" onclick="copyInv()">Copy invite link</button>` :
       `<button class="btn ${goButton()?"":"main"}" onclick="newMatch()">Add match</button>${goButton()}`}</div></div>`;
 }
-function cover(T,m,up) {
-  let body;
-  if (m) {
-    const [left,right]=teams(m,T), [a,b]=scoreLR(m), done=m.state!=="processing";
-    body = `<${done?'button data-a="watch"':"div"} class="coverPic" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="${HK.thumb(m)}">${done?`<span>${icon("play",13)}${E(m.len||"")}</span>`:""}</${done?"button":"div"}>
-      <div class="coverBody"><h2 class="secT">Last match</h2>
-      <div class="scoreRows">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,26)}<b>${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</div>
-      <p>${[HK.fmtDate(m.at),m.comp,m.home?"Home":"Away"].filter(Boolean).map(E).join(" · ")}</p>
-      <div class="coverTools">${done?`<button class="btn watch" data-a="watch">Watch</button>
-        <button class="btn" data-a="full">See stats</button>`:'<span class="pill or">Video is being prepared</span>'}</div></div>`;
-  } else {
-    body=`<h2>${up?E(T.name)+" vs "+E(up.opp):"Plan your first match"}</h2>
-      <p>${up?HK.fmtDate(up.at)+" · "+HK.fmtTime(up.at):"Set the kick-off time and choose both kits."}</p>
-      ${up?`<a class="btn watch" href="${recordingURL(up)}">${icon("camera")}Match setup</a>`:`<button class="btn watch" onclick="newMatch()">${icon("plus")}Add match</button>`}`;
-  }
-  return `<section class="cover${m?"":" first"}" ${m?'data-m="'+m.id+'"':""}>${body}</section>`;
+// Links on the club page: visitors stay in the visitor pages, the coach stays in the coach's.
+const mLink = (T,m,at) => `#${R.fan?"watch":"game"}/${T.id}/${m.id}${at?"/"+at:""}`;
+const teamLink = T => R.fan ? `#club/${T.id}` : `#t/${T.id}/overview`;
+const clubURL = (T,yt) => new URL(`dashboard.html#club/${T.id}${yt?"/"+yt:""}`,location.href).href;
+function until(at) {
+  const h=(new Date(at)-Date.now())/36e5, day=Math.round((new Date(at).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+  return h<0?"Now":day===0?`In ${Math.max(1,Math.round(h))} ${Math.round(h)>1?"hours":"hour"}`:day===1?"Tomorrow":`In ${day} days`;
+}
+function nextUp(T,m) {
+  if (!m) return R.fan?"":`<aside class="nextUp"><header><span>Next match</span></header><b>Nothing planned yet</b><button class="btn main" onclick="newMatch()">Add match</button></aside>`;
+  return `<aside class="nextUp"><header><span>Next match</span><b>${until(m.at)}</b></header>
+    <div class="versus">${HK.crest(m.opp,m.oppKit,46)}<span><b class="cut">${E(m.opp)}</b><small>${[HK.fmtDate(m.at),HK.fmtTime(m.at),m.home?"Home":"Away"].join(" · ")}</small></span></div>
+    ${R.fan?"":`<a class="btn" href="${recordingURL(m)}">Match setup</a>`}</aside>`;
+}
+function cover(T,m) {
+  if (m.state==="processing") return `<div class="cover"><img alt="" src="${HK.thumb(m)}"><span class="coverIn"><p>The video of ${E(m.opp)} is being prepared.</p></span></div>`;
+  const [left,right]=teams(m,T), [a,b]=scoreLR(m);
+  return `<a class="cover" href="${mLink(T,m)}" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="shop/last.webp">
+    <span class="coverIn"><p>${["Last match",HK.fmtDate(m.at),m.comp].filter(Boolean).map(E).join(" · ")}</p>
+    <span class="lines">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,32)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</span>
+    <span class="watch play">${icon("play",15)}Watch</span></span></a>`;
+}
+function results(T,l) {
+  return `<section class="resList panel"><div class="hd"><h2>Results</h2>${R.fan?"":`<a class="txt" href="#t/${T.id}/matches">All matches</a>`}</div>${l.map(m=>{
+    const r=HK.result(m), tag=m.state==="processing"?"div":"a";
+    return `<${tag} class="resRow" ${tag==="a"?`href="${mLink(T,m)}"`:""}><span class="res ${r}">${r}</span>${HK.crest(m.opp,m.oppKit,28)}<span><b class="cut">${E(m.opp)}</b><small>${HK.fmtDate(m.at)}${tag==="a"?"":" · video on its way"}</small></span><strong>${m.score.join(" – ")}</strong></${tag}>`;
+  }).join("")}</section>`;
+}
+// Four real moments of the test clip; each opens the match at that second.
+const STILLS=[[127,"Pass","19 m"],[490,"Interception","no. 6"],[625,"Tackle won","no. 1"],[736,"Pass","6 m"]];
+const moments=(T,m)=>`<section class="block"><div class="hd"><h2>Moments from the last match</h2></div><div class="stills">${STILLS.map(([f,n,d],i)=>
+  `<a class="still" href="${mLink(T,m,f)}"><span><img alt="" loading="lazy" src="shop/m${i+1}.webp"><time>0:${String(Math.floor(f/30)).padStart(2,"0")}</time></span><div><b>${n}</b><small>${d}</small></div></a>`).join("")}</div></section>`;
+const squads=()=>`<section class="block"><div class="hd"><h2>Teams</h2></div><div class="squads">${HK.S.teams.map(t=>{
+  const last=t.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at))[0], next=t.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at))[0];
+  return `<a class="squad panel" href="${teamLink(t)}"><b class="cut">${E(t.name)}</b><p><span>Last</span><i class="cut">${last?`${last.score.join(" – ")} v ${E(last.opp)}`:"No match yet"}</i><span>Next</span><i class="cut">${next?`${HK.fmtDate(next.at)}, ${E(next.opp)}`:"Not planned"}</i></p></a>`;
+}).join("")}</div></section>`;
+function home(T) {
+  const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at)), next=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at))[0], fan=R.fan;
+  return liveHero(fan)+`<section class="clubHero"><img src="shop/hero.webp" alt="">
+    ${fan?"":`<div class="tools"><a class="btn" href="#club/${T.id}">See as visitor</a><button class="btn" onclick="share(clubURL(HK.team(R.team)))">Share page</button>${goButton()}</div>`}
+    <div class="clubId">${HK.crest(club().name,club().kit,112)}<div><h1>${E(club().name)}</h1>
+      <details class="menu pickTeam"><summary><span class="cut">${E(T.name)}</span>${icon("down",15)}</summary><div class="pop"><small>Switch team</small>${HK.S.teams.map(t=>`<a href="${teamLink(t)}">${E(t.name)} ${t.id===T.id?icon("check"):""}</a>`).join("")}
+      ${fan?"":`<button onclick="openModal('teamDlg')">${icon("plus")}New team</button>`}</div></details></div></div>${nextUp(T,next)}</section>`+
+    (played.length?`<div class="homeRow">${cover(T,played[0])}${results(T,played.slice(0,5))}</div>${HK.demo&&played[0].state==="done"?moments(T,played[0]):""}${season(played,T)}`:"")+
+    (HK.S.teams.length>1?squads():"")+(HK.demo&&!fan?realMatch():"")+
+    `<footer>${HK.demo?"Demo club. Names, scores and fixtures are samples. Every replay uses the same 29-second test clip.":"Saved in this browser only. Recording and invitations are simulated."}
+    <span class="footLinks">${fan?"":'<a href="buy.html">Hauk Cam PT2</a><a href="index.html#home">Phone demo</a>'}</span></footer>`;
 }
 function upcoming(up,T,all) {
   return `<section class="schedule panel"><div class="panelHead"><h2>Next matches</h2></div>
@@ -103,7 +136,7 @@ function season(played,T) {
   const n=r=>played.filter(m=>HK.result(m)===r).length, goals=i=>played.reduce((s,m)=>s+m.score[i],0);
   const form=played.slice(0,5).reverse().map(m=>{
     const tag=m.state==="processing"?"span":"a";
-    return `<${tag} ${tag==="a"?`href="#game/${T.id}/${m.id}"`:""} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
+    return `<${tag} ${tag==="a"?`href="${mLink(T,m)}"`:""} class="res ${HK.result(m)}" title="${E(m.opp)} · ${m.score.join("–")}">${HK.result(m)}</${tag}>`;
   }).join("");
   return `<section class="summary panel" aria-label="Season totals">${[["Played",played.length],["Won",n("W")],["Drawn",n("D")],["Lost",n("L")],["Scored",goals(0)],["Conceded",goals(1)],["Win rate",Math.round(100*n("W")/played.length)+"%"]]
     .map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("")}<div>Last ${Math.min(5,played.length)}<div class="form">${form}</div></div></section>`;
@@ -125,14 +158,11 @@ function archive(played,T,all) {
     </article>`).join("")}</div><p class="mute" id="noResults" hidden>No matches found. Try another opponent or result.</p></section>`;
 }
 function overview(T,all=false) {
+  if (!all) return home(T);
   const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at));
   const up=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at));
-  const schedule=upcoming(up,T,all);
-  return teamHeader(T,all?"Matches":"Home") + (all?"":liveHero()) + (all?schedule:
-    `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`+realMatch()) +
-    (played.length?(!all?season(played,T):"")+archive(played,T,all):"") + (all?realMatch():"") +
-    `<footer>${HK.demo?"Demo club · Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser · Recording and invitations are simulated."}
-    <span class="footLinks"><a href="buy.html">Hauk Cam PT2</a><a href="index.html#home">Phone demo</a></span></footer>`;
+  return teamHeader(T,"Matches")+upcoming(up,T,true)+(played.length?archive(played,T,true):"")+realMatch()+
+    `<footer>${HK.demo?"Demo club. Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser only. Recording and invitations are simulated."}</footer>`;
 }
 // The one real match recorded with the prototype camera: opens the full match page (video with boxes, stats).
 function realMatch() {

@@ -8,11 +8,11 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try {
- for (const width of [1440,390]) {
+ for (const width of process.env.WIDTH ? [+process.env.WIDTH] : [1440,390]) {
   const page = await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
   page.setDefaultTimeout(6000);
   const errors = [];
-  page.on("pageerror",e=>{errors.push(e.message); console.log(e.message)});
+  page.on("pageerror",e=>{errors.push(e.message); console.log(e.stack)});
   if (process.env.CLUB_MEDIA) {
   await page.route("**/follow_clean.mp4",route=>route.fulfill({path:process.env.CLUB_MEDIA+"/follow_clean.mp4",contentType:"video/mp4"}));
   await page.route("**/match.json",route=>route.fulfill({path:process.env.CLUB_MEDIA+"/match.json",contentType:"application/json"}));
@@ -25,21 +25,39 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
     if (process.env.CLUB_SHOTS) await page.screenshot({path:process.env.CLUB_SHOTS+"/"+name+"-"+width+".png",fullPage:true});
   };
   await page.goto(base);
-  await contains(".teamHead","Home");
+  await contains(".clubHero","Northvale FC");
   await check("overview");
   assert.equal(await page.locator(".summary .form .res").count(),5);
   assert.equal(await page.locator("video").count(),0);
   await click(".pickTeam summary");await click('.pickTeam a[href*="u19"]');
-  await contains(".cover","Kingsbridge");
+  await contains(".nextUp","Kingsbridge");
   await click(".pickTeam summary");await click('.pickTeam a[href*="u13"]');
   await contains(".cover","Brookfield");
   if(process.env.CLUB_MEDIA) {
   await click(".cover .watch");
   await page.waitForSelector("#gv");
   await click("#pp");await page.waitForFunction(()=>document.querySelector("#gv").currentTime>0);
-  await page.waitForSelector(".mk");
+  await page.waitForSelector("#mks button");
+  // a wrong event can be removed and put back, and the numbers follow
+  const passes = () => page.locator(".duo .n").first().innerText();
+  assert.equal(await passes(),"6");
+  await click(".mo .fix");await click("[data-del]");
+  assert.equal(await passes(),"5");
+  await click("#undo");assert.equal(await passes(),"6");
+  await click('#tab tr[data-p="A3"] button');await contains(".who","3");
+  await page.fill("#pn","Jonas");await page.press("#pn","Enter");await contains("#tab","Jonas");
+  await click("#px");
   await check("replay");
   }
+  // visitors get the same page without the coach's tools
+  await page.goto(base+"dashboard.html#club/u13");await contains(".fanBar","Northvale FC");
+  assert.equal(await page.locator("nav a,.clubHero .tools").count(),0);
+  if(process.env.CLUB_MEDIA) {
+  await click(".still");await page.waitForSelector(".mo");
+  assert.equal(await page.locator(".mo .fix:visible").count(),0);
+  await check("visitor");
+  }
+  await page.goto(base);
   await click("nav a:nth-child(2)");
   await click('[data-f="W"]');
   assert.equal(await page.locator("#library article:visible").count(),3);
@@ -49,7 +67,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   await click("article:visible .scoreBtn");await click("#scoreBody [data-d='1']");await click("#scSave");
   await click("nav a");
   await contains(".summary","80%");
-  await click(".fixture:nth-child(2)");
+  await click("nav a:nth-child(2)");await click(".fixture:nth-child(2)");
   await contains(".top","Brookfield");
   await check("fixture");
   await click(".clubBack");
@@ -64,18 +82,18 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   await click("#saveClub");
   await contains(".brand","Cedar United");
   await check("new-club");
-  await page.reload();await contains(".cover","Plan your first match");
+  await page.reload();await contains(".nextUp","Nothing planned yet");
   await click("nav a:nth-child(4)");await contains(".cam","Cedar United");
-  await click("nav a");await click(".tools .main");
+  await click("nav a");await click(".nextUp .btn");
   await page.fill("#nmOpp","Bay City");
   await click("#nmKit .kit:nth-child(6)");
   await click("#nmSave");
   await contains("#toast","Same colour");
   await click("#nmKit .kit:nth-child(3)");
   await click("#nmSave");
-  await contains(".fixture","Bay City");
+  await contains(".nextUp","Bay City");
   await check("local");
-  await click(".fixture");
+  await click(".nextUp .btn");
   await contains(".top","Bay City");
   await contains(".matchIntro","35 min");
   await click(".clubBack");
@@ -96,7 +114,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   await contains(".brand","Northvale FC");await contains(".summary","80%");
   await click(".setupLink");await contains(".brand","Cedar Town");
   await click(".pickTeam summary");await click(".pickTeam .pop a");
-  await contains(".fixture","Bay City");
+  await contains(".nextUp","Bay City");
   await page.goto(base+"index.html#watch");
   await contains(".body","No live games");
   assert.deepEqual(errors,[]);
