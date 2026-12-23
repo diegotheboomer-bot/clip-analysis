@@ -184,6 +184,7 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 </style>
 <link rel="stylesheet" href="club.css">
 <link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="live.css">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -228,6 +229,7 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <script src="store.js"></script>
 <script src="club.js"></script>
+<script src="live.js"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -258,6 +260,7 @@ function kitPicker(el, pick, on) { el.innerHTML = HK.KITS.map(k => `<button clas
 function route() {
   const [type,team,page] = location.hash.slice(1).split("/");
   if (type === "camera") return { page:"camera" };
+  if (type === "live") return { page:"live" };
   if (type === "game") return { page:"game", team, id:page };
   return { page:["members","matches"].includes(page) ? page : "overview", team:team || HK.S.cur };
 }
@@ -284,8 +287,8 @@ const PAGES = {
   },
   camera() {
     const bat = 64, used = 44, total = 256;
-    return `<div class="head"><div><h1>Camera</h1><div class="sub">Assigned to ${E(club().name)} · shared by all ${HK.S.teams.length} teams</div></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button></div></div>
-      <div class="cam glass"><div class="pic"><img src="camera.png" alt="Hauk Cam prototype"><span class="cap">Prototype case, render</span></div>
+    return `<div class="head"><div><h1>Camera</h1><div class="sub">Assigned to ${E(club().name)} · shared by all ${HK.S.teams.length} teams</div></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button>${goButton()}</div></div>
+      <div class="cam glass"><div class="pic"><img class="arc" src="camera-arc.jpg" alt="Hauk Cam ARC design"><span class="cap">New ARC case, render</span></div>
         <div class="info"><div><span class="lab">Hauk Cam · Prototype</span><h2>${E(club().name)} camera</h2><div style="display:flex;gap:12px;align-items:center;margin-top:8px"><span class="live">Online · charging</span><span class="sm mute">seen 2 min ago</span></div></div>
           <div class="stat3">
             <div class="st"><span class="lab">Battery</span><div style="display:flex;align-items:center;gap:12px">
@@ -298,6 +301,7 @@ const PAGES = {
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="toast('Checking for updates… none (demo)')">Check for updates</button><button class="btn sm ghost" onclick="toast('Demo: would unlink the camera from this club')">Unassign</button></div></div></div>
       <p class="demo-note" style="margin-top:14px">Simulated values. The picture is our prototype case design, not a finished product.</p>`;
   },
+  live: livePage,
   game(T) {
     const m = T.matches.find(x => x.id === R.id);
     if (!m) return `<a class="back" href="#t/${T.id}/matches">‹ Matches</a><div class="card empty">Match not found.</div>`;
@@ -334,7 +338,7 @@ function render(sync = false) {
   if (R.page === "game" && $("gv")) { game(T); if (innerWidth >= 1100) sheet(true); }
 }
 function wire(T) {
-  bindOverview();
+  bindOverview(); wireLive();
   document.querySelectorAll("[data-m]").forEach(c => {
     const id = c.dataset.m, m = T.matches.find(x => x.id === id);
     const act = a => {

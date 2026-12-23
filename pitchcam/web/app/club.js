@@ -11,6 +11,7 @@ const symbols = {
   stats:'M5 19v-6m7 6V5m7 14V9', play:'M7 4L20 12 7 20Z',
   calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z M3 10h18M8 3v4m8-4v4',
   edit:'M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1ZM14 6l4 4',
+  wifi:'M2 9q10-9 20 0M5.5 13q6.5-6 13 0M9 16.8q3-2.8 6 0M12 20.5v.01',
   phone:'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM11 18h2',
   bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
@@ -27,7 +28,7 @@ function changeWorkspace() {
 }
 function navigation(T) {
   const setup = HK.demo && !HK.hasClub();
-  const active = R.page==="game" ? "matches" : R.page;
+  const active = R.page==="game" ? "matches" : R.page==="live" ? "overview" : R.page;
   $("topbar").innerHTML = `<div class="brand">
     <a href="#t/${T.id}/overview" aria-label="Hauk overview"><img src="hauk-wordmark.svg" alt="Hauk"></a>
     <details class="menu"><summary>${HK.crest(club().name,club().kit,27)}<span class="cut">${E(club().name)}</span>${icon("down",14)}</summary>
@@ -72,7 +73,7 @@ function teamHeader(T, title) {
       <button onclick="openModal('teamDlg')">${icon("plus")}New team</button></div></details>
     <div class="tools">${section==="members" ? `<button class="btn" onclick="copyInv()">${icon("invite")}Copy invite</button>` :
       `<a class="btn" href="#t/${T.id}/members">${icon("invite")}Invite<span>members</span></a>
-       <button class="btn main" onclick="newMatch()">${icon("plus",19)}Add match</button>`}</div></div>`;
+       <button class="btn ${goButton()?"":"main"}" onclick="newMatch()">${icon("plus",19)}Add match</button>${goButton()}`}</div></div>`;
 }
 function cover(T,m,up) {
   let body;
@@ -146,7 +147,7 @@ function overview(T,all=false) {
   const played=T.matches.filter(m=>m.score).sort((a,b)=>b.at.localeCompare(a.at));
   const up=T.matches.filter(m=>m.state==="next").sort((a,b)=>a.at.localeCompare(b.at));
   const schedule=upcoming(up,T,all);
-  return teamHeader(T,all?"Matches":"Overview") + realMatch() + (all?schedule:
+  return teamHeader(T,all?"Matches":"Overview") + (all?"":liveHero()) + realMatch() + (all?schedule:
     `<div class="feature">${cover(T,played[0],up[0])}${schedule}</div>`) +
     (played.length?(!all?season(played,T):"")+archive(played,T,all):"") +
     `<footer>${HK.demo?"Demo club · Sample scores and fixtures. All replays use the same 29-second test clip.":"Saved in this browser · Recording and invitations are simulated."}

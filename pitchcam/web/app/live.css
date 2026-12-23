@@ -1,0 +1,69 @@
+/* Go live and the live match on the club page */
+:root {--red:#ff3b3f}
+.dotLive,.onair i,.liveTag i {display:block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.clubPage .btn.onair {background:#ff3b3f1f;border-color:#ff3b3f70;color:#ff8a8c}
+.liveNow {display:grid;grid-template-columns:minmax(0,2.3fr) minmax(290px,1fr);overflow:hidden;margin-bottom:20px;padding:0}
+.liveVid {position:relative;background:#000;aspect-ratio:16/9}
+.liveVid video {width:100%;height:100%;object-fit:cover;display:block}
+.lostNote {position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:20px;background:#050607d9}
+.lostNote b {font-size:19px} .lostNote span {color:var(--ink2);font-size:14.6px}
+.liveInfo {display:flex;flex-direction:column;gap:18px;padding:26px 28px;justify-content:center;min-width:0}
+.liveTag {display:flex;align-items:center;justify-content:space-between}
+.liveTag span {display:flex;align-items:center;gap:8px;color:var(--red);font-weight:700;font-size:17px;letter-spacing:.02em}
+.liveTag time {font-size:17px;font-weight:550;font-variant-numeric:tabular-nums}
+.liveRows {display:grid;gap:14px}
+.liveRows>div {display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:13px;align-items:center;font-size:17px}
+.liveRows strong {font-size:36px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.liveInfo p,.liveInfo small {margin:0;color:var(--mute);font-size:14.6px}
+.liveInfo small {display:flex;align-items:center;gap:9px;font-size:13.4px}
+.liveBtns {display:flex;gap:10px} .liveBtns .btn {flex:1}
+.goLive {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:20px;align-items:start}
+#goSteps {display:grid;gap:12px;min-width:0} #goSide {position:sticky;top:20px}
+.matchPick {display:flex;align-items:center;gap:16px;margin-bottom:6px;color:var(--mute)}
+.matchPick select {flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;background:#17181b;color:var(--ink);border:1px solid var(--line2);font:550 15.5px var(--font);text-overflow:ellipsis}
+.goStep {padding:18px 24px} .goStep:not(.open):not(.done) {opacity:.55}
+.goStep header {display:flex;align-items:center;gap:14px;min-width:0}
+.goStep h2,.control h2 {font-size:18px;font-weight:580;letter-spacing:-.02em;margin:0;flex:none}
+.goStep .num {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--line2);font-size:14.6px;font-weight:600}
+.goStep.open .num {background:var(--afill);border-color:transparent;color:#1d0e02}
+.goStep.done .num {color:var(--ok);border-color:currentColor}
+.goStep .sum {margin-left:auto;color:var(--mute);font-size:14.6px;min-width:0}
+.stepBody {padding:16px 0 6px 44px;display:grid;gap:16px;justify-items:start}
+.stepBody>* {max-width:100%} .stepBody p,.stepBody ol {margin:0;color:var(--ink2);line-height:1.55}
+.stepBody ol {padding-left:20px;display:grid;gap:7px} .stepBody .kv,.stepBody .choices,.stepBody fieldset,.stepBody .tipBox {width:100%;box-sizing:border-box}
+.choices {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choices button {display:flex;align-items:flex-start;gap:13px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line2);background:#ffffff08}
+.choices button:hover {border-color:var(--a)} .choices svg {color:var(--a);margin-top:1px}
+.goStep small {display:block;color:var(--mute);font-size:13.6px;line-height:1.45;margin-top:3px}
+.stepBody details {color:var(--ink2)} .stepBody summary {cursor:pointer;color:var(--ink);font-size:14.6px} .stepBody details ol {margin:12px 0 8px}
+.tipBox {display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:#ff8c3514;font-size:14.6px;line-height:1.5} .tipBox span {color:var(--ink2)}
+.clubPage .btn.ytBtn {background:#fff;color:#111;border-color:#fff;height:48px}
+.checks {display:flex;gap:20px;flex-wrap:wrap;color:var(--ok);font-size:14.6px} .checks span {display:flex;align-items:center;gap:7px}
+.stepBody fieldset {border:0;padding:0;margin:0;display:grid;gap:10px} .stepBody legend {padding:0 0 10px;font-weight:550}
+.stepBody fieldset label,.agree {display:flex;gap:12px;align-items:flex-start;cursor:pointer;line-height:1.45}
+.stepBody input {accent-color:var(--a);width:19px;height:19px;flex:none;margin:1px 0 0}
+.rowBtns {display:flex;align-items:center;gap:18px} .textBtn {color:var(--mute);font-size:14.6px;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.clubPage .btn.big {height:54px;padding:0 28px;font-size:17px} .btn[disabled] {opacity:.4}
+.waiting {display:flex;align-items:center;gap:12px;color:var(--ink2);min-height:44px}
+.waiting i,.starting .now i {width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid #ffffff2e;border-top-color:var(--a);animation:goSpin .8s linear infinite}
+@keyframes goSpin {to {transform:rotate(1turn)}}
+.starting {list-style:none;margin:0;padding:0;display:grid;gap:14px;color:var(--mute)} .starting li {display:flex;align-items:center;gap:12px}
+.starting i {width:18px;height:18px;display:grid;place-items:center} .starting .ok {color:var(--ink)} .starting .ok i {color:var(--ok)} .starting .now {color:var(--ink)}
+.sideCam {padding:0;overflow:hidden} .camPic {display:grid;place-items:center;padding:20px 0 12px}
+.camPic img,.cam .pic img.arc {-webkit-mask:radial-gradient(ellipse 50% 50%,#000 72%,transparent);mask:radial-gradient(ellipse 50% 50%,#000 72%,transparent)}
+.cam .pic img.arc {width:min(460px,100%);filter:none}
+.camPic img {width:min(360px,96%);filter:brightness(.55);transition:filter .5s} .camPic.lit img {filter:none}
+.chain {padding:6px 26px 26px} .chain>div {display:flex;gap:16px;position:relative;padding-bottom:20px;color:var(--mute)} .chain>div:last-child {padding:0}
+.chain i {width:12px;height:12px;margin-top:5px;border-radius:50%;background:#3a3c42;flex:none;z-index:1}
+.chain>div:not(:last-child)::before {content:"";position:absolute;left:5px;top:12px;bottom:-6px;width:2px;background:#2c2e33}
+.chain .on {color:var(--ink)} .chain .on i,.chain .on:not(:last-child)::before {background:var(--ok)}
+.chain b {font-weight:550} .chain small {display:block;font-size:13.6px;color:var(--mute)}
+.control {display:grid;grid-template-columns:1fr 1fr;gap:20px} .control .panel {padding:24px 28px} .control h2 {margin-bottom:16px}
+.scoreSet {display:grid;gap:14px} .scoreSet>div {display:flex;align-items:center;justify-content:space-between;gap:14px} .scoreSet span {display:flex;align-items:center;gap:12px;flex:none}
+.scoreSet .btn {width:46px;height:46px;padding:0;font-size:21px;justify-content:center} .scoreSet strong {font-size:27px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.control .good {color:var(--ok)} .control .bad {color:var(--a)}
+.endRow {display:flex;align-items:center;gap:18px;margin-top:22px;color:var(--mute);font-size:14.6px} .clubPage .btn.stop {background:var(--red);border-color:var(--red);color:#fff;flex:none}
+.fanNote {color:var(--mute)} .viewAs button {white-space:nowrap}
+@media(max-width:900px) {.liveNow,.goLive,.control {grid-template-columns:minmax(0,1fr)} #goSide {position:static} .liveNow {margin-bottom:14px} .liveInfo {padding:20px} .control {gap:14px} .camPic {display:none} .chain {padding:22px}}
+@media(max-width:600px) {.goStep {padding:16px} .stepBody {padding-left:0} .choices {grid-template-columns:1fr} .goStep.done header {flex-wrap:wrap;row-gap:2px} .goStep .sum {width:100%;margin-left:44px} .matchPick span {display:none} .control .panel {padding:20px} .endRow {align-items:flex-start} .stepBody .kv b {text-align:right}}
+@media(prefers-reduced-motion:reduce) {.waiting i,.starting .now i {animation-duration:3s}}
