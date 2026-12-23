@@ -2025,7 +2025,7 @@ dialog.sq .slab .arr { display: none; }
   <div class="stage" id="replay">
     <section class="panel view rise" style="--i:6">
       <div class="vhead"><div class="t" id="camTitle">Follow cam<span>auto-framed from the panorama</span></div>
-        <div class="tools"><span class="tl">Draw</span><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Boxes</button><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><span class="tl">View</span><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
+        <div class="tools"><span class="tl">Draw</span><div class="seg" role="group" aria-label="Player boxes"><button id="boxBtn" aria-pressed="true">Circles</button><button id="shapeBtn" aria-pressed="false" title="Draw a team's lines and movement on the video">Shape</button></div><span class="tl">View</span><div class="seg" role="group" aria-label="Camera"><button id="camFollow" aria-pressed="true">Follow</button><button id="camWide" aria-pressed="false">Wide</button></div></div></div>
       <div class="vidbox" id="vidbox"><video id="vid" src="follow_clean.mp4" muted playsinline preload="auto"></video>
         <div class="zoom"><button id="vzIn" aria-label="Zoom video in">+</button><button id="vzOut" aria-label="Zoom video out">−</button><button id="vzReset" aria-label="Reset video zoom"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg></button></div></div>
     </section>
@@ -4691,12 +4691,16 @@ load();
     for (const r of vidMap.boxesLerp(f)) { const t = teamOf(r[0]); if (r[0] === "REF" || !col[t]) continue;
       const [a0, b0, a1, b1] = vidMap.toVid(r.slice(1, 5), Math.round(f)), [x0, y0, k] = toScreen(a0, b0), [x1, y1] = toScreen(a1, b1);
       if (x1 < -20 || x0 > W + 20 || y1 < -20 || y0 > H + 20) continue;
-      // a thin box exactly on the detector's box, in the kit colour, with a dark hairline under it so it reads on grass and white shirts
-      const c = col[t], est = r[5], bx = `x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${(y1 - y0).toFixed(1)}" rx="1.5" fill="none"`;
-      g += `<g opacity="${est ? .4 : 1}"><rect ${bx} stroke="rgba(0,0,0,.45)" stroke-width="2.4"/><rect ${bx} stroke="${c}" stroke-width="1.1" ${est ? 'stroke-dasharray="3 2"' : ""}/>`;
-      if (!est && x1 - x0 > 6) { const nm = shown(r[0]), w = 6.2 * nm.length + 14, lx = (x0 + x1) / 2 - w / 2, ly = y0 - 18;
-        g += `<rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="15" rx="7.5" fill="rgba(14,15,18,.78)"/><circle cx="${(lx + 7).toFixed(1)}" cy="${(ly + 7.5).toFixed(1)}" r="2.6" fill="${c}"/><text x="${(lx + w / 2 + 3).toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="middle" style="font-size:11px">${nm}</text>`; }
+      // a ring on the grass under each player in the kit colour; the back of it is hidden where the player stands in front. The chosen player gets a light beam.
+      const c = col[t], est = r[5], me = selected === r[0], cx = (x0 + x1) / 2, h = y1 - y0, rx = Math.max(5, h * .36) * (me ? 1.18 : 1), ry = rx * .3, q = Math.min(1.2, Math.asin(Math.min(.95, (x1 - x0) * .4 / rx)));
+      const ax = rx * Math.sin(q), ay = ry * Math.cos(q), ring = `d="M${(cx + ax).toFixed(1)} ${(y1 - ay).toFixed(1)}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 1 ${(cx - ax).toFixed(1)} ${(y1 - ay).toFixed(1)}" fill="none" stroke-linecap="round"`, sw = (me ? 3.4 : 2.2) * Math.min(1.4, Math.max(.7, W / 900));
+      g += `<g opacity="${est ? .4 : selected && !me ? .6 : 1}">`;
+      if (me) g += `<path d="M${(cx - rx).toFixed(1)} ${(y0 - rx).toFixed(1)}V${y1.toFixed(1)}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cx + rx).toFixed(1)} ${y1.toFixed(1)}V${(y0 - rx).toFixed(1)}Z" fill="url(#beam)"/>`;
+      g += `<path ${ring} stroke="rgba(0,0,0,.45)" stroke-width="${(sw + 1.8).toFixed(1)}"/><path ${ring} stroke="${t === "B" ? `color-mix(in srgb,${c} 55%,#fff)` : c}" stroke-width="${sw.toFixed(1)}" ${est ? 'stroke-dasharray="3 4"' : ""}/>`;
+      if (!est && (me || W > 600 && x1 - x0 > 6)) { const nm = shown(r[0]), w = 6.2 * nm.length + 12, ly = y1 + ry + 4;
+        g += `<rect x="${(cx - w / 2).toFixed(1)}" y="${ly.toFixed(1)}" width="${w}" height="15" rx="4" fill="${me ? "#fff" : "rgba(14,15,18,.78)"}"/><text x="${cx.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="middle" style="font-size:11px${me ? ";fill:#111" : ""}">${nm}</text>`; }
       g += "</g>"; }
+    if (selected) g = `<defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${teamOf(selected) === "B" ? "#ea6a47" : "#fff"}" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>` + g;
     bxl.innerHTML = g;
   }
   let vfT = null; const RVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;

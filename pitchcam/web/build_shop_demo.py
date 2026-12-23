@@ -22,7 +22,14 @@ for k, r in zip(keys, raw):
                     a=round(100 * share['A'] / max(1, share['A'] + share['B'])), d=round(total * cum / sum(raw)), t=round(top, 1)))
 # who has the ball: the last player to touch it, until it leaves his feet
 own = [[a[0], a[1], p] for p, fs in M['touches'].items() for a in fs]; own.sort()
-ps = [dict(f=e['arrive'], s=e['frame'], team=e['team'], a=e['from_xy'], b=e['to_xy']) for e in M['events'] if e['type'] == 'pass']
+ps = [dict(f=e['arrive'], s=e['frame'], a=e['from_xy'], b=e['to_xy'], p=e['from_player'], q=e['to_player'], m=round(e['metres'])) for e in M['events'] if e['type'] == 'pass']
+ev = [[e['frame'], 'Pass', e['from_player'], e['to_player'], round(e['metres'])] for e in M['events'] if e['type'] == 'pass'] \
+   + [[e['arrive'], 'Interception', e['to_player'], e['from_player'], 0] for e in M['events'] if e['type'] == 'intercepted'] \
+   + [[e['start'], 'Tackle won', e['player'], '', 0] for e in M['events'] if e['type'] == 'contested' and e['kind'] == 'tackle' and e['won']]
+best = {}
+for k in keys:
+    for p in pos[k]: best[p] = max(best.get(p, 0), speed(p, k))
+players = {p: dict(m=round(s['km'] * 1000), t=round(best.get(p, 0), 1), done=s['completed'], got=s['received'], won=s['won'], ball=s['poss_s']) for p, s in M['stats'].items() if p != 'REF'}
 cuts = [e['arrive'] for e in M['events'] if e['type'] == 'intercepted']
-json.dump(dict(fps=fps, step=step, first=keys[0], size=[M['length'], M['width']], touch=own, passes=ps, cuts=cuts, frames=out), open('app/shop/demo.json', 'w'), separators=(',', ':'))
+json.dump(dict(fps=fps, step=step, first=keys[0], size=[M['length'], M['width']], touch=own, passes=ps, cuts=cuts, events=sorted(ev), players=players, frames=out), open('app/shop/demo.json', 'w'), separators=(',', ':'))
 print(len(out), 'steps, passes', len(ps), 'final', out[-1]['a'], out[-1]['d'], out[-1]['t'], own)
