@@ -50,7 +50,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   // a temporary number becomes the shirt number once it is typed, and no number is used twice in a team
   await click('#tab tr[data-p="A3"] button');assert.equal(await page.locator("#pnr").inputValue(),"80");
   await page.fill("#pnr","7");await page.press("#pnr","Enter");assert.equal(await page.locator("#pnr").inputValue(),"80");
-  await page.fill("#pnr","5");await page.press("#pnr","Enter");await contains("#tab","Number 5");
+  await page.fill("#pnr","5");await page.press("#pnr","Enter");await contains("#tab","Finn Becker");   // the name comes from the squad list
   assert.equal(await page.locator('#tab tr[data-p="A3"] .c.q').count(),0);
   assert.equal(await page.locator("body").innerText().then(t=>/\bwide\b/i.test(t)),false);
   await page.fill("#pn","Jonas");await page.press("#pn","Enter");await contains("#tab","Jonas");
@@ -65,6 +65,24 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   assert.equal(await page.locator(".mo .fix:visible").count(),0);
   await check("visitor");
   }
+  // squad: a pasted list, no number twice, and the name follows the shirt number into the stats
+  await page.goto(base+"dashboard.html#t/u13/members");await contains(".pl","Nils Lindqvist");
+  assert.equal(await page.locator(".pl").count(),16);
+  await click(".squadCard .btn");await page.fill("#sqList","21 Aaron Fox\nBilly Stone, 22\n#7 Carl Reed\nDan Webb");await click("#sqSave");
+  assert.equal(await page.locator(".pl").count(),20);await contains(".pl","22Billy Stone");await contains(".pl","–Carl Reed");
+  await page.locator(".pl",{hasText:"Carl Reed"}).click();await page.fill("#plNo","9");await click("#plSave");await contains("#toast","taken by Jonas Weber");
+  await page.fill("#plNo","23");await click("#plPos [data-v=DF]");await click("#plSave");await contains(".lines4 .pl","Carl Reed");
+  await check("team");
+  if(process.env.CLUB_MEDIA) {await page.goto(base+"dashboard.html#game/u13/m1");await contains("#tab","Daniel Osei");}
+  // club: every team and person, requests from all teams, and matches that overlap on the one camera
+  await page.goto(base+"dashboard.html#org");await contains(".orgRow","Women's First Team");
+  assert.equal(await page.locator(".slot.bad").count(),2);
+  await click("#pk [data-k=Parents]");assert.equal(await page.locator("#plist>div:visible").count(),1);
+  await click("#pk [data-k='']");await page.fill("#pq","u18");assert.equal(await page.locator("#plist>div:visible").count(),2);
+  await page.locator(".ask .person",{hasText:"Tom Price"}).locator(".main").click();await contains("#plist","Tom Price");
+  await click('[data-who="Sam Ortiz"]');await page.selectOption('[data-t="u18"]',"Team manager");await click("#whoSave");await contains("#plist","Team manager, U18");
+  await click('[data-who="Tom Price"]');await page.selectOption('[data-t="u18"]',"");await click("#whoSave");assert.equal(await page.locator("#plist",{hasText:"Tom Price"}).count(),0);
+  await check("club");
   await page.goto(base);
   await click("nav a:nth-child(2)");
   await click('[data-f="W"]');
@@ -91,7 +109,7 @@ const base = process.argv[2] || "http://127.0.0.1:8000/app/";
   await contains(".brand","Cedar United");
   await check("new-club");
   await page.reload();await contains(".nextUp","Nothing planned yet");
-  await click("nav a:nth-child(4)");await contains(".cam","Cedar United");
+  await click("nav a:nth-child(5)");await contains(".cam","Cedar United");
   await click("nav a");await click(".nextUp .btn");
   await page.fill("#nmOpp","Bay City");
   await click("#nmKit .kit:nth-child(6)");

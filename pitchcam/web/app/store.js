@@ -33,12 +33,20 @@ const HK = (() => {
         ] },
       { id: "u19", name: "U19", kit: "#f4f4f2", halves: 45, members: [{ n: "Alex Moreno", r: "Head coach", me: 1 }], requests: [],
         matches: [{ id: "o1", opp: "Kingsbridge", oppKit: "#2e9e5b", at: d(6, 15, 0), home: 0, comp: "Friendly", state: "next" }] },
-      { id: "wft", name: "Women's First Team", kit: "#f4f4f2", halves: 45, members: [{ n: "Alex Moreno", r: "Club admin", me: 1 }, { n: "Dana Kowalski", r: "Head coach" }], requests: [],
-        matches: [{ id: "p1", opp: "Riverside Rovers", oppKit: "#d7263d", at: d(-6, 13, 0), home: 1, comp: "League", state: "done", score: [3, 1], analysed: 1, len: "94 min" }] },
+      { id: "wft", name: "Women's First Team", kit: "#f4f4f2", halves: 45, members: [{ n: "Alex Moreno", r: "Club admin", me: 1 }, { n: "Dana Kowalski", r: "Head coach" }, { n: "Ruth Amadi", r: "Team manager" }], requests: [],
+        matches: [{ id: "p1", opp: "Riverside Rovers", oppKit: "#d7263d", at: d(-6, 13, 0), home: 1, comp: "League", state: "done", score: [3, 1], analysed: 1, len: "94 min" },
+          { id: "p2", opp: "Fairmont Ladies", oppKit: "#7fb3e6", at: d(4, 13, 0), home: 1, comp: "League", state: "next" }] },
     ],
   });
+  // Sample squads: number, position, name. 7 and 40 are the two shirts of this team that can be read in the test clip.
+  const SQUADS = {
+    u13: "1 GK Theo Brandt,13 GK Noah Silva,2 DF Adam Kerr,3 DF Luis Ramos,4 DF Rohan Nair,5 DF Finn Becker,15 DF Omar Haddad,6 MF Ben Clarke,8 MF Mateo Cruz,10 MF Eli Novak,14 MF Kai Jensen,40 MF Daniel Osei,7 FW Nils Lindqvist,9 FW Jonas Weber,11 FW Tiago Duarte,17 FW Sami Aziz",
+    u18: "1 GK Marco Ruiz,2 DF Tom Price,4 DF Yusuf Demir,5 DF Jack Lowe,6 MF Andre Costa,8 MF Will Tanner,10 MF Leon Fischer,7 FW Pablo Vega,9 FW Chidi Eze,11 FW Sean Doyle",
+    wft: "1 GK Ella Hart,3 DF Marta Pinto,4 DF Zoe Lang,5 DF Aisha Bello,6 MF Clara Voss,8 MF Nina Petrova,10 MF Lucy Grant,7 FW Sofia Reyes,9 FW Emma Lund" };
+  const listed = id => (SQUADS[id] || "").split(",").filter(Boolean).map(x => { const [, no, pos, n] = x.match(/^(\d+) (\w+) (.+)$/); return { no: +no, pos, n }; });
   let S = read(KEY);
   if (!S?.teams?.length) S = seed();
+  for (const t of S.teams) t.squad ||= demo ? listed(t.id) : [];   // clubs saved before there were squads
   function write(key, data) {
     try { localStorage.setItem(key, JSON.stringify(data)); return true; }
     catch {
@@ -57,7 +65,7 @@ const HK = (() => {
     }
     if (moved) save();
   }
-  const reset = () => { if (demo) { S = seed(); save(); } };
+  const reset = () => { if (demo) { S = seed(); for (const t of S.teams) t.squad = listed(t.id); save(); } };
   function switchClub(toDemo) {
     if (!toDemo && !hasClub()) return false;
     return write(MODE, toDemo ? DEMO : LOCAL);

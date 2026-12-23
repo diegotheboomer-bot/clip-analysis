@@ -1,0 +1,33 @@
+/* Team page and club page. Shared look comes from glass.css and home.css. */
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mem .card>.hd {display:flex;align-items:center;gap:14px;min-height:40px} .card>.hd>:last-child {margin-left:auto} .mem .hd+p {margin:2px 0 14px;color:var(--mute);font-size:14.5px}
+.mem .btn.sm svg {margin:0 -2px 0 -4px} .two {display:flex;gap:10px;margin-top:12px;flex-wrap:wrap} .foot {display:flex;gap:8px;justify-content:flex-end} .foot .off {margin-right:auto}
+.lines4 {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:14px} .squadCard h3 {margin:0 0 4px;font-size:14px;font-weight:450;color:var(--mute)}
+.pl {all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;min-height:54px;border-top:1px solid var(--line);cursor:pointer}
+.pl>b {font-size:21px;font-weight:620;letter-spacing:-.03em;font-variant-numeric:tabular-nums} .pl i {display:block;font-style:normal;font-size:15.5px;font-weight:500} .pl small {display:block;font-size:13.5px;color:var(--mute)}
+.pl:hover i {text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--a)} .pl:focus-visible {outline:2px solid var(--a2);outline-offset:2px;border-radius:4px}
+.noPos {margin-top:16px} .noPos>div {display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 22px} .mem .why {margin:16px 0 0;font-size:14px}
+.squadCard .none p {max-width:60ch}
+
+.orgHead .crest {flex:none} .orgHead h1 {min-width:0;max-width:22ch} .clubPage .summary.six {grid-template-columns:repeat(6,1fr)}
+.clubPage .mem .card.flush {padding-inline:0;padding-bottom:6px} .flush .secT {padding:0 var(--pad)}
+.orgRow {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 64px minmax(0,1.5fr) minmax(0,1.5fr) 76px 16px;gap:16px;align-items:center;min-height:62px;padding:0 var(--pad);border-top:1px solid var(--line);color:var(--ink2);font-size:15px;text-decoration:none}
+.orgRow b {font-size:16px;font-weight:570;color:var(--ink)} .orgRow i {font-style:normal;font-size:14.5px;font-weight:550;color:var(--a2);text-align:right;white-space:nowrap} .orgRow .res {font-style:normal;width:22px;font-size:15px} .orgRow svg {color:var(--mute)} .orgRow .c3 {font-variant-numeric:tabular-nums}
+.orgRow.top {min-height:34px;margin-top:10px;font-size:13.5px;color:var(--mute)} a.orgRow:hover {background:#ffffff08}
+.people .filters {display:flex;gap:12px} #plist {margin-top:12px} #plist>div>.person {margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) 74px}
+.access .person,.access .person:first-child {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 74px}
+.access .person .btn,#plist .btn {padding:0;width:74px;justify-content:flex-end} #plist .person>span {line-height:1.35;padding:6px 0} .mem .people {padding-bottom:8px}
+.slot {display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px} .slot small {display:block;font-size:14px;color:var(--mute)} .slot b {display:block;font-weight:550} .slot em {display:block;font-style:normal;font-size:14px;color:var(--a2);font-weight:550;margin-top:2px} .slot:hover b {text-decoration:underline;text-underline-offset:3px}
+.can {width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:14.5px} .can th {font-weight:450;font-size:13.5px;color:var(--mute);height:34px} .can th:first-child {width:46%} .can td {height:46px;border-top:1px solid var(--line);text-align:center;color:var(--ink2);position:relative} .can td:first-child {text-align:left;padding-right:10px;line-height:1.3} .can svg {color:var(--ink)}
+textarea {width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line2);padding:12px;font:16px/1.6 inherit;font-family:inherit;resize:vertical} textarea::placeholder {color:#85858b}
+.noName {display:grid;grid-template-columns:96px 1fr;gap:12px} .seg.four {display:flex} .clubPage .seg.four button {flex:1;padding:0 6px}
+.whoRow {display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px} #whoTeams {margin-bottom:18px}
+@media(max-width:1500px) {.lines4 {grid-template-columns:repeat(2,minmax(0,1fr))} .orgRow {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 64px minmax(0,1.5fr) 76px 16px} .c4 {display:none}}
+@media(max-width:1180px) {.orgRow {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 76px 16px} .c1,.c3 {display:none} .people>.hd {flex-wrap:wrap}}
+@media(max-width:850px) {.mem.org>div {display:contents} .org .ask {order:-1} nav {grid-template-columns:repeat(5,1fr)!important} .clubPage .summary.six {grid-template-columns:repeat(3,1fr)} .clubPage .summary.six>div:nth-child(n) {grid-column:auto;border:0;padding:12px 0 11px var(--pad);display:block} .summary.six>div:nth-child(n+4) {border-top:1px solid var(--line)!important} .people .filters {width:100%;flex-wrap:wrap;margin:0}}
+@media(max-width:680px) {
+  .lines4 {gap:18px 18px} .pl {grid-template-columns:32px minmax(0,1fr)} .pl>b {font-size:18px} .pl i {white-space:normal;font-size:15px;line-height:1.25}
+  .orgRow {grid-template-columns:minmax(0,1fr) auto 16px;gap:2px 10px;padding-block:11px} .orgRow.top {display:none} .orgRow .c5 {grid-row:2;grid-column:1/3;font-size:14.5px;color:var(--mute)} .orgRow svg {grid-row:1/3;grid-column:3} .orgRow i {grid-row:1;grid-column:2}
+  .flush .secT {margin-bottom:12px} .orgHead .crest {width:40px;height:40px} .orgHead h1 {flex:1;max-width:none} .slot {grid-template-columns:104px minmax(0,1fr)} .can th {font-size:13px}
+  #plist>div>.person,.access .person,.access .person:first-child {grid-template-columns:minmax(0,1fr) 74px} .whoRow {grid-template-columns:minmax(0,1fr) 168px}
+}

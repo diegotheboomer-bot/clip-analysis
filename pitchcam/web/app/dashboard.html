@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=86">
+<link rel="stylesheet" href="app.css?v=87">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -104,11 +104,12 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=86">
-<link rel="stylesheet" href="glass.css?v=86">
-<link rel="stylesheet" href="live.css?v=86">
-<link rel="stylesheet" href="match.css?v=86">
-<link rel="stylesheet" href="home.css?v=86">
+<link rel="stylesheet" href="club.css?v=87">
+<link rel="stylesheet" href="glass.css?v=87">
+<link rel="stylesheet" href="live.css?v=87">
+<link rel="stylesheet" href="match.css?v=87">
+<link rel="stylesheet" href="home.css?v=87">
+<link rel="stylesheet" href="org.css?v=87">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -147,11 +148,12 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=86"></script>
-<script src="club.js?v=86"></script>
-<script src="live.js?v=86"></script>
-<script src="rings.js?v=86"></script>
-<script src="match.js?v=86"></script>
+<script src="store.js?v=87"></script>
+<script src="club.js?v=87"></script>
+<script src="org.js?v=87"></script>
+<script src="live.js?v=87"></script>
+<script src="rings.js?v=87"></script>
+<script src="match.js?v=87"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -185,6 +187,7 @@ function route() {
   if (type === "watch") return { page:"game", team, id:page, at, fan:true };
   if (type === "camera") return { page:"camera" };
   if (type === "live") return { page:"live" };
+  if (type === "org") return { page:"org" };
   if (type === "game") return { page:"game", team, id:page, at };
   return { page:["members","matches"].includes(page) ? page : "overview", team:team || HK.S.cur };
 }
@@ -194,21 +197,8 @@ function scoreLR(m) { return m.score ? (m.home ? m.score : [m.score[1], m.score[
 const PAGES = {
   overview: T => overview(T),
   matches: T => overview(T, true),
-  members(T) {
-    const url = HK.inviteUrl(T);
-    const row = (p, end) => `<div class="person"><b>${E(p.n)}${p.me ? " (you)" : ""}</b><span>${E(p.r)}</span><div>${end}</div></div>`;
-    const count = re => T.members.filter(p => re.test(p.r)).length;
-    return `${teamHeader(T, "Members")}
-      <div class="mem"><div>
-        ${T.requests.length ? `<section class="card"><h2 class="secT">Waiting for approval</h2>${T.requests.map((p, i) => row(p, `<button class="btn sm ghost" onclick="decide(${i},0)">Decline</button><button class="btn sm main" onclick="decide(${i},1)">Accept</button>`)).join("")}</section>` : ""}
-        <section class="card"><h2 class="secT">In the team</h2>${T.members.map(p => row(p, "")).join("")}</section></div>
-      <div class="mcol"><section class="card"><h2 class="secT">Invite people</h2><p>Send this link to players, parents and coaches of ${E(T.name)}. You approve each one.</p>
-        <div class="link" id="inv">${E(url)}</div>
-        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" onclick="copyInv()">Copy link</button><a class="btn sm" href="${E(url)}" target="_blank" rel="noopener">See what they see</a></div>
-        <p class="demo-note" style="margin:14px 0 0">Demo: requests only work in this browser.</p></section>
-      <section class="card"><h2 class="secT">Who can do what</h2>${[["Coaches", "Record matches, change scores, accept people", count(/coach|admin/i)], ["Players", "Watch matches and see the stats", count(/player/i)], ["Parents", "Watch matches and see the stats", count(/parent/i)]]
-        .map(([r, d, n]) => `<div class="role"><b>${r} (${n})</b><span>${d}</span></div>`).join("")}</section></div></div>`;
-  },
+  members: T => teamPage(T),
+  org: () => orgPage(),
   camera() {
     const bat = 64, used = 44, total = 256;   // a match (105 min of two 4K videos) takes about 47 GB
     return `<div class="head"><div><h1>Camera</h1></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button><a class="btn" href="buy.html">Buy a camera</a>${goButton()}</div></div>
@@ -242,7 +232,7 @@ function render(sync = false) {
   if (R.page === "game") Match.open(T, T.matches.find(x => x.id === R.id));
 }
 function wire(T) {
-  bindOverview(); wireLive();
+  bindOverview(); wireLive(); bindOrg();
   document.querySelectorAll("[data-m]").forEach(c => {
     const id = c.dataset.m, m = T.matches.find(x => x.id === id);
     const act = a => {
@@ -268,14 +258,14 @@ function share(url) {   // the phone's own share sheet, otherwise copy the link
   if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ url }).catch(() => {});
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Link copied"), () => toast(url));
 }
-function decide(i, ok) { const T = HK.team(R.team), p = T.requests.splice(i, 1)[0]; if (ok) T.members.push({ n: p.n, r: p.r }); HK.save(); render(); toast(ok ? `${p.n} joined ${T.name}` : "Request declined"); }
+function decide(i, ok, id) { const T = HK.team(id || R.team), p = T.requests.splice(i, 1)[0]; if (ok) T.members.push({ n: p.n, r: p.r }); HK.save(); render(); toast(ok ? `${p.n} joined ${T.name}` : "Request declined"); }
 function copyInv() { navigator.clipboard?.writeText($("inv").textContent).then(() => toast("Invite link copied"), () => toast("Copy not allowed here")); }
 let ntKit = "#f4f4f2", nmKit = "#d7263d", nmHome = 1;
 kitPicker($("ntKit"), k => ntKit = k, ntKit);
 $("ntSave").onclick = () => { const n = $("ntName").value.trim(); if (!n) { toast("Give the team a name"); return; }
   const id = HK.slug(n) + "-" + Date.now().toString(36);
-  HK.S.teams.push({ id, name: n, kit: ntKit, halves: +$("ntHalves").value, members: [{ n: coach(), r: "Head coach", me: 1 }], requests: [], matches: [] });
-  HK.save(); closeModal(); location.hash = `t/${id}/matches`; toast(`${n} created`); };
+  HK.S.teams.push({ id, name: n, kit: ntKit, halves: +$("ntHalves").value, members: [{ n: coach(), r: "Head coach", me: 1 }], requests: [], matches: [], squad: [] });
+  HK.save(); closeModal(); location.hash = `t/${id}/members`; toast(`${n} created`); };
 function newMatch() { if (nmKit === HK.team().kit) nmKit = HK.KITS.find(k => k !== nmKit); const d = new Date(); d.setDate(d.getDate() + 7); $("nmDate").value = d.toISOString().slice(0, 10); $("nmOpp").value = ""; kitPicker($("nmKit"), k => nmKit = k, nmKit); openModal("matchDlg"); }
 $("nmHome").querySelectorAll("button").forEach(b => b.onclick = () => { nmHome = +b.dataset.v; $("nmHome").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 function saveMatch(now) { const T = HK.team(R.team), o = $("nmOpp").value.trim(); if (!o) { toast("Add the opponent's name"); return; }

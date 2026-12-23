@@ -45,7 +45,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 - **Ball:** model v2b with `balltrack.py`. Weakest with the ball between feet: needs more labelled footage.
 - **Lens (Pi rig):** plain rectilinear, f about 818 px at 1080p. Use `pitchcam/stitch_rot/`, not the old fisheye model.
 - **Live software for the new rig:** `pitchcam/livecam.py` (stitch, follow, record, stream) and `liveserver.py` (phone page). Tested on recordings on a PC, never on the NanoPC-T6. First steps when the board arrives: `pitchcam/README.md`, "Live on the new camera".
-- **Club site** (`pitchcam/web/app/`, published to `app/` on `gh-pages`): demo data. `match.js` is the analysis page (shirt numbers in `shop/demo.json` were read by hand), `club.js` the club page, `#club/<team>` the visitor view, `buy.html` the shop preview (nothing is on sale).
+- **Club site** (`pitchcam/web/app/`, published to `app/` on `gh-pages`): demo data. `match.js` is the analysis page (shirt numbers in `shop/demo.json` were read by hand), `club.js` the club front page, `org.js` the team page (squad by shirt number, access) and the club page (`#org`: all teams, people, overlaps on the one camera), `#club/<team>` the visitor view, `buy.html` the shop preview (nothing is on sale).
 - **Match site:** branch `gh-pages`, public, limit 1 GB. Videos in `watch/` were pushed by hand; `pitchcam/web/publish_pages.sh` does not build that folder.
 
 ## Next, in order
