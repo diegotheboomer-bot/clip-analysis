@@ -6,7 +6,7 @@
   --line:#2a2a2d; --line2:#3d3d41; --rule:var(--line); --rule2:var(--line2); --glass-edge:var(--line);
   --c1:var(--surface); --c2:var(--inner); --s2:var(--inner); --s3:var(--hover);
   --ink:#f2f2f2; --ink2:#c6c6c8; --mute:#98989d;
-  --a:#c83716; --a2:#ea6a47; --afill:#c83716; --asoft:#c8371624; --red:#c83716;
+  --a:#d9330a; --a2:#ee4a20; --afill:#d9330a; --asoft:#d9330a24; --red:#d9330a;
   --ok:#5bb583; --win:#5bb583; --loss:#e0685c; --radius:14px; --pad:24px;
 }
 @media(max-width:680px) {:root {--pad:16px}}
