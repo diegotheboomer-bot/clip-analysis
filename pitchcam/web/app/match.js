@@ -1,199 +1,199 @@
-// The match page: follow cam with player rings, the moments beside it, both teams' numbers (each opens its picture and clips) and players.
-// Data: shop/demo.json, made from the real tracking of the 29-second test clip. The coach's team is always white here, the other team orange.
+// The match page. Top: follow cam with player rings, the number bar, the pitch from above and the moments.
+// Below: the full analysis of one team, everything visible at once, and one player at a time when a number is chosen.
+// Data: shop/match11.json (whole match, made by ../match/build_app_match.py) plus the two-minute video and position files in ../watch.
+// The coach's team is always white here and attacks to the right in the analysis; the other team is orange.
 const Match = (() => {
-  const RED = "#e25a1f", mix = (a, b, u) => a + (b - a) * u, mine = p => p.slice(-1) === "A" || p[0] === "A", team = p => mine(p) ? "A" : "B", byId = l => Object.fromEntries(l.map(r => [r[0], r]));
-  const TOPICS = { pos:"Possession", pass:"Passes", won:"Balls won", lost:"Balls lost", shape:"Team width", run:"Running" };
+  const RED = "#e25a1f", INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/demo.json?v=83").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=92").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
+  // Sample numbers, as a coach would have typed them. Everyone else is still a question mark.
+  const SAMPLE = { A1:"3", A2:"5", A3:"7", A5:"10", A6:"4", A7:"2", A8:"8", A10:"9", B1:"4", B3:"10", B6:"9", B9:"7" };
 
   function page(T, m) {
-    const [L, Q] = teams(m, T), [a, b] = scoreLR(m), side = (t, c) => `<div class="${c}">${HK.crest(t.n, t.k, 44)}<b>${E(t.n)}</b></div>`, duo = `<button data-v="A" aria-pressed="true">${E(club().name)}</button><button class="b" data-v="B" aria-pressed="false">${E(m.opp)}</button>`;
+    const [L, Q] = teams(m, T), [a, b] = scoreLR(m), side = (t, c) => `<div class="${c}">${HK.crest(t.n, t.k, 44)}<b>${E(t.n)}</b></div>`;
+    const duo = `<button data-v="A" aria-pressed="true">${E(club().name)}</button><button class="b" data-v="B" aria-pressed="false">${E(m.opp)}</button>`;
     return `<header class="mTop"><a class="txt" href="${R.fan ? "#club/" + T.id : `#t/${T.id}/matches`}">${R.fan ? "Club page" : "All matches"}</a>
         <div class="mScore">${side(L, "l")}<button id="mEdit" aria-label="Edit score"><strong>${a}</strong><i></i><strong>${b}</strong></button>${side(Q, "r")}</div>
-        <p>${[HK.fmtDate(m.at), m.comp, m.len].filter(Boolean).map(E).join(", ")}</p><div class="act"><button class="btn" id="mShare">Share</button><a class="btn" href="../follow_clean.mp4" download="${E(HK.slug(L.n + " " + Q.n))}.mp4">Download</a></div></header>
-      <section class="watchRow"><div class="stage" id="stage"><div class="pic"><video id="gv" src="../follow_clean.mp4" playsinline preload="auto"></video><canvas id="gm" aria-label="Players. Click one to see only that player."></canvas><button id="reel" hidden></button></div>
-          <div class="mBar"><button class="pp" id="pp" aria-label="Play"></button><span id="tm">0:00</span><div class="line" id="trk"><i></i><i id="fill"></i><div id="mks"></div></div>
-            <button class="tool" id="slow" aria-label="Playback speed">1×</button><button class="tool" id="ringB" aria-pressed="true">Rings</button><button class="tool" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
-        <aside class="side"><div class="in"><div id="side" aria-live="polite"></div></div><p class="hint" id="tip"></p></aside></section>
-      <section class="topic"><div class="duo" id="mSide">${duo}</div><div class="dirRow"><span id="dir"></span><button class="tool" id="liveB" aria-pressed="false">Live positions</button></div><h2 id="say"></h2>
-        <div id="tiles"></div><canvas id="gp"></canvas><div id="fact"></div></section>
-      <section class="squadT"><div class="hd3"><h2>Players</h2><select id="statS" aria-label="Show"></select><div class="picks" id="stats"></div><div class="duo" id="mTeam">${duo}</div></div><div id="tab"></div><p class="key"><span><i class="c">7</i>Shirt number</span><span><i class="c q">53</i>Temporary, shirt not read yet</span></p></section>
-      <footer>Demo. The video is our 29-second test clip and the numbers come from its real tracking, a test version that still makes mistakes. The three shirt numbers were read from the video by hand, the camera does not read them by itself yet. The score and team names are samples.</footer>`;
+        <p>${[HK.fmtDate(m.at), m.comp].filter(Boolean).map(E).join(", ")}</p><div class="act"><button class="btn" id="mShare">Share</button><a class="btn" id="mDown" download>Download</a></div></header>
+      <section class="watchRow"><div class="stage" id="stage"><div class="pic"><video id="gv" playsinline preload="auto"></video><canvas id="gm" aria-label="Players. Click one to see only that player."></canvas><button id="reel" hidden></button></div>
+          <div class="mBar"><button class="pp" id="pp" aria-label="Play"></button><span id="tm">0:00</span><div class="line" id="trk"><canvas id="band"></canvas><i id="fill"></i><div id="mks"></div></div>
+            <button class="tool" id="slow" aria-label="Playback speed">1×</button><button class="tool" id="ringB" aria-pressed="true">Rings</button><button class="tool" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+          <div class="both" id="nums"></div></div>
+        <aside class="side"><canvas id="lp" aria-label="The pitch from above, at this moment"></canvas><div class="in"><div id="side" aria-live="polite"></div></div></aside></section>
+      <section class="ana"><div class="anaBar"><div class="duo" id="mSide">${duo}</div><div id="nums2"></div></div>
+        <div id="tiles"></div>
+        <figure class="flow"><header><h3>Who had the ball</h3><p>Tap a bar to watch that part</p></header><canvas id="fl"></canvas></figure>
+        <div class="cards">${CARDS.map(([k, n]) => `<figure><header><h3>${n}</h3><p id="p_${k}"></p></header><canvas id="c_${k}"></canvas><div class="facts" id="f_${k}"></div></figure>`).join("")}</div></section>
+      <section class="squadT"><div class="hd3"><h2>Players</h2><select id="statS" aria-label="Show"></select><div class="picks" id="stats"></div></div><div id="tab"></div></section>
+      <footer>Demo. The video is a real match we filmed on 11 December with our first prototype. The numbers come from its automatic tracking, a test version: it misses many passes and can mix up players who cross. Score, team names, player names and shirt numbers are samples.</footer>`;
+  }
+
+  // The match is stored in two-minute files. This makes them behave like one video, and holds the player positions that belong to each file.
+  function film(v, ready) {
+    const pad = k => String(k).padStart(3, "0"), parts = D.halves.flatMap(([a, b], h) => D.starts["h" + (h + 1)].map((s, k, l) => ({ h, a:(a + s) / D.fps, b:(k + 1 < l.length ? a + l[k + 1] : b) / D.fps, src:`${WATCH}v${h + 1}/follow_${pad(k)}.mp4`, data:`${WATCH}c/h${h + 1}_${pad(k)}.json` })));
+    const len = parts[parts.length - 1].b, find = t => Math.max(0, parts.findLastIndex(p => t >= p.a)), got = new Map(); let i = -1, want = null;
+    const part = (n, at, play) => { if (n !== i) { i = n; want = at; v.src = parts[n].src; v.load(); fetchData(n); } else v.currentTime = at; if (play) v.play().catch(() => {}); };
+    v.onloadedmetadata = () => { if (want) v.currentTime = want; want = null; };
+    v.onended = () => { if (i + 1 < parts.length) part(i + 1, 0, true); };
+    function fetchData(n) {
+      if (!parts[n] || got.has(n)) return; got.set(n, null); if (got.size > 6) got.delete(got.keys().next().value);
+      fetch(parts[n].data).then(r => r.ok ? r.json() : null).then(c => { if (!c) return;
+        c.T = new Map(); c.bf.forEach((f, q) => { const a = c.b[q]; for (let j = 0; j < a.length; j += 6) { let t = c.T.get(a[j]); if (!t) c.T.set(a[j], t = { f:[], v:[] }); if (t.f[t.f.length - 1] !== f) { t.f.push(f); t.v.push(a.slice(j + 1, j + 6)); } } });
+        c.P = new Map(); c.pf.forEach((f, q) => { const a = c.p[q]; for (let j = 0; j < a.length; j += 4) { let t = c.P.get(a[j]); if (!t) c.P.set(a[j], t = { f:[], v:[] }); t.f.push(f); t.v.push([a[j + 1] / 10, a[j + 2] / 10, a[j + 3]]); } });
+        c.B = { f:[], v:[] }; for (let j = 0; j < c.bm.length; j += 4) { c.B.f.push(c.bm[j]); c.B.v.push([c.bm[j + 1] / 10, c.bm[j + 2] / 10]); }
+        got.set(n, c); ready(); }).catch(() => got.delete(n));
+    }
+    // one row at frame f, blended between its own neighbours; nothing across a gap
+    const at = (t, f, gap) => { let lo = 0, hi = t.f.length; while (lo < hi) { const m = (lo + hi) >> 1; t.f[m] <= f ? lo = m + 1 : hi = m; } const a = lo - 1, b = lo; if (a < 0 || f - t.f[a] > gap) return null; if (b >= t.f.length || t.f[b] - t.f[a] > gap) return t.v[a]; const u = (f - t.f[a]) / (t.f[b] - t.f[a]); return t.v[a].map((q, k) => mix(q, t.v[b][k], u)); };
+    function snap(t) {      // everything about one moment: boxes in the picture (0..1), positions in metres, ball, speeds
+      const n = find(t), c = got.get(n); if (!c) { fetchData(n); return null; } const f = Math.max(0, Math.min(c.n - 1, (t - parts[n].a) * D.fps)); if (c.n - f < 900) fetchData(n + 1);
+      const [x0, y0, w] = c.path.slice(Math.round(f) * 3, Math.round(f) * 3 + 3), h = w * 9 / 16, box = [], pos = [];
+      for (const [s, l] of c.T) { const id = D.slots[s]; if (!id || id === "REF") continue; const q = at(l, f, 6); if (q && q[4] < .5) box.push([id, (q[0] - x0) / w, (q[1] - y0) / h, (q[2] - x0) / w, (q[3] - y0) / h]); }
+      for (const [s, l] of c.P) { const id = D.slots[s]; if (!id || id === "REF") continue; const q = at(l, f, 9); if (q) pos.push([id, q[0], q[1]]); }
+      const speed = p => { const l = c.P.get(D.slots.indexOf(p)), a = l && at(l, Math.max(0, f - 15), 6), b = l && at(l, Math.min(c.n - 1, f + 15), 6), k = a && b && !a[2] && !b[2] ? Math.hypot(a[0] - b[0], a[1] - b[1]) * 3.6 : null; return k != null && k < 32 ? k : null; };
+      return { box, pos, ball:at(c.B, f, 9), speed, turn:D.turn[parts[n].h] };
+    }
+    return { len, parts, snap, now:() => (parts[i]?.a || 0) + (want ?? v.currentTime), base:() => parts[i]?.a || 0, get file() { return parts[i]?.src; }, go(t, play) { t = Math.max(0, Math.min(len - .2, t)); const n = find(t); part(n, t - parts[n].a, play || !v.paused); } };
   }
 
   async function open(T, m) {
     close(); const turn = turns; let bad = false; try { await load(); } catch { bad = true; } if (turn !== turns) return;   // the coach may have left while the numbers were loading
-    if (bad) $("side").innerHTML = '<p class="hint">The numbers could not be loaded. The video still plays.</p>';
-    const v = $("gv"), cv = $("gm"), mp = $("gp"); if (!v || !cv) return;
-    const font = getComputedStyle(document.body).fontFamily, LEN = D ? D.frames.length * D.step / D.fps : 28.7, fix = m.fix = Object.assign({ gone:[], who:{}, names:{}, nos:{} }, m.fix), S = X = { pick:null, topic:"pass", live:false, team:"A", sort:"m", rings:true, reel:null, spots:[], hits:[], open:null, edit:false, more:false }, { no, known } = D ? Shirts(D, fix.nos) : {};
-    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, nick = p => R.fan ? "" : fix.names[p] || (mine(p) && known(p) && T.squad?.find(s => String(s.no) === String(no(p)))?.n) || "", name = p => nick(p) || (no(p) === "GK" ? "Goalkeeper" : known(p) ? "Number " + no(p) : "Player " + no(p)), short = p => nick(p) || (no(p) === "GK" ? "keeper" : no(p)), keep = () => HK.save();
-    const go = t => { v.currentTime = Math.max(0, Math.min((v.duration || LEN) - .1, t)); };
-    // ---- video controls: these work even without the numbers
+    const v = $("gv"), cv = $("gm"), lp = $("lp"); if (!v || !cv) return;
+    if (bad) { $("side").innerHTML = '<p class="hint">This match could not be loaded. Check the internet and open the page again.</p>'; return; }
+    const font = getComputedStyle(document.body).fontFamily, [L, W] = D.size, CV = "#c_";
+    if (m.fix?.v !== 2) m.fix = { v:2, gone:[], who:{}, names:{}, nos:HK.demo ? { ...SAMPLE } : {} };
+    const fix = m.fix, S = X = { v, pick:null, team:"A", sort:"m", kind:"all", rings:true, reel:null, spots:[], open:null, edit:false, naming:false, look:0 };
+    const F = S.film = film(v, () => S.f?.paint());
+    const known = p => !!fix.nos[p] || p.startsWith("GK"), no = p => fix.nos[p] || (p.startsWith("GK") ? "GK" : "?"), ids = t => Object.keys(D.players).filter(p => team(p) === t).sort((a, b) => b.startsWith("GK") - a.startsWith("GK") || known(b) - known(a) || (parseInt(no(a)) || 0) - (parseInt(no(b)) || 0));
+    const nick = p => R.fan ? "" : fix.names[p] || (mine(p) && T.squad?.find(s => String(s.no) === no(p))?.n) || "", name = p => nick(p) || (no(p) === "GK" ? "Goalkeeper" : known(p) ? "Number " + no(p) : "Not named yet"), keep = () => HK.save();
+    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, chip = p => `<i class="c ${mine(p) ? "" : "b"} ${known(p) ? "" : "q"}">${E(no(p))}</i>`, arrow = `<svg viewBox="0 0 24 24"><path d="${symbols.arrow}"/></svg>`;
+
+    // ---- video controls
     const face = () => { $("pp").innerHTML = v.paused ? '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; $("pp").setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
     v.onplay = v.onpause = face; face(); $("pp").onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
-    $("slow").onclick = () => { v.playbackRate = v.playbackRate === 1 ? .5 : v.playbackRate === .5 ? .25 : 1; $("slow").textContent = { 1:"1×", .5:"½×", .25:"¼×" }[v.playbackRate]; };
+    let rate = 1; $("slow").onclick = () => { rate = { 1:2, 2:.5, .5:1 }[rate]; v.defaultPlaybackRate = v.playbackRate = rate; $("slow").textContent = { 1:"1×", 2:"2×", .5:"½×" }[rate]; };
     $("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen ? $("stage").requestFullscreen() : v.webkitEnterFullscreen?.();
-    $("mEdit").onclick = () => editScore(m.id); $("mShare").onclick = () => share(location.href);
-    const trk = $("trk"), seek = e => { const r = trk.getBoundingClientRect(); stopReel(); go(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (v.duration || LEN)); };
-    trk.onpointerdown = e => { if (e.target.closest("button")) return; trk.setPointerCapture(e.pointerId); seek(e); trk.onpointermove = seek; }; trk.onpointerup = trk.onpointercancel = () => { trk.onpointermove = null; };
-    S.keys = e => { if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || document.querySelector(".modal:not([hidden])")) return; if (e.key === " ") { e.preventDefault(); $("pp").click(); } else if (e.key === "ArrowLeft") go(v.currentTime - 3); else if (e.key === "ArrowRight") go(v.currentTime + 3); };
-    addEventListener("keydown", S.keys); S.v = v;
-    const bar = t => { $("fill").style.width = t / (v.duration || LEN) * 100 + "%"; $("tm").textContent = clock(t); };
-    if (!D) { S.f = Rings.follow(v, bar); return; }
+    $("mEdit").onclick = () => editScore(m.id); $("mShare").onclick = () => share(location.href); $("mDown").onclick = () => { $("mDown").href = F.file; toast("Demo: this saves the two minutes you are watching."); };
+    const trk = $("trk"), seek = e => { const r = trk.getBoundingClientRect(); stopReel(); F.go(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * F.len); S.f.paint(); };
+    trk.onpointerdown = e => { if (e.target.closest("button")) return; trk.setPointerCapture(e.pointerId); $("fill").style.width = (e.clientX - trk.getBoundingClientRect().left) / trk.clientWidth * 100 + "%"; }; trk.onpointerup = e => { if (!e.target.closest("button")) seek(e); };
+    S.keys = e => { if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || document.querySelector(".modal:not([hidden])")) return; if (e.key === " ") { e.preventDefault(); $("pp").click(); } else if (e.key === "ArrowLeft") F.go(F.now() - 5); else if (e.key === "ArrowRight") F.go(F.now() + 5); };
+    addEventListener("keydown", S.keys);
+    const show = () => { if ($("stage").getBoundingClientRect().top < -60 || innerWidth < 900) $("stage").scrollIntoView({ behavior:"smooth", block:"start" }); };
 
     // ---- what happened, with the coach's corrections: every number on this page is counted from this list
-    const raw = D.events.map(([f, n, p, q, d], i) => ({ i, f, n, p, q, d, k:n === "Pass" ? "pass" : n === "Interception" ? "cut" : "tackle", at:D.frames[Math.min(D.frames.length - 1, Math.round((f - D.first) / D.step))].p.find(o => o[0] === p) }));
-    for (const e of raw) if (e.k !== "pass") { const i = D.touch.findLastIndex(t => t[0] <= e.f && t[2] === e.p), was = i > 0 && D.touch[i - 1][2]; e.loss = !!was && mine(was) !== mine(e.p); if (e.loss && !e.q) e.q = was; }   // a duel won by the team that already had the ball is not a lost ball
+    const raw = D.events.map(([f, k, p, q, d, x, y, x2, y2], i) => ({ i, k, p, q, d, t:f / D.fps, a:k === "pass" ? [x, y] : null, at:k === "pass" ? [x2, y2] : [x, y], n:{ pass:"Pass", won:"Ball won", shot:"Shot" }[k] }));
     const events = () => raw.filter(e => !fix.gone.includes(e.i)).map(e => fix.who[e.i] ? { ...e, p:fix.who[e.i] } : e);
-    const kmh = {}; for (const p in D.players) {   // a 0 next to a running speed means "not seen": bridge short holes, leave long ones open, then smooth
-      const a = D.frames.map(F => F.p.find(q => q[0] === p)?.[3] ?? null), n = a.length; for (let i = 0; i < n; i++) if (!a[i]) { let j = i; while (j < n && !a[j]) j++; const l = i ? a[i - 1] : 9, h = j < n ? a[j] : 9; if (Math.max(l, h) >= 4) for (let q = i; q < j; q++) a[q] = j - i > 10 ? null : !i ? h : j === n ? l : l + (h - l) * (q - i + 1) / (j - i + 1); i = j; }
-      kmh[p] = a.map((v, i) => { if (v == null) return null; let s = 0, m = 0; for (let d = -4; d <= 4; d++) if (a[i + d] != null) { const g = 5 - Math.abs(d); s += a[i + d] * g; m += g; } return s / m; });
-    }
-    const peak = {}; D.frames.forEach((F, i) => { for (const p of F.p) if (!(peak[p[0]]?.[0] >= p[3])) peak[p[0]] = [p[3], i]; });
-    const at = i => (D.first + i * D.step) / D.fps, ids = t => Object.keys(D.players).filter(p => team(p) === t).sort((a, b) => known(b) - known(a) || (parseInt(no(a)) || 0) - (parseInt(no(b)) || 0));
-    const nums = p => { const l = events(), P = D.players[p]; return { done:l.filter(e => e.k === "pass" && e.p === p), got:l.filter(e => e.k === "pass" && e.q === p), won:l.filter(e => e.k !== "pass" && e.p === p), ball:P.ball, m:P.m, t:P.t }; };
-    const text = e => e.k === "pass" ? `${short(e.p)} to ${short(e.q)}` : e.q ? `${short(e.p)} from ${short(e.q)}` : short(e.p);
-
-    const chip = p => `<i class="c ${mine(p) ? "" : "b"} ${known(p) ? "" : "q"}">${no(p)}</i>`, arrow = `<svg viewBox="0 0 24 24"><path d="${symbols.arrow}"/></svg>`, move = (a, b) => `<span class="hop">${a ? chip(a) + arrow : ""}${chip(b)}</span>`, chips = e => e.k === "pass" ? move(e.p, e.q) : move(e.q, e.p);   // whoever has the ball afterwards is always in the last column
-    // ---- play the clips behind a number, one after another
-    function play(list, title) { if (!list.length) return; S.reel = { list, title, n:0 }; clip(); v.play().catch(() => {}); if ($("stage").getBoundingClientRect().top < 0 || innerWidth < 900) $("stage").scrollIntoView({ behavior:"smooth", block:"start" }); }
-    function clip() { const r = S.reel, e = r.list[r.n]; go(e.f / D.fps - 1.8); $("reel").hidden = false; $("reel").textContent = `${r.title}, clip ${r.n + 1} of ${r.list.length}. Stop`; }
+    const list = (k, t, P) => events().filter(e => k === "lost" ? e.k === "won" && team(e.q) === t && (!P || e.q === P) : e.k === k && team(e.p) === t && (!P || e.p === P || (k === "pass" && e.q === P)));
+    const chips = e => e.k === "shot" ? `<span class="hop"><s></s><s></s>${chip(e.p)}</span>` : `<span class="hop">${chip(e.k === "pass" ? e.p : e.q)}${arrow}${chip(e.k === "pass" ? e.q : e.p)}</span>`;   // whoever has the ball afterwards is always in the last column
+    function play(l, title) { if (!l.length) return; S.reel = { list:l, title, n:0 }; clip(); show(); }
+    function clip() { const r = S.reel, e = r.list[r.n]; F.go(e.t - 3, true); $("reel").hidden = false; $("reel").textContent = `${r.title}, ${r.n + 1} of ${r.list.length}. Stop`; }
     function stopReel() { S.reel = null; $("reel").hidden = true; } $("reel").onclick = () => { stopReel(); v.pause(); };
+    const jump = i => { stopReel(); F.go(raw[i].t - 3, true); show(); };
 
-    // ---- one moment. "Edit" turns the list into corrections, so the normal list stays clean
-    const when = e => clock(e.f / D.fps), jump = i => { const e = events().find(q => q.i === i); if (e) { stopReel(); go(e.f / D.fps - 1.2); v.play().catch(() => {}); if (innerWidth < 900 || $("stage").getBoundingClientRect().top < -80) $("stage").scrollIntoView({ behavior:"smooth", block:"start" }); } };
-    const moment = e => { const o = S.edit && S.open === e.i; return `<div class="mo" data-i="${e.i}"><button class="see" ${S.edit ? `aria-expanded="${o}"` : ""} aria-label="${when(e)} ${e.n}, ${E(text(e))}"><time>${when(e)}</time><b>${e.n}</b>${chips(e)}</button>
-      ${o ? `<div class="corr"><select aria-label="Who was it?">${ids(team(e.p)).map(p => `<option value="${p}" ${p === e.p ? "selected" : ""}>${E(name(p))}</option>`).join("")}</select><button class="btn" data-del>Did not happen</button></div>` : ""}</div>`; };
-    $("side").addEventListener("click", e => { const r = e.target.closest(".mo"); if (!r) return; const i = +r.dataset.i; if (e.target.closest(".see")) { if (S.edit) { S.open = S.open === i ? null : i; side(); } else jump(i); } else if (e.target.closest("[data-del]")) { fix.gone.push(i); S.open = null; keep(); all(); toast("Removed. All numbers are updated."); } });
-    $("side").addEventListener("change", e => { const r = e.target.closest(".mo"); if (!r) return; fix.who[+r.dataset.i] = e.target.value; S.open = null; keep(); all(); toast("Corrected. All numbers are updated."); });
+    // ---- the number bar: everybody on the pitch. A question mark is a player whose shirt was not read yet: tap it, see the player, type who it is
+    const bar = (el, l) => { el.innerHTML = l.map(t => `<div class="nums">` + ids(t).map(p => `<button data-p="${p}" class="${p === S.pick ? "on" : ""}" aria-pressed="${p === S.pick}" aria-label="${E(known(p) ? name(p) : "Player without a number. Tap to say who it is")}">${chip(p)}</button>`).join("") + "</div>").join(""); };
+    const pickOn = e => { const b = e.target.closest("[data-p]"); if (b) choose(b.dataset.p, true); }; $("nums").onclick = $("nums2").onclick = pickOn;
+    function see(n) { const l = D.views[S.pick] || []; if (!l.length) return; S.look = (n + l.length) % l.length; stopReel(); v.pause(); F.go(l[S.look] / D.fps); }
+    function choose(p, fromBar) { S.pick = S.pick === p ? null : p; S.look = 0; S.naming = !!S.pick && !known(p) && !R.fan; if (S.pick) { S.team = team(p); if (S.naming && fromBar) { see(0); show(); } } all(); }
 
-    // ---- beside the video: all moments, or the chosen player
-    const tri = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
-    const cell = (l, t) => l.length ? `<button class="n" data-clips="${l.map(e => e.i)}" data-t="${E(t)}">${tri}${l.length}</button>` : `<b class="n">0</b>`;
+    // ---- under the small pitch: the moments, or the chosen player
+    const KINDS = { all:"All moments", shot:"Shots", won:"Balls won", pass:"Passes" };
+    const moment = e => { const o = S.edit && S.open === e.i; return `<div class="mo" data-i="${e.i}"><button class="see" aria-label="${clock(e.t)} ${e.n}"><time>${clock(e.t)}</time><b>${e.n}</b>${chips(e)}</button>${o ? `<div class="corr"><select aria-label="Who was it?">${ids(team(e.p)).map((p, i) => `<option value="${p}" ${p === e.p ? "selected" : ""}>${E(known(p) ? name(p) : "Not named, " + (i + 1))}</option>`).join("")}</select><button class="btn" data-del>Did not happen</button></div>` : ""}</div>`; };
     function side() {
-      const l = events(), P = S.pick, el = $("side"), dur = v.duration || LEN; el.className = (S.more ? "all " : "") + (P ? "one" : S.edit ? "edit" : ""); $("tip").textContent = P ? "Tap the player again to see everyone." : S.edit ? "Tap a moment to correct it." : "Tap a player in the video to see only them.";
-      $("mks").innerHTML = l.map(e => `<button class="${mine(e.p) ? "" : "b"}" style="left:${e.f / D.fps / dur * 100}%" data-i="${e.i}" title="${when(e)} ${e.n}, ${E(text(e))}" aria-label="${e.n}, ${E(text(e))}"></button>`).join("");
+      const el = $("side"), P = S.pick; el.className = P ? S.naming ? "one naming" : "one" : S.edit ? "edit" : "";
       if (!P) {
-        el.innerHTML = `<div class="hd"><h2>Moments</h2>${R.fan || !raw.length ? "" : `<button class="btn sm" id="editB" aria-pressed="${S.edit}">${S.edit ? "Done" : "Edit"}</button>`}${l.length > 1 && !S.edit ? '<button class="btn sm" id="allB">Play all</button>' : ""}</div>${l.map(moment).join("")}${l.length > 5 && !S.more ? `<button class="btn more" id="moreB">Show all ${l.length}</button>` : ""}${S.edit && fix.gone.length ? `<div class="hd"><span>${fix.gone.length} removed</span><button class="btn sm" id="undo">Put back</button></div>` : ""}`;
-        if ($("editB")) $("editB").onclick = () => { S.edit = !S.edit; S.open = null; if (S.edit) S.more = true; side(); };
-        if ($("allB")) $("allB").onclick = () => play(l, "Moments"); if ($("undo")) $("undo").onclick = () => { fix.gone.pop(); keep(); all(); }; if ($("moreB")) $("moreB").onclick = () => { S.more = true; side(); }; return;
+        const l = events().filter(e => S.kind === "all" || e.k === S.kind);
+        el.innerHTML = `<div class="hd"><select id="kind" aria-label="Which moments">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === S.kind ? "selected" : ""}>${n}</option>`).join("")}</select>${R.fan ? "" : `<button class="btn sm" id="editB" aria-pressed="${S.edit}">${S.edit ? "Done" : "Edit"}</button>`}</div><div class="list">${l.map(moment).join("")}</div>`;
+        $("kind").onchange = e => { S.kind = e.target.value; side(); }; if ($("editB")) $("editB").onclick = () => { S.edit = !S.edit; S.open = null; side(); }; return;
       }
-      const s = nums(P), own = l.filter(e => e.p === P || e.q === P), num = (n, t, u = "") => `<div><b>${n}${u && `<small>${u}</small>`}</b><span>${t}</span></div>`, squad = T.members.filter(q => q.r === "Player");
-      el.innerHTML = `<div class="who">${chip(P)}<div><b>${E(name(P))}</b><small>${known(P) ? E(mine(P) ? club().name : m.opp) : "Temporary number"}</small></div>${R.fan ? "" : `<button class="btn sm" id="nameB" aria-pressed="${!!S.naming}">${S.naming ? "Done" : "Edit"}</button>`}<button class="round x" id="px" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-        ${S.naming ? `<div class="rename"><label>Number<input id="pnr" maxlength="2" inputmode="numeric" value="${no(P)}"></label><label>Name<input id="pn" maxlength="24" value="${E(nick(P))}" placeholder="Add name" list="sq"></label><datalist id="sq">${squad.map(q => `<option value="${E(q.n)}">`).join("")}</datalist></div>` : ""}
-        <div class="spd"><div><span>Speed</span><span id="spn"></span></div><canvas id="gs" aria-label="Speed during the clip"></canvas></div>
-        <div class="six">${num(s.t.toFixed(1), "Top speed", "km/h")}${num(s.m, "Distance", "m")}${num(s.ball.toFixed(1), "On the ball", "s")}${num(s.done.length, "Passes")}${num(s.got.length, "Received")}${num(s.won.length, "Balls won")}</div>
-        <div class="own"><div class="hd"><h2>Moments</h2>${own.length ? `<button class="btn sm" id="ownB">Play all</button>` : ""}</div>${own.map(moment).join("") || '<p class="hint">Nothing in this clip.</p>'}</div>`;
-      $("gs").onclick = e => { const b = $("gs").getBoundingClientRect(); stopReel(); go(at((e.clientX - b.left) / b.width * (D.frames.length - 1))); }; if ($("ownB")) $("ownB").onclick = () => play(own, name(P)); if ($("nameB")) $("nameB").onclick = () => { S.naming = !S.naming; side(); };
-      const enter = e => { if (e.key === "Enter") e.target.blur(); }; $("px").onclick = () => choose(P); speed(); if (!S.naming) return; $("pn").onkeydown = $("pnr").onkeydown = enter;
-      $("pn").onchange = e => { const t = e.target.value.trim(); if (t) fix.names[P] = t; else delete fix.names[P]; keep(); team_(); table(); toast(t ? "Name saved" : "Name removed"); };
-      $("pnr").onchange = e => { const t = e.target.value.replace(/\D/g, "").replace(/^0+/, ""), twin = ids(team(P)).find(p => p !== P && known(p) && no(p) === t); if (twin) { toast(`Number ${t} is already used in this team`); e.target.value = no(P); return; } if (t) fix.nos[P] = t; else delete fix.nos[P]; keep(); all(); toast(t ? "Shirt number saved" : "Shirt number removed"); };
+      const Q = D.players[P], got = events().filter(e => e.k === "pass" && e.q === P), done = events().filter(e => e.k === "pass" && e.p === P), num = (n, t, u = "") => `<div><b>${n}${u && `<small>${u}</small>`}</b><span>${t}</span></div>`, own = events().filter(e => e.p === P || e.q === P);
+      el.innerHTML = `<div class="who">${chip(P)}<div><b>${E(S.naming && !known(P) ? "Who is this?" : name(P))}</b><small>${S.naming && !known(P) ? "Shown in the video now" : E(mine(P) ? club().name : m.opp)}</small></div>${R.fan ? "" : `<button class="btn sm" id="nameB">${S.naming ? "Done" : "Edit"}</button>`}<button class="round x" id="px" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        ${S.naming ? `<div class="rename"><label>Number<input id="pnr" maxlength="2" inputmode="numeric" value="${known(P) && no(P) !== "GK" ? no(P) : ""}" placeholder="?"></label><label>Name<input id="pn" maxlength="24" value="${E(nick(P))}" placeholder="Type a name" list="sq"></label><datalist id="sq">${mine(P) ? (T.squad || []).map(q => `<option value="${E(q.n)}">${q.no}</option>`).join("") : ""}</datalist></div><button class="btn wide" id="view">Show another moment</button>`
+        : `<div class="six">${num((Q.m / 1000).toFixed(1), "Distance", "km")}${num(Math.round(Q.ball), "On the ball", "s")}${num(done.length, "Passes")}${num(got.length, "Received")}${num(list("won", team(P), P).length, "Balls won")}${num(list("lost", team(P), P).length, "Balls lost")}</div>${own.length ? `<button class="btn main wide" id="ownB">Watch all ${own.length} moments</button>` : ""}`}`;
+      $("px").onclick = () => choose(P); if ($("nameB")) $("nameB").onclick = () => { S.naming = !S.naming; S.naming ? see(0) : 0; side(); }; if ($("ownB")) $("ownB").onclick = () => play(own, name(P)); if ($("view")) $("view").onclick = () => see(S.look + 1); if (!S.naming) return;
+      $("pn").onkeydown = $("pnr").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+      $("pn").onchange = e => { const t = e.target.value.trim(), s = mine(P) && T.squad?.find(q => q.n === t); if (t) fix.names[P] = t; else delete fix.names[P]; if (s && !ids("A").some(p => p !== P && no(p) === String(s.no))) fix.nos[P] = String(s.no); keep(); S.naming = !t; all(); toast(t ? "Name saved" : "Name removed"); };
+      $("pnr").onchange = e => { const t = e.target.value.replace(/\D/g, "").replace(/^0+/, ""), twin = ids(team(P)).find(p => p !== P && no(p) === t); if (twin) { toast(`Number ${t} is already used in this team`); e.target.value = ""; return; } if (t) fix.nos[P] = t; else delete fix.nos[P]; keep(); all(); toast(t ? "Number saved" : "Number removed"); };
     }
-    $("mks").onclick = e => { const b = e.target.closest("button"); if (b) jump(+b.dataset.i); };
-    const clips = e => { const b = e.target.closest("[data-clips]"), w = e.target.closest("[data-who]"); if (b) { const l = events(); play(b.dataset.clips.split(",").map(i => l.find(q => q.i === +i)), b.dataset.t); } if (w) choose(w.dataset.who); };
-    $("side").addEventListener("click", clips); $("fact").onclick = clips;
-    const fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
-    function speed(t = S.f ? S.f.at : 0) {   // the whole clip as one curve: tap it to go there
-      const c = $("gs"); if (!c || c.clientWidth < 30) return; const [x, w, h] = fit(c), a = kmh[S.pick], n = a.length, now = Math.max(0, Math.min(n - 1, (t * D.fps - D.first) / D.step)), hi = Math.max(12, ...a) * 1.34, X = i => i / (n - 1) * w, Y = v => h - 2 - v / hi * (h - 4), C = mine(S.pick) ? "#f2f2f2" : RED;
-      const runs = []; a.forEach((v, i) => { if (v != null) (i && a[i - 1] != null ? runs[runs.length - 1] : (runs.push([]), runs[runs.length - 1])).push(i); });
-      const trace = (l, area) => { x.beginPath(); l.forEach((i, q) => q ? x.lineTo(X(i), Y(a[i])) : x.moveTo(X(i), Y(a[i]))); if (area) { x.lineTo(X(l[l.length - 1]), h); x.lineTo(X(l[0]), h); x.fill(); } else x.stroke(); };
-      x.lineJoin = x.lineCap = "round"; x.lineWidth = 2; for (const l of runs) { x.fillStyle = mine(S.pick) ? "#ffffff12" : "#e25a1f26"; trace(l, true); x.strokeStyle = "#5c5c63"; trace(l); } x.save(); x.beginPath(); x.rect(0, 0, X(now), h); x.clip(); x.strokeStyle = C; for (const l of runs) trace(l); x.restore();
-      const top = a.reduce((m, v, i) => v != null && v > (a[m] ?? -1) ? i : m, 0), txt = D.players[S.pick].t.toFixed(1); x.font = `650 14px ${font}`; x.textBaseline = "bottom"; x.textAlign = "center"; const half = x.measureText(txt).width / 2; x.fillStyle = "#f2f2f2"; x.fillText(txt, Math.max(half, Math.min(w - half, X(top))), Y(a[top]) - 6); x.beginPath(); x.arc(X(top), Y(a[top]), 3, 0, 7); x.fill();
-      const v = a[Math.round(now)]; $("spn").textContent = v == null ? "not in view" : Math.round(v) + " km/h now"; if (v != null) { x.fillStyle = "#0c0c0d"; x.beginPath(); x.arc(X(now), Y(v), 7, 0, 7); x.fill(); x.fillStyle = C; x.beginPath(); x.arc(X(now), Y(v), 4.5, 0, 7); x.fill(); }
-    }
+    $("side").onclick = e => { const r = e.target.closest(".mo"); if (!r) return; const i = +r.dataset.i; if (e.target.closest(".see")) { if (S.edit) { S.open = S.open === i ? null : i; const l = $("side").querySelector(".list"), y = l.scrollTop; side(); $("side").querySelector(".list").scrollTop = y; } else jump(i); } else if (e.target.closest("[data-del]")) { fix.gone.push(i); S.open = null; keep(); all(); toast("Removed. All numbers are updated."); } };
+    $("side").onchange = e => { const r = e.target.closest(".mo"); if (!r) return; fix.who[+r.dataset.i] = e.target.value; S.open = null; keep(); all(); toast("Corrected. All numbers are updated."); };
 
-    // ---- team analysis. Everything is counted from the same moments and positions.
-    const [L, W] = D.size, dirOf = t => t === "A" ? 1 : -1, mid = l => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; }, FA = D.frames[D.frames.length - 1].a;
-    const thirds = t => { const n = [0, 0, 0]; for (const F of D.frames) if (F.ball) n[Math.min(2, Math.max(0, Math.floor((F.ball[0] * dirOf(t) / L + .5) * 3)))]++; const s = n[0] + n[1] + n[2] || 1, a = Math.round(n[0] / s * 100), c = Math.round(n[2] / s * 100); return [a, 100 - a - c, c]; };
-    const shapes = {}; for (const t of ["A", "B"]) for (const w of [1, 0]) {
-      const len = [], wid = [], pos = {}; D.frames.forEach((F, i) => { const f = D.first + i * D.step, o = D.touch.findLast(q => q[0] <= f); if (!o || (team(o[2]) === t) !== !!w) return; const l = F.p.filter(p => team(p[0]) === t && !p[0].startsWith("GK")), xs = l.map(p => p[1]), ys = l.map(p => p[2]); len.push(Math.max(...xs) - Math.min(...xs)); wid.push(Math.max(...ys) - Math.min(...ys)); for (const p of l) { const a = pos[p[0]] = pos[p[0]] || [0, 0, 0]; a[0] += p[1]; a[1] += p[2]; a[2]++; } });
-      shapes[t + w] = { len:Math.round(mid(len)), wid:Math.round(mid(wid)), pos:Object.entries(pos).map(([p, a]) => [p, a[0] / a[2], a[1] / a[2]]) };
+    // ---- drawing: one black pitch with rounded corners, used by every picture on this page
+    const fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
+    function pitch(c, under) {
+      c.style.aspectRatio = `${L}/${W}`; const [x, w, h] = fit(c), k = Math.min((w - 1.5) / L, (h - 1.5) / W), A = a => w / 2 + a * k, B = b => h / 2 + b * k, rim = () => { x.beginPath(); x.roundRect(A(-L / 2), B(-W / 2), L * k, W * k, Math.min(18, w * .02 + 4)); };
+      c.hits = []; x.save(); rim(); x.fillStyle = "#000"; x.fill(); x.clip(); under?.(x, A, B, k); x.restore(); x.strokeStyle = x.fillStyle = "#ffffff47"; x.lineWidth = 1.3; rim(); x.stroke(); x.beginPath(); x.moveTo(A(0), B(-W / 2)); x.lineTo(A(0), B(W / 2)); x.stroke(); x.beginPath(); x.arc(A(0), B(0), 9.15 * k, 0, 7); x.stroke();
+      for (const s of [-1, 1]) { const g = s * L / 2; for (const [d, e] of [[16.5, 20.16], [5.5, 9.16]]) { x.beginPath(); x.moveTo(A(g), B(-e)); x.lineTo(A(g - s * d), B(-e)); x.lineTo(A(g - s * d), B(e)); x.lineTo(A(g), B(e)); x.stroke(); } const q = .926, a = s > 0 ? Math.PI : 0; x.beginPath(); x.arc(A(g - s * 11), B(0), 9.15 * k, a - q, a + q); x.stroke(); }
+      x.lineCap = x.lineJoin = "round"; return { x, A, B, k, w };
     }
-    const hull = l => { const s = [...l].sort((a, b) => a[1] - b[1] || a[2] - b[2]), half = q => { const o = []; for (const p of q) { while (o.length > 1 && (o[o.length - 1][1] - o[o.length - 2][1]) * (p[2] - o[o.length - 2][2]) - (o[o.length - 1][2] - o[o.length - 2][2]) * (p[1] - o[o.length - 2][1]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return half(s).concat(half(s.reverse())); };
-    const sum = t => ids(t).reduce((s, p) => s + D.players[p].m, 0), listOf = (k, t) => events().filter(e => k === "pass" ? e.k === "pass" && team(e.p) === t : k === "won" ? e.k !== "pass" && team(e.p) === t : k === "lost" && e.loss && team(e.p) !== t);
-    const value = (k, t) => k === "pos" ? [t === "A" ? FA : 100 - FA, "%"] : k === "shape" ? [shapes[t + 1].wid, "m"] : k === "run" ? [sum(t), "m"] : [listOf(k, t).length, ""];
-    function team_() {
-      const t = S.team, k = S.topic, l = ["pass", "won", "lost"].includes(k) ? listOf(k, t) : [], s = shapes[t + 1], z = shapes[t + 0];
-      $("tiles").innerHTML = Object.entries(TOPICS).map(([q, n]) => { const a = value(q, "A"), b = value(q, "B"), num = (v, w) => `<button class="v" data-k="${q}" data-v="${w}" aria-pressed="${q === k && w === t}" aria-label="${n}, ${E(w === "A" ? club().name : m.opp)}, ${v[0]} ${v[1]}">${v[0]}${v[1] && `<small>${v[1]}</small>`}</button>`; return `<div class="${q === k ? "on" : ""}">${num(a, "A")}<button class="nm" data-k="${q}">${n}</button>${num(b, "B")}<em>${a[0] ? `<i style="flex:${a[0]}"></i>` : ""}${b[0] ? `<i class="b" style="flex:${b[0]}"></i>` : ""}</em></div>`; }).join("");
-      // every row on the right is the same: what, how much, and a line for the share
-      const row = (a, b, share, o = {}) => `<${o.at ? "button" : "div"} class="fRow${o.dim ? " dim" : ""}" ${o.at || ""}><span>${a}</span><b>${b}</b><em><i style="width:${share * 100}%"></i></em></${o.at ? "button" : "div"}>`;
-      const count = (key, title) => { const c = {}; for (const e of l) (c[key(e)] = c[key(e)] || []).push(e); const q = Object.entries(c).sort((x, y) => y[1].length - x[1].length).slice(0, 5); return q.map(([p, n]) => row(p.includes("|") ? `<span class="hop">${p.split("|").map(chip).join(arrow)}</span>` : `<span class="hop">${chip(p)}</span>${E(nick(p))}`, `${n.length} ${k === "pass" ? n.length > 1 ? "passes" : "pass" : n.length > 1 ? "times" : "time"}`, n.length / q[0][1].length, { at:`data-clips="${n.map(e => e.i)}" data-t="${title}"` })).join(""); };
-      let h = "", say = "";
-      if (k === "pos") { say = "Where the ball was"; const q = thirds(t); h = ["Defending third", "Middle", "Attacking third"].map((n, i) => row(n, q[i] + "%", q[i] / 100)).join(""); }
-      else if (k === "pass") { say = "Who passes to whom"; h = count(e => e.p + "|" + e.q, "Passes"); if (l.length) { const far = Math.max(...l.map(e => e.d)), g = Math.round(l.reduce((x, e) => x + e.d, 0) / l.length); h += `<div class="two"><span>Longest <b>${far} m</b></span><span>Average <b>${g} m</b></span></div>`; } }
-      else if (k === "won") { say = "Who wins the ball"; h = count(e => e.p, "Balls won"); } else if (k === "lost") { say = "Who loses the ball"; h = count(e => e.q, "Balls lost"); }
-      else if (k === "shape") { say = "How the team stands"; const q = Math.max(s.len, z.len, s.wid, z.wid); h = row("Length with the ball", s.len + " m", s.len / q) + row("Length without", z.len + " m", z.len / q, { dim:1 }) + row("Width with the ball", s.wid + " m", s.wid / q) + row("Width without", z.wid + " m", z.wid / q, { dim:1 }); }
-      else { say = "Who runs the most"; const q = ids(t).map(p => [p, D.players[p].m]).sort((a, b) => b[1] - a[1]).slice(0, 5); h = q.map(([p, n]) => row(`<span class="hop">${chip(p)}</span>${E(nick(p))}`, n + " m", n / q[0][1], { at:`data-who="${p}"` })).join(""); }
-      $("say").textContent = say; $("fact").className = (t === "A" ? "" : "b") + (h.split("<em>").length < 6 ? " few" : ""); $("fact").innerHTML = h + (["pass", "won", "lost"].includes(k) ? l.length ? `<button class="btn main watch" data-clips="${l.map(e => e.i)}" data-t="${TOPICS[k]}">${l.length > 1 ? `Watch all ${l.length} clips` : "Watch the clip"}</button>` : '<p class="hint">Nothing in this match.</p>' : "");
-      $("dir").innerHTML = t === "A" ? `${E(club().name)} attacks${arrow}` : `<svg class="l" viewBox="0 0 24 24"><path d="${symbols.arrow}"/></svg>${E(m.opp)} attacks`; mapKey = ""; S.f?.paint();
+    const puck = (g, id, a, b, r, act) => { const { x } = g, X = g.A(a), Y = g.B(b), C = mine(id) ? "#fff" : RED, dim = S.pick && S.pick !== id, on = known(id); if (id === S.pick) r *= 1.3; x.globalAlpha = dim ? .45 : 1; x.beginPath(); x.arc(X, Y, r + 1.5, 0, 7); x.fillStyle = "#000"; x.fill(); x.beginPath(); x.arc(X, Y, r - (on ? 0 : .8), 0, 7); if (on) { x.fillStyle = C; x.fill(); } else { x.strokeStyle = C; x.lineWidth = 1.5; x.stroke(); } x.fillStyle = on ? "#111" : C; x.font = `700 ${r * 1.02}px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(no(id), X, Y + .5); x.globalAlpha = 1; };
+    function live(s) { if (lp.clientWidth < 40) return; const g = pitch(lp); if (!s) return; const r = Math.max(7.5, Math.min(11, g.w / 42)); for (const p of [...s.pos].sort((a, b) => (a[0] === S.pick) - (b[0] === S.pick))) { puck(g, p[0], p[1], p[2], r); lp.hits.push([g.A(p[1]), g.B(p[2]), r + 6, () => choose(p[0])]); } if (s.ball) { g.x.beginPath(); g.x.arc(g.A(s.ball[0]), g.B(s.ball[1]), r * .5, 0, 7); g.x.fillStyle = "#ffd23f"; g.x.strokeStyle = "#111"; g.x.lineWidth = 1.5; g.x.fill(); g.x.stroke(); } }
+    const hit = c => c.onclick = e => { const r = c.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, q = (c.hits || []).map(q => [Math.hypot(q[0] - a, q[1] - b), q]).filter(([d, q]) => d < q[2]).sort((c, d) => c[0] - d[0])[0]; if (q) q[1][3](); };
+    hit(lp); for (const [k] of CARDS) hit($("c_" + k));
+
+    // ---- the analysis
+    const [GX, GY] = D.grid, cells = p => { const s = D.heat[p], o = new Float32Array(GX * GY); for (let i = 0; i < o.length; i++) o[i] = parseInt(s.substr(i * 2, 2), 36); return o; }, heats = {}, heatOf = l => { const o = new Float32Array(GX * GY); for (const p of l) (heats[p] ||= cells(p)).forEach((n, i) => o[i] += n); return o; };
+    const facts = (k, l) => { $("f_" + k).innerHTML = l.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join(""); }, pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%", ahead = (x, t) => t === "A" ? x : -x;
+    function heat(t, P) {
+      const l = P ? [P] : ids(t).filter(p => !p.startsWith("GK")), o = heatOf(l), top = [...o].sort((a, b) => b - a)[Math.round(o.length * .012)] || 1, C = t === "A" ? [255, 255, 255] : [226, 90, 31];
+      const c = document.createElement("canvas"); c.width = GX; c.height = GY; const q = c.getContext("2d"), I = q.createImageData(GX, GY); o.forEach((n, i) => { I.data.set([...C, 225 * Math.min(1, n / top) ** 1.15], (t === "A" ? i : o.length - 1 - i) * 4); }); q.putImageData(I, 0, 0);
+      pitch($("c_heat"), (x, A, B, k) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.filter = `blur(${k * 1.1}px)`; x.drawImage(c, A(-L / 2), B(-W / 2), L * k, W * k); x.filter = "none"; });
+      const th = [0, 0, 0]; let s = 0; o.forEach((n, i) => { const a = Math.floor((i % GX) / GX * 3); th[t === "A" ? a : 2 - a] += n; s += n; }); facts("heat", [[pc(th[0], s), "Own third"], [pc(th[1], s), "Middle"], [pc(th[2], s), "Attacking third"]]);
     }
-    $("tiles").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const w = b.dataset.v || S.team, other = w !== S.team; S.topic = b.dataset.k; S.team = w; S.live = false; $("liveB").setAttribute("aria-pressed", false); if (other && S.pick && team(S.pick) !== w) S.pick = null; other ? all() : team_(); $("tiles").querySelector(b.dataset.v ? `[data-k=${S.topic}][data-v=${w}]` : `.nm[data-k=${S.topic}]`).focus({ preventScroll:true }); };
+    function passes(t, P) {
+      const l = list("pass", t, P), g = pitch($("c_pass")), { x } = g, C = t === "A" ? "#fff" : RED, s = t === "A" ? 1 : -1;
+      for (const e of l) { const a = [g.A(e.a[0] * s), g.B(e.a[1] * s)], b = [g.A(e.at[0] * s), g.B(e.at[1] * s)], n = Math.atan2(b[1] - a[1], b[0] - a[0]), fwd = ahead(e.at[0] - e.a[0], t) > 0; x.globalAlpha = fwd ? .95 : .42; x.strokeStyle = x.fillStyle = C; x.lineWidth = 1.7; x.beginPath(); x.moveTo(...a); x.lineTo(b[0] - Math.cos(n) * 5, b[1] - Math.sin(n) * 5); x.stroke(); x.beginPath(); x.moveTo(...b); x.lineTo(b[0] - Math.cos(n - .42) * 9, b[1] - Math.sin(n - .42) * 9); x.lineTo(b[0] - Math.cos(n + .42) * 9, b[1] - Math.sin(n + .42) * 9); x.fill(); $("c_pass").hits.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 14, () => jump(e.i)], [...b, 12, () => jump(e.i)]); }
+      x.globalAlpha = 1; facts("pass", [[l.length, "Passes"], [l.length ? Math.round(l.reduce((s, e) => s + e.d, 0) / l.length) + " m" : "0 m", "Average length"], [pc(l.filter(e => ahead(e.at[0] - e.a[0], t) > 0).length, l.length), "Forward"]]);
+    }
+    function shape(k, t) {
+      const q = D.shape[t + (k === "with" ? 1 : 0)], g = pitch($("c_" + k)), { x } = g, C = t === "A" ? "#fff" : RED, s = t === "A" ? 1 : -1, l = q.pos.map(p => [p[0] * s, p[1] * s]), rows = []; let i = 0; for (const n of q.lines) { rows.push(l.slice(i, i + n).sort((a, b) => a[1] - b[1])); i += n; }
+      x.strokeStyle = C; for (const r of rows) { x.lineWidth = 2; x.beginPath(); r.forEach((p, n) => n ? x.lineTo(g.A(p[0]), g.B(p[1])) : x.moveTo(g.A(p[0]), g.B(p[1]))); x.stroke(); } for (const p of l) { const r = Math.max(6, g.w / 62); x.beginPath(); x.arc(g.A(p[0]), g.B(p[1]), r + 3, 0, 7); x.fillStyle = "#000"; x.fill(); x.beginPath(); x.arc(g.A(p[0]), g.B(p[1]), r, 0, 7); x.fillStyle = C; x.fill(); }
+      $("p_" + k).textContent = q.lines.join("-"); facts(k, [[q.wid + " m", "Wide"], [q.len + " m", "Long"], [q.back + " m", "Back line to own goal"]]);
+    }
+    function balls(k, t, P) {
+      const l = list(k, t, P), g = pitch($("c_" + k)), { x } = g, C = t === "A" ? "#fff" : RED, s = t === "A" ? 1 : -1, r = Math.max(5, g.w / 85);
+      for (const e of l) { const a = g.A(e.at[0] * s), b = g.B(e.at[1] * s); x.beginPath(); x.arc(a, b, r, 0, 7); x.lineWidth = 2; x.strokeStyle = C; if (k === "won") { x.fillStyle = C; x.fill(); } else { x.fillStyle = "#000"; x.fill(); x.stroke(); } $("c_" + k).hits.push([a, b, r + 9, () => jump(e.i)]); }
+      const f = l.map(e => ahead(e.at[0] , t)), own = f.filter(a => a < -L / 6).length, up = f.filter(a => a > L / 6).length; facts(k, [[own, "Own third"], [l.length - own - up, "Middle"], [up, "Attacking third"]]);
+    }
+    function flow() {
+      const c = $("fl"), [x, w, h] = fit(c), N = D.strip.length, per = 30, n = Math.ceil(N / per), HT = D.halves[1][0] / D.halves[1][1] * n, bw = w / n, mid = h / 2; c.hits = [];
+      for (let i = 0; i < n; i++) { const s = D.strip.slice(i * per, i * per + per), a = s.split("A").length - 1, b = s.split("B").length - 1, u = a / (a + b || 1), g = Math.min(8, bw * .22); for (const [q, C, up] of [[u, INK, 1], [1 - u, RED, 0]]) { const y = Math.max(2, q * (mid - 3)); x.fillStyle = C; x.beginPath(); x.roundRect(i * (w + g) / n, up ? mid - 1.5 - y : mid + 1.5, (w + g) / n - g, y, Math.min(5, y / 2)); x.fill(); } }
+      c.onclick = e => { stopReel(); F.go(Math.floor((e.clientX - c.getBoundingClientRect().left) / bw) / n * F.len, true); show(); };
+      const b = $("band"), [z, bw2, bh] = fit(b); z.save(); z.beginPath(); z.roundRect(0, bh / 2 - 3, bw2, 6, 3); z.clip(); z.fillStyle = "#3a3a3f"; z.fillRect(0, 0, bw2, bh); let last = "-"; for (let i = 0; i < N; i++) { if (D.strip[i] !== "-") last = D.strip[i]; z.fillStyle = last === "A" ? "#d9d9dc" : last === "B" ? RED : "#3a3a3f"; z.fillRect(i / N * bw2, 0, bw2 / N + .6, bh); } z.restore();
+    }
+    function tiles() {
+      const sh = D.share.A / (D.share.A + D.share.B), km = t => (ids(t).reduce((s, p) => s + D.players[p].m, 0) / 1000).toFixed(0), n = (k, t) => list(k, t).length, th = D.third.map(q => Math.round(q * 100));
+      $("tiles").innerHTML = [["Ball possession", Math.round(sh * 100), Math.round(100 - sh * 100), "%"], ["Passes", n("pass", "A"), n("pass", "B")], ["Balls won", n("won", "A"), n("won", "B")], ["Shots", n("shot", "A"), n("shot", "B")], ["Ball in attacking third", th[2], th[0], "%"], ["Distance", km("A"), km("B"), "km"], ["Width with the ball", D.shape.A1.wid, D.shape.B1.wid, "m"], ["Length with the ball", D.shape.A1.len, D.shape.B1.len, "m"]].map(([t, a, b, u = ""]) => { const q = z => `${z}${u && `<small>${u}</small>`}`; return `<div><b>${q(a)}</b><span>${t}</span><b class="b">${q(b)}</b><em><i style="flex:${+a || .01}"></i><i class="b" style="flex:${+b || .01}"></i></em></div>`; }).join("");
+    }
+    function ana() { if ($("c_heat").clientWidth < 40) return; const t = S.team, P = S.pick, who = P ? (known(P) ? name(P) : "This player") : "Whole team"; heat(t, P); passes(t, P); shape("with", t); shape("without", t); balls("won", t, P); balls("lost", t, P); for (const k of ["heat", "pass", "won", "lost"]) $("p_" + k).textContent = who; }
 
     // ---- players: one number at a time, best first, as bars
-    const COLS = [["m", "Distance", "m"], ["t", "Top speed", "km/h"], ["done", "Passes", ""], ["got", "Received", ""], ["won", "Balls won", ""], ["ball", "On the ball", "s"]];
+    const COLS = [["m", "Distance", "km"], ["ball", "On the ball", "s"], ["pass", "Passes", ""], ["got", "Received", ""], ["won", "Balls won", ""], ["lost", "Balls lost", ""]];
     function table() {
-      const k = S.sort, u = COLS.find(c => c[0] === k)[2], val = s => Array.isArray(s[k]) ? s[k].length : s[k], rows = ids(S.team).map(p => [p, val(nums(p))]).sort((a, b) => b[1] - a[1]), top = Math.max(.001, rows[0][1]);
-      $("stats").innerHTML = COLS.map(([q, n]) => `<button data-s="${q}" aria-pressed="${q === k}">${n}</button>`).join("");
-      $("statS").innerHTML = COLS.map(([q, n]) => `<option value="${q}" ${q === k ? "selected" : ""}>${n}</option>`).join(""); $("tab").className = S.team === "B" ? "b" : ""; $("tab").innerHTML = rows.map(([p, n]) => `<button data-p="${p}" class="${(S.pick ? p === S.pick : n === top) ? "on" : ""}" style="--h:${n / top}" aria-label="${E(name(p))}, ${n} ${u}"><em><b>${n && (k === "ball" || k === "t") ? n.toFixed(1) : n}${u && `<small>${u}</small>`}</b><i></i></em>${chip(p)}<span class="${nick(p) || no(p) === "GK" ? "" : "un"}">${E(name(p))}</span></button>`).join("");
+      const k = S.sort, u = COLS.find(c => c[0] === k)[2], ev = events(), val = p => k === "m" ? D.players[p].m / 1000 : k === "ball" ? Math.round(D.players[p].ball) : k === "got" ? ev.filter(e => e.k === "pass" && e.q === p).length : k === "pass" ? ev.filter(e => e.k === "pass" && e.p === p).length : list(k, S.team, p).length, rows = ids(S.team).map(p => [p, val(p)]).sort((a, b) => b[1] - a[1]), top = Math.max(.001, rows[0][1]);
+      $("stats").innerHTML = COLS.map(([q, n]) => `<button data-s="${q}" aria-pressed="${q === k}">${n}</button>`).join(""); $("statS").innerHTML = COLS.map(([q, n]) => `<option value="${q}" ${q === k ? "selected" : ""}>${n}</option>`).join(""); $("tab").className = S.team === "B" ? "b" : "";
+      $("tab").innerHTML = rows.map(([p, n]) => `<button data-p="${p}" class="${(S.pick ? p === S.pick : n === top) ? "on" : ""}" style="--h:${n / top}" aria-label="${E(name(p))}, ${n} ${u}"><em><b>${k === "m" ? n.toFixed(1) : n}${u && `<small>${u}</small>`}</b><i></i></em>${chip(p)}<span>${E(known(p) ? name(p) : R.fan ? "Unknown" : "Add name")}</span></button>`).join("");
     }
-    $("statS").onchange = e => { S.sort = e.target.value; table(); };
-    $("stats").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { S.sort = b.dataset.s; table(); $("stats").querySelector("[aria-pressed=true]").focus({ preventScroll:true }); } };
-    $("tab").onclick = e => { const p = e.target.closest("[data-p]"); if (p) { choose(p.dataset.p); if (S.pick && $("stage").getBoundingClientRect().top < -80) $("stage").scrollIntoView({ behavior:"smooth", block:"start" }); } };
-
-    // ---- the pitch: black, one rounded outline that is also the edge of the picture
-    mp.style.aspectRatio = `${L}/${W}`;
-    const avg = {}; for (const F of D.frames) for (const p of F.p) { const a = avg[p[0]] = avg[p[0]] || [0, 0, 0]; a[0] += p[1]; a[1] += p[2]; a[2]++; }
-    const heat = document.createElement("canvas"); heat.width = 198; heat.height = 118; let heatKey = "", mapKey = "";
-    function warm(P) {
-      const key = P || S.team, C = (P ? mine(P) : S.team === "A") ? [255, 255, 255] : [226, 90, 31]; if (key === heatKey) return; heatKey = key; const a = new Float32Array(198 * 118), R = P ? 12 : 9;
-      for (const F of D.frames) for (const p of F.p) { if (P ? p[0] !== P : team(p[0]) !== S.team) continue; const cx = (p[1] / L + .5) * 198, cy = (p[2] / W + .5) * 118; for (let y = Math.max(0, Math.ceil(cy - R)); y < Math.min(118, cy + R); y++) for (let q = Math.max(0, Math.ceil(cx - R)); q < Math.min(198, cx + R); q++) { const d = ((q - cx) ** 2 + (y - cy) ** 2) / R / R; if (d < 1) a[y * 198 + q] += (1 - d) ** 2; } }
-      const top = [...a].sort((m, n) => n - m)[Math.round(198 * 118 * .004)] || 1, x = heat.getContext("2d"), I = x.createImageData(198, 118);
-      a.forEach((n, i) => { const t = Math.min(1, (n / top) ** .75); for (let c = 0; c < 3; c++) I.data[i * 4 + c] = C[c]; I.data[i * 4 + 3] = t * 215; }); x.putImageData(I, 0, 0);
-    }
-    function map(F, N, u) {
-      if (mp.clientWidth < 40) return; const t = S.team, TC = t === "A" ? "#f2f2f2" : RED, T_ = S.live ? "live" : S.topic, P = S.pick, key = S.live ? "" : [T_, t, P, mp.clientWidth, fix.gone.length, JSON.stringify([fix.who, fix.nos])].join(); if (key && key === mapKey) return; mapKey = key; S.hits = [];
-      const [x, w, h] = fit(mp), k = Math.min((w - 1.5) / L, (h - 1.5) / W), X = a => w / 2 + a * k, Y = b => h / 2 + b * k, box = (a, b, c, d) => x.strokeRect(X(a), Y(b), (c - a) * k, (d - b) * k), R = Math.max(10, Math.min(14, w / 48)), line = (a, b, c, lw) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(X(a[0]), Y(a[1])); x.lineTo(X(b[0]), Y(b[1])); x.stroke(); };
-      const pals = new Set([P]); if (P && T_ === "pass") for (const e of listOf("pass", t)) if (e.p === P || e.q === P) { pals.add(e.p); pals.add(e.q); }
-      // a player: a solid circle on its own small black patch, so no line ever runs through a number. With one player chosen the others step back, their pass partners stay bright
-      const puck = (id, a, b, r, act) => { const dim = P && !pals.has(id), c = dim ? "#66666d" : mine(id) ? "#ffffff" : RED, on = known(id); if (id === P) r *= 1.25; x.beginPath(); x.arc(X(a), Y(b), r + 3, 0, 7); x.fillStyle = "#000"; x.fill(); x.beginPath(); x.arc(X(a), Y(b), r - (on ? 0 : .8), 0, 7); if (on) { x.fillStyle = dim ? "#3a3a40" : c; x.fill(); } else { x.strokeStyle = c; x.lineWidth = id === P ? 2.4 : 1.6; x.stroke(); } x.fillStyle = on && !dim ? "#111" : dim && on ? "#a5a5ab" : c; x.font = `650 ${r * .96}px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(no(id), X(a), Y(b) + .5); S.hits.push([X(a), Y(b), r + 6, act || (() => choose(id))]); };
-      const round = Math.min(18, w * .02 + 4), rim = () => { x.beginPath(); x.roundRect(X(-L / 2), Y(-W / 2), L * k, W * k, round); };
-      x.save(); rim(); x.fillStyle = "#000"; x.fill(); x.clip();
-      if (T_ === "run") { warm(P); x.drawImage(heat, X(-L / 2), Y(-W / 2), L * k, W * k); }
-      if (T_ === "pos") thirds(t).forEach((n, i) => { const a = (i / 3 - .5) * L * dirOf(t), b = ((i + 1) / 3 - .5) * L * dirOf(t); x.fillStyle = `rgba(255,255,255,${n / 330})`; x.fillRect(X(Math.min(a, b)), Y(-W / 2), L / 3 * k, W * k); });
-      x.restore(); x.strokeStyle = x.fillStyle = "#ffffff47"; x.lineWidth = 1.4; rim(); x.stroke(); x.beginPath(); x.moveTo(X(0), Y(-W / 2)); x.lineTo(X(0), Y(T_ === "pos" ? W * .34 : W / 2)); x.stroke(); x.beginPath(); x.arc(X(0), Y(0), 9.15 * k, 0, 7); x.stroke();
-      for (const s of [-1, 1]) { const g = s * L / 2; for (const [d, e] of [[16.5, 20.16], [5.5, 9.16]]) { x.beginPath(); x.moveTo(X(g), Y(-e)); x.lineTo(X(g - s * d), Y(-e)); x.lineTo(X(g - s * d), Y(e)); x.lineTo(X(g), Y(e)); x.stroke(); } const q = .926, a = s > 0 ? Math.PI : 0; x.beginPath(); x.arc(X(g - s * 11), Y(0), 9.15 * k, a - q, a + q); x.stroke(); x.beginPath(); x.arc(X(g - s * 11), Y(0), 1.6, 0, 7); x.fill(); }
-      const apart = l => { const q = l.map(p => [...p]), gap = (2 * R + 18) / k, lim = (R + 5) / k; for (let n = 0; n < 40; n++) for (let i = 0; i < q.length; i++) for (let j = 0; j < i; j++) { const a = q[i], b = q[j], dx = a[1] - b[1] || .01, dy = a[2] - b[2], d = Math.hypot(dx, dy); if (d < gap) { const m = (gap - d) / d / 2; a[1] += dx * m; a[2] += dy * m; b[1] -= dx * m; b[2] -= dy * m; } } for (const p of q) { p[1] = Math.max(lim - L / 2, Math.min(L / 2 - lim, p[1])); p[2] = Math.max(lim - W / 2, Math.min(W / 2 - lim, p[2])); } return q; };   // circles never cover each other
-      x.lineCap = "round"; const spots = byId(apart(Object.keys(avg).filter(p => team(p) === t).map(p => [p, avg[p][0] / avg[p][2], avg[p][1] / avg[p][2]]))), place = p => spots[p].slice(1);
-      if (T_ === "pos") thirds(t).forEach((n, i) => { x.fillStyle = TC; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `700 ${Math.max(24, w / 15)}px ${font}`; x.fillText(n + "%", X(((i + .5) / 3 - .5) * L * dirOf(t)), Y(W * .42)); });
-      else if (T_ === "pass") { const links = {}; for (const e of listOf("pass", t)) { const q = [e.p, e.q].sort().join("|"); links[q] = (links[q] || 0) + 1; } for (const q in links) { const [a, b] = q.split("|"); if (spots[a] && spots[b] && (!P || P === a || P === b)) line(place(a), place(b), TC, 1 + links[q] * 1.5); } for (const p in avg) if (team(p) === t) puck(p, ...place(p), R); }
-      else if (T_ === "won" || T_ === "lost") for (const e of listOf(T_, t)) { if (!e.at) continue; const q = (R * 1.7 + 6) / k, ax = Math.max(q - L / 2, Math.min(L / 2 - q, e.at[1])), ay = Math.max(q - W / 2, Math.min(W / 2 - q, e.at[2])); x.strokeStyle = TC; x.lineWidth = 2; x.beginPath(); x.arc(X(ax), Y(ay), R * 1.7, 0, 7); x.stroke(); puck(T_ === "won" ? e.p : e.q, ax, ay, R * 1.1, () => jump(e.i)); }
-      else if (T_ === "shape") { const pos = apart(shapes[t + 1].pos); for (const q of [0, 1]) { const s = hull(q ? pos : shapes[t + 0].pos); x.beginPath(); s.forEach((p, i) => i ? x.lineTo(X(p[1]), Y(p[2])) : x.moveTo(X(p[1]), Y(p[2]))); x.closePath(); x.lineJoin = "round"; if (q) { x.fillStyle = "#ffffff14"; x.fill(); } x.setLineDash(q ? [] : [6, 6]); x.strokeStyle = q ? TC : "#ffffff8c"; x.lineWidth = q ? 2 : 1.6; x.stroke(); x.setLineDash([]); } for (const [p, a, b] of pos) puck(p, a, b, R); }
-      else if (T_ === "run") { if (P) puck(P, ...place(P), R); }
-      else { const nx = byId((N || F).p); for (const p of [...F.p].sort((a, b) => (a[0] === P) - (b[0] === P))) { const q = nx[p[0]] || p; puck(p[0], mix(p[1], q[1], u), mix(p[2], q[2], u), R * .92); }
-        if (F.ball) { const q = N && N.ball || F.ball; x.fillStyle = "#ffd23f"; x.strokeStyle = "#111"; x.lineWidth = 1.5; x.beginPath(); x.arc(X(mix(F.ball[0], q[0], u)), Y(mix(F.ball[1], q[1], u)), R * .46, 0, 7); x.fill(); x.stroke(); } }
-    }
-    mp.onclick = e => { const r = mp.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, q = S.hits.filter(q => Math.hypot(q[0] - a, q[1] - b) < q[2]).sort((c, d) => Math.hypot(c[0] - a, c[1] - b) - Math.hypot(d[0] - a, d[1] - b))[0]; if (q) q[3](); };
-    $("liveB").onclick = () => { S.live = !S.live; $("liveB").setAttribute("aria-pressed", S.live); mapKey = ""; S.f.paint(); };
+    $("statS").onchange = e => { S.sort = e.target.value; table(); }; $("stats").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { S.sort = b.dataset.s; table(); $("stats").querySelector("[aria-pressed=true]").focus({ preventScroll:true }); } };
+    $("tab").onclick = e => { const p = e.target.closest("[data-p]"); if (p) choose(p.dataset.p, !known(p.dataset.p)); };
 
     // ---- rings on the video
-    function marks(F, N, u, f) {
-      if (cv.clientWidth < 40) return; const [x, w, h] = fit(cv), Z = Math.max(.5, Math.min(1.15, w / 1100)), nx = byId((N || F).b), sp = byId(F.p), own = D.touch.filter(t => t[0] <= f).pop(), on = S.pick || (own && f - own[1] < 6 ? own[2] : null);
-      S.spots = F.b.map(b => { const q = nx[b[0]] || b, [a, t, c, d] = [1, 2, 3, 4].map(i => mix(b[i], q[i], u) / 9999 * (i % 2 ? w : h)); return { id:b[0], x:(a + c) / 2, y:d, top:t, half:(c - a) / 2, r:Math.max(5, (d - t) * .36) }; }); if (!S.rings) return;
-      for (const s of [...S.spots].sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) Rings.draw(x, s, { me:s.id === on, dim:S.pick && s.id !== on, dark:!mine(s.id), no:no(s.id), known:known(s.id), speed:kmh[s.id]?.[Math.round((f - D.first) / D.step)] ?? null, still:v.paused, id:s.id, S:Z, font, all:S.spots, box:[0, w, h] });
+    function marks(s) {
+      if (cv.clientWidth < 40) return; const [x, w, h] = fit(cv), Z = Math.max(.5, Math.min(1.15, w / 1100)); S.spots = !s ? [] : s.box.map(([id, a, t, c, d]) => ({ id, x:(a + c) / 2 * w, y:d * h, top:t * h, half:(c - a) / 2 * w, r:Math.max(5, (d - t) * h * .36) })).filter(q => q.x > -20 && q.x < w + 20 && q.y > 0); if (!S.rings) return;
+      for (const q of [...S.spots].sort((a, b) => (a.id === S.pick) - (b.id === S.pick) || a.y - b.y)) Rings.draw(x, q, { me:q.id === S.pick, dim:S.pick && q.id !== S.pick, dark:!mine(q.id), no:no(q.id), known:known(q.id), speed:q.id === S.pick ? s.speed(q.id) : null, still:v.paused, id:q.id, S:Z, font, all:S.spots, box:[0, w, h] });
     }
     cv.onclick = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = S.spots.filter(s => Math.abs(s.x - x) < Math.max(16, s.r * 1.1) && y > s.top - 10 && y < s.y + 16).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; s ? choose(s.id) : $("pp").click(); };
-    function choose(p) { S.pick = S.pick === p ? null : p; if (S.pick) S.team = team(p); all(); }
-    for (const id of ["mSide", "mTeam"]) $(id).onclick = e => { const b = e.target.closest("button"); if (!b || S.team === b.dataset.v) return; S.team = b.dataset.v; if (S.pick && team(S.pick) !== S.team) S.pick = null; all(); };
+    $("mSide").onclick = e => { const b = e.target.closest("button"); if (!b || S.team === b.dataset.v) return; S.team = b.dataset.v; if (S.pick && team(S.pick) !== S.team) S.pick = null; all(); };
     $("ringB").onclick = () => { S.rings = !S.rings; $("ringB").setAttribute("aria-pressed", S.rings); S.f.paint(); };
-    function all() { side(); team_(); table(); for (const id of ["mSide", "mTeam"]) for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === S.team); }
-    function frame(t) {
-      const f = t * D.fps, g = Math.max(0, (f - D.first) / D.step), i = Math.min(D.frames.length - 1, Math.floor(g)), F = D.frames[i], N = D.frames[i + 1], u = N ? g - i : 0; bar(t); marks(F, N, u, f); map(F, N, u); if (S.pick) speed(t);
-      document.querySelectorAll(".mo").forEach(r => { const e = raw[+r.dataset.i]; r.classList.toggle("on", f >= e.f - 12 && f < e.f + 24); });
-      const r = S.reel; if (r && !v.seeking && f > r.list[r.n].f + 42) { if (++r.n < r.list.length) clip(); else { stopReel(); v.pause(); } }
+    $("mks").innerHTML = raw.filter(e => e.k === "shot").map(e => `<button class="${mine(e.p) ? "" : "b"}" style="left:${e.t / F.len * 100}%" data-i="${e.i}" title="Shot, ${clock(e.t)}" aria-label="Shot, ${clock(e.t)}"></button>`).join(""); $("mks").onclick = e => { const b = e.target.closest("button"); if (b) jump(+b.dataset.i); };
+    function all() { side(); bar($("nums"), ["A", "B"]); bar($("nums2"), [S.team]); tiles(); ana(); table(); for (const b of $("mSide").children) b.setAttribute("aria-pressed", b.dataset.v === S.team); S.f?.paint(); }
+    function frame(at) {
+      const t = F.base() + at, s = F.snap(t); $("fill").style.width = t / F.len * 100 + "%"; $("tm").textContent = clock(t); marks(s); live(s);
+      const r = S.reel; if (r && !v.seeking && t > r.list[r.n].t + 2.5 && t < r.list[r.n].t + 9) { if (++r.n < r.list.length) clip(); else { stopReel(); v.pause(); } }
     }
-    S.f = Rings.follow(v, frame); S.size = () => { mapKey = ""; S.f.paint(); }; addEventListener("resize", S.size); v.onloadedmetadata = side;
-    all(); S.f.paint(); if (R.at) { go(+R.at / D.fps - 1.2); v.play().catch(() => {}); }
+    F.go(R.at ? +R.at / D.fps - 3 : 0); S.f = Rings.follow(v, frame); S.size = () => { flow(); ana(); S.f.paint(); }; addEventListener("resize", S.size); all(); flow(); if (R.at) v.play().catch(() => {});
   }
-  function close() { turns++; if (!X) return; X.f?.stop(); if (X.v) { X.v.onplay = X.v.onpause = X.v.onloadedmetadata = null; X.v.pause(); } removeEventListener("keydown", X.keys); removeEventListener("resize", X.size); X = null; }
+  function close() { turns++; if (!X) return; X.f?.stop(); const v = X.v; v.onplay = v.onpause = v.onloadedmetadata = v.onended = null; v.pause(); removeEventListener("keydown", X.keys); removeEventListener("resize", X.size); X = null; }
   return { page, open, close };
 })();

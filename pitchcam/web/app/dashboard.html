@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=91">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -104,12 +104,13 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=91">
-<link rel="stylesheet" href="glass.css?v=91">
-<link rel="stylesheet" href="live.css?v=91">
-<link rel="stylesheet" href="match.css?v=91">
-<link rel="stylesheet" href="home.css?v=91">
-<link rel="stylesheet" href="org.css?v=91">
+<link rel="stylesheet" href="club.css?v=92">
+<link rel="stylesheet" href="glass.css?v=92">
+<link rel="stylesheet" href="live.css?v=92">
+<link rel="stylesheet" href="match.css?v=92">
+<link rel="stylesheet" href="home.css?v=92">
+<link rel="stylesheet" href="org.css?v=92">
+<link rel="stylesheet" href="pages.css?v=92">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -147,12 +148,12 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=91"></script>
-<script src="club.js?v=91"></script>
-<script src="org.js?v=91"></script>
-<script src="live.js?v=91"></script>
-<script src="rings.js?v=91"></script>
-<script src="match.js?v=91"></script>
+<script src="store.js?v=92"></script>
+<script src="club.js?v=92"></script>
+<script src="org.js?v=92"></script>
+<script src="live.js?v=92"></script>
+<script src="rings.js?v=92"></script>
+<script src="match.js?v=92"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -199,12 +200,12 @@ const PAGES = {
   members: T => teamPage(T),
   org: () => orgPage(),
   camera() {
-    const bat = 64, used = 44, total = 256;   // a match (105 min of two 4K videos) takes about 47 GB
+    const bat = 64, free = 56;   // GB: two 4K videos take about 27 GB an hour, the camera holds 64 GB
     return `<div class="head"><div><h1>Camera</h1></div><div class="act"><button class="btn" onclick="toast('Looking for the camera on this network… (demo)')">Find my camera</button><a class="btn" href="buy.html">Buy a camera</a>${goButton()}</div></div>
       <div class="cam glass"><div class="pic"><img class="arc" src="camera-arc.jpg" alt="Hauk Cam ARC design"><span class="cap">Design render</span></div>
         <div class="info"><h2>${E(club().name)} camera</h2><div class="state">Ready to record</div>
           <div class="kv"><span>Battery</span><b>${bat}%<small>Charging, full in about 50 min</small></b></div>
-          <div class="kv"><span>Space left</span><b>${total - used} GB<small>About ${Math.floor((total - used) / 47)} more matches</small></b></div>
+          <div class="kv"><span>Space left</span><b>${free} GB<small>About 2 hours of video</small></b></div>
           <div class="kv"><span>Waiting to upload</span><b>${(([t, m]) => m ? `1 match<small>${E(t.name)} v ${E(m.opp)}</small>` : "Nothing")(HK.S.teams.flatMap(t => t.matches.filter(m => m.state === "processing").map(m => [t, m]))[0] || [])}</b></div>
           <details class="more"><summary>Camera details ${icon("down")}</summary>
             <div class="kv"><span>Model</span><b>Hauk Cam P1 (prototype)</b></div><div class="kv"><span>Serial number</span><b>HC-P1-7KQ2</b></div>
@@ -232,16 +233,7 @@ function render(sync = false) {
 }
 function wire(T) {
   bindOverview(); wireLive(); bindOrg();
-  document.querySelectorAll("[data-m]").forEach(c => {
-    const id = c.dataset.m, m = T.matches.find(x => x.id === id);
-    const act = a => {
-      if (a === "score") return editScore(id);
-      if (m.state === "processing") return toast("Processing is simulated. No video is uploaded.");
-      location.hash = `game/${T.id}/${id}`;
-    };
-    c.onclick = e => { const b = e.target.closest("[data-a]"); act(b ? b.dataset.a : "watch"); };
-    c.onkeydown = e => { if (e.key === "Enter" && e.target === c) act("watch"); };
-  });
+  document.querySelectorAll('[data-m] [data-a="score"]').forEach(b => b.onclick = () => editScore(b.closest("[data-m]").dataset.m));
 }
 addEventListener("hashchange", render);
 
