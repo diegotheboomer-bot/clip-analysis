@@ -10,6 +10,7 @@ import numpy as np, trimesh
 ap=argparse.ArgumentParser()
 ap.add_argument('src');ap.add_argument('out')
 ap.add_argument('--cfm',type=float,default=5);ap.add_argument('--cell',type=float,default=6.4);ap.add_argument('--iters',type=int,default=400)
+ap.add_argument('--reverse',action='store_true',help='fan blows in, warm air leaves through the slits')
 a=ap.parse_args()
 src,out=Path(a.src),Path(a.out)
 P=json.load(open(src/'parameters.json'));m=np.load(src/'mesh.npz')
@@ -50,7 +51,7 @@ rim=trimesh.creation.annulus(r_min=fr-.1,r_max=29.8,height=2.2,sections=72);rim.
 put('fanframe',trimesh.creation.box(bounds=[[fx-29.8,fy-29.8,fz+1.9],[fx+29.8,fy+29.8,fz+15]]),rim)
 c=trimesh.creation.cylinder(radius=fr-.4,height=14.7,sections=72);c.apply_translation([fx,fy,fz+1.3+7.35])
 n=c.face_normals
-for name,sel in [('fanin',n[:,2]>.9),('fanout',n[:,2]<-.9),('fanside',abs(n[:,2])<.9)]:
+for name,sel in [('fanin',n[:,2]*(-1 if a.reverse else 1)>.9),('fanout',n[:,2]*(-1 if a.reverse else 1)<-.9),('fanside',abs(n[:,2])<.9)]:
     put(name,c.submesh([np.where(sel)[0]],append=True))
 names=list(groups)+['fanframe','fanin','fanout','fanside']
 walls=[n for n in names if n not in('fanin','fanout')]
@@ -90,7 +91,7 @@ S,V='volScalarField','volVectorField'
 T=lambda t:f'type fixedValue;value uniform {t+273.15:g};'
 area=np.pi*(fr-.3)**2*1e-6
 field('U',V,'[0 1 -1 0 0 0 0]','(0 0 0)','type pressureInletOutletVelocity;value uniform (0 0 0);','type noSlip;',
- f'type flowRateOutletVelocity;volumetricFlowRate {q};value uniform (0 0 0);',f'type fixedValue;value uniform (0 0 {-q/area});')
+ f'type flowRateOutletVelocity;volumetricFlowRate {q};value uniform (0 0 0);',f'type fixedValue;value uniform (0 0 {(1 if a.reverse else -1)*q/area});')
 zg='type zeroGradient;'
 field('p',S,'[0 2 -2 0 0 0 0]','0','type totalPressure;p0 uniform 0;',zg,zg,zg)
 io=lambda v:f'type inletOutlet;inletValue uniform {v};value uniform {v};'

@@ -46,7 +46,8 @@ if __name__=='__main__':
         # Exact sum of the air's gain through the fan disc.
         fan=0;tf=0;Q=a['cfm']*4.719474e-4
         if Q:
-            k0=np.searchsorted(Z,21+1e-6)-1
+            rv=a.get('reverse');k0=np.searchsorted(Z,(15.2 if rv else 21)+1e-6)-(0 if rv else 1)      # fan blowing in: the air leaves at the slits
+            while rv and not ((tag[:,:,k0]==0)&(tag[:,:,k0-1]==-2)).any():k0-=1
             top=(tag[:,:,k0]==0)&(tag[:,:,k0-1]==-2)
             w=np.maximum(-U[ids[:,:,k0][top],2],0)*(dx[:,None]*dy[None])[top]
             tf=(w*F[:,:,k0][top]).sum()/w.sum();fan=Q*101325/287.1/(a['intake']+273.15)*1007*(tf-a['intake'])

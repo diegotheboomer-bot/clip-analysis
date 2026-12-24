@@ -15,6 +15,7 @@ ap=argparse.ArgumentParser()
 ap.add_argument('src');ap.add_argument('out')
 ap.add_argument('--cfm',type=float,default=5);ap.add_argument('--watts',type=float,default=12.1)
 ap.add_argument('--sun',action='store_true');ap.add_argument('--cell',type=float,default=2)
+ap.add_argument('--reverse',action='store_true',help='fan blows in, warm air leaves through the slits')
 ap.add_argument('--intake',type=float,default=None);ap.add_argument('--ambient',type=float,default=40)
 ap.add_argument('--lid-sun',type=float,default=.35);ap.add_argument('--iters',type=int,default=220)
 a=ap.parse_args()
@@ -133,6 +134,7 @@ top=(E[:,8]==2)
 r=np.hypot(ex-P['FAN_X'],ey-P['FAN_Y'])
 isout=(ot==0)&(nt==VOID)&top&(r<P['FAN_R'])&(E[:,11]>2)
 isin=(ot==0)&(nt==VOID)&top&contains_xy(SL,ex,ey)&(E[:,11]>2)
+if a.reverse:isin,isout=isout,isin      # patch 'intake' is always where air enters
 if a.cfm==0:isin[:]=isout[:]=False
 patch=np.select([isin,isout,(ot==2)&(nt==-1),(ot>0)&(nt==-1)],[0,1,2,3],4)
 pn=['intake','fan','lidOut','tubOut','rest']
@@ -201,11 +203,12 @@ for k in solids:
     fld(k,'T','323.15',{'".*"':'type zeroGradient;','lidOut':ext(hl,Tl),'tubOut':ext(ht,Tt),f'"{k}_to_.*"':c1})
     fld(k,'p','1e5',{'".*"':'type calculated;value uniform 1e5;'})
 W='".*"'
+rev=a.reverse and a.cfm>0;UZ=q/ar['intake'] if rev else 0      # fan in: fixed speed at the fan, free pressure at the slits
 Ti=a.intake+K0
 fld('air','T','318.15',{W:'type zeroGradient;','intake':f'type fixedValue;value uniform {Ti};','fan':'type zeroGradient;','"air_to_.*"':cp('air')})
-fld('air','U','(0 0 0)',{W:'type noSlip;','intake':'type pressureInletVelocity;value uniform (0 0 .5);','fan':f'type flowRateOutletVelocity;volumetricFlowRate {q};value uniform (0 0 -1);'})
+fld('air','U','(0 0 0)',{W:'type noSlip;','intake':f'type fixedValue;value uniform (0 0 {UZ});' if rev else 'type pressureInletVelocity;value uniform (0 0 .5);','fan':'type pressureInletOutletVelocity;value uniform (0 0 -1);' if rev else f'type flowRateOutletVelocity;volumetricFlowRate {q};value uniform (0 0 -1);'})
 fld('air','p','101325',{W:'type calculated;value uniform 101325;'})
-fld('air','p_rgh','101325',{W:'type fixedFluxPressure;value uniform 101325;','intake':'type prghTotalPressure;p0 uniform 101325;value uniform 101325;'})
+fld('air','p_rgh','101325',{W:'type fixedFluxPressure;value uniform 101325;',**({'fan':'type fixedValue;value uniform 101325;'} if rev else {'intake':'type prghTotalPressure;p0 uniform 101325;value uniform 101325;'})})
 fld('air','k','1e-3',{W:'type fixedValue;value uniform 1e-10;','intake':'type fixedValue;value uniform .02;','fan':'type zeroGradient;'})
 fld('air','omega','100',{W:'type omegaWallFunction;blended true;value uniform 100;','intake':'type fixedValue;value uniform 200;','fan':'type zeroGradient;'})
 fld('air','nut','0',{W:'type nutLowReWallFunction;value uniform 0;','intake':'type calculated;value uniform 0;','fan':'type calculated;value uniform 0;'})

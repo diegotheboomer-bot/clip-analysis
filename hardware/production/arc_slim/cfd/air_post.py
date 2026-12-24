@@ -46,10 +46,11 @@ for d in sorted(c.glob('processor*')):
 C,V,U,p_,T=[np.concatenate(q) for q in (C,V,U,p_,T)];C=C*1000
 f=np.sum(fan,0);a=json.load(open(c/'args.json'));o_=np.sum(blow,0);print('push needed below the fan, through the slats: Pa %.2f'%(1.127*o_[1]/o_[0]))
 print('step',t.name,'cells',len(V),'fan suction Pa %.2f'%(-1.127*f[1]/f[0]),'inH2O %.3f'%(-1.127*f[1]/f[0]/249.1))
+print('share of used air in what the fan takes in %.3f'%(f[2]/f[0])) if a.get('reverse') else None
 up=[]
 for name,sg in (('left slits',-1),('right slits',1)):
     q=contains_xy(MultiPolygon([Polygon(g) for g in P['SLITS'] if g[0][0]*sg>0]),C[:,0],C[:,1])&(C[:,2]>.3)&(C[:,2]<2.4)
-    w=V[q]*U[q,2].clip(0);up.append(w.sum());print(name,'share of exhaust in the air %.3f'%((T[q]*w).sum()/w.sum()))
+    w=V[q]*((-1 if a.get('reverse') else 1)*U[q,2]).clip(0);up.append(w.sum());print(name,'share of exhaust in the air %.3f'%((T[q]*w).sum()/w.sum()))
 print('left slits take %.0f %% of the air'%(100*up[0]/sum(up)))
 F=P['FINS'];g=(C[:,0]>F[0])&(C[:,0]<F[-1])&(abs(C[:,1]+10)<36)&(C[:,2]>P['FIN_LOW'])&(C[:,2]<P['H']+1)
 print('mean speed in fin channel m/s %.2f'%((np.linalg.norm(U[g],axis=1)*V[g]).sum()/V[g].sum()))
