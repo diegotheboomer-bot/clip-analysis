@@ -11,15 +11,15 @@ const DEMO_NOTE = () => `<footer>${HK.demo ? "Demo club. Names, numbers and fixt
 const face = n => `<i class="face">${E(HK.ini(n))}</i>`;
 const human = (n, what, me, extra = "") => `<div class="hu">${face(n)}<span><b class="cut">${E(n)}${me ? " (you)" : ""}</b><small class="cut">${E(what)}</small></span>${extra || (me ? "" : `<button class="btn sm" data-who="${E(n)}">Change</button>`)}</div>`;
 function waiting(list, withTeam) {
-  return list.length ? `<section class="sec wait"><h2>${list.length} waiting for you</h2><div class="${withTeam ? "grid2" : "stack"}">${list.map(([T, p, i]) =>
+  return list.length ? `<section class="sec ${withTeam ? "" : "wait"}"><h2>${list.length} waiting for you</h2><div class="${withTeam ? "grid2 asks" : "stack"}">${list.map(([T, p, i]) =>
     human(p.n, roleText(T, p.r) + (withTeam ? ", " + T.name : ""), 0, `<span class="yn"><button class="btn sm" onclick="decide(${i},0,'${E(T.id)}')">Decline</button><button class="btn sm main" onclick="decide(${i},1,'${E(T.id)}')">Accept</button></span>`)).join("")}</div></section>` : "";
 }
-// The squad stands on the pitch, line by line. Tap a player to change number, name or position.
+// The squad by position, keepers first. Not a line-up, so no pitch behind it. Tap a player to change number, name or position.
 function teamPage(T) {
   const url = HK.inviteUrl(T), all = byNo(T), man = s => `<button class="man" data-s="${T.squad.indexOf(s)}" aria-label="${E(s.n)}, number ${s.no || "not set"}"><i class="${s.no ? "" : "q"}">${s.no || "?"}</i><span>${E(s.n)}</span></button>`;
   const rows = Object.keys(POS).map(k => [k, all.filter(s => s.pos === k)]).filter(g => g[1].length), rest = all.filter(s => !POS[s.pos]);
   return `${teamHeader(T, "Team")}<div class="teamGrid">
-      ${all.length ? `<div class="field"><svg viewBox="0 0 680 800" preserveAspectRatio="none" aria-hidden="true"><path d="M0 400H680M0 0M200 0V110H480V0M200 800V690H480V800M270 0V42H410V0M270 800V758H410V800"/></svg><i class="ring"></i>${rows.map(([k, l]) => `<div class="row" title="${POS[k]}">${l.map(man).join("")}</div>`).join("")}${rest.length ? `<div class="row bench">${rest.map(man).join("")}</div>` : ""}</div>`
+      ${all.length ? `<div class="field">${[...rows, ...rest.length ? [["", rest]] : []].map(([k, l]) => `<section><h2>${POS[k] || "No position yet"}</h2><div class="row">${l.map(man).join("")}</div></section>`).join("")}</div>`
         : `<div class="field empty2"><p>Add your players with their shirt numbers. The analysis then shows names.</p><button class="btn main" onclick="addPlayers()">Add players</button></div>`}
       <div class="side2c">${waiting(T.requests.map((p, i) => [T, p, i]))}
         <section class="sec inv box"><h2>Invite people</h2><p>Send this link to players, parents and coaches. You approve each one.</p><div hidden id="inv">${E(url)}</div><div class="yn wide2"><button class="btn main" onclick="copyInv()">Copy invite link</button><a class="btn" href="${E(url)}" target="_blank" rel="noopener">What they see</a></div></section>

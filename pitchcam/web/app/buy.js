@@ -62,9 +62,9 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 
 // ---- the analysed clip: everything below is read from shop/demo.json, made from the real tracking of this clip
 (async () => {
-  const D = await fetch("shop/demo.json?v=83").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
-  const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), RED = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : RED, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
+  const D = await fetch("shop/demo.json?v=93").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
+  const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), OPPc = Rings.ink(D.kit?.B), OPP = `rgb(${OPPc})`, OUR = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches; document.body.style.setProperty("--opp", OPP);
+  const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : OPP, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
   const set = (id, t) => { t = String(t); if ($(id).textContent !== t) $(id).textContent = t; }, fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
   let pick = null, tab = "live", touched = false, seen = 0, shown = false, spots = [], cardKey = "", mapKey = "";
 
@@ -79,7 +79,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
     if (pass && at[pass.p] && at[pass.q]) { const a = at[pass.p], b = at[pass.q], g = Math.min(1, (f - pass.s) / Math.max(6, (pass.f - pass.s) * .5)), ex = mix(a.x, b.x, g), ey = mix(a.y, b.y, g);
       x.lineCap = "round"; x.strokeStyle = "rgba(0,0,0,.4)"; x.lineWidth = 6 * S; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(ex, ey); x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 3 * S; x.stroke(); }
     for (const s of spots.sort((a, b) => (a.id === on) - (b.id === on) || a.y - b.y)) {
-      const me = s.id === on; Rings.draw(x, s, { me, dim:!me && pick, dark:!isA(s.id), no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, id:s.id, S, font, all:spots, box:[cut, w, h] });
+      const me = s.id === on; Rings.draw(x, s, { me, dim:!me && pick, col:isA(s.id) ? null : OPPc, no:no(s.id), known:known(s.id), speed:sp[s.id] ? sp[s.id][3] : null, id:s.id, S, font, all:spots, box:[cut, w, h] });
     }
     if (pass && at[pass.p] && at[pass.q]) tag(x, pass.m + " m", (at[pass.p].x + at[pass.q].x) / 2, (at[pass.p].y + at[pass.q].y) / 2 - 12 * S, w, Math.max(10, 15 * S));
     x.restore();
@@ -101,10 +101,10 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
     if (tab === "heat") { warm(); x.drawImage(heat, X(-L / 2), Y(-W / 2), L * k, W * k); }
     x.strokeStyle = "#ffffff42"; x.lineWidth = 1.3; x.beginPath(); x.roundRect(X(-L / 2), Y(-W / 2), L * k, W * k, 18); x.stroke(); x.beginPath(); x.moveTo(X(0), Y(-W / 2)); x.lineTo(X(0), Y(W / 2)); x.stroke(); x.beginPath(); x.arc(X(0), Y(0), 9.15 * k, 0, 7); x.stroke();
     for (const s of [-1, 1]) for (const [d, e] of [[16.5, 20.16], [5.5, 9.16]]) { const a = s * L / 2; box(Math.min(a, a - s * d), -e, Math.max(a, a - s * d), e); }
-    const puck = (id, a, b, r) => { const me = id === pick, dim = pick && !me; x.globalAlpha = dim ? .6 : 1; x.fillStyle = isA(id) ? "#fff" : RED; x.beginPath(); x.arc(X(a), Y(b), r, 0, 7); x.fill(); x.strokeStyle = me ? "#fff" : "#161618"; x.lineWidth = me ? 2 : 1.5; if (me) { x.beginPath(); x.arc(X(a), Y(b), r + 4, 0, 7); } x.stroke(); x.fillStyle = "#111"; x.font = `650 ${r * (no(id).length > 1 ? .92 : 1.08)}px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(no(id), X(a), Y(b) + .5); x.globalAlpha = 1; x.textAlign = "left"; };
+    const puck = (id, a, b, r) => { const me = id === pick, dim = pick && !me; x.globalAlpha = dim ? .6 : 1; x.fillStyle = isA(id) ? "#fff" : OPP; x.beginPath(); x.arc(X(a), Y(b), r, 0, 7); x.fill(); x.strokeStyle = me ? "#fff" : "#161618"; x.lineWidth = me ? 2 : 1.5; if (me) { x.beginPath(); x.arc(X(a), Y(b), r + 4, 0, 7); } x.stroke(); x.fillStyle = isA(id) ? "#111" : "#fff"; x.font = `650 ${r * (no(id).length > 1 ? .92 : 1.08)}px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(no(id), X(a), Y(b) + .5); x.globalAlpha = 1; x.textAlign = "left"; };
     x.lineCap = "round";
     if (tab === "net") {
-      const t = pick ? isA(pick) : true; for (const l in links) { const [p, q] = l.split("|"); if (isA(p) !== t) continue; const a = avg[p], b = avg[q], on = !pick || pick === p || pick === q; x.strokeStyle = on ? RED : "#ffffff22"; x.lineWidth = 2 + links[l] * 2.5; x.beginPath(); x.moveTo(X(a[0] / a[2]), Y(a[1] / a[2])); x.lineTo(X(b[0] / b[2]), Y(b[1] / b[2])); x.stroke(); }
+      const t = pick ? isA(pick) : true; for (const l in links) { const [p, q] = l.split("|"); if (isA(p) !== t) continue; const a = avg[p], b = avg[q], on = !pick || pick === p || pick === q; x.strokeStyle = on ? OUR : "#ffffff22"; x.lineWidth = 2 + links[l] * 2.5; x.beginPath(); x.moveTo(X(a[0] / a[2]), Y(a[1] / a[2])); x.lineTo(X(b[0] / b[2]), Y(b[1] / b[2])); x.stroke(); }
       for (const p in avg) if (isA(p) === t) puck(p, avg[p][0] / avg[p][2], avg[p][1] / avg[p][2], R * 1.12);
     } else if (tab === "heat") { if (pick) { const a = avg[pick]; puck(pick, a[0] / a[2], a[1] / a[2], R); } }
     else {
