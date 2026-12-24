@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 621, postage about EUR 88: about EUR 710 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA and paint are not counted: already owned.
+**Parts about EUR 613, postage about EUR 88: about EUR 700 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 670:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -90,19 +90,31 @@ Germany. The two windows. Postage about EUR 7.
 |Protective spray for circuit boards: CAN WAIT, but before the first wet match. Against damp|1|about EUR 12|
 |5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
 |Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 6 joints|1 small roll|about EUR 5|
-|microSD card, 32 GB, a known brand: puts the software on the computer. A PC needs a card slot or reader to fill it|1|about EUR 8|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
 ## Second order, after the first test
 
-The CAM415 comes with a lens (F1.6, 107 degrees wide) that fits the case, so do not wait for this. For night matches a 2.8 mm F1.0 lens (M12 x 0.5, 1/2.7 inch, 650 nm infrared filter, head at most 16.8 mm wide) lets in about 2.6 times more light: about EUR 60 for two. No shop found so far shows price, filter and size together, so ask the seller for a size drawing first. Not known yet: whether the lens on the CAM415 is glued in.
+The CAM415 comes with a lens (F1.6, 107 degrees wide) that fits the case, so do not wait for this. For night matches a 2.8 mm F1.0 lens (M12 x 0.5, 1/2.7 inch, 650 nm infrared filter, head at most 16.8 mm wide) lets in about 2.6 times more light: about EUR 60 for two. No shop found so far shows price, filter and size together, so ask the seller for a size drawing first. Not known yet: whether the lens on the CAM415 is glued in. Ask FriendlyElec in the order note.
 
 Two matches on one day, or slow internet at the club: a 256 GB microSD card. Put it in before you close the case, the slot is inside.
 
 ## Tools
 
 Only if you do not own them: soldering iron with a fine tip (about EUR 25), simple multimeter (about EUR 12), wire stripper (about EUR 8).
+
+## Not in the price, but good to know
+
+- Printer: the case needs a bed of at least 235 x 235 mm, and ASA wants a closed printer. Brass threads go in with the soldering iron.
+- Primer for plastic, under the paint.
+- A tripod that is tall and steady enough for about 1.2 kg.
+- A card reader for the PC, and a network cable to the router for the first start. The microSD card needs 8 GB or more and is wiped.
+- A short screw for the Wi-Fi card (M2 or M3), if none comes with it: not stated on the shop page.
+- Internet at the pitch for live: about 3 GB an hour from a phone.
+- A YouTube channel: switch on live streaming at least a day before, YouTube takes up to 24 hours the first time.
+- Online storage for the club website: 10 GB free, about four matches, then a few cents a month.
+- Customs or a handling fee on the parcel from China, if the carrier asks one.
+- There is no battery warning: charge fully before every match.
 
 ## Not needed now
 

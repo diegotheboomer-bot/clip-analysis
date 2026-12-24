@@ -107,6 +107,8 @@ The CAM415 is the weak part under floodlights. Light per pixel, from pixel size 
 |Likely Veo sensor, lens opening unknown|2.0 um, F1.6 to F2.0|1.9 to 1.2|
 |**ELP IMX678 USB 3, F1.0 2.8 mm 110 degree lens**|2.0 um, F1.0|**4.9**|
 
+Against the camera we use today (Raspberry Pi Camera Module 3 Wide, 1.4 um, F2.2) the CAM415 gets about 2 times the light per pixel, with the F1.0 lens about 5 times. Rough sum for dim floodlights (75 lux, 1/100 s, grass, before any software noise reduction): signal to noise about 6 for the Pi, 8 to 9 for the CAM415, 14 with the F1.0 lens. So grainy, not black. Not measured: we have no night footage yet. **Free test first: film one floodlit training with the Pi rig; the CAM415 should do better.** Faster movement needs a short shutter, so limit it at night (not in the live software yet).
+
 - [ELP-U3CAM4K60-KF1L28](https://www.webcamerausb.com/elp-4k-imx678-usb30-camera-60fps-2160p-30-type-c-uvc-100-no-distortion-m12-lens-industrial-camera-for-machine-vision-inspection-p-571.html), page price US$97.76 for the default lens; price of the F1.0 lens version not confirmed. 4K at 60 fps as MJPEG. Works as a normal USB camera, no driver.
 - [A version with H.264](https://www.elpcctv.com/elp-118-sony-imx678-sensor-4k-usb30-hdmi-camera-module-with-m16-low-light-28mm-lens-p-643.html) exists; price not shown.
 - Against it: about 49 mm deep (CAM415: 23), so the front of the case must change. No sync between the two cameras. Two 4K 30 fps MJPEG streams use about 88% of the board's JPEG decoder (560 to 580 Mpixel/s). Very bright lenses are often softer.
