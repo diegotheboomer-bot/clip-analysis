@@ -24,6 +24,8 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
 - **Colours are separate printed pieces** that you paint and push in: see below.
 - **Back:** one real panel socket instead of two. The strap loop is centred under it.
+![Air slits, fan opening and lid screw, cut open](images/vents.png)
+
 - **Nothing shows through the openings underneath.** Above each slit the air passes a bend, and the fan sits behind V-shaped black slats, which replace the steel mesh. `see_check.py` looks in along 40,000 lines from below: all of them end on the shell or the slats.
 
 ## Print and buy
