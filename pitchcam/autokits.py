@@ -6,8 +6,8 @@ No colour is built in. Shirts are grouped by colour make-up over the whole match
   teams     the two sets of groups that each give about ten players in nearly every picture, and look alike inside the set
   keepers   the colour that is nearly always near one goal; it belongs to the team that stands deeper on that side
   referee   the colour that is left over, about one person, moving in the middle of the pitch
-Compared with shirts labelled by hand, one picture per second (24 Dec 2026): 11 Dec match, players of a team found 94-98%, in the wrong
-team 0.4-1.2%; pano5 clip 99-100% and 0-0.9%. Keepers and referee are NOT reliable yet: 0-94% and 51-100%, so "sure" was False both times.
+Compared with shirts labelled by hand, one picture per second (24 Dec 2026): 11 Dec match, players of a team found 94-99%, in the wrong
+team 0.4-1.2%; pano5 clip 99-100% and 0-0.9%. Keepers and referee are NOT reliable yet: 0-100% and 51-100%, so "sure" was False both times.
 Team A is the lighter shirt. "sure" in the file is False when the picture is not clear: then a person should look (Kit Setup page)."""
 import argparse
 import json
