@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 646, postage about EUR 62: about EUR 710 in total, from 7 online shops and one local shop.** EUR 554 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 637, postage about EUR 50: about EUR 690 in total, from 6 online shops and one local shop.** EUR 553 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 670:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 640:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -58,14 +58,9 @@ Portugal. 3 in stock on 24 December. Postage about EUR 5 is a guess. Postage abo
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[SparkFun on/off button, white ring, 16 mm (PTR006582)](https://www.ptrobotics.com/push-button/6582-metal-pushbutton-latching-16mm-branco.html): stainless steel, IP65, stays in when pressed (Latching). Not the one called Momentaneo, that one springs back|1|EUR 9.84|
-
-## A2-Battery
-
-Germany. Postage to Portugal not shown before checkout: about EUR 12 is a guess. Postage about EUR 12.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[Charger 16.8 V 2 A, 5.5 x 2.1 mm plug, FY1702000](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872): for this battery type (CC/CV, TUV and GS tested). Full in about 3 hours. Measure first: 16.8 V and plus in the middle. Never a 19 V laptop charger, never USB-C to round plug cables|1|EUR 19.19|
+|[Wire 20 AWG (0.5 mm2), red, 1 m](https://www.ptrobotics.com/fio-electrico/5428-wire-20awg-vermelho-1m.html): power wires|2|EUR 1.72|
+|[Wire 20 AWG (0.5 mm2), black, 1 m](https://www.ptrobotics.com/fio-electrico/5425-wire-20awg-black-1m.html)|2|EUR 1.72|
+|[Black electrical tape](https://www.ptrobotics.com/fita-isoladora/4524-electrical-tape-black-19mm-10m.html): holds the cut-out on the battery|1|EUR 0.74|
 
 ## ampul.eu
 
@@ -74,6 +69,8 @@ Czech Republic. Postage about EUR 5.
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C in the drop-down, the page starts on 40. Rated for 250 V AC, no DC figure given: it is a second guard behind the one inside the battery|2|EUR 3.00|
+|[Charger 16.8 V 2 A for Li-ion batteries](https://ampul.eu/en/battery-chargers/2988-plug-in-power-supply-168-v-2-a-55-x-25-mm-li-ion-battery-charger): plus in the middle, full in about 3 hours. Measure it once before first use: 16.8 V. The page names no safety test mark and does not say how it ends the charge: charge where you can see it. Never a 19 V laptop charger|1|EUR 12.99|
+|[Plug adapter 5.5 x 2.5 to 5.5 x 2.1 mm](https://ampul.eu/en/adapter-accessories/6873-reduction-from-55x25mm-to-55x21mm-dc-connector): needed: makes the plug of the charger fit the socket. Leave it on the charger|1|EUR 0.66|
 
 ## Masar
 
@@ -98,7 +95,6 @@ Germany. The two windows. Postage about EUR 7.
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
 |Protective spray for circuit boards: CAN WAIT, but must be on the board before any rain|1|about EUR 12|
-|Small wire set (0.5 and 0.75 mm2), heat-proof tape|1 set|about EUR 8|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
