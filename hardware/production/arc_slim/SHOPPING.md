@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 637, postage about EUR 50: about EUR 690 in total, from 6 online shops and one local shop.** EUR 553 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 635, postage about EUR 45: about EUR 680 in total, from 5 online shops and one local shop.** EUR 540 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 640:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 640:** everything except the lines marked CAN WAIT (about EUR 37). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -50,6 +50,7 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the light in the button|1|EUR 2.41|
 |[ruthex 1/4 inch camera thread, 12.7 mm long](https://www.reichelt.com/de/en/shop/product/3d_printing_threaded_inserts_1_4_x12_7_pack_of_20-332222): the tripod thread|1 pack|EUR 10.33|
+|[Limitor LIM-P-82-60 heat cut-out, 60 C](https://www.reichelt.com/de/en/shop/product/temperature_limiter_60_c_nc_250_v_-351657): opens at 60 C and closes again when cool. 14.5 x 8 x 3.6 mm, wires already on it, up to 2.5 A. 1 spare|2|EUR 4.22|
 
 ## PTRobotics
 
@@ -62,16 +63,6 @@ Portugal. 3 in stock on 24 December. Postage about EUR 5 is a guess. Postage abo
 |[Wire 20 AWG (0.5 mm2), black, 1 m](https://www.ptrobotics.com/fio-electrico/5425-wire-20awg-black-1m.html)|2|EUR 1.72|
 |[Black electrical tape](https://www.ptrobotics.com/fita-isoladora/4524-electrical-tape-black-19mm-10m.html): holds the cut-out on the battery|1|EUR 0.74|
 
-## ampul.eu
-
-Czech Republic. Postage about EUR 5.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C in the drop-down, the page starts on 40. Rated for 250 V AC, no DC figure given: it is a second guard behind the one inside the battery|2|EUR 3.00|
-|[Charger 16.8 V 2 A for Li-ion batteries](https://ampul.eu/en/battery-chargers/2988-plug-in-power-supply-168-v-2-a-55-x-25-mm-li-ion-battery-charger): plus in the middle, full in about 3 hours. Measure it once before first use: 16.8 V. The page names no safety test mark and does not say how it ends the charge: charge where you can see it. Never a 19 V laptop charger|1|EUR 12.99|
-|[Plug adapter 5.5 x 2.5 to 5.5 x 2.1 mm](https://ampul.eu/en/adapter-accessories/6873-reduction-from-55x25mm-to-55x21mm-dc-connector): needed: makes the plug of the charger fit the socket. Leave it on the charger|1|EUR 0.66|
-
 ## Masar
 
 Germany. The two windows. Postage about EUR 7.
@@ -80,22 +71,21 @@ Germany. The two windows. Postage about EUR 7.
 |---|---|---|
 |[Flat mineral watch glass 34.8 x 2.0 mm](https://masar-shop.com/en/products/verre-de-montre-premium-plat-cristal-mineral-rond-epaisseur-2-0mm-2mm-watch-glass): exactly this size: 34.8 across, 2.0 thick|2|EUR 17.90|
 
-## DIY shop, car shop or one Amazon order
+## Amazon.es, one order with the small things
 
-
+Free postage to Portugal from EUR 29, otherwise EUR 2.99, for things sold or sent by Amazon. A DIY shop has the foam tape and silicone too.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
+|[Enerpower charger 16.8 V 2 A, 5.5 x 2.1 mm](https://www.amazon.es/dp/B0BB73CVXJ): made for this battery type, tested (GS), the plug fits without an adapter. Price from Amazon.de, not seen on Amazon.es. Measure it once before first use: 16.8 V, plus in the middle. Never a 19 V laptop charger|1|about EUR 19|
 |[M3 x 55 cap screws, stainless](https://www.ebay.de/itm/388567191868): lid; also sold on eBay by length|10|about EUR 8|
-|Screws: 4 x M3 x 20, 2 x M3 x 8, 4 x M2.5 x 8, 8 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
+|Screws: 4 x M3 x 20, 2 x M3 x 8, 2 x M2.5 x 8, 2 x M2.5 x 16, 6 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
 |Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
-|Black rubber sheet 1 mm, self-adhesive, A4: CAN WAIT. Ring under the case, hides the screws|1|about EUR 6|
-|Black craft foam 1.5 mm: rings around the lenses, 12 mm hole for the lens that comes with the camera|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
 |Protective spray for circuit boards: CAN WAIT, but must be on the board before any rain|1|about EUR 12|
-|Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
+|Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug): CAN WAIT. Keeps the time without internet|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
 ## Second order, after the first test

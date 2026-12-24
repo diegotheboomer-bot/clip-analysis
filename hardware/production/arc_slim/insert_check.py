@@ -12,8 +12,8 @@ def ray(s,z,d):
     return np.where((q>0)&(q<900),q,np.nan)
 top=200-ray(scene('Tub'),200,-1)
 bad=0
-skip=('Tub','Lid','Visor','BaseStripe','Bolt','Stud','Brand','Key','Piezo','Cord','GapPad','Foot','Glass','Ring','WindowSeal','Frame','Mic','Charge',
-      'Lens','Shade','Aerial','Wire','Coax','Cable','Fuse','SpliceAfterFuse')   # lenses: see camera_path.py. Aerials are stick-on strips, cables bend.
+skip=('Tub','Lid','Visor','BaseStripe','Bolt','Stud','Brand','Key','Piezo','Cord','GapPad','Foot','Glass','Ring','WindowSeal','Frame','Mic','Charge','Cap',
+      'Lens','Shade','Aerial','Wire','Coax','Cable','Fuse','SpliceAfterFuse')   # the cap goes in from outside. Lenses: see camera_path.py. Aerials are stick-on strips, cables bend.
 # The fuse and its connector hang on loose wires and are tucked under the rim by hand: connector first, then the fuse.
 for k in names:
     if k.startswith(skip):continue

@@ -54,6 +54,13 @@ def phone_holder():
     for z in (18,68):q=q.cut(b(0,D/2+t+1.9,z,60,3.4,22))      # strap up to 20 mm wide passes behind the notch
     return q
 
-for name,f in (('1_paint_tag',paint_tag),('2_insert_practice',insert_block),('3_solder_holder',solder_jig),('4_board_stand',board_stand),('5_phone_holder',phone_holder)):
+def lens_rings():
+    """Black ring for the lens that comes with the camera. Measure the lens, then use the one that just slides on: 12.4, 14.4 or 16.4 mm."""
+    q=None
+    for i,d in enumerate((12.4,14.4,16.4)):
+        o=zc((i-1)*38,0,0,17,1.5).cut(zc((i-1)*38,0,-1,d/2,4));q=o if q is None else q.union(o)
+    return q
+
+for name,f in (('1_paint_tag',paint_tag),('2_insert_practice',insert_block),('3_solder_holder',solder_jig),('4_board_stand',board_stand),('5_phone_holder',phone_holder),('6_lens_rings',lens_rings)):
     s=f();v=s.val() if s.size()==1 else cq.Compound.makeCompound(s.vals());p=out/(name+'.stl');v.exportStl(str(p),.03,.1)
     m=trimesh.load(p);assert m.is_volume,name;print(name,(m.bounds[1]-m.bounds[0]).round(1),f'{m.volume/1000:.1f} cm3','pieces',m.body_count)

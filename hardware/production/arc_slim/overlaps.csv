@@ -17,7 +17,6 @@ Cord,Stud7,0.000000
 Cord,Bolt7,0.000000
 Cord,Stud8,0.000000
 Cord,Bolt8,0.000000
-Cord,FootTrim,0.000000
 Cord,Heatsink,0.000000
 Cord,SinkBolt0,0.000000
 Cord,SinkBolt1,0.000000
@@ -76,6 +75,7 @@ Cord,WirePress,0.000000
 Cord,WireMic,0.000000
 Cord,CoaxR,0.000000
 Cord,CoaxL,0.000000
+Cord,Cap,0.000000
 Cord,Key,0.000000
 Cord,KeyRing,0.000000
 Cord,KeyPlugs,0.000000
@@ -97,7 +97,6 @@ Cord,LensL,0.000000
 Cord,ShadeL,0.000000
 Cord,FixL0,0.000000
 Cord,FixL1,0.000000
-Cord,FixL2,0.000000
 Cord,FixL3,0.000000
 Cord,CameraL,0.000000
 Cord,CableL,0.000000
@@ -110,7 +109,6 @@ Cord,ShadeR,0.000000
 Cord,FixR0,0.000000
 Cord,FixR1,0.000000
 Cord,FixR2,0.000000
-Cord,FixR3,0.000000
 Cord,CameraR,0.000000
 Cord,CableR,0.000000
 Cord,Anchor-1,0.000000
@@ -136,7 +134,6 @@ Stud0,Stud7,0.000000
 Stud0,Bolt7,0.000000
 Stud0,Stud8,0.000000
 Stud0,Bolt8,0.000000
-Stud0,FootTrim,0.000000
 Stud0,Heatsink,0.000000
 Stud0,SinkBolt0,0.000000
 Stud0,SinkBolt1,0.000000
@@ -195,6 +192,7 @@ Stud0,WirePress,0.000000
 Stud0,WireMic,0.000000
 Stud0,CoaxR,0.000000
 Stud0,CoaxL,0.000000
+Stud0,Cap,0.000000
 Stud0,Key,0.000000
 Stud0,KeyRing,0.000000
 Stud0,KeyPlugs,0.000000
@@ -216,7 +214,6 @@ Stud0,LensL,0.000000
 Stud0,ShadeL,0.000000
 Stud0,FixL0,0.000000
 Stud0,FixL1,0.000000
-Stud0,FixL2,0.000000
 Stud0,FixL3,0.000000
 Stud0,CameraL,0.000000
 Stud0,CableL,0.000000
@@ -229,7 +226,6 @@ Stud0,ShadeR,0.000000
 Stud0,FixR0,0.000000
 Stud0,FixR1,0.000000
 Stud0,FixR2,0.000000
-Stud0,FixR3,0.000000
 Stud0,CameraR,0.000000
 Stud0,CableR,0.000000
 Stud0,Anchor-1,0.000000
@@ -254,7 +250,6 @@ Bolt0,Stud7,0.000000
 Bolt0,Bolt7,0.000000
 Bolt0,Stud8,0.000000
 Bolt0,Bolt8,0.000000
-Bolt0,FootTrim,0.000000
 Bolt0,Heatsink,0.000000
 Bolt0,SinkBolt0,0.000000
 Bolt0,SinkBolt1,0.000000
@@ -313,6 +308,7 @@ Bolt0,WirePress,0.000000
 Bolt0,WireMic,0.000000
 Bolt0,CoaxR,0.000000
 Bolt0,CoaxL,0.000000
+Bolt0,Cap,0.000000
 Bolt0,Key,0.000000
 Bolt0,KeyRing,0.000000
 Bolt0,KeyPlugs,0.000000
@@ -334,7 +330,6 @@ Bolt0,LensL,0.000000
 Bolt0,ShadeL,0.000000
 Bolt0,FixL0,0.000000
 Bolt0,FixL1,0.000000
-Bolt0,FixL2,0.000000
 Bolt0,FixL3,0.000000
 Bolt0,CameraL,0.000000
 Bolt0,CableL,0.000000
@@ -347,7 +342,6 @@ Bolt0,ShadeR,0.000000
 Bolt0,FixR0,0.000000
 Bolt0,FixR1,0.000000
 Bolt0,FixR2,0.000000
-Bolt0,FixR3,0.000000
 Bolt0,CameraR,0.000000
 Bolt0,CableR,0.000000
 Bolt0,Anchor-1,0.000000
@@ -371,7 +365,6 @@ Stud1,Stud7,0.000000
 Stud1,Bolt7,0.000000
 Stud1,Stud8,0.000000
 Stud1,Bolt8,0.000000
-Stud1,FootTrim,0.000000
 Stud1,Heatsink,0.000000
 Stud1,SinkBolt0,0.000000
 Stud1,SinkBolt1,0.000000
@@ -430,6 +423,7 @@ Stud1,WirePress,0.000000
 Stud1,WireMic,0.000000
 Stud1,CoaxR,0.000000
 Stud1,CoaxL,0.000000
+Stud1,Cap,0.000000
 Stud1,Key,0.000000
 Stud1,KeyRing,0.000000
 Stud1,KeyPlugs,0.000000
@@ -451,7 +445,6 @@ Stud1,LensL,0.000000
 Stud1,ShadeL,0.000000
 Stud1,FixL0,0.000000
 Stud1,FixL1,0.000000
-Stud1,FixL2,0.000000
 Stud1,FixL3,0.000000
 Stud1,CameraL,0.000000
 Stud1,CableL,0.000000
@@ -464,7 +457,6 @@ Stud1,ShadeR,0.000000
 Stud1,FixR0,0.000000
 Stud1,FixR1,0.000000
 Stud1,FixR2,0.000000
-Stud1,FixR3,0.000000
 Stud1,CameraR,0.000000
 Stud1,CableR,0.000000
 Stud1,Anchor-1,0.000000
@@ -487,7 +479,6 @@ Bolt1,Stud7,0.000000
 Bolt1,Bolt7,0.000000
 Bolt1,Stud8,0.000000
 Bolt1,Bolt8,0.000000
-Bolt1,FootTrim,0.000000
 Bolt1,Heatsink,0.000000
 Bolt1,SinkBolt0,0.000000
 Bolt1,SinkBolt1,0.000000
@@ -546,6 +537,7 @@ Bolt1,WirePress,0.000000
 Bolt1,WireMic,0.000000
 Bolt1,CoaxR,0.000000
 Bolt1,CoaxL,0.000000
+Bolt1,Cap,0.000000
 Bolt1,Key,0.000000
 Bolt1,KeyRing,0.000000
 Bolt1,KeyPlugs,0.000000
@@ -567,7 +559,6 @@ Bolt1,LensL,0.000000
 Bolt1,ShadeL,0.000000
 Bolt1,FixL0,0.000000
 Bolt1,FixL1,0.000000
-Bolt1,FixL2,0.000000
 Bolt1,FixL3,0.000000
 Bolt1,CameraL,0.000000
 Bolt1,CableL,0.000000
@@ -580,7 +571,6 @@ Bolt1,ShadeR,0.000000
 Bolt1,FixR0,0.000000
 Bolt1,FixR1,0.000000
 Bolt1,FixR2,0.000000
-Bolt1,FixR3,0.000000
 Bolt1,CameraR,0.000000
 Bolt1,CableR,0.000000
 Bolt1,Anchor-1,0.000000
@@ -602,7 +592,6 @@ Stud2,Stud7,0.000000
 Stud2,Bolt7,0.000000
 Stud2,Stud8,0.000000
 Stud2,Bolt8,0.000000
-Stud2,FootTrim,0.000000
 Stud2,Heatsink,0.000000
 Stud2,SinkBolt0,0.000000
 Stud2,SinkBolt1,0.000000
@@ -661,6 +650,7 @@ Stud2,WirePress,0.000000
 Stud2,WireMic,0.000000
 Stud2,CoaxR,0.000000
 Stud2,CoaxL,0.000000
+Stud2,Cap,0.000000
 Stud2,Key,0.000000
 Stud2,KeyRing,0.000000
 Stud2,KeyPlugs,0.000000
@@ -682,7 +672,6 @@ Stud2,LensL,0.000000
 Stud2,ShadeL,0.000000
 Stud2,FixL0,0.000000
 Stud2,FixL1,0.000000
-Stud2,FixL2,0.000000
 Stud2,FixL3,0.000000
 Stud2,CameraL,0.000000
 Stud2,CableL,0.000000
@@ -695,7 +684,6 @@ Stud2,ShadeR,0.000000
 Stud2,FixR0,0.000000
 Stud2,FixR1,0.000000
 Stud2,FixR2,0.000000
-Stud2,FixR3,0.000000
 Stud2,CameraR,0.000000
 Stud2,CableR,0.000000
 Stud2,Anchor-1,0.000000
@@ -716,7 +704,6 @@ Bolt2,Stud7,0.000000
 Bolt2,Bolt7,0.000000
 Bolt2,Stud8,0.000000
 Bolt2,Bolt8,0.000000
-Bolt2,FootTrim,0.000000
 Bolt2,Heatsink,0.000000
 Bolt2,SinkBolt0,0.000000
 Bolt2,SinkBolt1,0.000000
@@ -775,6 +762,7 @@ Bolt2,WirePress,0.000000
 Bolt2,WireMic,0.000000
 Bolt2,CoaxR,0.000000
 Bolt2,CoaxL,0.000000
+Bolt2,Cap,0.000000
 Bolt2,Key,0.000000
 Bolt2,KeyRing,0.000000
 Bolt2,KeyPlugs,0.000000
@@ -796,7 +784,6 @@ Bolt2,LensL,0.000000
 Bolt2,ShadeL,0.000000
 Bolt2,FixL0,0.000000
 Bolt2,FixL1,0.000000
-Bolt2,FixL2,0.000000
 Bolt2,FixL3,0.000000
 Bolt2,CameraL,0.000000
 Bolt2,CableL,0.000000
@@ -809,7 +796,6 @@ Bolt2,ShadeR,0.000000
 Bolt2,FixR0,0.000000
 Bolt2,FixR1,0.000000
 Bolt2,FixR2,0.000000
-Bolt2,FixR3,0.000000
 Bolt2,CameraR,0.000000
 Bolt2,CableR,0.000000
 Bolt2,Anchor-1,0.000000
@@ -829,7 +815,6 @@ Stud3,Stud7,0.000000
 Stud3,Bolt7,0.000000
 Stud3,Stud8,0.000000
 Stud3,Bolt8,0.000000
-Stud3,FootTrim,0.000000
 Stud3,Heatsink,0.000000
 Stud3,SinkBolt0,0.000000
 Stud3,SinkBolt1,0.000000
@@ -888,6 +873,7 @@ Stud3,WirePress,0.000000
 Stud3,WireMic,0.000000
 Stud3,CoaxR,0.000000
 Stud3,CoaxL,0.000000
+Stud3,Cap,0.000000
 Stud3,Key,0.000000
 Stud3,KeyRing,0.000000
 Stud3,KeyPlugs,0.000000
@@ -909,7 +895,6 @@ Stud3,LensL,0.000000
 Stud3,ShadeL,0.000000
 Stud3,FixL0,0.000000
 Stud3,FixL1,0.000000
-Stud3,FixL2,0.000000
 Stud3,FixL3,0.000000
 Stud3,CameraL,0.000000
 Stud3,CableL,0.000000
@@ -922,7 +907,6 @@ Stud3,ShadeR,0.000000
 Stud3,FixR0,0.000000
 Stud3,FixR1,0.000000
 Stud3,FixR2,0.000000
-Stud3,FixR3,0.000000
 Stud3,CameraR,0.000000
 Stud3,CableR,0.000000
 Stud3,Anchor-1,0.000000
@@ -941,7 +925,6 @@ Bolt3,Stud7,0.000000
 Bolt3,Bolt7,0.000000
 Bolt3,Stud8,0.000000
 Bolt3,Bolt8,0.000000
-Bolt3,FootTrim,0.000000
 Bolt3,Heatsink,0.000000
 Bolt3,SinkBolt0,0.000000
 Bolt3,SinkBolt1,0.000000
@@ -1000,6 +983,7 @@ Bolt3,WirePress,0.000000
 Bolt3,WireMic,0.000000
 Bolt3,CoaxR,0.000000
 Bolt3,CoaxL,0.000000
+Bolt3,Cap,0.000000
 Bolt3,Key,0.000000
 Bolt3,KeyRing,0.000000
 Bolt3,KeyPlugs,0.000000
@@ -1021,7 +1005,6 @@ Bolt3,LensL,0.000000
 Bolt3,ShadeL,0.000000
 Bolt3,FixL0,0.000000
 Bolt3,FixL1,0.000000
-Bolt3,FixL2,0.000000
 Bolt3,FixL3,0.000000
 Bolt3,CameraL,0.000000
 Bolt3,CableL,0.000000
@@ -1034,7 +1017,6 @@ Bolt3,ShadeR,0.000000
 Bolt3,FixR0,0.000000
 Bolt3,FixR1,0.000000
 Bolt3,FixR2,0.000000
-Bolt3,FixR3,0.000000
 Bolt3,CameraR,0.000000
 Bolt3,CableR,0.000000
 Bolt3,Anchor-1,0.000000
@@ -1052,7 +1034,6 @@ Stud4,Stud7,0.000000
 Stud4,Bolt7,0.000000
 Stud4,Stud8,0.000000
 Stud4,Bolt8,0.000000
-Stud4,FootTrim,0.000000
 Stud4,Heatsink,0.000000
 Stud4,SinkBolt0,0.000000
 Stud4,SinkBolt1,0.000000
@@ -1111,6 +1092,7 @@ Stud4,WirePress,0.000000
 Stud4,WireMic,0.000000
 Stud4,CoaxR,0.000000
 Stud4,CoaxL,0.000000
+Stud4,Cap,0.000000
 Stud4,Key,0.000000
 Stud4,KeyRing,0.000000
 Stud4,KeyPlugs,0.000000
@@ -1132,7 +1114,6 @@ Stud4,LensL,0.000000
 Stud4,ShadeL,0.000000
 Stud4,FixL0,0.000000
 Stud4,FixL1,0.000000
-Stud4,FixL2,0.000000
 Stud4,FixL3,0.000000
 Stud4,CameraL,0.000000
 Stud4,CableL,0.000000
@@ -1145,7 +1126,6 @@ Stud4,ShadeR,0.000000
 Stud4,FixR0,0.000000
 Stud4,FixR1,0.000000
 Stud4,FixR2,0.000000
-Stud4,FixR3,0.000000
 Stud4,CameraR,0.000000
 Stud4,CableR,0.000000
 Stud4,Anchor-1,0.000000
@@ -1162,7 +1142,6 @@ Bolt4,Stud7,0.000000
 Bolt4,Bolt7,0.000000
 Bolt4,Stud8,0.000000
 Bolt4,Bolt8,0.000000
-Bolt4,FootTrim,0.000000
 Bolt4,Heatsink,0.000000
 Bolt4,SinkBolt0,0.000000
 Bolt4,SinkBolt1,0.000000
@@ -1221,6 +1200,7 @@ Bolt4,WirePress,0.000000
 Bolt4,WireMic,0.000000
 Bolt4,CoaxR,0.000000
 Bolt4,CoaxL,0.000000
+Bolt4,Cap,0.000000
 Bolt4,Key,0.000000
 Bolt4,KeyRing,0.000000
 Bolt4,KeyPlugs,0.000000
@@ -1242,7 +1222,6 @@ Bolt4,LensL,0.000000
 Bolt4,ShadeL,0.000000
 Bolt4,FixL0,0.000000
 Bolt4,FixL1,0.000000
-Bolt4,FixL2,0.000000
 Bolt4,FixL3,0.000000
 Bolt4,CameraL,0.000000
 Bolt4,CableL,0.000000
@@ -1255,7 +1234,6 @@ Bolt4,ShadeR,0.000000
 Bolt4,FixR0,0.000000
 Bolt4,FixR1,0.000000
 Bolt4,FixR2,0.000000
-Bolt4,FixR3,0.000000
 Bolt4,CameraR,0.000000
 Bolt4,CableR,0.000000
 Bolt4,Anchor-1,0.000000
@@ -1271,7 +1249,6 @@ Stud5,Stud7,0.000000
 Stud5,Bolt7,0.000000
 Stud5,Stud8,0.000000
 Stud5,Bolt8,0.000000
-Stud5,FootTrim,0.000000
 Stud5,Heatsink,0.000000
 Stud5,SinkBolt0,0.000000
 Stud5,SinkBolt1,0.000000
@@ -1330,6 +1307,7 @@ Stud5,WirePress,0.000000
 Stud5,WireMic,0.000000
 Stud5,CoaxR,0.000000
 Stud5,CoaxL,0.000000
+Stud5,Cap,0.000000
 Stud5,Key,0.000000
 Stud5,KeyRing,0.000000
 Stud5,KeyPlugs,0.000000
@@ -1351,7 +1329,6 @@ Stud5,LensL,0.000000
 Stud5,ShadeL,0.000000
 Stud5,FixL0,0.000000
 Stud5,FixL1,0.000000
-Stud5,FixL2,0.000000
 Stud5,FixL3,0.000000
 Stud5,CameraL,0.000000
 Stud5,CableL,0.000000
@@ -1364,7 +1341,6 @@ Stud5,ShadeR,0.000000
 Stud5,FixR0,0.000000
 Stud5,FixR1,0.000000
 Stud5,FixR2,0.000000
-Stud5,FixR3,0.000000
 Stud5,CameraR,0.000000
 Stud5,CableR,0.000000
 Stud5,Anchor-1,0.000000
@@ -1379,7 +1355,6 @@ Bolt5,Stud7,0.000000
 Bolt5,Bolt7,0.000000
 Bolt5,Stud8,0.000000
 Bolt5,Bolt8,0.000000
-Bolt5,FootTrim,0.000000
 Bolt5,Heatsink,0.000000
 Bolt5,SinkBolt0,0.000000
 Bolt5,SinkBolt1,0.000000
@@ -1438,6 +1413,7 @@ Bolt5,WirePress,0.000000
 Bolt5,WireMic,0.000000
 Bolt5,CoaxR,0.000000
 Bolt5,CoaxL,0.000000
+Bolt5,Cap,0.000000
 Bolt5,Key,0.000000
 Bolt5,KeyRing,0.000000
 Bolt5,KeyPlugs,0.000000
@@ -1459,7 +1435,6 @@ Bolt5,LensL,0.000000
 Bolt5,ShadeL,0.000000
 Bolt5,FixL0,0.000000
 Bolt5,FixL1,0.000000
-Bolt5,FixL2,0.000000
 Bolt5,FixL3,0.000000
 Bolt5,CameraL,0.000000
 Bolt5,CableL,0.000000
@@ -1472,7 +1447,6 @@ Bolt5,ShadeR,0.000000
 Bolt5,FixR0,0.000000
 Bolt5,FixR1,0.000000
 Bolt5,FixR2,0.000000
-Bolt5,FixR3,0.000000
 Bolt5,CameraR,0.000000
 Bolt5,CableR,0.000000
 Bolt5,Anchor-1,0.000000
@@ -1486,7 +1460,6 @@ Stud6,Stud7,0.000000
 Stud6,Bolt7,0.000000
 Stud6,Stud8,0.000000
 Stud6,Bolt8,0.000000
-Stud6,FootTrim,0.000000
 Stud6,Heatsink,0.000000
 Stud6,SinkBolt0,0.000000
 Stud6,SinkBolt1,0.000000
@@ -1545,6 +1518,7 @@ Stud6,WirePress,0.000000
 Stud6,WireMic,0.000000
 Stud6,CoaxR,0.000000
 Stud6,CoaxL,0.000000
+Stud6,Cap,0.000000
 Stud6,Key,0.000000
 Stud6,KeyRing,0.000000
 Stud6,KeyPlugs,0.000000
@@ -1566,7 +1540,6 @@ Stud6,LensL,0.000000
 Stud6,ShadeL,0.000000
 Stud6,FixL0,0.000000
 Stud6,FixL1,0.000000
-Stud6,FixL2,0.000000
 Stud6,FixL3,0.000000
 Stud6,CameraL,0.000000
 Stud6,CableL,0.000000
@@ -1579,7 +1552,6 @@ Stud6,ShadeR,0.000000
 Stud6,FixR0,0.000000
 Stud6,FixR1,0.000000
 Stud6,FixR2,0.000000
-Stud6,FixR3,0.000000
 Stud6,CameraR,0.000000
 Stud6,CableR,0.000000
 Stud6,Anchor-1,0.000000
@@ -1592,7 +1564,6 @@ Bolt6,Stud7,0.000000
 Bolt6,Bolt7,0.000000
 Bolt6,Stud8,0.000000
 Bolt6,Bolt8,0.000000
-Bolt6,FootTrim,0.000000
 Bolt6,Heatsink,0.000000
 Bolt6,SinkBolt0,0.000000
 Bolt6,SinkBolt1,0.000000
@@ -1651,6 +1622,7 @@ Bolt6,WirePress,0.000000
 Bolt6,WireMic,0.000000
 Bolt6,CoaxR,0.000000
 Bolt6,CoaxL,0.000000
+Bolt6,Cap,0.000000
 Bolt6,Key,0.000000
 Bolt6,KeyRing,0.000000
 Bolt6,KeyPlugs,0.000000
@@ -1672,7 +1644,6 @@ Bolt6,LensL,0.000000
 Bolt6,ShadeL,0.000000
 Bolt6,FixL0,0.000000
 Bolt6,FixL1,0.000000
-Bolt6,FixL2,0.000000
 Bolt6,FixL3,0.000000
 Bolt6,CameraL,0.000000
 Bolt6,CableL,0.000000
@@ -1685,7 +1656,6 @@ Bolt6,ShadeR,0.000000
 Bolt6,FixR0,0.000000
 Bolt6,FixR1,0.000000
 Bolt6,FixR2,0.000000
-Bolt6,FixR3,0.000000
 Bolt6,CameraR,0.000000
 Bolt6,CableR,0.000000
 Bolt6,Anchor-1,0.000000
@@ -1697,7 +1667,6 @@ Bolt6,DuctFoam,0.000000
 Stud7,Bolt7,0.000000
 Stud7,Stud8,0.000000
 Stud7,Bolt8,0.000000
-Stud7,FootTrim,0.000000
 Stud7,Heatsink,0.000000
 Stud7,SinkBolt0,0.000000
 Stud7,SinkBolt1,0.000000
@@ -1756,6 +1725,7 @@ Stud7,WirePress,0.000000
 Stud7,WireMic,0.000000
 Stud7,CoaxR,0.000000
 Stud7,CoaxL,0.000000
+Stud7,Cap,0.000000
 Stud7,Key,0.000000
 Stud7,KeyRing,0.000000
 Stud7,KeyPlugs,0.000000
@@ -1777,7 +1747,6 @@ Stud7,LensL,0.000000
 Stud7,ShadeL,0.000000
 Stud7,FixL0,0.000000
 Stud7,FixL1,0.000000
-Stud7,FixL2,0.000000
 Stud7,FixL3,0.000000
 Stud7,CameraL,0.000000
 Stud7,CableL,0.000000
@@ -1790,7 +1759,6 @@ Stud7,ShadeR,0.000000
 Stud7,FixR0,0.000000
 Stud7,FixR1,0.000000
 Stud7,FixR2,0.000000
-Stud7,FixR3,0.000000
 Stud7,CameraR,0.000000
 Stud7,CableR,0.000000
 Stud7,Anchor-1,0.000000
@@ -1801,7 +1769,6 @@ Stud7,Tub,0.000000
 Stud7,DuctFoam,0.000000
 Bolt7,Stud8,0.000000
 Bolt7,Bolt8,0.000000
-Bolt7,FootTrim,0.000000
 Bolt7,Heatsink,0.000000
 Bolt7,SinkBolt0,0.000000
 Bolt7,SinkBolt1,0.000000
@@ -1860,6 +1827,7 @@ Bolt7,WirePress,0.000000
 Bolt7,WireMic,0.000000
 Bolt7,CoaxR,0.000000
 Bolt7,CoaxL,0.000000
+Bolt7,Cap,0.000000
 Bolt7,Key,0.000000
 Bolt7,KeyRing,0.000000
 Bolt7,KeyPlugs,0.000000
@@ -1881,7 +1849,6 @@ Bolt7,LensL,0.000000
 Bolt7,ShadeL,0.000000
 Bolt7,FixL0,0.000000
 Bolt7,FixL1,0.000000
-Bolt7,FixL2,0.000000
 Bolt7,FixL3,0.000000
 Bolt7,CameraL,0.000000
 Bolt7,CableL,0.000000
@@ -1894,7 +1861,6 @@ Bolt7,ShadeR,0.000000
 Bolt7,FixR0,0.000000
 Bolt7,FixR1,0.000000
 Bolt7,FixR2,0.000000
-Bolt7,FixR3,0.000000
 Bolt7,CameraR,0.000000
 Bolt7,CableR,0.000000
 Bolt7,Anchor-1,0.000000
@@ -1904,7 +1870,6 @@ Bolt7,Visor,0.000000
 Bolt7,Tub,0.000000
 Bolt7,DuctFoam,0.000000
 Stud8,Bolt8,0.000000
-Stud8,FootTrim,0.000000
 Stud8,Heatsink,0.000000
 Stud8,SinkBolt0,0.000000
 Stud8,SinkBolt1,0.000000
@@ -1963,6 +1928,7 @@ Stud8,WirePress,0.000000
 Stud8,WireMic,0.000000
 Stud8,CoaxR,0.000000
 Stud8,CoaxL,0.000000
+Stud8,Cap,0.000000
 Stud8,Key,0.000000
 Stud8,KeyRing,0.000000
 Stud8,KeyPlugs,0.000000
@@ -1984,7 +1950,6 @@ Stud8,LensL,0.000000
 Stud8,ShadeL,0.000000
 Stud8,FixL0,0.000000
 Stud8,FixL1,0.000000
-Stud8,FixL2,0.000000
 Stud8,FixL3,0.000000
 Stud8,CameraL,0.000000
 Stud8,CableL,0.000000
@@ -1997,7 +1962,6 @@ Stud8,ShadeR,0.000000
 Stud8,FixR0,0.000000
 Stud8,FixR1,0.000000
 Stud8,FixR2,0.000000
-Stud8,FixR3,0.000000
 Stud8,CameraR,0.000000
 Stud8,CableR,0.000000
 Stud8,Anchor-1,0.000000
@@ -2006,7 +1970,6 @@ Stud8,Bracket,0.000000
 Stud8,Visor,0.000000
 Stud8,Tub,0.000000
 Stud8,DuctFoam,0.000000
-Bolt8,FootTrim,0.000000
 Bolt8,Heatsink,0.000000
 Bolt8,SinkBolt0,0.000000
 Bolt8,SinkBolt1,0.000000
@@ -2065,6 +2028,7 @@ Bolt8,WirePress,0.000000
 Bolt8,WireMic,0.000000
 Bolt8,CoaxR,0.000000
 Bolt8,CoaxL,0.000000
+Bolt8,Cap,0.000000
 Bolt8,Key,0.000000
 Bolt8,KeyRing,0.000000
 Bolt8,KeyPlugs,0.000000
@@ -2086,7 +2050,6 @@ Bolt8,LensL,0.000000
 Bolt8,ShadeL,0.000000
 Bolt8,FixL0,0.000000
 Bolt8,FixL1,0.000000
-Bolt8,FixL2,0.000000
 Bolt8,FixL3,0.000000
 Bolt8,CameraL,0.000000
 Bolt8,CableL,0.000000
@@ -2099,7 +2062,6 @@ Bolt8,ShadeR,0.000000
 Bolt8,FixR0,0.000000
 Bolt8,FixR1,0.000000
 Bolt8,FixR2,0.000000
-Bolt8,FixR3,0.000000
 Bolt8,CameraR,0.000000
 Bolt8,CableR,0.000000
 Bolt8,Anchor-1,0.000000
@@ -2108,107 +2070,6 @@ Bolt8,Bracket,0.000000
 Bolt8,Visor,0.000000
 Bolt8,Tub,0.000000
 Bolt8,DuctFoam,0.000000
-FootTrim,Heatsink,0.000000
-FootTrim,SinkBolt0,0.000000
-FootTrim,SinkBolt1,0.000000
-FootTrim,GapPad,0.000000
-FootTrim,Brand,0.000000
-FootTrim,Lid,0.000000
-FootTrim,BoardBolt0,0.000000
-FootTrim,BoardBolt1,0.000000
-FootTrim,BoardBolt2,0.000000
-FootTrim,BoardBolt3,0.000000
-FootTrim,T6,0.000000
-FootTrim,RK,0.000000
-FootTrim,LAN0,0.000000
-FootTrim,LAN1,0.000000
-FootTrim,HDMI0,0.000000
-FootTrim,HDMI1,0.000000
-FootTrim,HDMI2,0.000000
-FootTrim,USB2,0.000000
-FootTrim,USB3,0.000000
-FootTrim,DC,0.000000
-FootTrim,TypeC,0.000000
-FootTrim,SD,0.000000
-FootTrim,CSI0,0.000000
-FootTrim,CSI1,0.000000
-FootTrim,SSDSlot,0.000000
-FootTrim,Wifi,0.000000
-FootTrim,WifiSlot,0.000000
-FootTrim,GPIO,0.000000
-FootTrim,GpioPlug,0.000000
-FootTrim,DCPlug,0.000000
-FootTrim,Foot,0.000000
-FootTrim,Battery,0.000000
-FootTrim,Aerial-1,0.000000
-FootTrim,Aerial1,0.000000
-FootTrim,Charge,0.000000
-FootTrim,ChargeNut,0.000000
-FootTrim,ThermalCut,0.000000
-FootTrim,Fuse,0.000000
-FootTrim,SpliceGround1,0.000000
-FootTrim,SpliceGround2,0.000000
-FootTrim,SpliceLive,0.000000
-FootTrim,SpliceSwitched,0.000000
-FootTrim,SpliceTwelve,0.000000
-FootTrim,SplicePack,0.000000
-FootTrim,SpliceAfterFuse,0.000000
-FootTrim,Converter,0.000000
-FootTrim,PowerSwitch,0.000000
-FootTrim,MicPlug,0.000000
-FootTrim,WireBattery,0.000000
-FootTrim,WireCharge,0.000000
-FootTrim,WireBoard,0.000000
-FootTrim,WireFan,0.000000
-FootTrim,WireButton,0.000000
-FootTrim,WireOff,0.000000
-FootTrim,WirePress,0.000000
-FootTrim,WireMic,0.000000
-FootTrim,CoaxR,0.000000
-FootTrim,CoaxL,0.000000
-FootTrim,Key,0.000000
-FootTrim,KeyRing,0.000000
-FootTrim,KeyPlugs,0.000000
-FootTrim,KeyNut,0.000000
-FootTrim,FanGuard,0.000000
-FootTrim,FanScrew-1-1,0.000000
-FootTrim,FanScrew-11,0.000000
-FootTrim,FanScrew1-1,0.000000
-FootTrim,FanScrew11,0.000000
-FootTrim,Fan,0.000000
-FootTrim,LidFoam,0.000000
-FootTrim,BaseStripe,0.000000
-FootTrim,RingL,0.000000
-FootTrim,GlassL,0.000000
-FootTrim,WindowSealL,0.000000
-FootTrim,FrameL,0.000000
-FootTrim,Mic,0.000000
-FootTrim,LensL,0.000000
-FootTrim,ShadeL,0.000000
-FootTrim,FixL0,0.000000
-FootTrim,FixL1,0.000000
-FootTrim,FixL2,0.000000
-FootTrim,FixL3,0.000000
-FootTrim,CameraL,0.000000
-FootTrim,CableL,0.000000
-FootTrim,RingR,0.000000
-FootTrim,GlassR,0.000000
-FootTrim,WindowSealR,0.000000
-FootTrim,FrameR,0.000000
-FootTrim,LensR,0.000000
-FootTrim,ShadeR,0.000000
-FootTrim,FixR0,0.000000
-FootTrim,FixR1,0.000000
-FootTrim,FixR2,0.000000
-FootTrim,FixR3,0.000000
-FootTrim,CameraR,0.000000
-FootTrim,CableR,0.000000
-FootTrim,Anchor-1,0.000000
-FootTrim,Anchor1,0.000000
-FootTrim,Bracket,0.000000
-FootTrim,Visor,0.000000
-FootTrim,Tub,0.000000
-FootTrim,DuctFoam,0.000000
 Heatsink,SinkBolt0,0.000000
 Heatsink,SinkBolt1,0.000000
 Heatsink,GapPad,0.000000
@@ -2266,6 +2127,7 @@ Heatsink,WirePress,0.000000
 Heatsink,WireMic,0.000000
 Heatsink,CoaxR,0.000000
 Heatsink,CoaxL,0.000000
+Heatsink,Cap,0.000000
 Heatsink,Key,0.000000
 Heatsink,KeyRing,0.000000
 Heatsink,KeyPlugs,0.000000
@@ -2287,7 +2149,6 @@ Heatsink,LensL,0.000000
 Heatsink,ShadeL,0.000000
 Heatsink,FixL0,0.000000
 Heatsink,FixL1,0.000000
-Heatsink,FixL2,0.000000
 Heatsink,FixL3,0.000000
 Heatsink,CameraL,0.000000
 Heatsink,CableL,0.000000
@@ -2300,7 +2161,6 @@ Heatsink,ShadeR,0.000000
 Heatsink,FixR0,0.000000
 Heatsink,FixR1,0.000000
 Heatsink,FixR2,0.000000
-Heatsink,FixR3,0.000000
 Heatsink,CameraR,0.000000
 Heatsink,CableR,0.000000
 Heatsink,Anchor-1,0.000000
@@ -2365,6 +2225,7 @@ SinkBolt0,WirePress,0.000000
 SinkBolt0,WireMic,0.000000
 SinkBolt0,CoaxR,0.000000
 SinkBolt0,CoaxL,0.000000
+SinkBolt0,Cap,0.000000
 SinkBolt0,Key,0.000000
 SinkBolt0,KeyRing,0.000000
 SinkBolt0,KeyPlugs,0.000000
@@ -2386,7 +2247,6 @@ SinkBolt0,LensL,0.000000
 SinkBolt0,ShadeL,0.000000
 SinkBolt0,FixL0,0.000000
 SinkBolt0,FixL1,0.000000
-SinkBolt0,FixL2,0.000000
 SinkBolt0,FixL3,0.000000
 SinkBolt0,CameraL,0.000000
 SinkBolt0,CableL,0.000000
@@ -2399,7 +2259,6 @@ SinkBolt0,ShadeR,0.000000
 SinkBolt0,FixR0,0.000000
 SinkBolt0,FixR1,0.000000
 SinkBolt0,FixR2,0.000000
-SinkBolt0,FixR3,0.000000
 SinkBolt0,CameraR,0.000000
 SinkBolt0,CableR,0.000000
 SinkBolt0,Anchor-1,0.000000
@@ -2463,6 +2322,7 @@ SinkBolt1,WirePress,0.000000
 SinkBolt1,WireMic,0.000000
 SinkBolt1,CoaxR,0.000000
 SinkBolt1,CoaxL,0.000000
+SinkBolt1,Cap,0.000000
 SinkBolt1,Key,0.000000
 SinkBolt1,KeyRing,0.000000
 SinkBolt1,KeyPlugs,0.000000
@@ -2484,7 +2344,6 @@ SinkBolt1,LensL,0.000000
 SinkBolt1,ShadeL,0.000000
 SinkBolt1,FixL0,0.000000
 SinkBolt1,FixL1,0.000000
-SinkBolt1,FixL2,0.000000
 SinkBolt1,FixL3,0.000000
 SinkBolt1,CameraL,0.000000
 SinkBolt1,CableL,0.000000
@@ -2497,7 +2356,6 @@ SinkBolt1,ShadeR,0.000000
 SinkBolt1,FixR0,0.000000
 SinkBolt1,FixR1,0.000000
 SinkBolt1,FixR2,0.000000
-SinkBolt1,FixR3,0.000000
 SinkBolt1,CameraR,0.000000
 SinkBolt1,CableR,0.000000
 SinkBolt1,Anchor-1,0.000000
@@ -2560,6 +2418,7 @@ GapPad,WirePress,0.000000
 GapPad,WireMic,0.000000
 GapPad,CoaxR,0.000000
 GapPad,CoaxL,0.000000
+GapPad,Cap,0.000000
 GapPad,Key,0.000000
 GapPad,KeyRing,0.000000
 GapPad,KeyPlugs,0.000000
@@ -2581,7 +2440,6 @@ GapPad,LensL,0.000000
 GapPad,ShadeL,0.000000
 GapPad,FixL0,0.000000
 GapPad,FixL1,0.000000
-GapPad,FixL2,0.000000
 GapPad,FixL3,0.000000
 GapPad,CameraL,0.000000
 GapPad,CableL,0.000000
@@ -2594,7 +2452,6 @@ GapPad,ShadeR,0.000000
 GapPad,FixR0,0.000000
 GapPad,FixR1,0.000000
 GapPad,FixR2,0.000000
-GapPad,FixR3,0.000000
 GapPad,CameraR,0.000000
 GapPad,CableR,0.000000
 GapPad,Anchor-1,0.000000
@@ -2656,6 +2513,7 @@ Brand,WirePress,0.000000
 Brand,WireMic,0.000000
 Brand,CoaxR,0.000000
 Brand,CoaxL,0.000000
+Brand,Cap,0.000000
 Brand,Key,0.000000
 Brand,KeyRing,0.000000
 Brand,KeyPlugs,0.000000
@@ -2677,7 +2535,6 @@ Brand,LensL,0.000000
 Brand,ShadeL,0.000000
 Brand,FixL0,0.000000
 Brand,FixL1,0.000000
-Brand,FixL2,0.000000
 Brand,FixL3,0.000000
 Brand,CameraL,0.000000
 Brand,CableL,0.000000
@@ -2690,7 +2547,6 @@ Brand,ShadeR,0.000000
 Brand,FixR0,0.000000
 Brand,FixR1,0.000000
 Brand,FixR2,0.000000
-Brand,FixR3,0.000000
 Brand,CameraR,0.000000
 Brand,CableR,0.000000
 Brand,Anchor-1,0.000000
@@ -2751,6 +2607,7 @@ Lid,WirePress,0.000000
 Lid,WireMic,0.000000
 Lid,CoaxR,0.000000
 Lid,CoaxL,0.000000
+Lid,Cap,0.000000
 Lid,Key,0.000000
 Lid,KeyRing,0.000000
 Lid,KeyPlugs,0.000000
@@ -2772,7 +2629,6 @@ Lid,LensL,0.000000
 Lid,ShadeL,0.000000
 Lid,FixL0,0.000000
 Lid,FixL1,0.000000
-Lid,FixL2,0.000000
 Lid,FixL3,0.000000
 Lid,CameraL,0.000000
 Lid,CableL,0.000000
@@ -2785,7 +2641,6 @@ Lid,ShadeR,0.000000
 Lid,FixR0,0.000000
 Lid,FixR1,0.000000
 Lid,FixR2,0.000000
-Lid,FixR3,0.000000
 Lid,CameraR,0.000000
 Lid,CableR,0.000000
 Lid,Anchor-1,0.000000
@@ -2845,6 +2700,7 @@ BoardBolt0,WirePress,0.000000
 BoardBolt0,WireMic,0.000000
 BoardBolt0,CoaxR,0.000000
 BoardBolt0,CoaxL,0.000000
+BoardBolt0,Cap,0.000000
 BoardBolt0,Key,0.000000
 BoardBolt0,KeyRing,0.000000
 BoardBolt0,KeyPlugs,0.000000
@@ -2866,7 +2722,6 @@ BoardBolt0,LensL,0.000000
 BoardBolt0,ShadeL,0.000000
 BoardBolt0,FixL0,0.000000
 BoardBolt0,FixL1,0.000000
-BoardBolt0,FixL2,0.000000
 BoardBolt0,FixL3,0.000000
 BoardBolt0,CameraL,0.000000
 BoardBolt0,CableL,0.000000
@@ -2879,7 +2734,6 @@ BoardBolt0,ShadeR,0.000000
 BoardBolt0,FixR0,0.000000
 BoardBolt0,FixR1,0.000000
 BoardBolt0,FixR2,0.000000
-BoardBolt0,FixR3,0.000000
 BoardBolt0,CameraR,0.000000
 BoardBolt0,CableR,0.000000
 BoardBolt0,Anchor-1,0.000000
@@ -2938,6 +2792,7 @@ BoardBolt1,WirePress,0.000000
 BoardBolt1,WireMic,0.000000
 BoardBolt1,CoaxR,0.000000
 BoardBolt1,CoaxL,0.000000
+BoardBolt1,Cap,0.000000
 BoardBolt1,Key,0.000000
 BoardBolt1,KeyRing,0.000000
 BoardBolt1,KeyPlugs,0.000000
@@ -2959,7 +2814,6 @@ BoardBolt1,LensL,0.000000
 BoardBolt1,ShadeL,0.000000
 BoardBolt1,FixL0,0.000000
 BoardBolt1,FixL1,0.000000
-BoardBolt1,FixL2,0.000000
 BoardBolt1,FixL3,0.000000
 BoardBolt1,CameraL,0.000000
 BoardBolt1,CableL,0.000000
@@ -2972,7 +2826,6 @@ BoardBolt1,ShadeR,0.000000
 BoardBolt1,FixR0,0.000000
 BoardBolt1,FixR1,0.000000
 BoardBolt1,FixR2,0.000000
-BoardBolt1,FixR3,0.000000
 BoardBolt1,CameraR,0.000000
 BoardBolt1,CableR,0.000000
 BoardBolt1,Anchor-1,0.000000
@@ -3030,6 +2883,7 @@ BoardBolt2,WirePress,0.000000
 BoardBolt2,WireMic,0.000000
 BoardBolt2,CoaxR,0.000000
 BoardBolt2,CoaxL,0.000000
+BoardBolt2,Cap,0.000000
 BoardBolt2,Key,0.000000
 BoardBolt2,KeyRing,0.000000
 BoardBolt2,KeyPlugs,0.000000
@@ -3051,7 +2905,6 @@ BoardBolt2,LensL,0.000000
 BoardBolt2,ShadeL,0.000000
 BoardBolt2,FixL0,0.000000
 BoardBolt2,FixL1,0.000000
-BoardBolt2,FixL2,0.000000
 BoardBolt2,FixL3,0.000000
 BoardBolt2,CameraL,0.000000
 BoardBolt2,CableL,0.000000
@@ -3064,7 +2917,6 @@ BoardBolt2,ShadeR,0.000000
 BoardBolt2,FixR0,0.000000
 BoardBolt2,FixR1,0.000000
 BoardBolt2,FixR2,0.000000
-BoardBolt2,FixR3,0.000000
 BoardBolt2,CameraR,0.000000
 BoardBolt2,CableR,0.000000
 BoardBolt2,Anchor-1,0.000000
@@ -3121,6 +2973,7 @@ BoardBolt3,WirePress,0.000000
 BoardBolt3,WireMic,0.000000
 BoardBolt3,CoaxR,0.000000
 BoardBolt3,CoaxL,0.000000
+BoardBolt3,Cap,0.000000
 BoardBolt3,Key,0.000000
 BoardBolt3,KeyRing,0.000000
 BoardBolt3,KeyPlugs,0.000000
@@ -3142,7 +2995,6 @@ BoardBolt3,LensL,0.000000
 BoardBolt3,ShadeL,0.000000
 BoardBolt3,FixL0,0.000000
 BoardBolt3,FixL1,0.000000
-BoardBolt3,FixL2,0.000000
 BoardBolt3,FixL3,0.000000
 BoardBolt3,CameraL,0.000000
 BoardBolt3,CableL,0.000000
@@ -3155,7 +3007,6 @@ BoardBolt3,ShadeR,0.000000
 BoardBolt3,FixR0,0.000000
 BoardBolt3,FixR1,0.000000
 BoardBolt3,FixR2,0.000000
-BoardBolt3,FixR3,0.000000
 BoardBolt3,CameraR,0.000000
 BoardBolt3,CableR,0.000000
 BoardBolt3,Anchor-1,0.000000
@@ -3211,6 +3062,7 @@ T6,WirePress,0.000000
 T6,WireMic,0.000000
 T6,CoaxR,0.000000
 T6,CoaxL,0.000000
+T6,Cap,0.000000
 T6,Key,0.000000
 T6,KeyRing,0.000000
 T6,KeyPlugs,0.000000
@@ -3232,7 +3084,6 @@ T6,LensL,0.000000
 T6,ShadeL,0.000000
 T6,FixL0,0.000000
 T6,FixL1,0.000000
-T6,FixL2,0.000000
 T6,FixL3,0.000000
 T6,CameraL,0.000000
 T6,CableL,0.000000
@@ -3245,7 +3096,6 @@ T6,ShadeR,0.000000
 T6,FixR0,0.000000
 T6,FixR1,0.000000
 T6,FixR2,0.000000
-T6,FixR3,0.000000
 T6,CameraR,0.000000
 T6,CableR,0.000000
 T6,Anchor-1,0.000000
@@ -3300,6 +3150,7 @@ RK,WirePress,0.000000
 RK,WireMic,0.000000
 RK,CoaxR,0.000000
 RK,CoaxL,0.000000
+RK,Cap,0.000000
 RK,Key,0.000000
 RK,KeyRing,0.000000
 RK,KeyPlugs,0.000000
@@ -3321,7 +3172,6 @@ RK,LensL,0.000000
 RK,ShadeL,0.000000
 RK,FixL0,0.000000
 RK,FixL1,0.000000
-RK,FixL2,0.000000
 RK,FixL3,0.000000
 RK,CameraL,0.000000
 RK,CableL,0.000000
@@ -3334,7 +3184,6 @@ RK,ShadeR,0.000000
 RK,FixR0,0.000000
 RK,FixR1,0.000000
 RK,FixR2,0.000000
-RK,FixR3,0.000000
 RK,CameraR,0.000000
 RK,CableR,0.000000
 RK,Anchor-1,0.000000
@@ -3388,6 +3237,7 @@ LAN0,WirePress,0.000000
 LAN0,WireMic,0.000000
 LAN0,CoaxR,0.000000
 LAN0,CoaxL,0.000000
+LAN0,Cap,0.000000
 LAN0,Key,0.000000
 LAN0,KeyRing,0.000000
 LAN0,KeyPlugs,0.000000
@@ -3409,7 +3259,6 @@ LAN0,LensL,0.000000
 LAN0,ShadeL,0.000000
 LAN0,FixL0,0.000000
 LAN0,FixL1,0.000000
-LAN0,FixL2,0.000000
 LAN0,FixL3,0.000000
 LAN0,CameraL,0.000000
 LAN0,CableL,0.000000
@@ -3422,7 +3271,6 @@ LAN0,ShadeR,0.000000
 LAN0,FixR0,0.000000
 LAN0,FixR1,0.000000
 LAN0,FixR2,0.000000
-LAN0,FixR3,0.000000
 LAN0,CameraR,0.000000
 LAN0,CableR,0.000000
 LAN0,Anchor-1,0.000000
@@ -3475,6 +3323,7 @@ LAN1,WirePress,0.000000
 LAN1,WireMic,0.000000
 LAN1,CoaxR,0.000000
 LAN1,CoaxL,0.000000
+LAN1,Cap,0.000000
 LAN1,Key,0.000000
 LAN1,KeyRing,0.000000
 LAN1,KeyPlugs,0.000000
@@ -3496,7 +3345,6 @@ LAN1,LensL,0.000000
 LAN1,ShadeL,0.000000
 LAN1,FixL0,0.000000
 LAN1,FixL1,0.000000
-LAN1,FixL2,0.000000
 LAN1,FixL3,0.000000
 LAN1,CameraL,0.000000
 LAN1,CableL,0.000000
@@ -3509,7 +3357,6 @@ LAN1,ShadeR,0.000000
 LAN1,FixR0,0.000000
 LAN1,FixR1,0.000000
 LAN1,FixR2,0.000000
-LAN1,FixR3,0.000000
 LAN1,CameraR,0.000000
 LAN1,CableR,0.000000
 LAN1,Anchor-1,0.000000
@@ -3561,6 +3408,7 @@ HDMI0,WirePress,0.000000
 HDMI0,WireMic,0.000000
 HDMI0,CoaxR,0.000000
 HDMI0,CoaxL,0.000000
+HDMI0,Cap,0.000000
 HDMI0,Key,0.000000
 HDMI0,KeyRing,0.000000
 HDMI0,KeyPlugs,0.000000
@@ -3582,7 +3430,6 @@ HDMI0,LensL,0.000000
 HDMI0,ShadeL,0.000000
 HDMI0,FixL0,0.000000
 HDMI0,FixL1,0.000000
-HDMI0,FixL2,0.000000
 HDMI0,FixL3,0.000000
 HDMI0,CameraL,0.000000
 HDMI0,CableL,0.000000
@@ -3595,7 +3442,6 @@ HDMI0,ShadeR,0.000000
 HDMI0,FixR0,0.000000
 HDMI0,FixR1,0.000000
 HDMI0,FixR2,0.000000
-HDMI0,FixR3,0.000000
 HDMI0,CameraR,0.000000
 HDMI0,CableR,0.000000
 HDMI0,Anchor-1,0.000000
@@ -3646,6 +3492,7 @@ HDMI1,WirePress,0.000000
 HDMI1,WireMic,0.000000
 HDMI1,CoaxR,0.000000
 HDMI1,CoaxL,0.000000
+HDMI1,Cap,0.000000
 HDMI1,Key,0.000000
 HDMI1,KeyRing,0.000000
 HDMI1,KeyPlugs,0.000000
@@ -3667,7 +3514,6 @@ HDMI1,LensL,0.000000
 HDMI1,ShadeL,0.000000
 HDMI1,FixL0,0.000000
 HDMI1,FixL1,0.000000
-HDMI1,FixL2,0.000000
 HDMI1,FixL3,0.000000
 HDMI1,CameraL,0.000000
 HDMI1,CableL,0.000000
@@ -3680,7 +3526,6 @@ HDMI1,ShadeR,0.000000
 HDMI1,FixR0,0.000000
 HDMI1,FixR1,0.000000
 HDMI1,FixR2,0.000000
-HDMI1,FixR3,0.000000
 HDMI1,CameraR,0.000000
 HDMI1,CableR,0.000000
 HDMI1,Anchor-1,0.000000
@@ -3730,6 +3575,7 @@ HDMI2,WirePress,0.000000
 HDMI2,WireMic,0.000000
 HDMI2,CoaxR,0.000000
 HDMI2,CoaxL,0.000000
+HDMI2,Cap,0.000000
 HDMI2,Key,0.000000
 HDMI2,KeyRing,0.000000
 HDMI2,KeyPlugs,0.000000
@@ -3751,7 +3597,6 @@ HDMI2,LensL,0.000000
 HDMI2,ShadeL,0.000000
 HDMI2,FixL0,0.000000
 HDMI2,FixL1,0.000000
-HDMI2,FixL2,0.000000
 HDMI2,FixL3,0.000000
 HDMI2,CameraL,0.000000
 HDMI2,CableL,0.000000
@@ -3764,7 +3609,6 @@ HDMI2,ShadeR,0.000000
 HDMI2,FixR0,0.000000
 HDMI2,FixR1,0.000000
 HDMI2,FixR2,0.000000
-HDMI2,FixR3,0.000000
 HDMI2,CameraR,0.000000
 HDMI2,CableR,0.000000
 HDMI2,Anchor-1,0.000000
@@ -3813,6 +3657,7 @@ USB2,WirePress,0.000000
 USB2,WireMic,0.000000
 USB2,CoaxR,0.000000
 USB2,CoaxL,0.000000
+USB2,Cap,0.000000
 USB2,Key,0.000000
 USB2,KeyRing,0.000000
 USB2,KeyPlugs,0.000000
@@ -3834,7 +3679,6 @@ USB2,LensL,0.000000
 USB2,ShadeL,0.000000
 USB2,FixL0,0.000000
 USB2,FixL1,0.000000
-USB2,FixL2,0.000000
 USB2,FixL3,0.000000
 USB2,CameraL,0.000000
 USB2,CableL,0.000000
@@ -3847,7 +3691,6 @@ USB2,ShadeR,0.000000
 USB2,FixR0,0.000000
 USB2,FixR1,0.000000
 USB2,FixR2,0.000000
-USB2,FixR3,0.000000
 USB2,CameraR,0.000000
 USB2,CableR,0.000000
 USB2,Anchor-1,0.000000
@@ -3895,6 +3738,7 @@ USB3,WirePress,0.000000
 USB3,WireMic,0.000000
 USB3,CoaxR,0.000000
 USB3,CoaxL,0.000000
+USB3,Cap,0.000000
 USB3,Key,0.000000
 USB3,KeyRing,0.000000
 USB3,KeyPlugs,0.000000
@@ -3916,7 +3760,6 @@ USB3,LensL,0.000000
 USB3,ShadeL,0.000000
 USB3,FixL0,0.000000
 USB3,FixL1,0.000000
-USB3,FixL2,0.000000
 USB3,FixL3,0.000000
 USB3,CameraL,0.000000
 USB3,CableL,0.000000
@@ -3929,7 +3772,6 @@ USB3,ShadeR,0.000000
 USB3,FixR0,0.000000
 USB3,FixR1,0.000000
 USB3,FixR2,0.000000
-USB3,FixR3,0.000000
 USB3,CameraR,0.000000
 USB3,CableR,0.000000
 USB3,Anchor-1,0.000000
@@ -3976,6 +3818,7 @@ DC,WirePress,0.000000
 DC,WireMic,0.000000
 DC,CoaxR,0.000000
 DC,CoaxL,0.000000
+DC,Cap,0.000000
 DC,Key,0.000000
 DC,KeyRing,0.000000
 DC,KeyPlugs,0.000000
@@ -3997,7 +3840,6 @@ DC,LensL,0.000000
 DC,ShadeL,0.000000
 DC,FixL0,0.000000
 DC,FixL1,0.000000
-DC,FixL2,0.000000
 DC,FixL3,0.000000
 DC,CameraL,0.000000
 DC,CableL,0.000000
@@ -4010,7 +3852,6 @@ DC,ShadeR,0.000000
 DC,FixR0,0.000000
 DC,FixR1,0.000000
 DC,FixR2,0.000000
-DC,FixR3,0.000000
 DC,CameraR,0.000000
 DC,CableR,0.000000
 DC,Anchor-1,0.000000
@@ -4056,6 +3897,7 @@ TypeC,WirePress,0.000000
 TypeC,WireMic,0.000000
 TypeC,CoaxR,0.000000
 TypeC,CoaxL,0.000000
+TypeC,Cap,0.000000
 TypeC,Key,0.000000
 TypeC,KeyRing,0.000000
 TypeC,KeyPlugs,0.000000
@@ -4077,7 +3919,6 @@ TypeC,LensL,0.000000
 TypeC,ShadeL,0.000000
 TypeC,FixL0,0.000000
 TypeC,FixL1,0.000000
-TypeC,FixL2,0.000000
 TypeC,FixL3,0.000000
 TypeC,CameraL,0.000000
 TypeC,CableL,0.000000
@@ -4090,7 +3931,6 @@ TypeC,ShadeR,0.000000
 TypeC,FixR0,0.000000
 TypeC,FixR1,0.000000
 TypeC,FixR2,0.000000
-TypeC,FixR3,0.000000
 TypeC,CameraR,0.000000
 TypeC,CableR,0.000000
 TypeC,Anchor-1,0.000000
@@ -4135,6 +3975,7 @@ SD,WirePress,0.000000
 SD,WireMic,0.000000
 SD,CoaxR,0.000000
 SD,CoaxL,0.000000
+SD,Cap,0.000000
 SD,Key,0.000000
 SD,KeyRing,0.000000
 SD,KeyPlugs,0.000000
@@ -4156,7 +3997,6 @@ SD,LensL,0.000000
 SD,ShadeL,0.000000
 SD,FixL0,0.000000
 SD,FixL1,0.000000
-SD,FixL2,0.000000
 SD,FixL3,0.000000
 SD,CameraL,0.000000
 SD,CableL,0.000000
@@ -4169,7 +4009,6 @@ SD,ShadeR,0.000000
 SD,FixR0,0.000000
 SD,FixR1,0.000000
 SD,FixR2,0.000000
-SD,FixR3,0.000000
 SD,CameraR,0.000000
 SD,CableR,0.000000
 SD,Anchor-1,0.000000
@@ -4213,6 +4052,7 @@ CSI0,WirePress,0.000000
 CSI0,WireMic,0.000000
 CSI0,CoaxR,0.000000
 CSI0,CoaxL,0.000000
+CSI0,Cap,0.000000
 CSI0,Key,0.000000
 CSI0,KeyRing,0.000000
 CSI0,KeyPlugs,0.000000
@@ -4234,7 +4074,6 @@ CSI0,LensL,0.000000
 CSI0,ShadeL,0.000000
 CSI0,FixL0,0.000000
 CSI0,FixL1,0.000000
-CSI0,FixL2,0.000000
 CSI0,FixL3,0.000000
 CSI0,CameraL,0.000000
 CSI0,CableL,0.000000
@@ -4247,7 +4086,6 @@ CSI0,ShadeR,0.000000
 CSI0,FixR0,0.000000
 CSI0,FixR1,0.000000
 CSI0,FixR2,0.000000
-CSI0,FixR3,0.000000
 CSI0,CameraR,0.000000
 CSI0,CableR,0.000000
 CSI0,Anchor-1,0.000000
@@ -4290,6 +4128,7 @@ CSI1,WirePress,0.000000
 CSI1,WireMic,0.000000
 CSI1,CoaxR,0.000000
 CSI1,CoaxL,0.000000
+CSI1,Cap,0.000000
 CSI1,Key,0.000000
 CSI1,KeyRing,0.000000
 CSI1,KeyPlugs,0.000000
@@ -4311,7 +4150,6 @@ CSI1,LensL,0.000000
 CSI1,ShadeL,0.000000
 CSI1,FixL0,0.000000
 CSI1,FixL1,0.000000
-CSI1,FixL2,0.000000
 CSI1,FixL3,0.000000
 CSI1,CameraL,0.000000
 CSI1,CableL,0.000000
@@ -4324,7 +4162,6 @@ CSI1,ShadeR,0.000000
 CSI1,FixR0,0.000000
 CSI1,FixR1,0.000000
 CSI1,FixR2,0.000000
-CSI1,FixR3,0.000000
 CSI1,CameraR,0.000000
 CSI1,CableR,0.000000
 CSI1,Anchor-1,0.000000
@@ -4366,6 +4203,7 @@ SSDSlot,WirePress,0.000000
 SSDSlot,WireMic,0.000000
 SSDSlot,CoaxR,0.000000
 SSDSlot,CoaxL,0.000000
+SSDSlot,Cap,0.000000
 SSDSlot,Key,0.000000
 SSDSlot,KeyRing,0.000000
 SSDSlot,KeyPlugs,0.000000
@@ -4387,7 +4225,6 @@ SSDSlot,LensL,0.000000
 SSDSlot,ShadeL,0.000000
 SSDSlot,FixL0,0.000000
 SSDSlot,FixL1,0.000000
-SSDSlot,FixL2,0.000000
 SSDSlot,FixL3,0.000000
 SSDSlot,CameraL,0.000000
 SSDSlot,CableL,0.000000
@@ -4400,7 +4237,6 @@ SSDSlot,ShadeR,0.000000
 SSDSlot,FixR0,0.000000
 SSDSlot,FixR1,0.000000
 SSDSlot,FixR2,0.000000
-SSDSlot,FixR3,0.000000
 SSDSlot,CameraR,0.000000
 SSDSlot,CableR,0.000000
 SSDSlot,Anchor-1,0.000000
@@ -4441,6 +4277,7 @@ Wifi,WirePress,0.000000
 Wifi,WireMic,0.000000
 Wifi,CoaxR,0.000000
 Wifi,CoaxL,0.000000
+Wifi,Cap,0.000000
 Wifi,Key,0.000000
 Wifi,KeyRing,0.000000
 Wifi,KeyPlugs,0.000000
@@ -4462,7 +4299,6 @@ Wifi,LensL,0.000000
 Wifi,ShadeL,0.000000
 Wifi,FixL0,0.000000
 Wifi,FixL1,0.000000
-Wifi,FixL2,0.000000
 Wifi,FixL3,0.000000
 Wifi,CameraL,0.000000
 Wifi,CableL,0.000000
@@ -4475,7 +4311,6 @@ Wifi,ShadeR,0.000000
 Wifi,FixR0,0.000000
 Wifi,FixR1,0.000000
 Wifi,FixR2,0.000000
-Wifi,FixR3,0.000000
 Wifi,CameraR,0.000000
 Wifi,CableR,0.000000
 Wifi,Anchor-1,0.000000
@@ -4515,6 +4350,7 @@ WifiSlot,WirePress,0.000000
 WifiSlot,WireMic,0.000000
 WifiSlot,CoaxR,0.000000
 WifiSlot,CoaxL,0.000000
+WifiSlot,Cap,0.000000
 WifiSlot,Key,0.000000
 WifiSlot,KeyRing,0.000000
 WifiSlot,KeyPlugs,0.000000
@@ -4536,7 +4372,6 @@ WifiSlot,LensL,0.000000
 WifiSlot,ShadeL,0.000000
 WifiSlot,FixL0,0.000000
 WifiSlot,FixL1,0.000000
-WifiSlot,FixL2,0.000000
 WifiSlot,FixL3,0.000000
 WifiSlot,CameraL,0.000000
 WifiSlot,CableL,0.000000
@@ -4549,7 +4384,6 @@ WifiSlot,ShadeR,0.000000
 WifiSlot,FixR0,0.000000
 WifiSlot,FixR1,0.000000
 WifiSlot,FixR2,0.000000
-WifiSlot,FixR3,0.000000
 WifiSlot,CameraR,0.000000
 WifiSlot,CableR,0.000000
 WifiSlot,Anchor-1,0.000000
@@ -4588,6 +4422,7 @@ GPIO,WirePress,0.000000
 GPIO,WireMic,0.000000
 GPIO,CoaxR,0.000000
 GPIO,CoaxL,0.000000
+GPIO,Cap,0.000000
 GPIO,Key,0.000000
 GPIO,KeyRing,0.000000
 GPIO,KeyPlugs,0.000000
@@ -4609,7 +4444,6 @@ GPIO,LensL,0.000000
 GPIO,ShadeL,0.000000
 GPIO,FixL0,0.000000
 GPIO,FixL1,0.000000
-GPIO,FixL2,0.000000
 GPIO,FixL3,0.000000
 GPIO,CameraL,0.000000
 GPIO,CableL,0.000000
@@ -4622,7 +4456,6 @@ GPIO,ShadeR,0.000000
 GPIO,FixR0,0.000000
 GPIO,FixR1,0.000000
 GPIO,FixR2,0.000000
-GPIO,FixR3,0.000000
 GPIO,CameraR,0.000000
 GPIO,CableR,0.000000
 GPIO,Anchor-1,0.000000
@@ -4660,6 +4493,7 @@ GpioPlug,WirePress,0.000000
 GpioPlug,WireMic,0.000000
 GpioPlug,CoaxR,0.000000
 GpioPlug,CoaxL,0.000000
+GpioPlug,Cap,0.000000
 GpioPlug,Key,0.000000
 GpioPlug,KeyRing,0.000000
 GpioPlug,KeyPlugs,0.000000
@@ -4681,7 +4515,6 @@ GpioPlug,LensL,0.000000
 GpioPlug,ShadeL,0.000000
 GpioPlug,FixL0,0.000000
 GpioPlug,FixL1,0.000000
-GpioPlug,FixL2,0.000000
 GpioPlug,FixL3,0.000000
 GpioPlug,CameraL,0.000000
 GpioPlug,CableL,0.000000
@@ -4694,7 +4527,6 @@ GpioPlug,ShadeR,0.000000
 GpioPlug,FixR0,0.000000
 GpioPlug,FixR1,0.000000
 GpioPlug,FixR2,0.000000
-GpioPlug,FixR3,0.000000
 GpioPlug,CameraR,0.000000
 GpioPlug,CableR,0.000000
 GpioPlug,Anchor-1,0.000000
@@ -4731,6 +4563,7 @@ DCPlug,WirePress,0.000000
 DCPlug,WireMic,0.000000
 DCPlug,CoaxR,0.000000
 DCPlug,CoaxL,0.000000
+DCPlug,Cap,0.000000
 DCPlug,Key,0.000000
 DCPlug,KeyRing,0.000000
 DCPlug,KeyPlugs,0.000000
@@ -4752,7 +4585,6 @@ DCPlug,LensL,0.000000
 DCPlug,ShadeL,0.000000
 DCPlug,FixL0,0.000000
 DCPlug,FixL1,0.000000
-DCPlug,FixL2,0.000000
 DCPlug,FixL3,0.000000
 DCPlug,CameraL,0.000000
 DCPlug,CableL,0.000000
@@ -4765,7 +4597,6 @@ DCPlug,ShadeR,0.000000
 DCPlug,FixR0,0.000000
 DCPlug,FixR1,0.000000
 DCPlug,FixR2,0.000000
-DCPlug,FixR3,0.000000
 DCPlug,CameraR,0.000000
 DCPlug,CableR,0.000000
 DCPlug,Anchor-1,0.000000
@@ -4801,6 +4632,7 @@ Foot,WirePress,0.000000
 Foot,WireMic,0.000000
 Foot,CoaxR,0.000000
 Foot,CoaxL,0.000000
+Foot,Cap,0.000000
 Foot,Key,0.000000
 Foot,KeyRing,0.000000
 Foot,KeyPlugs,0.000000
@@ -4822,7 +4654,6 @@ Foot,LensL,0.000000
 Foot,ShadeL,0.000000
 Foot,FixL0,0.000000
 Foot,FixL1,0.000000
-Foot,FixL2,0.000000
 Foot,FixL3,0.000000
 Foot,CameraL,0.000000
 Foot,CableL,0.000000
@@ -4835,7 +4666,6 @@ Foot,ShadeR,0.000000
 Foot,FixR0,0.000000
 Foot,FixR1,0.000000
 Foot,FixR2,0.000000
-Foot,FixR3,0.000000
 Foot,CameraR,0.000000
 Foot,CableR,0.000000
 Foot,Anchor-1,0.000000
@@ -4870,6 +4700,7 @@ Battery,WirePress,0.000000
 Battery,WireMic,0.000000
 Battery,CoaxR,0.000000
 Battery,CoaxL,0.000000
+Battery,Cap,0.000000
 Battery,Key,0.000000
 Battery,KeyRing,0.000000
 Battery,KeyPlugs,0.000000
@@ -4891,7 +4722,6 @@ Battery,LensL,0.000000
 Battery,ShadeL,0.000000
 Battery,FixL0,0.000000
 Battery,FixL1,0.000000
-Battery,FixL2,0.000000
 Battery,FixL3,0.000000
 Battery,CameraL,0.000000
 Battery,CableL,0.000000
@@ -4904,7 +4734,6 @@ Battery,ShadeR,0.000000
 Battery,FixR0,0.000000
 Battery,FixR1,0.000000
 Battery,FixR2,0.000000
-Battery,FixR3,0.000000
 Battery,CameraR,0.000000
 Battery,CableR,0.000000
 Battery,Anchor-1,0.000000
@@ -4938,6 +4767,7 @@ Aerial-1,WirePress,0.000000
 Aerial-1,WireMic,0.000000
 Aerial-1,CoaxR,0.000000
 Aerial-1,CoaxL,0.000000
+Aerial-1,Cap,0.000000
 Aerial-1,Key,0.000000
 Aerial-1,KeyRing,0.000000
 Aerial-1,KeyPlugs,0.000000
@@ -4959,7 +4789,6 @@ Aerial-1,LensL,0.000000
 Aerial-1,ShadeL,0.000000
 Aerial-1,FixL0,0.000000
 Aerial-1,FixL1,0.000000
-Aerial-1,FixL2,0.000000
 Aerial-1,FixL3,0.000000
 Aerial-1,CameraL,0.000000
 Aerial-1,CableL,0.000000
@@ -4972,7 +4801,6 @@ Aerial-1,ShadeR,0.000000
 Aerial-1,FixR0,0.000000
 Aerial-1,FixR1,0.000000
 Aerial-1,FixR2,0.000000
-Aerial-1,FixR3,0.000000
 Aerial-1,CameraR,0.000000
 Aerial-1,CableR,0.000000
 Aerial-1,Anchor-1,0.000000
@@ -5005,6 +4833,7 @@ Aerial1,WirePress,0.000000
 Aerial1,WireMic,0.000000
 Aerial1,CoaxR,0.000000
 Aerial1,CoaxL,0.000000
+Aerial1,Cap,0.000000
 Aerial1,Key,0.000000
 Aerial1,KeyRing,0.000000
 Aerial1,KeyPlugs,0.000000
@@ -5026,7 +4855,6 @@ Aerial1,LensL,0.000000
 Aerial1,ShadeL,0.000000
 Aerial1,FixL0,0.000000
 Aerial1,FixL1,0.000000
-Aerial1,FixL2,0.000000
 Aerial1,FixL3,0.000000
 Aerial1,CameraL,0.000000
 Aerial1,CableL,0.000000
@@ -5039,7 +4867,6 @@ Aerial1,ShadeR,0.000000
 Aerial1,FixR0,0.000000
 Aerial1,FixR1,0.000000
 Aerial1,FixR2,0.000000
-Aerial1,FixR3,0.000000
 Aerial1,CameraR,0.000000
 Aerial1,CableR,0.000000
 Aerial1,Anchor-1,0.000000
@@ -5071,6 +4898,7 @@ Charge,WirePress,0.000000
 Charge,WireMic,0.000000
 Charge,CoaxR,0.000000
 Charge,CoaxL,0.000000
+Charge,Cap,0.000000
 Charge,Key,0.000000
 Charge,KeyRing,0.000000
 Charge,KeyPlugs,0.000000
@@ -5092,7 +4920,6 @@ Charge,LensL,0.000000
 Charge,ShadeL,0.000000
 Charge,FixL0,0.000000
 Charge,FixL1,0.000000
-Charge,FixL2,0.000000
 Charge,FixL3,0.000000
 Charge,CameraL,0.000000
 Charge,CableL,0.000000
@@ -5105,7 +4932,6 @@ Charge,ShadeR,0.000000
 Charge,FixR0,0.000000
 Charge,FixR1,0.000000
 Charge,FixR2,0.000000
-Charge,FixR3,0.000000
 Charge,CameraR,0.000000
 Charge,CableR,0.000000
 Charge,Anchor-1,0.000000
@@ -5136,6 +4962,7 @@ ChargeNut,WirePress,0.000000
 ChargeNut,WireMic,0.000000
 ChargeNut,CoaxR,0.000000
 ChargeNut,CoaxL,0.000000
+ChargeNut,Cap,0.000000
 ChargeNut,Key,0.000000
 ChargeNut,KeyRing,0.000000
 ChargeNut,KeyPlugs,0.000000
@@ -5157,7 +4984,6 @@ ChargeNut,LensL,0.000000
 ChargeNut,ShadeL,0.000000
 ChargeNut,FixL0,0.000000
 ChargeNut,FixL1,0.000000
-ChargeNut,FixL2,0.000000
 ChargeNut,FixL3,0.000000
 ChargeNut,CameraL,0.000000
 ChargeNut,CableL,0.000000
@@ -5170,7 +4996,6 @@ ChargeNut,ShadeR,0.000000
 ChargeNut,FixR0,0.000000
 ChargeNut,FixR1,0.000000
 ChargeNut,FixR2,0.000000
-ChargeNut,FixR3,0.000000
 ChargeNut,CameraR,0.000000
 ChargeNut,CableR,0.000000
 ChargeNut,Anchor-1,0.000000
@@ -5200,6 +5025,7 @@ ThermalCut,WirePress,0.000000
 ThermalCut,WireMic,0.000000
 ThermalCut,CoaxR,0.000000
 ThermalCut,CoaxL,0.000000
+ThermalCut,Cap,0.000000
 ThermalCut,Key,0.000000
 ThermalCut,KeyRing,0.000000
 ThermalCut,KeyPlugs,0.000000
@@ -5221,7 +5047,6 @@ ThermalCut,LensL,0.000000
 ThermalCut,ShadeL,0.000000
 ThermalCut,FixL0,0.000000
 ThermalCut,FixL1,0.000000
-ThermalCut,FixL2,0.000000
 ThermalCut,FixL3,0.000000
 ThermalCut,CameraL,0.000000
 ThermalCut,CableL,0.000000
@@ -5234,7 +5059,6 @@ ThermalCut,ShadeR,0.000000
 ThermalCut,FixR0,0.000000
 ThermalCut,FixR1,0.000000
 ThermalCut,FixR2,0.000000
-ThermalCut,FixR3,0.000000
 ThermalCut,CameraR,0.000000
 ThermalCut,CableR,0.000000
 ThermalCut,Anchor-1,0.000000
@@ -5263,6 +5087,7 @@ Fuse,WirePress,0.000000
 Fuse,WireMic,0.000000
 Fuse,CoaxR,0.000000
 Fuse,CoaxL,0.000000
+Fuse,Cap,0.000000
 Fuse,Key,0.000000
 Fuse,KeyRing,0.000000
 Fuse,KeyPlugs,0.000000
@@ -5284,7 +5109,6 @@ Fuse,LensL,0.000000
 Fuse,ShadeL,0.000000
 Fuse,FixL0,0.000000
 Fuse,FixL1,0.000000
-Fuse,FixL2,0.000000
 Fuse,FixL3,0.000000
 Fuse,CameraL,0.000000
 Fuse,CableL,0.000000
@@ -5297,7 +5121,6 @@ Fuse,ShadeR,0.000000
 Fuse,FixR0,0.000000
 Fuse,FixR1,0.000000
 Fuse,FixR2,0.000000
-Fuse,FixR3,0.000000
 Fuse,CameraR,0.000000
 Fuse,CableR,0.000000
 Fuse,Anchor-1,0.000000
@@ -5325,6 +5148,7 @@ SpliceGround1,WirePress,0.000000
 SpliceGround1,WireMic,0.000000
 SpliceGround1,CoaxR,0.000000
 SpliceGround1,CoaxL,0.000000
+SpliceGround1,Cap,0.000000
 SpliceGround1,Key,0.000000
 SpliceGround1,KeyRing,0.000000
 SpliceGround1,KeyPlugs,0.000000
@@ -5346,7 +5170,6 @@ SpliceGround1,LensL,0.000000
 SpliceGround1,ShadeL,0.000000
 SpliceGround1,FixL0,0.000000
 SpliceGround1,FixL1,0.000000
-SpliceGround1,FixL2,0.000000
 SpliceGround1,FixL3,0.000000
 SpliceGround1,CameraL,0.000000
 SpliceGround1,CableL,0.000000
@@ -5359,7 +5182,6 @@ SpliceGround1,ShadeR,0.000000
 SpliceGround1,FixR0,0.000000
 SpliceGround1,FixR1,0.000000
 SpliceGround1,FixR2,0.000000
-SpliceGround1,FixR3,0.000000
 SpliceGround1,CameraR,0.000000
 SpliceGround1,CableR,0.000000
 SpliceGround1,Anchor-1,0.000000
@@ -5386,6 +5208,7 @@ SpliceGround2,WirePress,0.000000
 SpliceGround2,WireMic,0.000000
 SpliceGround2,CoaxR,0.000000
 SpliceGround2,CoaxL,0.000000
+SpliceGround2,Cap,0.000000
 SpliceGround2,Key,0.000000
 SpliceGround2,KeyRing,0.000000
 SpliceGround2,KeyPlugs,0.000000
@@ -5407,7 +5230,6 @@ SpliceGround2,LensL,0.000000
 SpliceGround2,ShadeL,0.000000
 SpliceGround2,FixL0,0.000000
 SpliceGround2,FixL1,0.000000
-SpliceGround2,FixL2,0.000000
 SpliceGround2,FixL3,0.000000
 SpliceGround2,CameraL,0.000000
 SpliceGround2,CableL,0.000000
@@ -5420,7 +5242,6 @@ SpliceGround2,ShadeR,0.000000
 SpliceGround2,FixR0,0.000000
 SpliceGround2,FixR1,0.000000
 SpliceGround2,FixR2,0.000000
-SpliceGround2,FixR3,0.000000
 SpliceGround2,CameraR,0.000000
 SpliceGround2,CableR,0.000000
 SpliceGround2,Anchor-1,0.000000
@@ -5446,6 +5267,7 @@ SpliceLive,WirePress,0.000000
 SpliceLive,WireMic,0.000000
 SpliceLive,CoaxR,0.000000
 SpliceLive,CoaxL,0.000000
+SpliceLive,Cap,0.000000
 SpliceLive,Key,0.000000
 SpliceLive,KeyRing,0.000000
 SpliceLive,KeyPlugs,0.000000
@@ -5467,7 +5289,6 @@ SpliceLive,LensL,0.000000
 SpliceLive,ShadeL,0.000000
 SpliceLive,FixL0,0.000000
 SpliceLive,FixL1,0.000000
-SpliceLive,FixL2,0.000000
 SpliceLive,FixL3,0.000000
 SpliceLive,CameraL,0.000000
 SpliceLive,CableL,0.000000
@@ -5480,7 +5301,6 @@ SpliceLive,ShadeR,0.000000
 SpliceLive,FixR0,0.000000
 SpliceLive,FixR1,0.000000
 SpliceLive,FixR2,0.000000
-SpliceLive,FixR3,0.000000
 SpliceLive,CameraR,0.000000
 SpliceLive,CableR,0.000000
 SpliceLive,Anchor-1,0.000000
@@ -5505,6 +5325,7 @@ SpliceSwitched,WirePress,0.000000
 SpliceSwitched,WireMic,0.000000
 SpliceSwitched,CoaxR,0.000000
 SpliceSwitched,CoaxL,0.000000
+SpliceSwitched,Cap,0.000000
 SpliceSwitched,Key,0.000000
 SpliceSwitched,KeyRing,0.000000
 SpliceSwitched,KeyPlugs,0.000000
@@ -5526,7 +5347,6 @@ SpliceSwitched,LensL,0.000000
 SpliceSwitched,ShadeL,0.000000
 SpliceSwitched,FixL0,0.000000
 SpliceSwitched,FixL1,0.000000
-SpliceSwitched,FixL2,0.000000
 SpliceSwitched,FixL3,0.000000
 SpliceSwitched,CameraL,0.000000
 SpliceSwitched,CableL,0.000000
@@ -5539,7 +5359,6 @@ SpliceSwitched,ShadeR,0.000000
 SpliceSwitched,FixR0,0.000000
 SpliceSwitched,FixR1,0.000000
 SpliceSwitched,FixR2,0.000000
-SpliceSwitched,FixR3,0.000000
 SpliceSwitched,CameraR,0.000000
 SpliceSwitched,CableR,0.000000
 SpliceSwitched,Anchor-1,0.000000
@@ -5563,6 +5382,7 @@ SpliceTwelve,WirePress,0.000000
 SpliceTwelve,WireMic,0.000000
 SpliceTwelve,CoaxR,0.000000
 SpliceTwelve,CoaxL,0.000000
+SpliceTwelve,Cap,0.000000
 SpliceTwelve,Key,0.000000
 SpliceTwelve,KeyRing,0.000000
 SpliceTwelve,KeyPlugs,0.000000
@@ -5584,7 +5404,6 @@ SpliceTwelve,LensL,0.000000
 SpliceTwelve,ShadeL,0.000000
 SpliceTwelve,FixL0,0.000000
 SpliceTwelve,FixL1,0.000000
-SpliceTwelve,FixL2,0.000000
 SpliceTwelve,FixL3,0.000000
 SpliceTwelve,CameraL,0.000000
 SpliceTwelve,CableL,0.000000
@@ -5597,7 +5416,6 @@ SpliceTwelve,ShadeR,0.000000
 SpliceTwelve,FixR0,0.000000
 SpliceTwelve,FixR1,0.000000
 SpliceTwelve,FixR2,0.000000
-SpliceTwelve,FixR3,0.000000
 SpliceTwelve,CameraR,0.000000
 SpliceTwelve,CableR,0.000000
 SpliceTwelve,Anchor-1,0.000000
@@ -5620,6 +5438,7 @@ SplicePack,WirePress,0.000000
 SplicePack,WireMic,0.000000
 SplicePack,CoaxR,0.000000
 SplicePack,CoaxL,0.000000
+SplicePack,Cap,0.000000
 SplicePack,Key,0.000000
 SplicePack,KeyRing,0.000000
 SplicePack,KeyPlugs,0.000000
@@ -5641,7 +5460,6 @@ SplicePack,LensL,0.000000
 SplicePack,ShadeL,0.000000
 SplicePack,FixL0,0.000000
 SplicePack,FixL1,0.000000
-SplicePack,FixL2,0.000000
 SplicePack,FixL3,0.000000
 SplicePack,CameraL,0.000000
 SplicePack,CableL,0.000000
@@ -5654,7 +5472,6 @@ SplicePack,ShadeR,0.000000
 SplicePack,FixR0,0.000000
 SplicePack,FixR1,0.000000
 SplicePack,FixR2,0.000000
-SplicePack,FixR3,0.000000
 SplicePack,CameraR,0.000000
 SplicePack,CableR,0.000000
 SplicePack,Anchor-1,0.000000
@@ -5676,6 +5493,7 @@ SpliceAfterFuse,WirePress,0.000000
 SpliceAfterFuse,WireMic,0.000000
 SpliceAfterFuse,CoaxR,0.000000
 SpliceAfterFuse,CoaxL,0.000000
+SpliceAfterFuse,Cap,0.000000
 SpliceAfterFuse,Key,0.000000
 SpliceAfterFuse,KeyRing,0.000000
 SpliceAfterFuse,KeyPlugs,0.000000
@@ -5697,7 +5515,6 @@ SpliceAfterFuse,LensL,0.000000
 SpliceAfterFuse,ShadeL,0.000000
 SpliceAfterFuse,FixL0,0.000000
 SpliceAfterFuse,FixL1,0.000000
-SpliceAfterFuse,FixL2,0.000000
 SpliceAfterFuse,FixL3,0.000000
 SpliceAfterFuse,CameraL,0.000000
 SpliceAfterFuse,CableL,0.000000
@@ -5710,7 +5527,6 @@ SpliceAfterFuse,ShadeR,0.000000
 SpliceAfterFuse,FixR0,0.000000
 SpliceAfterFuse,FixR1,0.000000
 SpliceAfterFuse,FixR2,0.000000
-SpliceAfterFuse,FixR3,0.000000
 SpliceAfterFuse,CameraR,0.000000
 SpliceAfterFuse,CableR,0.000000
 SpliceAfterFuse,Anchor-1,0.000000
@@ -5731,6 +5547,7 @@ Converter,WirePress,0.000000
 Converter,WireMic,0.000000
 Converter,CoaxR,0.000000
 Converter,CoaxL,0.000000
+Converter,Cap,0.000000
 Converter,Key,0.000000
 Converter,KeyRing,0.000000
 Converter,KeyPlugs,0.000000
@@ -5752,7 +5569,6 @@ Converter,LensL,0.000000
 Converter,ShadeL,0.000000
 Converter,FixL0,0.000000
 Converter,FixL1,0.000000
-Converter,FixL2,0.000000
 Converter,FixL3,0.000000
 Converter,CameraL,0.000000
 Converter,CableL,0.000000
@@ -5765,7 +5581,6 @@ Converter,ShadeR,0.000000
 Converter,FixR0,0.000000
 Converter,FixR1,0.000000
 Converter,FixR2,0.000000
-Converter,FixR3,0.000000
 Converter,CameraR,0.000000
 Converter,CableR,0.000000
 Converter,Anchor-1,0.000000
@@ -5785,6 +5600,7 @@ PowerSwitch,WirePress,0.000000
 PowerSwitch,WireMic,0.000000
 PowerSwitch,CoaxR,0.000000
 PowerSwitch,CoaxL,0.000000
+PowerSwitch,Cap,0.000000
 PowerSwitch,Key,0.000000
 PowerSwitch,KeyRing,0.000000
 PowerSwitch,KeyPlugs,0.000000
@@ -5806,7 +5622,6 @@ PowerSwitch,LensL,0.000000
 PowerSwitch,ShadeL,0.000000
 PowerSwitch,FixL0,0.000000
 PowerSwitch,FixL1,0.000000
-PowerSwitch,FixL2,0.000000
 PowerSwitch,FixL3,0.000000
 PowerSwitch,CameraL,0.000000
 PowerSwitch,CableL,0.000000
@@ -5819,7 +5634,6 @@ PowerSwitch,ShadeR,0.000000
 PowerSwitch,FixR0,0.000000
 PowerSwitch,FixR1,0.000000
 PowerSwitch,FixR2,0.000000
-PowerSwitch,FixR3,0.000000
 PowerSwitch,CameraR,0.000000
 PowerSwitch,CableR,0.000000
 PowerSwitch,Anchor-1,0.000000
@@ -5838,6 +5652,7 @@ MicPlug,WirePress,0.000000
 MicPlug,WireMic,0.000000
 MicPlug,CoaxR,0.000000
 MicPlug,CoaxL,0.000000
+MicPlug,Cap,0.000000
 MicPlug,Key,0.000000
 MicPlug,KeyRing,0.000000
 MicPlug,KeyPlugs,0.000000
@@ -5859,7 +5674,6 @@ MicPlug,LensL,0.000000
 MicPlug,ShadeL,0.000000
 MicPlug,FixL0,0.000000
 MicPlug,FixL1,0.000000
-MicPlug,FixL2,0.000000
 MicPlug,FixL3,0.000000
 MicPlug,CameraL,0.000000
 MicPlug,CableL,0.000000
@@ -5872,7 +5686,6 @@ MicPlug,ShadeR,0.000000
 MicPlug,FixR0,0.000000
 MicPlug,FixR1,0.000000
 MicPlug,FixR2,0.000000
-MicPlug,FixR3,0.000000
 MicPlug,CameraR,0.000000
 MicPlug,CableR,0.000000
 MicPlug,Anchor-1,0.000000
@@ -5890,6 +5703,7 @@ WireBattery,WirePress,0.000000
 WireBattery,WireMic,0.000000
 WireBattery,CoaxR,0.000000
 WireBattery,CoaxL,0.000000
+WireBattery,Cap,0.000000
 WireBattery,Key,0.000000
 WireBattery,KeyRing,0.000000
 WireBattery,KeyPlugs,0.000000
@@ -5911,7 +5725,6 @@ WireBattery,LensL,0.000000
 WireBattery,ShadeL,0.000000
 WireBattery,FixL0,0.000000
 WireBattery,FixL1,0.000000
-WireBattery,FixL2,0.000000
 WireBattery,FixL3,0.000000
 WireBattery,CameraL,0.000000
 WireBattery,CableL,0.000000
@@ -5924,7 +5737,6 @@ WireBattery,ShadeR,0.000000
 WireBattery,FixR0,0.000000
 WireBattery,FixR1,0.000000
 WireBattery,FixR2,0.000000
-WireBattery,FixR3,0.000000
 WireBattery,CameraR,0.000000
 WireBattery,CableR,0.000000
 WireBattery,Anchor-1,0.000000
@@ -5941,6 +5753,7 @@ WireCharge,WirePress,0.000000
 WireCharge,WireMic,0.000000
 WireCharge,CoaxR,0.000000
 WireCharge,CoaxL,0.000000
+WireCharge,Cap,0.000000
 WireCharge,Key,0.000000
 WireCharge,KeyRing,0.000000
 WireCharge,KeyPlugs,0.000000
@@ -5962,7 +5775,6 @@ WireCharge,LensL,0.000000
 WireCharge,ShadeL,0.000000
 WireCharge,FixL0,0.000000
 WireCharge,FixL1,0.000000
-WireCharge,FixL2,0.000000
 WireCharge,FixL3,0.000000
 WireCharge,CameraL,0.000000
 WireCharge,CableL,0.000000
@@ -5975,7 +5787,6 @@ WireCharge,ShadeR,0.000000
 WireCharge,FixR0,0.000000
 WireCharge,FixR1,0.000000
 WireCharge,FixR2,0.000000
-WireCharge,FixR3,0.000000
 WireCharge,CameraR,0.000000
 WireCharge,CableR,0.000000
 WireCharge,Anchor-1,0.000000
@@ -5991,6 +5802,7 @@ WireBoard,WirePress,0.000000
 WireBoard,WireMic,0.000000
 WireBoard,CoaxR,0.000000
 WireBoard,CoaxL,0.000000
+WireBoard,Cap,0.000000
 WireBoard,Key,0.000000
 WireBoard,KeyRing,0.000000
 WireBoard,KeyPlugs,0.000000
@@ -6012,7 +5824,6 @@ WireBoard,LensL,0.000000
 WireBoard,ShadeL,0.000000
 WireBoard,FixL0,0.000000
 WireBoard,FixL1,0.000000
-WireBoard,FixL2,0.000000
 WireBoard,FixL3,0.000000
 WireBoard,CameraL,0.000000
 WireBoard,CableL,0.000000
@@ -6025,7 +5836,6 @@ WireBoard,ShadeR,0.000000
 WireBoard,FixR0,0.000000
 WireBoard,FixR1,0.000000
 WireBoard,FixR2,0.000000
-WireBoard,FixR3,0.000000
 WireBoard,CameraR,0.000000
 WireBoard,CableR,0.000000
 WireBoard,Anchor-1,0.000000
@@ -6040,6 +5850,7 @@ WireFan,WirePress,0.000000
 WireFan,WireMic,0.000000
 WireFan,CoaxR,0.000000
 WireFan,CoaxL,0.000000
+WireFan,Cap,0.000000
 WireFan,Key,0.000000
 WireFan,KeyRing,0.000000
 WireFan,KeyPlugs,0.000000
@@ -6061,7 +5872,6 @@ WireFan,LensL,0.000000
 WireFan,ShadeL,0.000000
 WireFan,FixL0,0.000000
 WireFan,FixL1,0.000000
-WireFan,FixL2,0.000000
 WireFan,FixL3,0.000000
 WireFan,CameraL,0.000000
 WireFan,CableL,0.000000
@@ -6074,7 +5884,6 @@ WireFan,ShadeR,0.000000
 WireFan,FixR0,0.000000
 WireFan,FixR1,0.000000
 WireFan,FixR2,0.000000
-WireFan,FixR3,0.000000
 WireFan,CameraR,0.000000
 WireFan,CableR,0.000000
 WireFan,Anchor-1,0.000000
@@ -6088,6 +5897,7 @@ WireButton,WirePress,0.000000
 WireButton,WireMic,0.000000
 WireButton,CoaxR,0.000000
 WireButton,CoaxL,0.000000
+WireButton,Cap,0.000000
 WireButton,Key,0.000000
 WireButton,KeyRing,0.000000
 WireButton,KeyPlugs,0.000000
@@ -6109,7 +5919,6 @@ WireButton,LensL,0.000000
 WireButton,ShadeL,0.000000
 WireButton,FixL0,0.000000
 WireButton,FixL1,0.000000
-WireButton,FixL2,0.000000
 WireButton,FixL3,0.000000
 WireButton,CameraL,0.000000
 WireButton,CableL,0.000000
@@ -6122,7 +5931,6 @@ WireButton,ShadeR,0.000000
 WireButton,FixR0,0.000000
 WireButton,FixR1,0.000000
 WireButton,FixR2,0.000000
-WireButton,FixR3,0.000000
 WireButton,CameraR,0.000000
 WireButton,CableR,0.000000
 WireButton,Anchor-1,0.000000
@@ -6135,6 +5943,7 @@ WireOff,WirePress,0.000000
 WireOff,WireMic,0.000000
 WireOff,CoaxR,0.000000
 WireOff,CoaxL,0.000000
+WireOff,Cap,0.000000
 WireOff,Key,0.000000
 WireOff,KeyRing,0.000000
 WireOff,KeyPlugs,0.000000
@@ -6156,7 +5965,6 @@ WireOff,LensL,0.000000
 WireOff,ShadeL,0.000000
 WireOff,FixL0,0.000000
 WireOff,FixL1,0.000000
-WireOff,FixL2,0.000000
 WireOff,FixL3,0.000000
 WireOff,CameraL,0.000000
 WireOff,CableL,0.000000
@@ -6169,7 +5977,6 @@ WireOff,ShadeR,0.000000
 WireOff,FixR0,0.000000
 WireOff,FixR1,0.000000
 WireOff,FixR2,0.000000
-WireOff,FixR3,0.000000
 WireOff,CameraR,0.000000
 WireOff,CableR,0.000000
 WireOff,Anchor-1,0.000000
@@ -6181,6 +5988,7 @@ WireOff,DuctFoam,0.000000
 WirePress,WireMic,0.000000
 WirePress,CoaxR,0.000000
 WirePress,CoaxL,0.000000
+WirePress,Cap,0.000000
 WirePress,Key,0.000000
 WirePress,KeyRing,0.000000
 WirePress,KeyPlugs,0.000000
@@ -6202,7 +6010,6 @@ WirePress,LensL,0.000000
 WirePress,ShadeL,0.000000
 WirePress,FixL0,0.000000
 WirePress,FixL1,0.000000
-WirePress,FixL2,0.000000
 WirePress,FixL3,0.000000
 WirePress,CameraL,0.000000
 WirePress,CableL,0.000000
@@ -6215,7 +6022,6 @@ WirePress,ShadeR,0.000000
 WirePress,FixR0,0.000000
 WirePress,FixR1,0.000000
 WirePress,FixR2,0.000000
-WirePress,FixR3,0.000000
 WirePress,CameraR,0.000000
 WirePress,CableR,0.000000
 WirePress,Anchor-1,0.000000
@@ -6226,6 +6032,7 @@ WirePress,Tub,0.000000
 WirePress,DuctFoam,0.000000
 WireMic,CoaxR,0.000000
 WireMic,CoaxL,0.000000
+WireMic,Cap,0.000000
 WireMic,Key,0.000000
 WireMic,KeyRing,0.000000
 WireMic,KeyPlugs,0.000000
@@ -6247,7 +6054,6 @@ WireMic,LensL,0.000000
 WireMic,ShadeL,0.000000
 WireMic,FixL0,0.000000
 WireMic,FixL1,0.000000
-WireMic,FixL2,0.000000
 WireMic,FixL3,0.000000
 WireMic,CameraL,0.000000
 WireMic,CableL,0.000000
@@ -6260,7 +6066,6 @@ WireMic,ShadeR,0.000000
 WireMic,FixR0,0.000000
 WireMic,FixR1,0.000000
 WireMic,FixR2,0.000000
-WireMic,FixR3,0.000000
 WireMic,CameraR,0.000000
 WireMic,CableR,0.000000
 WireMic,Anchor-1,0.000000
@@ -6270,6 +6075,7 @@ WireMic,Visor,0.000000
 WireMic,Tub,0.000000
 WireMic,DuctFoam,0.000000
 CoaxR,CoaxL,0.000000
+CoaxR,Cap,0.000000
 CoaxR,Key,0.000000
 CoaxR,KeyRing,0.000000
 CoaxR,KeyPlugs,0.000000
@@ -6291,7 +6097,6 @@ CoaxR,LensL,0.000000
 CoaxR,ShadeL,0.000000
 CoaxR,FixL0,0.000000
 CoaxR,FixL1,0.000000
-CoaxR,FixL2,0.000000
 CoaxR,FixL3,0.000000
 CoaxR,CameraL,0.000000
 CoaxR,CableL,0.000000
@@ -6304,7 +6109,6 @@ CoaxR,ShadeR,0.000000
 CoaxR,FixR0,0.000000
 CoaxR,FixR1,0.000000
 CoaxR,FixR2,0.000000
-CoaxR,FixR3,0.000000
 CoaxR,CameraR,0.000000
 CoaxR,CableR,0.000000
 CoaxR,Anchor-1,0.000000
@@ -6313,6 +6117,7 @@ CoaxR,Bracket,0.000000
 CoaxR,Visor,0.000000
 CoaxR,Tub,0.000000
 CoaxR,DuctFoam,0.000000
+CoaxL,Cap,0.000000
 CoaxL,Key,0.000000
 CoaxL,KeyRing,0.000000
 CoaxL,KeyPlugs,0.000000
@@ -6334,7 +6139,6 @@ CoaxL,LensL,0.000000
 CoaxL,ShadeL,0.000000
 CoaxL,FixL0,0.000000
 CoaxL,FixL1,0.000000
-CoaxL,FixL2,0.000000
 CoaxL,FixL3,0.000000
 CoaxL,CameraL,0.000000
 CoaxL,CableL,0.000000
@@ -6347,7 +6151,6 @@ CoaxL,ShadeR,0.000000
 CoaxL,FixR0,0.000000
 CoaxL,FixR1,0.000000
 CoaxL,FixR2,0.000000
-CoaxL,FixR3,0.000000
 CoaxL,CameraR,0.000000
 CoaxL,CableR,0.000000
 CoaxL,Anchor-1,0.000000
@@ -6356,6 +6159,47 @@ CoaxL,Bracket,0.000000
 CoaxL,Visor,0.000000
 CoaxL,Tub,0.000000
 CoaxL,DuctFoam,0.000000
+Cap,Key,0.000000
+Cap,KeyRing,0.000000
+Cap,KeyPlugs,0.000000
+Cap,KeyNut,0.000000
+Cap,FanGuard,0.000000
+Cap,FanScrew-1-1,0.000000
+Cap,FanScrew-11,0.000000
+Cap,FanScrew1-1,0.000000
+Cap,FanScrew11,0.000000
+Cap,Fan,0.000000
+Cap,LidFoam,0.000000
+Cap,BaseStripe,0.000000
+Cap,RingL,0.000000
+Cap,GlassL,0.000000
+Cap,WindowSealL,0.000000
+Cap,FrameL,0.000000
+Cap,Mic,0.000000
+Cap,LensL,0.000000
+Cap,ShadeL,0.000000
+Cap,FixL0,0.000000
+Cap,FixL1,0.000000
+Cap,FixL3,0.000000
+Cap,CameraL,0.000000
+Cap,CableL,0.000000
+Cap,RingR,0.000000
+Cap,GlassR,0.000000
+Cap,WindowSealR,0.000000
+Cap,FrameR,0.000000
+Cap,LensR,0.000000
+Cap,ShadeR,0.000000
+Cap,FixR0,0.000000
+Cap,FixR1,0.000000
+Cap,FixR2,0.000000
+Cap,CameraR,0.000000
+Cap,CableR,0.000000
+Cap,Anchor-1,0.000000
+Cap,Anchor1,0.000000
+Cap,Bracket,0.000000
+Cap,Visor,0.000000
+Cap,Tub,0.000000
+Cap,DuctFoam,0.000000
 Key,KeyRing,0.000000
 Key,KeyPlugs,0.000000
 Key,KeyNut,0.000000
@@ -6376,7 +6220,6 @@ Key,LensL,0.000000
 Key,ShadeL,0.000000
 Key,FixL0,0.000000
 Key,FixL1,0.000000
-Key,FixL2,0.000000
 Key,FixL3,0.000000
 Key,CameraL,0.000000
 Key,CableL,0.000000
@@ -6389,7 +6232,6 @@ Key,ShadeR,0.000000
 Key,FixR0,0.000000
 Key,FixR1,0.000000
 Key,FixR2,0.000000
-Key,FixR3,0.000000
 Key,CameraR,0.000000
 Key,CableR,0.000000
 Key,Anchor-1,0.000000
@@ -6417,7 +6259,6 @@ KeyRing,LensL,0.000000
 KeyRing,ShadeL,0.000000
 KeyRing,FixL0,0.000000
 KeyRing,FixL1,0.000000
-KeyRing,FixL2,0.000000
 KeyRing,FixL3,0.000000
 KeyRing,CameraL,0.000000
 KeyRing,CableL,0.000000
@@ -6430,7 +6271,6 @@ KeyRing,ShadeR,0.000000
 KeyRing,FixR0,0.000000
 KeyRing,FixR1,0.000000
 KeyRing,FixR2,0.000000
-KeyRing,FixR3,0.000000
 KeyRing,CameraR,0.000000
 KeyRing,CableR,0.000000
 KeyRing,Anchor-1,0.000000
@@ -6457,7 +6297,6 @@ KeyPlugs,LensL,0.000000
 KeyPlugs,ShadeL,0.000000
 KeyPlugs,FixL0,0.000000
 KeyPlugs,FixL1,0.000000
-KeyPlugs,FixL2,0.000000
 KeyPlugs,FixL3,0.000000
 KeyPlugs,CameraL,0.000000
 KeyPlugs,CableL,0.000000
@@ -6470,7 +6309,6 @@ KeyPlugs,ShadeR,0.000000
 KeyPlugs,FixR0,0.000000
 KeyPlugs,FixR1,0.000000
 KeyPlugs,FixR2,0.000000
-KeyPlugs,FixR3,0.000000
 KeyPlugs,CameraR,0.000000
 KeyPlugs,CableR,0.000000
 KeyPlugs,Anchor-1,0.000000
@@ -6496,7 +6334,6 @@ KeyNut,LensL,0.000000
 KeyNut,ShadeL,0.000000
 KeyNut,FixL0,0.000000
 KeyNut,FixL1,0.000000
-KeyNut,FixL2,0.000000
 KeyNut,FixL3,0.000000
 KeyNut,CameraL,0.000000
 KeyNut,CableL,0.000000
@@ -6509,7 +6346,6 @@ KeyNut,ShadeR,0.000000
 KeyNut,FixR0,0.000000
 KeyNut,FixR1,0.000000
 KeyNut,FixR2,0.000000
-KeyNut,FixR3,0.000000
 KeyNut,CameraR,0.000000
 KeyNut,CableR,0.000000
 KeyNut,Anchor-1,0.000000
@@ -6534,7 +6370,6 @@ FanGuard,LensL,0.000000
 FanGuard,ShadeL,0.000000
 FanGuard,FixL0,0.000000
 FanGuard,FixL1,0.000000
-FanGuard,FixL2,0.000000
 FanGuard,FixL3,0.000000
 FanGuard,CameraL,0.000000
 FanGuard,CableL,0.000000
@@ -6547,7 +6382,6 @@ FanGuard,ShadeR,0.000000
 FanGuard,FixR0,0.000000
 FanGuard,FixR1,0.000000
 FanGuard,FixR2,0.000000
-FanGuard,FixR3,0.000000
 FanGuard,CameraR,0.000000
 FanGuard,CableR,0.000000
 FanGuard,Anchor-1,0.000000
@@ -6571,7 +6405,6 @@ FanScrew-1-1,LensL,0.000000
 FanScrew-1-1,ShadeL,0.000000
 FanScrew-1-1,FixL0,0.000000
 FanScrew-1-1,FixL1,0.000000
-FanScrew-1-1,FixL2,0.000000
 FanScrew-1-1,FixL3,0.000000
 FanScrew-1-1,CameraL,0.000000
 FanScrew-1-1,CableL,0.000000
@@ -6584,7 +6417,6 @@ FanScrew-1-1,ShadeR,0.000000
 FanScrew-1-1,FixR0,0.000000
 FanScrew-1-1,FixR1,0.000000
 FanScrew-1-1,FixR2,0.000000
-FanScrew-1-1,FixR3,0.000000
 FanScrew-1-1,CameraR,0.000000
 FanScrew-1-1,CableR,0.000000
 FanScrew-1-1,Anchor-1,0.000000
@@ -6607,7 +6439,6 @@ FanScrew-11,LensL,0.000000
 FanScrew-11,ShadeL,0.000000
 FanScrew-11,FixL0,0.000000
 FanScrew-11,FixL1,0.000000
-FanScrew-11,FixL2,0.000000
 FanScrew-11,FixL3,0.000000
 FanScrew-11,CameraL,0.000000
 FanScrew-11,CableL,0.000000
@@ -6620,7 +6451,6 @@ FanScrew-11,ShadeR,0.000000
 FanScrew-11,FixR0,0.000000
 FanScrew-11,FixR1,0.000000
 FanScrew-11,FixR2,0.000000
-FanScrew-11,FixR3,0.000000
 FanScrew-11,CameraR,0.000000
 FanScrew-11,CableR,0.000000
 FanScrew-11,Anchor-1,0.000000
@@ -6642,7 +6472,6 @@ FanScrew1-1,LensL,0.000000
 FanScrew1-1,ShadeL,0.000000
 FanScrew1-1,FixL0,0.000000
 FanScrew1-1,FixL1,0.000000
-FanScrew1-1,FixL2,0.000000
 FanScrew1-1,FixL3,0.000000
 FanScrew1-1,CameraL,0.000000
 FanScrew1-1,CableL,0.000000
@@ -6655,7 +6484,6 @@ FanScrew1-1,ShadeR,0.000000
 FanScrew1-1,FixR0,0.000000
 FanScrew1-1,FixR1,0.000000
 FanScrew1-1,FixR2,0.000000
-FanScrew1-1,FixR3,0.000000
 FanScrew1-1,CameraR,0.000000
 FanScrew1-1,CableR,0.000000
 FanScrew1-1,Anchor-1,0.000000
@@ -6676,7 +6504,6 @@ FanScrew11,LensL,0.000000
 FanScrew11,ShadeL,0.000000
 FanScrew11,FixL0,0.000000
 FanScrew11,FixL1,0.000000
-FanScrew11,FixL2,0.000000
 FanScrew11,FixL3,0.000000
 FanScrew11,CameraL,0.000000
 FanScrew11,CableL,0.000000
@@ -6689,7 +6516,6 @@ FanScrew11,ShadeR,0.000000
 FanScrew11,FixR0,0.000000
 FanScrew11,FixR1,0.000000
 FanScrew11,FixR2,0.000000
-FanScrew11,FixR3,0.000000
 FanScrew11,CameraR,0.000000
 FanScrew11,CableR,0.000000
 FanScrew11,Anchor-1,0.000000
@@ -6709,7 +6535,6 @@ Fan,LensL,0.000000
 Fan,ShadeL,0.000000
 Fan,FixL0,0.000000
 Fan,FixL1,0.000000
-Fan,FixL2,0.000000
 Fan,FixL3,0.000000
 Fan,CameraL,0.000000
 Fan,CableL,0.000000
@@ -6722,7 +6547,6 @@ Fan,ShadeR,0.000000
 Fan,FixR0,0.000000
 Fan,FixR1,0.000000
 Fan,FixR2,0.000000
-Fan,FixR3,0.000000
 Fan,CameraR,0.000000
 Fan,CableR,0.000000
 Fan,Anchor-1,0.000000
@@ -6741,7 +6565,6 @@ LidFoam,LensL,0.000000
 LidFoam,ShadeL,0.000000
 LidFoam,FixL0,0.000000
 LidFoam,FixL1,0.000000
-LidFoam,FixL2,0.000000
 LidFoam,FixL3,0.000000
 LidFoam,CameraL,0.000000
 LidFoam,CableL,0.000000
@@ -6754,7 +6577,6 @@ LidFoam,ShadeR,0.000000
 LidFoam,FixR0,0.000000
 LidFoam,FixR1,0.000000
 LidFoam,FixR2,0.000000
-LidFoam,FixR3,0.000000
 LidFoam,CameraR,0.000000
 LidFoam,CableR,0.000000
 LidFoam,Anchor-1,0.000000
@@ -6772,7 +6594,6 @@ BaseStripe,LensL,0.000000
 BaseStripe,ShadeL,0.000000
 BaseStripe,FixL0,0.000000
 BaseStripe,FixL1,0.000000
-BaseStripe,FixL2,0.000000
 BaseStripe,FixL3,0.000000
 BaseStripe,CameraL,0.000000
 BaseStripe,CableL,0.000000
@@ -6785,7 +6606,6 @@ BaseStripe,ShadeR,0.000000
 BaseStripe,FixR0,0.000000
 BaseStripe,FixR1,0.000000
 BaseStripe,FixR2,0.000000
-BaseStripe,FixR3,0.000000
 BaseStripe,CameraR,0.000000
 BaseStripe,CableR,0.000000
 BaseStripe,Anchor-1,0.000000
@@ -6802,7 +6622,6 @@ RingL,LensL,0.000000
 RingL,ShadeL,0.000000
 RingL,FixL0,0.000000
 RingL,FixL1,0.000000
-RingL,FixL2,0.000000
 RingL,FixL3,0.000000
 RingL,CameraL,0.000000
 RingL,CableL,0.000000
@@ -6815,7 +6634,6 @@ RingL,ShadeR,0.000000
 RingL,FixR0,0.000000
 RingL,FixR1,0.000000
 RingL,FixR2,0.000000
-RingL,FixR3,0.000000
 RingL,CameraR,0.000000
 RingL,CableR,0.000000
 RingL,Anchor-1,0.000000
@@ -6831,7 +6649,6 @@ GlassL,LensL,0.000000
 GlassL,ShadeL,0.000000
 GlassL,FixL0,0.000000
 GlassL,FixL1,0.000000
-GlassL,FixL2,0.000000
 GlassL,FixL3,0.000000
 GlassL,CameraL,0.000000
 GlassL,CableL,0.000000
@@ -6844,7 +6661,6 @@ GlassL,ShadeR,0.000000
 GlassL,FixR0,0.000000
 GlassL,FixR1,0.000000
 GlassL,FixR2,0.000000
-GlassL,FixR3,0.000000
 GlassL,CameraR,0.000000
 GlassL,CableR,0.000000
 GlassL,Anchor-1,0.000000
@@ -6859,7 +6675,6 @@ WindowSealL,LensL,0.000000
 WindowSealL,ShadeL,0.000000
 WindowSealL,FixL0,0.000000
 WindowSealL,FixL1,0.000000
-WindowSealL,FixL2,0.000000
 WindowSealL,FixL3,0.000000
 WindowSealL,CameraL,0.000000
 WindowSealL,CableL,0.000000
@@ -6872,7 +6687,6 @@ WindowSealL,ShadeR,0.000000
 WindowSealL,FixR0,0.000000
 WindowSealL,FixR1,0.000000
 WindowSealL,FixR2,0.000000
-WindowSealL,FixR3,0.000000
 WindowSealL,CameraR,0.000000
 WindowSealL,CableR,0.000000
 WindowSealL,Anchor-1,0.000000
@@ -6886,7 +6700,6 @@ FrameL,LensL,0.000000
 FrameL,ShadeL,0.000000
 FrameL,FixL0,0.000000
 FrameL,FixL1,0.000000
-FrameL,FixL2,0.000000
 FrameL,FixL3,0.000000
 FrameL,CameraL,0.000000
 FrameL,CableL,0.000000
@@ -6899,7 +6712,6 @@ FrameL,ShadeR,0.000000
 FrameL,FixR0,0.000000
 FrameL,FixR1,0.000000
 FrameL,FixR2,0.000000
-FrameL,FixR3,0.000000
 FrameL,CameraR,0.000000
 FrameL,CableR,0.000000
 FrameL,Anchor-1,0.000000
@@ -6912,7 +6724,6 @@ Mic,LensL,0.000000
 Mic,ShadeL,0.000000
 Mic,FixL0,0.000000
 Mic,FixL1,0.000000
-Mic,FixL2,0.000000
 Mic,FixL3,0.000000
 Mic,CameraL,0.000000
 Mic,CableL,0.000000
@@ -6925,7 +6736,6 @@ Mic,ShadeR,0.000000
 Mic,FixR0,0.000000
 Mic,FixR1,0.000000
 Mic,FixR2,0.000000
-Mic,FixR3,0.000000
 Mic,CameraR,0.000000
 Mic,CableR,0.000000
 Mic,Anchor-1,0.000000
@@ -6937,7 +6747,6 @@ Mic,DuctFoam,0.000000
 LensL,ShadeL,0.000000
 LensL,FixL0,0.000000
 LensL,FixL1,0.000000
-LensL,FixL2,0.000000
 LensL,FixL3,0.000000
 LensL,CameraL,0.000000
 LensL,CableL,0.000000
@@ -6950,7 +6759,6 @@ LensL,ShadeR,0.000000
 LensL,FixR0,0.000000
 LensL,FixR1,0.000000
 LensL,FixR2,0.000000
-LensL,FixR3,0.000000
 LensL,CameraR,0.000000
 LensL,CableR,0.000000
 LensL,Anchor-1,0.000000
@@ -6961,7 +6769,6 @@ LensL,Tub,0.000000
 LensL,DuctFoam,0.000000
 ShadeL,FixL0,0.000000
 ShadeL,FixL1,0.000000
-ShadeL,FixL2,0.000000
 ShadeL,FixL3,0.000000
 ShadeL,CameraL,0.000000
 ShadeL,CableL,0.000000
@@ -6974,7 +6781,6 @@ ShadeL,ShadeR,0.000000
 ShadeL,FixR0,0.000000
 ShadeL,FixR1,0.000000
 ShadeL,FixR2,0.000000
-ShadeL,FixR3,0.000000
 ShadeL,CameraR,0.000000
 ShadeL,CableR,0.000000
 ShadeL,Anchor-1,0.000000
@@ -6984,7 +6790,6 @@ ShadeL,Visor,0.000000
 ShadeL,Tub,0.000000
 ShadeL,DuctFoam,0.000000
 FixL0,FixL1,0.000000
-FixL0,FixL2,0.000000
 FixL0,FixL3,0.000000
 FixL0,CameraL,0.000000
 FixL0,CableL,0.000000
@@ -6997,7 +6802,6 @@ FixL0,ShadeR,0.000000
 FixL0,FixR0,0.000000
 FixL0,FixR1,0.000000
 FixL0,FixR2,0.000000
-FixL0,FixR3,0.000000
 FixL0,CameraR,0.000000
 FixL0,CableR,0.000000
 FixL0,Anchor-1,0.000000
@@ -7006,7 +6810,6 @@ FixL0,Bracket,0.000000
 FixL0,Visor,0.000000
 FixL0,Tub,0.000000
 FixL0,DuctFoam,0.000000
-FixL1,FixL2,0.000000
 FixL1,FixL3,0.000000
 FixL1,CameraL,0.000000
 FixL1,CableL,0.000000
@@ -7019,7 +6822,6 @@ FixL1,ShadeR,0.000000
 FixL1,FixR0,0.000000
 FixL1,FixR1,0.000000
 FixL1,FixR2,0.000000
-FixL1,FixR3,0.000000
 FixL1,CameraR,0.000000
 FixL1,CableR,0.000000
 FixL1,Anchor-1,0.000000
@@ -7028,27 +6830,6 @@ FixL1,Bracket,0.000000
 FixL1,Visor,0.000000
 FixL1,Tub,0.000000
 FixL1,DuctFoam,0.000000
-FixL2,FixL3,0.000000
-FixL2,CameraL,0.000000
-FixL2,CableL,0.000000
-FixL2,RingR,0.000000
-FixL2,GlassR,0.000000
-FixL2,WindowSealR,0.000000
-FixL2,FrameR,0.000000
-FixL2,LensR,0.000000
-FixL2,ShadeR,0.000000
-FixL2,FixR0,0.000000
-FixL2,FixR1,0.000000
-FixL2,FixR2,0.000000
-FixL2,FixR3,0.000000
-FixL2,CameraR,0.000000
-FixL2,CableR,0.000000
-FixL2,Anchor-1,0.000000
-FixL2,Anchor1,0.000000
-FixL2,Bracket,0.000000
-FixL2,Visor,0.000000
-FixL2,Tub,0.000000
-FixL2,DuctFoam,0.000000
 FixL3,CameraL,0.000000
 FixL3,CableL,0.000000
 FixL3,RingR,0.000000
@@ -7060,7 +6841,6 @@ FixL3,ShadeR,0.000000
 FixL3,FixR0,0.000000
 FixL3,FixR1,0.000000
 FixL3,FixR2,0.000000
-FixL3,FixR3,0.000000
 FixL3,CameraR,0.000000
 FixL3,CableR,0.000000
 FixL3,Anchor-1,0.000000
@@ -7079,7 +6859,6 @@ CameraL,ShadeR,0.000000
 CameraL,FixR0,0.000000
 CameraL,FixR1,0.000000
 CameraL,FixR2,0.000000
-CameraL,FixR3,0.000000
 CameraL,CameraR,0.000000
 CameraL,CableR,0.000000
 CameraL,Anchor-1,0.000000
@@ -7097,7 +6876,6 @@ CableL,ShadeR,0.000000
 CableL,FixR0,0.000000
 CableL,FixR1,0.000000
 CableL,FixR2,0.000000
-CableL,FixR3,0.000000
 CableL,CameraR,0.000000
 CableL,CableR,0.000000
 CableL,Anchor-1,0.000000
@@ -7114,7 +6892,6 @@ RingR,ShadeR,0.000000
 RingR,FixR0,0.000000
 RingR,FixR1,0.000000
 RingR,FixR2,0.000000
-RingR,FixR3,0.000000
 RingR,CameraR,0.000000
 RingR,CableR,0.000000
 RingR,Anchor-1,0.000000
@@ -7130,7 +6907,6 @@ GlassR,ShadeR,0.000000
 GlassR,FixR0,0.000000
 GlassR,FixR1,0.000000
 GlassR,FixR2,0.000000
-GlassR,FixR3,0.000000
 GlassR,CameraR,0.000000
 GlassR,CableR,0.000000
 GlassR,Anchor-1,0.000000
@@ -7145,7 +6921,6 @@ WindowSealR,ShadeR,0.000000
 WindowSealR,FixR0,0.000000
 WindowSealR,FixR1,0.000000
 WindowSealR,FixR2,0.000000
-WindowSealR,FixR3,0.000000
 WindowSealR,CameraR,0.000000
 WindowSealR,CableR,0.000000
 WindowSealR,Anchor-1,0.000000
@@ -7159,7 +6934,6 @@ FrameR,ShadeR,0.000000
 FrameR,FixR0,0.000000
 FrameR,FixR1,0.000000
 FrameR,FixR2,0.000000
-FrameR,FixR3,0.000000
 FrameR,CameraR,0.000000
 FrameR,CableR,0.000000
 FrameR,Anchor-1,0.000000
@@ -7172,7 +6946,6 @@ LensR,ShadeR,0.000000
 LensR,FixR0,0.000000
 LensR,FixR1,0.000000
 LensR,FixR2,0.000000
-LensR,FixR3,0.000000
 LensR,CameraR,0.000000
 LensR,CableR,0.000000
 LensR,Anchor-1,0.000000
@@ -7184,7 +6957,6 @@ LensR,DuctFoam,0.000000
 ShadeR,FixR0,0.000000
 ShadeR,FixR1,0.000000
 ShadeR,FixR2,0.000000
-ShadeR,FixR3,0.000000
 ShadeR,CameraR,0.000000
 ShadeR,CableR,0.000000
 ShadeR,Anchor-1,0.000000
@@ -7195,7 +6967,6 @@ ShadeR,Tub,0.000000
 ShadeR,DuctFoam,0.000000
 FixR0,FixR1,0.000000
 FixR0,FixR2,0.000000
-FixR0,FixR3,0.000000
 FixR0,CameraR,0.000000
 FixR0,CableR,0.000000
 FixR0,Anchor-1,0.000000
@@ -7205,7 +6976,6 @@ FixR0,Visor,0.000000
 FixR0,Tub,0.000000
 FixR0,DuctFoam,0.000000
 FixR1,FixR2,0.000000
-FixR1,FixR3,0.000000
 FixR1,CameraR,0.000000
 FixR1,CableR,0.000000
 FixR1,Anchor-1,0.000000
@@ -7214,7 +6984,6 @@ FixR1,Bracket,0.000000
 FixR1,Visor,0.000000
 FixR1,Tub,0.000000
 FixR1,DuctFoam,0.000000
-FixR2,FixR3,0.000000
 FixR2,CameraR,0.000000
 FixR2,CableR,0.000000
 FixR2,Anchor-1,0.000000
@@ -7223,14 +6992,6 @@ FixR2,Bracket,0.000000
 FixR2,Visor,0.000000
 FixR2,Tub,0.000000
 FixR2,DuctFoam,0.000000
-FixR3,CameraR,0.000000
-FixR3,CableR,0.000000
-FixR3,Anchor-1,0.000000
-FixR3,Anchor1,0.000000
-FixR3,Bracket,0.000000
-FixR3,Visor,0.000000
-FixR3,Tub,0.000000
-FixR3,DuctFoam,0.000000
 CameraR,CableR,0.000000
 CameraR,Anchor-1,0.000000
 CameraR,Anchor1,0.000000

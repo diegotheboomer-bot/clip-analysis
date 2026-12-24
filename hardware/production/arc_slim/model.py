@@ -4,6 +4,7 @@ out through the one floor fan. The sides have no openings. All mm.
 
 Vented and splash-shielded, not sealed. Based on arc_proto/model.py.
 Assumed design geometry unless attributed in README or arc_proto/PARTS."""
+import math
 import sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
@@ -132,12 +133,7 @@ for i,(x,y) in enumerate(centers):
     lc.append(zc(x,y,H-1,2.0,4.4).val())      # 4.0 hole for a bought M3 x 3.0 short insert (CNC Kitchen, 4.6 knurl)
     add('Stud'+str(i),ring(x,y,H,2.0,1.55,3),AU,UP)
     add('Bolt'+str(i),zc(x,y,3,1.5,55).union(zc(x,y,.1,2.75,2.9).cut(zc(x,y,0,1.25,1.4))),SS,(0,0,-98))
-# Assumed die-cut adhesive foot. Keep central metal landing and tether clear.
-_o,_i=[list(max(getattr(floor.buffer(-d),'geoms',[floor.buffer(-d)]),key=lambda g:g.area).simplify(.02).exterior.coords)[:-1] for d in (2,9.6)]
-footprint=cq.Workplane(origin=(0,0,-.4)).polyline(_o).close().polyline(_i).close().extrude(.4)
-footprint=footprint.cut(zc(FAN_X,FAN_Y,-1,FAN_R+4,2))
-add('FootTrim',footprint,'414953',(0,0,-103))
-cq.exporters.export(footprint.faces('>Z').wires(),'FootTrim.dxf')
+_o=list(max(getattr(floor.buffer(-2),'geoms',[floor.buffer(-2)]),key=lambda g:g.area).simplify(.02).exterior.coords)[:-1]
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1
 for s_ in (-1,1):   # 1.7 mm of extra height where each camera cable bends over
@@ -242,6 +238,8 @@ for q in SPACERS:tub=tub.union(q)
 # tripod screw can only pull it tighter, and the thread starts right at the surface.
 foot=zc(MOUNT_X,MOUNT_Y,.8,4,20).union(zc(MOUNT_X,MOUNT_Y,-1,3.4,3));FOOT_SPACE=foot
 tub=tub.union(zc(MOUNT_X,MOUNT_Y,0,FOOT_R+1.8,7.2).union(zc(MOUNT_X,MOUNT_Y,0,15.3,10.6)).cut(b(FAN_X,FAN_Y,FAN_Z+9.7,60.2,60.2,20)).union(zc(MOUNT_X,MOUNT_Y,0,7.5,14).intersect(b(MOUNT_X+3.2,MOUNT_Y,7,20,20,20)))).cut(foot)
+# The duct wall crosses right over this hole. Slot in it, so the thread and the soldering iron get in from above; tape over it afterwards.
+tub=tub.cut(b(DL,MOUNT_Y,25,2.6,10,22))
 add('Foot',ring(MOUNT_X,MOUNT_Y,.8,3.98,THREAD_R,12.7),AU,(0,0,-34))
 add('Battery',b(PACK_X,PACK_Y,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to lid',top_in-PACK_Z-PACK[2])
@@ -259,12 +257,12 @@ for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,42.6,ANT[1]
 # the two flats, wall 1.5 to 4 mm. Pushed in from outside, nut and lock washer inside. Centred on the back.
 tub=tub.cut(yc(0,R-10,PORT_Z,5.6,15).intersect(b(0,R,PORT_Z,20,60,10.1)))
 add('Charge',yc(0,R,PORT_Z,6.75,2.5).cut(yc(0,R+1,PORT_Z,2.8,3)).union(yc(0,R-10,PORT_Z,5.45,10.2).intersect(b(0,R,PORT_Z,20,60,9.8)))
-    .union(yc(0,R-17.5,PORT_Z,4.6,7.6)),BLACK)
+    .union(yc(0,R-17.5,PORT_Z,4.6,7.6)).cut(yc(0,R-7.5,PORT_Z,2.8,9).cut(yc(0,R-7.5,PORT_Z,1,7.5))),BLACK)
 hexnut=lambda y,h:cq.Workplane('XZ',origin=(0,y+h,PORT_Z)).polygon(6,13/cos(pi/6)).circle(5.6).extrude(h)
 add('ChargeNut',hexnut(R-WALL-3.65,2.5).union(yc(0,R-WALL-1.15,PORT_Z,7,1.1).cut(yc(0,R-20,PORT_Z,5.6,20))),SS)
 # Power parts behind the battery. Every one is a bought part, see PARTS.md.
 BAY=PACK_Y+PACK[1]/2     # back face of the battery
-add('ThermalCut',b(-30,BAY+2,40,20,3.8,7.5),SS)                                  # 60 C cut-out strapped to the pack
+add('ThermalCut',b(-30,BAY+2,40,14.5,3.6,8),SS)                                  # 60 C cut-out strapped to the pack
 add('Fuse',b(-49,56.2,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,56.2,22))),BLACK)   # in-line blade fuse holder
 # WAGO 221 lever connectors: no soldering, and they open again. 18.6 deep, 8.4 thick; 13.1, 18.7 or 30 wide for 2, 3 or 5 wires.
 for n_,c_ in (('Ground1',(-58.1,47.3,7.1,30,18.6,8.4)),('Ground2',(-50.5,42.3,23.8,30,8.4,18.6)),('Live',(-25.6,42.3,23.8,18.7,8.4,18.6)),('Switched',(-67,50,42,18.7,18.6,8.4)),
@@ -290,7 +288,8 @@ DUCT_HOLES=[(-1.1,50.2,14.5),(75.7,31,29),(-1.1,36,28)]
 for x,y,z in DUCT_HOLES:   # cable holes through the duct wall, closed with a dab of silicone
     tub=tub.cut(yc(0,-4,0,2.2 if z<20 else 1.6,8).rotate((0,0,0),(0,0,1),90).translate((x,y,z)))
     if z>20:tub=tub.cut(b(x,y,z+5,8,3.2,10))      # aerials: open at the top, so the cable drops in with its plug already on the Wi-Fi card
-tub=tub.union(b(0,R+3,8.5,16,16,7,4)).cut(zc(0,R+6.2,1,2.8,20))
+# Printed cap for the socket: a pin like the charger's plug holds it. Pull it out to charge.
+add('Cap',yc(0,R+2.6,PORT_Z,8,2).union(yc(0,R-6.5,PORT_Z,2.7,9.2)).cut(yc(0,R-7,PORT_Z,1.25,9)).edges('>Y').chamfer(.6),BLACK,(0,40,0),printed=True)
 # Real sealed button through the lid: EAO 82-4151 (16 mm, IP67), nut inside. The light ring is on when the camera is on.
 kr,kh,kb,kd=BUTTON;kt=H+5
 add('Key',zc(0,KEY_Y,kt,kr,kh).cut(ring(0,KEY_Y,kt+kh-.3,7,6.2,1)).union(zc(0,KEY_Y,kt-kd+9,kb,kd-9)).union(b(0,KEY_Y,kt-kd+4.6,9,.8,9.2)),SILVER,UP)
@@ -362,6 +361,13 @@ for ext,q in COVER:
     if ext:tub=tub.union(q.intersect(outer))
 for ext,q in COVER:
     if not ext:tub=tub.cut(q.cut(_keep))
+# Two thin cross walls inside each bend: without them spray from below could fly the length of a slit and pass (5 to 7 of 158,000 rays, now 0).
+_shells=[q for ext,q in COVER if ext]
+for q,sh in zip([q for s_ in (-1,1) for q in LINES[s_]],_shells):
+    for f in (.34,.67):
+        m_=q.interpolate(f,normalized=True);e_=q.interpolate(f+.01,normalized=True)
+        rib=cq.Workplane().box(1.2,24,13).rotate((0,0,0),(0,0,1),math.degrees(math.atan2(e_.y-m_.y,e_.x-m_.x))).translate((m_.x,m_.y,CZ+.6+6.5))
+        tub=tub.union(rib.intersect(sh).intersect(outer))
 for s_ in (-1,1):      # the visible slit is 0.15 mm wider all round than the bend above it: a clean step instead of two faces almost on top of each other
     for q in LINES[s_]:tub=tub.cut(cq.Workplane(origin=(0,0,-1)).polyline(list(q.buffer(DW/2+.15,16).simplify(.02).exterior.coords)[:-1]).close().extrude(1+CZ+.1))
 print('calc intake slits',len(SLITS),'area mm2',round(sum(Polygon(g).area for g in SLITS)),'nearest to foot strip mm',round(min(Polygon(g).distance(Polygon(_o)) for g in SLITS),2),'to a lid screw',round(min(Polygon(g).distance(Point(c)) for g in SLITS for c in centers)-3.2,2))
@@ -424,13 +430,17 @@ for s,k in [(-1,'L'),(1,'R')]:
     # Camera sits 1 mm further back than with the stock lens, so the front stays about 1 mm behind the window.
     add('Lens'+k,eye(yc(0,-1,0,8.4,10).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
         .union(b(0,DEPTH-1.5,0,25,3,5))),BLACK,(0,0,20))
-    # Black foam washer on the lens barrel, right behind the window: you see the lens, not the inside. It lifts out with the camera.
-    add('Shade'+k,eye(ry(4.4,g-.4,8.45,1.5)),BLACK,(0,0,20))
+    # Black printed ring on the lens barrel, right behind the window: you see the lens, not the inside. It lifts out with the camera.
+    # A dot of glue on the barrel holds it. This one is for the F1.0 lens; extras.py prints the one for the lens that comes with the camera.
+    add('Shade'+k,eye(ry(4.4,g-.4,8.45,1.5)),BLACK,(0,0,20),printed=True)
     card=b(0,DEPTH+CAM[2]/2,0,32,CAM[2],32).union(b(0,DEPTH+CAM[2]+1,9.85,19.3,2,5.3)).union(b(0,DEPTH+CAM[2]+.7,0,25,1.4,5))
     wing=b(0,DEPTH-2,0,34.5,4,34.5).edges('|Y').fillet(4).cut(b(0,DEPTH,0,18.4,12,18.4)).cut(b(0,DEPTH,0,26.4,12,6.4))
+    # Open at the top: the camera slides in from above with its lens on, 4 mm behind its place, then moves forward.
+    wing=wing.cut(b(0,DEPTH,15,18.4,12,30))
     for j in range(4):
         x,z=(-1)**j*CAM_PITCH/2,(-1)**(j//2)*CAM_PITCH/2
         card=card.cut(yc(x,DEPTH-2,z,1.05,6))
+        if j==(2 if s<0 else 3):continue   # the middle post is in the way of a screwdriver here: three screws per camera
         wing=wing.cut(yc(x,DEPTH-5,z,.8,6))
         add('Fix'+k+str(j),eye(yc(x,DEPTH-3.6,z,.8,3.6+CAM[2]).union(yc(x,DEPTH+CAM[2],z,1.9,1.4))),SS,(0,0,22))
     add('Camera'+k,eye(card),PCB_C,(0,0,22))
@@ -464,6 +474,8 @@ by=EY+14
 _p=min(centers,key=lambda p:p[1])
 bracket=bracket.union(b(0,EY+10,EZ+4,12,28,4)).union(zc(*_p,EZ+2,9.5,4)).cut(zc(*_p,EZ,5.3,9)).cut(b(0,_p[1]-15,EZ+4,10.6,30,9))   # fork, slides over the nose post
 bracket=bracket.union(b(0,by,(EZ+17)/2,10,7,EZ-5)).union(b(0,by,12,12,23,4,2))
+# Way in for each camera board: 3.4 mm behind its place, then down.
+for s in (-1,1):bracket=bracket.cut(local(b(0,DEPTH+3.6,24,32.8,7.2-.02,81),s))
 for s in (-1,1):
     y=by+7.5*s
     tub=tub.union(zc(0,y,2,4.5,8)).cut(zc(0,y,4,1.3,8))

@@ -1,6 +1,6 @@
 # Slim HAUK ARC
 
-Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot strip). `arc_flow` was 84.4 mm. The front keeps the same look.
+Untested design study: 206.4 x 219 x 60 mm (62 mm with the button). `arc_flow` was 84.4 mm. The front keeps the same look.
 
 ![Case](images/case.png)
 ![Lid off](images/inside.png)
@@ -14,18 +14,18 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
 - **Cooling, new on 23 Dec: no openings in the sides, one fan.** Air comes in through four thin slits (4.5 mm) hidden under the bottom edge at the two back corners, crosses the heatsink on the board, drops through the open nose, runs back along the floor and leaves through the one fan in the floor. Two inner walls with foam on top stop it taking a short cut. Blue and orange arrows in the picture above show the path.
-- **Rain:** the slits face straight down and are the lowest point, so rain cannot fall in. Splashes from below hit the bend above the slit and run back out. In `rain_check.py`, 0 of 30,000 drops from any direction above level get inside, and no straight splash from below reaches the electronics. It does not cover fine mist drawn in by the fan, so keep it off wet grass and puddles.
+- **Rain:** the slits face straight down and are the lowest point, so rain cannot fall in. Splashes from below hit the bend above the slit and run back out. In `rain_check.py`, 0 of 30,000 drops from any direction above level get inside, and no straight splash from below reaches the electronics. It does not cover fine mist drawn in by the fan, so keep it off wet grass and puddles. Two thin cross walls in each bend (24 Dec) stop spray that flies along the length of a slit: 7 of 158,681 rays aimed into the slits passed before, now 0. Only a computer check: spray the empty case with water first.
 - **No SSD (24 Dec):** the camera records to the 64 GB on the board and uploads afterwards. See PARTS.md.
 - **Battery is held down** by two foam strips under the lid. Before this nothing held it from above.
 - **Lid is white plastic, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2).
-- **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
+- **Lid fit:** covers the full top with an even shoulder. Nine screws from below. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its push-on wires come off, so the lid lifts away.
 - **Behind the battery:** 34 mm of room for the fuse, heat cut-out, lever connectors and wires.
-- **Nothing inside shows:** a black foam washer behind each window, a black frame round it, and V-shaped black slats under the fan.
+- **Nothing inside shows:** a black printed ring behind each window, a black frame round it, and V-shaped black slats under the fan.
 - **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
 - **Colours are separate printed pieces** that you paint and push in: see below.
-- **Back:** one real panel socket instead of two. The strap loop is centred under it.
+- **Back:** one real panel socket instead of two. A printed cap closes it. No strap loop: the owner did not want it.
 ![Air slits, fan opening and lid screw, cut open](images/vents.png)
 
 - **Nothing shows through the openings underneath.** Above each slit the air passes a bend, and the fan sits behind V-shaped black slats, which replace the steel mesh. `see_check.py` looks in along 40,000 lines from below: all of them end on the shell or the slats.

@@ -24,10 +24,10 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Charge socket|[Tensility 10-06001](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220), 5.5 x 2.1 mm, waterproof, wires already on it|Same panel cut-out as the 54-00526 it replaces|Drawing|EUR 8.65 with VAT|
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
 |Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
-|Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A. DigiKey has a better rated one (Cantherm CS706025Y, 10 A at 24 V DC), but it is 12.3 deep and 39 over its blades: it hits the power plug and the connectors in the model|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
+|Heat cut-out on the battery|[Limitor LIM-P-82-60](https://www.reichelt.com/de/en/shop/product/temperature_limiter_60_c_nc_250_v_-351657), 60 C +-5, normally closed, resets by itself, 2.5 A at 250 V AC (no DC figure), VDE. Enough for the about 1 to 2 A of this camera, not for a much stronger load. Alternative: KSD9700, 5 A, 20 x 7.5 x 3.8|14.5 x 8 x 3.6|Maker's sheet|EUR 2.11|
 |Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 4 (1 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 4|13.1 or 18.7 wide x 18.6 x 8.4|Drawing|EUR 6.24 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
-|Charger|[ampul.eu 16.8 V 2 A for Li-ion](https://ampul.eu/en/battery-chargers/2988-plug-in-power-supply-168-v-2-a-55-x-25-mm-li-ion-battery-charger), plus in the middle, with the [5.5 x 2.5 to 2.1 mm adapter](https://ampul.eu/en/adapter-accessories/6873-reduction-from-55x25mm-to-55x21mm-dc-connector). Does not say how it ends the charge and names no test mark. Tested alternative, about EUR 17 more with postage: [A2-Battery FY1702000](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872), states CC/CV, TUV and GS. The sold product needs a tested one|Outside|Shop page|EUR 13.65 with VAT|
+|Charger|[Enerpower 16.8 V 2 A](https://www.amazon.es/dp/B0BB73CVXJ), 5.5 x 2.1 mm, GS tested, fits without an adapter. Same one at [A2-Battery](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872) if Amazon.es has none|Outside|Shop page|about EUR 19|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
 
 ## Cameras, sound, radio
@@ -50,8 +50,8 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 - **Filament:** white ASA for everything, about 0.45 kg before supports. The black and orange pieces are printed in the same white and painted, or printed in coloured ASA.
 - **Tripod thread:** bought brass insert, [ruthex 1/4"-20, 12.7 mm long](https://www.reichelt.com/de/en/shop/product/3d_printing_threaded_inserts_1_4_x12_7_pack_of_20-332222), 8.7 mm knurl in an 8.0 mm hole. It goes in **from inside**, with a soldering iron, down onto a 0.8 mm ledge, so the tripod screw pulls it against solid plastic and can never pull it out. Put a blob of silicone over its top end: it is the one hole in the floor that leads inside. **There is no custom metal part any more.**
 - **Lid:** 9 brass inserts, [Adafruit 4256, M3 x 3.0](https://www.adafruit.com/product/4256) (4.5 mm knurl [by one shop](https://core-electronics.com.au/brass-heat-set-inserts-for-plastic-m3-x-3mm-50-pack.html), 4.0 mm hole), and 9 cap screws M3 x 55 from below ([Accu SSC-M3-55-A2](https://accu-components.com/us/metric-cap-head-screws/10638-SSC-M3-55-A2) is one by name). 50 is too short, 60 too long.
-- **Other screws**, straight into the plastic: fan 4 x M3 x 20, camera holder 2 x M3 x 8, board 4 x M2.5 x 8. An M3 head on the board would touch the 40-pin plug. Cameras 8 x M2 x 6. The printed board spacers are gone.
-- **Ring under the case:** 1 mm black self-adhesive rubber, cut with the 1:1 paper template (`FootTrim.dxf` is the same outline). It hides the nine lid screws. Drawn 0.4 mm thick, so the case ends up 0.6 mm taller.
+- **Other screws**, straight into the plastic: fan 4 x M3 x 20, camera holder 2 x M3 x 8, board 2 x M2.5 x 8 and 2 x M2.5 x 16 (the long ones go in the two corners with a raised spacer, on one diagonal). An M3 head on the board would touch the 40-pin plug. Cameras 6 x M2 x 6, three each: the fourth corner sits behind the middle post. The printed board spacers are gone.
+- **No ring under the case:** the nine lid screws sit 0.1 mm deep in their holes underneath and stay visible from below. Printed instead of bought: cap for the charge socket, black rings round the lenses. Still soft and bought, because hard plastic cannot do it: silicone cord in the lid, foam strips on the air walls, silicone round the glass.
 - **Microphone hole:** 1.2 mm, in front of the microphone, which sits glued in its own pocket and closes the hole.
 - **Foam:** [black EPDM tape, 10 x 3 mm](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720). Inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, battery 3 layers. One 10 m roll does it all.
 - **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/products/verre-de-montre-premium-plat-cristal-mineral-rond-epaisseur-2-0mm-2mm-watch-glass), EUR 8.95 each), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
@@ -85,7 +85,7 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 ## Measure when the parts arrive
 
-Heatsink height, 40-pin plug height, length of the power plug (45 mm of room), KSD9700 size, and pin 1 to pin 1 on both camera cables.
+Heatsink height, 40-pin plug height, length of the power plug (45 mm of room), heat cut-out size, and pin 1 to pin 1 on both camera cables.
 
 ## Low-light lens: in the model, but a second order
 
