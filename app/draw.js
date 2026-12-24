@@ -1,6 +1,12 @@
 // Drawing on a paused moment: arrow, circle or free line, then send it as a picture. On the video it is drawn on the picture; in 3D it lies on the pitch
 // and stays there when the camera moves. Everything is wiped when the match plays on.
 // Pen(pic, o): pic is the picture's box. o: { v: the video, canvases() -> what to put in the picture, engine() -> the 3D view or null, label: small text in the sent picture, name: file name }
+// A phone opens its share menu, a computer saves the file
+async function sendPicture(c, name) {
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .92)); if (!blob) return toast("The picture could not be made"); const f = new File([blob], name + ".jpg", { type:"image/jpeg" });
+  if (navigator.canShare?.({ files:[f] }) && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ files:[f] }); } catch {} return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); toast("Picture saved");
+}
 const Pen = (() => {
   const INK = "#e25a1f", SHAPES = [["arrow", "Arrow"], ["ring", "Circle"], ["free", "Line"]];
   // one drawing on a flat canvas, w is the thickness
@@ -30,8 +36,7 @@ const Pen = (() => {
       const W = 1920, H = Math.round(W * pic.clientHeight / pic.clientWidth), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, W, H); paint();
       for (const [q, w, h] of o.canvases()) { const s = Math.max(W / w, H / h); x.drawImage(q, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s); } for (const m of marks) if (!m.g) flat(x, m, W, H, W / 210);
       const L = new Image(); L.src = "hauk-wordmark.svg"; await L.decode().catch(() => {}); const big = H > W ? 1.5 : 1, h = 34 * big, w = L.naturalWidth ? h * L.naturalWidth / L.naturalHeight : 0; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 14; if (w) x.drawImage(L, W - w - 40, H - h - 36, w, h); x.fillStyle = "#fff"; x.font = `600 ${30 * big}px Archivo, sans-serif`; x.textBaseline = "bottom"; x.fillText(o.label(), 40, H - 34);
-      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .92)); if (!blob) return toast("The picture could not be made"); const f = new File([blob], o.name + ".jpg", { type:"image/jpeg" });
-      if (navigator.canShare?.({ files:[f] }) && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ files:[f] }); } catch {} return; } const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); toast("Picture saved");
+      await sendPicture(c, o.name);
     }
     paint(); return { wipe, paint, get on() { return on; } };
   };

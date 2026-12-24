@@ -7,7 +7,7 @@ const Match = (() => {
   let OPP = "#98989d", OPPc = [152, 152, 157];
   const INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=97").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=98").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
   const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
   // Sample numbers, as a coach would have typed them. Everyone else is still a question mark.
   const SAMPLE = { A1:"3", A2:"5", A3:"7", A5:"10", A6:"4", A7:"2", A8:"8", A10:"9", B1:"4", B3:"10", B6:"9", B9:"7" };
@@ -122,8 +122,8 @@ const Match = (() => {
       const Q = D.players[P], got = events().filter(e => e.k === "pass" && e.q === P), done = events().filter(e => e.k === "pass" && e.p === P), num = (n, t, u = "") => `<div><b>${n}${u && `<small>${u}</small>`}</b><span>${t}</span></div>`, own = events().filter(e => e.p === P || e.q === P);
       el.innerHTML = `<div class="who">${chip(P)}<div><b>${E(S.naming && !known(P) ? "Who is this?" : name(P))}</b><small>${S.naming && !known(P) ? "Shown in the video now" : E(mine(P) ? club().name : m.opp)}</small></div>${R.fan ? "" : `<button class="btn sm" id="nameB">${S.naming ? "Done" : "Edit"}</button>`}<button class="round x" id="px" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
         ${S.naming ? `<div class="rename"><label>Number<input id="pnr" maxlength="2" inputmode="numeric" value="${known(P) && no(P) !== "GK" ? no(P) : ""}" placeholder="?"></label><label>Name<input id="pn" maxlength="24" value="${E(nick(P))}" placeholder="Type a name" list="sq"></label><datalist id="sq">${mine(P) ? (T.squad || []).map(q => `<option value="${E(q.n)}">${q.no}</option>`).join("") : ""}</datalist></div><button class="btn wide" id="view">Show another moment</button>`
-        : `<div class="six">${num((Q.m / 1000).toFixed(1), "Distance", "km")}${num(Math.round(Q.ball), "On the ball", "s")}${num(done.length, "Passes")}${num(got.length, "Received")}${num(list("won", team(P), P).length, "Balls won")}${num(list("lost", team(P), P).length, "Balls lost")}</div>${own.length ? `<button class="btn main wide" id="ownB">Watch all ${own.length} moments</button>` : ""}`}`;
-      $("px").onclick = () => choose(P); if ($("nameB")) $("nameB").onclick = () => { S.naming = !S.naming; S.naming ? see(0) : 0; side(); }; if ($("ownB")) $("ownB").onclick = () => play(own, name(P)); if ($("view")) $("view").onclick = () => see(S.look + 1); if (!S.naming) return;
+        : `<div class="six">${num((Q.m / 1000).toFixed(1), "Distance", "km")}${num(Math.round(Q.ball), "On the ball", "s")}${num(done.length, "Passes")}${num(got.length, "Received")}${num(list("won", team(P), P).length, "Balls won")}${num(list("lost", team(P), P).length, "Balls lost")}</div><div class="duoB">${own.length ? `<button class="btn main wide" id="ownB">Watch all ${own.length} moments</button>` : ""}<button class="btn wide" id="cardB">Share player card</button></div>`}`;
+      $("px").onclick = () => choose(P); if ($("nameB")) $("nameB").onclick = () => { S.naming = !S.naming; S.naming ? see(0) : 0; side(); }; if ($("ownB")) $("ownB").onclick = () => play(own, name(P)); if ($("cardB")) $("cardB").onclick = () => card(P, [[(Q.m / 1000).toFixed(1), "km", "Distance"], [Math.round(Q.ball), "s", "On the ball"], [done.length, "", "Passes"], [list("won", team(P), P).length, "", "Balls won"]]); if ($("view")) $("view").onclick = () => see(S.look + 1); if (!S.naming) return;
       $("pn").onkeydown = $("pnr").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
       $("pn").onchange = e => { const t = e.target.value.trim(), s = mine(P) && T.squad?.find(q => q.n === t); if (t) fix.names[P] = t; else delete fix.names[P]; if (s && !ids("A").some(p => p !== P && no(p) === String(s.no))) fix.nos[P] = String(s.no); keep(); S.naming = !t; all(); toast(t ? "Name saved" : "Name removed"); };
       $("pnr").onchange = e => { const t = e.target.value.replace(/\D/g, "").replace(/^0+/, ""), twin = ids(team(P)).find(p => p !== P && no(p) === t); if (twin) { toast(`Number ${t} is already used in this team`); e.target.value = ""; return; } if (t) fix.nos[P] = t; else delete fix.nos[P]; keep(); all(); toast(t ? "Number saved" : "Number removed"); };
@@ -147,10 +147,26 @@ const Match = (() => {
     // ---- the analysis
     const [GX, GY] = D.grid, cells = p => { const s = D.heat[p], o = new Float32Array(GX * GY); for (let i = 0; i < o.length; i++) o[i] = parseInt(s.substr(i * 2, 2), 36); return o; }, heats = {}, heatOf = l => { const o = new Float32Array(GX * GY); for (const p of l) (heats[p] ||= cells(p)).forEach((n, i) => o[i] += n); return o; };
     const facts = (k, l) => { $("f_" + k).innerHTML = l.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join(""); }, pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%", ahead = (x, t) => t === "A" ? x : -x;
-    function heat(t, P) {
-      const l = P ? [P] : ids(t).filter(p => !p.startsWith("GK")), o = heatOf(l), top = [...o].sort((a, b) => b - a)[Math.round(o.length * .012)] || 1, C = t === "A" ? [255, 255, 255] : OPPc;
+    function heatOn(canvas, t, o) {
+      const top = [...o].sort((a, b) => b - a)[Math.round(o.length * .012)] || 1, C = t === "A" ? [255, 255, 255] : OPPc;
       const c = document.createElement("canvas"); c.width = GX; c.height = GY; const q = c.getContext("2d"), I = q.createImageData(GX, GY); o.forEach((n, i) => { I.data.set([...C, 225 * Math.min(1, n / top) ** 1.15], (t === "A" ? i : o.length - 1 - i) * 4); }); q.putImageData(I, 0, 0);
-      pitch($("c_heat"), (x, A, B, k) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.filter = `blur(${k * 1.1}px)`; x.drawImage(c, A(-L / 2), B(-W / 2), L * k, W * k); x.filter = "none"; });
+      return pitch(canvas, (x, A, B, k) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.filter = `blur(${k * 1.1}px)`; x.drawImage(c, A(-L / 2), B(-W / 2), L * k, W * k); x.filter = "none"; });
+    }
+    // the player as a picture for a group chat: 1080 x 1350, everything between the same two edges
+    async function card(P, stats) {
+      const t = team(P), c = document.createElement("canvas"), x = c.getContext("2d"), a = 72, b = 1008, put = (s, X, Y, f, col, al = "left") => { x.font = f + " Archivo, sans-serif"; x.fillStyle = col; x.textAlign = al; x.fillText(s, X, Y); return x.measureText(s).width; }, small = (s, w, size, f) => { do { x.font = `${f} ${size}px Archivo, sans-serif`; } while (x.measureText(s).width > w && (size -= 2) > 30); return size; };
+      c.width = 1080; c.height = 1350; await document.fonts.ready; x.fillStyle = "#0b0b0c"; x.fillRect(0, 0, 1080, 1350); x.textBaseline = "alphabetic";
+      const n = no(P), big = small(n, 420, 330, 800), wide = put(n, b + big * .035, 400, `800 ${big}px`, mine(P) ? "#f4f4f4" : OPP, "right"), w = b - a - wide - 40, words = (nick(P) || (mine(P) ? club().name : m.opp)).split(" "), lines = words.length > 1 ? [words[0], words.slice(1).join(" ")] : words, z = Math.min(...lines.map(l => small(l, w, 104, 800)));
+      lines.forEach((l, i) => put(l, a - 3, 400 - (lines.length - 1 - i) * z * 1.02, `800 ${z}px`, "#fff"));
+      put(`${club().name} v ${m.opp}`, a, 104, "600 32px", "#fff"); put([HK.fmtDate(m.at), m.comp].filter(Boolean).join(", "), a, 146, "500 28px", "#a5a5ab");
+      const wide4 = stats.map(([v, u, l]) => { x.font = "500 28px Archivo, sans-serif"; const q = x.measureText(l).width; x.font = "800 64px Archivo, sans-serif"; const r = x.measureText(v).width; x.font = "600 32px Archivo, sans-serif"; return Math.max(q, r + (u ? 7 + x.measureText(u).width : 0)); }), gap = (b - a - wide4.reduce((s, q) => s + q, 0)) / (stats.length - 1);
+      stats.forEach(([v, u, l], i) => { const X = a + wide4.slice(0, i).reduce((s, q) => s + q + gap, 0), q = put(String(v), X, 540, "800 64px", "#fff"); if (u) put(u, X + q + 7, 540, "600 32px", "#a5a5ab"); put(l, X, 582, "500 28px", "#a5a5ab"); });
+      const h = document.createElement("canvas"); h.style.cssText = `position:fixed;left:-3000px;top:0;width:${b - a}px`; document.body.append(h); heatOn(h, t, heatOf([P])); const H = (b - a) * h.height / h.width; x.drawImage(h, a, 1278 - H, b - a, H); h.remove();
+      const L = new Image(); L.src = "hauk-wordmark.svg"; await L.decode().catch(() => {}); if (L.naturalWidth) { const q = 40 * L.naturalWidth / L.naturalHeight; x.drawImage(L, b - q, 80, q, 40); }
+      sendPicture(c, "hauk-player-" + (known(P) ? n : "card").toLowerCase());
+    }
+    function heat(t, P) {
+      const o = heatOf(P ? [P] : ids(t).filter(p => !p.startsWith("GK"))); heatOn($("c_heat"), t, o);
       const th = [0, 0, 0]; let s = 0; o.forEach((n, i) => { const a = Math.floor((i % GX) / GX * 3); th[t === "A" ? a : 2 - a] += n; s += n; }); facts("heat", [[pc(th[0], s), "Own third"], [pc(th[1], s), "Middle"], [pc(th[2], s), "Attacking third"]]);
     }
     function passes(t, P) {
@@ -207,7 +223,7 @@ const Match = (() => {
     // ---- the same moment in 3D. The video goes on in the corner and is the clock
     const seg = $("mode3").children, cams = $("cams"), mark3 = m => { for (const b of cams.querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === m); }, tell = () => S.d3?.shape($("shapeB").getAttribute("aria-pressed") === "true", S.team);
     async function to3d(on) {
-      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=97"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
+      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=98"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
       S.d3 = m?.open(cv.parentNode, { size:D.size, slots:D.slots, near:1, ink:OPPc, font, at:(p, t) => { const q = F.where(p, t); return q && { ...q, y:-q.y, vy:-q.vy }; }, ball:t => { const b = F.ballAt(t); return b && [b[0], -b[1]]; }, time:F.now, playing:() => !v.paused, no:p => p === "REF" ? "" : no(p), pick:() => S.pick, choose:p => choose(p), view:mark3,
         tag:(x, q, p, r) => Rings.tag(x, q, { me:true, col:mine(p) ? null : OPPc, no:no(p), known:known(p), speed:F.snap(F.now())?.speed(p), still:v.paused, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }) }) || null;
       if (!S.d3) { to3d(false); toast("This device cannot show 3D."); return; } mark3("tv"); tell();
