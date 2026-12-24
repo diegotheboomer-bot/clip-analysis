@@ -88,7 +88,7 @@ The two share no code. The web app uses Gemini for everything; Hauk Cam uses our
 
 ## Session handoff (18 Dec 2026, evening): 11 Dec match analysed
 
-- **GPU (Runpod, secure RTX 4090, pod deleted after):** `pitchmap.py detect --every 2` + ball model on h1/h2 (~1 h for both halves, ~$1). `onnxruntime-gpu==1.22.0` (CUDA 12) with torch imported first; community 4090 hosts had broken CUDA.
+- **GPU (Runpod, secure RTX 4090, pod deleted after):** `pitchmap.py detect --every 2` + ball model on h1/h2 (~1 h for both halves, ~$1; with the ball re-scan below 1.9 h, ~$1.90; costs per match: `docs/COSTS.md`). `onnxruntime-gpu==1.22.0` (CUDA 12) with torch imported first; community 4090 hosts had broken CUDA.
 - **Calibration:** lens-free per-camera homography (`pitch_lens_f=0` stored in h1/h2.geometry.npz), points `testdata/2026-12-11_points.json`: 107.1 x 71.6 m, median 0.20 m. Far-side lines are a few px wide next to ad boards: automatic snapping picks the boards, so far side may be 1-2 m off.
 - **Kits:** 13 groups from h1 (`testdata/2026-12-11_kits_h1.json`, `_h2.json`; centres stored). White = A, red = B, lime = referees, light blue = keeper A, dark = keeper B but shared with officials/bench, so labelled `keeper_b@right` (h1) / `@left` (h2) (new: a label limited to one end). Teams switch ends at half-time.
 - **Fixes for full halves:** `nearest_gap` replaces a frames x sightings table (~9 GB, OOM); keepers use `MIN_KEEPER_CONF` 0.3; `balltrack.track_long` (1 min windows, overlap 150, chains before/after the best one).

@@ -13,7 +13,7 @@ Tested here with Cloudflare's local simulator, with the connection cut and the s
 
 ## Good to know
 
-- Cost: 10 GB a month is free, then about $0.015 per GB a month (https://developers.cloudflare.com/r2/pricing). A 100 minute match is about 4.5 GB, so two matches fit for free.
+- Cost: 10 GB a month is free, then $0.0185 per GB a month from 1 January 2027 ($0.015 before; https://developers.cloudflare.com/r2/pricing). A 100 minute match is about 4.5 GB, so two matches fit for free.
 - The camera code can only add matches. The club code can list, watch and delete them, so give it only to people who may delete.
 - Anyone who has the direct address of one video can watch that video. Deleting the match closes it.
 - No internet, power cut, camera switched off: it goes on where it was. Nothing is deleted from the camera by itself.
