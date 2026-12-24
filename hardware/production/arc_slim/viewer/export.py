@@ -45,7 +45,7 @@ def smooth(v,f,deg=32):
 bag={}
 for n in C:
     v,f=M[n+'_v'],M[n+'_f']
-    kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','NVMeSink','Heatsink','Key','KeyNut','ChargeNut','ThermalCut') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Insert')) else 'plain'
+    kind='glass' if n.startswith('Glass') else 'metal' if n in('Foot','NVMeSink','Heatsink','Key','KeyNut','ThermalCut') or 'Bolt' in n or n.startswith(('Stud','Fix','Anchor','FanScrew','Insert')) else 'plain'
     v,N,f=smooth(np.asarray(v,float),np.asarray(f));bag.setdefault((group(n),C[n],kind),[]).append((v,N,f))
 lo=np.min([v.min(0) for L in bag.values() for v,_,_ in L],0);hi=np.max([v.max(0) for L in bag.values() for v,_,_ in L],0);st=(hi-lo).max()/65535
 e=lambda a:base64.b64encode(a.tobytes()).decode();rows=[];T=0

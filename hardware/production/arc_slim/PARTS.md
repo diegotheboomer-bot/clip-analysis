@@ -21,13 +21,13 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
 |Power button|[SparkFun 16 mm, latching, white ring](https://www.ptrobotics.com/push-button/6582-metal-pushbutton-latching-16mm-branco.html) ([drawing](http://cdn.sparkfun.com/datasheets/Components/Switches/com-11966.pdf)), stays in when pressed, IP65, stainless steel, ring on 5 to 12 V, contacts 3 A at 250 V AC, no DC figure given. Replaces the Adafruit 917 (sold out at the shop on the list; it fits the same hole and wiring)|16 hole, head 18, about 36 long with its pins, head included. The drawing keeps 37 below the lid|Drawing|EUR 9.84|
-|Charge socket|[Tensility 10-06001](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220), 5.5 x 2.1 mm, waterproof, wires already on it|Same panel cut-out as the 54-00526 it replaces|Drawing|EUR 8.65 with VAT|
-|Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
+|USB-C socket|[Adafruit 6069](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/6069/25897275) ([drawing](https://cdn-shop.adafruit.com/product-files/6069/P6069+PCM-0726_TYPE_C___________F-M_L300MM.pdf)): M12 thread, rubber ring, nut, screw cap, 300 mm cable with a USB-C plug. Goes in from inside, before the computer board. No IP rating given: silicone round the ring, cap on in the rain. The cap sticks out about 17 mm|Hole 12.4 with a flat, collar 18 x 6, tail 10|Drawing|EUR 5.09 with VAT|
+|Charging board|[IP2368 board, 4S, 16.8 V](https://www.amazon.es/dp/B0DZGYGGKF). USB-C in, battery on BT+ and BT-. Takes 5 to 20 V from the charger and makes the 16.8 V|48 x 33.9, coil and capacitors 8.2 high|Seller's pictures: **measure it**|not seen, about EUR 15|
 |Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
 |Heat cut-out on the battery|[Limitor LIM-P-82-60](https://www.reichelt.com/de/en/shop/product/temperature_limiter_60_c_nc_250_v_-351657), 60 C +-5, normally closed, resets by itself, 2.5 A at 250 V AC (no DC figure), VDE. Enough for the about 1 to 2 A of this camera, not for a much stronger load. Alternative: KSD9700, 5 A, 20 x 7.5 x 3.8|14.5 x 8 x 3.6|Maker's sheet|EUR 2.11|
 |Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 4 (1 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 4|13.1 or 18.7 wide x 18.6 x 8.4|Drawing|EUR 6.24 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
-|Charger|[Enerpower 16.8 V 2 A](https://www.amazon.es/dp/B0BB73CVXJ), 5.5 x 2.1 mm, GS tested, fits without an adapter. Same one at [A2-Battery](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872) if Amazon.es has none|Outside|Shop page|about EUR 19|
+|Charger|A normal USB-C phone charger, 20 to 30 W: about 1.2 to 1.7 A into the battery, full in roughly 3 to 4 hours|Outside|-|owned?|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
 
 ## Cameras, sound, radio
@@ -51,7 +51,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 - **Tripod thread:** bought brass insert, [ruthex 1/4"-20, 12.7 mm long](https://www.reichelt.com/de/en/shop/product/3d_printing_threaded_inserts_1_4_x12_7_pack_of_20-332222), 8.7 mm knurl in an 8.0 mm hole. It goes in **from inside**, with a soldering iron, down onto a 0.8 mm ledge, so the tripod screw pulls it against solid plastic and can never pull it out. Put a blob of silicone over its top end: it is the one hole in the floor that leads inside. **There is no custom metal part any more.**
 - **Lid:** 9 brass inserts, [Adafruit 4256, M3 x 3.0](https://www.adafruit.com/product/4256) (4.5 mm knurl [by one shop](https://core-electronics.com.au/brass-heat-set-inserts-for-plastic-m3-x-3mm-50-pack.html), 4.0 mm hole), and 9 cap screws M3 x 55 from below ([Accu SSC-M3-55-A2](https://accu-components.com/us/metric-cap-head-screws/10638-SSC-M3-55-A2) is one by name). 50 is too short, 60 too long.
 - **Other screws**, straight into the plastic: fan 4 x M3 x 20, camera holder 2 x M3 x 8, board 2 x M2.5 x 8 and 2 x M2.5 x 16 (the long ones go in the two corners with a raised spacer, on one diagonal). An M3 head on the board would touch the 40-pin plug. Cameras 6 x M2 x 6, three each: the fourth corner sits behind the middle post. The printed board spacers are gone.
-- **No ring under the case:** the nine lid screws sit 0.1 mm deep in their holes underneath and stay visible from below. Printed instead of bought: cap for the charge socket, black rings round the lenses. Still soft and bought, because hard plastic cannot do it: silicone cord in the lid, foam strips on the air walls, silicone round the glass.
+- **No ring under the case:** the nine lid screws sit 0.1 mm deep in their holes underneath and stay visible from below. Printed instead of bought: black rings round the lenses. Still soft and bought, because hard plastic cannot do it: silicone cord in the lid, foam strips on the air walls, silicone round the glass.
 - **Microphone hole:** 1.2 mm, in front of the microphone, which sits glued in its own pocket and closes the hole.
 - **Foam:** [black EPDM tape, 10 x 3 mm](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720). Inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, battery 3 layers. One 10 m roll does it all.
 - **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/products/verre-de-montre-premium-plat-cristal-mineral-rond-epaisseur-2-0mm-2mm-watch-glass), EUR 8.95 each), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
@@ -67,9 +67,9 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 ![Wiring](images/wiring.png)
 
-**6 solder joints**, all at the table: 4 on the button, 2 on the microphone. **No small circuit boards.** The pins of the button are 1.7 mm wide, too narrow for common push-on plugs, so its wires are soldered.
+**8 solder joints**, all at the table: 4 on the button, 2 on the microphone, 2 on the charging board. **One small circuit board**, for USB-C charging. The pins of the button are 1.7 mm wide, too narrow for common push-on plugs, so its wires are soldered.
 
-- Battery + -> fuse -> heat cut-out -> LIVE. The charge socket joins at LIVE, so it charges with the camera off.
+- Battery + -> fuse -> heat cut-out -> LIVE. The charging board joins at LIVE, so it charges with the camera off.
 - The board accepts 5 to 20 V, so the 11 to 16.8 V battery feeds it directly. The battery allows 5.2 A; the camera uses about 1 A.
 - LIVE -> button (C to NO) -> ON -> main board. Pressed in: power. Pressed out: none.
 - **Jumper J2 on the board must be on:** in the circuit diagram (page 15) it passes the first rise of the supply to the power chip, which starts the board without its own power button. Read from the diagram: test it on the table before closing the case, the board's own power button is inside.
@@ -79,9 +79,9 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 - Switch off on the phone page first: it stops, saves and shuts down. Pressing the button out in the middle of a match cuts the power at once; the last part of the recording can be lost.
 - **Left out to keep it simple (24 Dec 2026):** the Pololu 2809 switch board (switches off by itself after saving, a knock cannot stop a match) and the Pololu 2834 12 V converter. The 3D files still show their place, so the 2809 can go in later: about EUR 10 plus postage, a button that springs back (Adafruit 558, same hole) and 5 more joints. The software for it is there (`pitchcam/box.py`). The final product has this on its own board.
 - If the battery gets hot, the cut-out disconnects it at 60 C. It does **not** guard the 45 C limit for charging: do not charge in the sun. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** charge current (no limit found for this pack; the charger gives 2 A, 1 A per cell string), that the board starts by itself when the button is pressed in, that the ring goes dark after "Save and switch off", shutdown on heat, and that the socket still charges after a cut-out reset.
-- **Phone charger (USB-C):** not on this prototype. A phone charger gives 5, 9, 15 or 20 V, the battery needs a controlled 16.8 V, so it takes an extra board. USB-C charging is planned on the board of the final product.
-- **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
+- **To check on the bench before closing the case:** charge current (no limit found for this pack; with a 30 W charger about 1.7 A, under 1 A per cell string), that the battery stops at 16.8 V, that the board starts by itself when the button is pressed in, that the ring goes dark after "Save and switch off", shutdown on heat, and that the socket still charges after a cut-out reset.
+- **USB-C charging (24 Dec, owner's wish):** the board asks the charger what it can give and charges with that. Left as sold it takes up to 100 W, about 5 A: more than we know the battery allows, and more than the 2.5 A of the heat cut-out. **So use a 20 to 30 W charger**, or have the current resistor on the board changed for a lower limit.
+- **Battery temperature while charging:** the chip can watch it with a sensor, but we could not see whether this board has a place for one. Look when it arrives. Until then do not charge in the sun or below 0 C.
 
 ## Measure when the parts arrive
 

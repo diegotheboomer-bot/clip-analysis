@@ -376,10 +376,10 @@ for ext,q in COVER:
     if ext:tub=tub.union(q.intersect(outer))
 for ext,q in COVER:
     if not ext:tub=tub.cut(q.cut(_keep))
-# Thin cross walls inside each bend, at most 18 mm apart: without them spray from below could fly the length of a slit and pass.
+# Thin cross walls inside each bend, at most 11 mm apart: without them spray from below could fly the length of a slit and pass.
 _shells=[q for ext,q in COVER if ext]
 for q,sh in zip([q for s_ in (-1,1) for q in LINES[s_]],_shells):
-    for f in [(i+1)/(int(q.length/18)+1) for i in range(int(q.length/18))]:
+    for f in [(i+1)/(int(q.length/11)+1) for i in range(int(q.length/11))]:
         m_=q.interpolate(f,normalized=True);e_=q.interpolate(f+.01,normalized=True)
         rib=cq.Workplane().box(1.2,24,13).rotate((0,0,0),(0,0,1),math.degrees(math.atan2(e_.y-m_.y,e_.x-m_.x))).translate((m_.x,m_.y,CZ+.6+6.5))
         tub=tub.union(rib.intersect(sh).intersect(outer))

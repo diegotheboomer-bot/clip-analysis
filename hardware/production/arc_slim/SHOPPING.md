@@ -1,10 +1,10 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 635, postage about EUR 45: about EUR 680 in total, from 5 online shops and one local shop.** EUR 540 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 628, postage about EUR 45: about EUR 670 in total, from 5 online shops and one local shop.** EUR 537 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
 **First order about EUR 640:** everything except the lines marked CAN WAIT (about EUR 37). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
-**Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
+**Soldering: 8 joints**, about 40 minutes: four wires on the button, two on the microphone, two on the charging board. **One small circuit board**, for USB-C charging. Everything else is levers and plugs.
 
 Everything is a bought part or a printed piece. No custom metal.
 
@@ -21,11 +21,11 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 
 ## DigiKey
 
-The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 79. Below 75 they charge EUR 25, so do not leave anything out.
+The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 78. Below 75 they charge EUR 25, so do not leave anything out.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
+|[Adafruit 6069 USB-C socket](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/6069/25897275): round, with screw cap and 30 cm cable: the charging port at the back|1|EUR 5.09|
 |[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
 |[NMB 06015VE-24P-CT-00 fan, waterproof](https://www.digikey.pt/en/products/detail/nmb-technologies-corporation/06015VE-24P-CT-00/15214706): the only fan. 24P in the number, not 12P: the 12P would break on a full battery|1|EUR 22.76|
 |[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
@@ -37,7 +37,7 @@ The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 7
 |[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647): 1 spare, it is tiny and easy to overheat|2|EUR 5.06|
 |[Adafruit 261 plug lead](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586): joins the microphone to the board|1|EUR 0.85|
 |[Adafruit 4256 brass threads, M3 x 3 mm, 50 pieces](https://www.digikey.pt/en/products/result?keywords=1528-4256-ND): 9 in the lid. The 3 mm ones, not 4 mm|1 pack|EUR 6.73|
-|[Chip Quik RASWLF.031 .7OZ solder, lead-free, 0.8 mm](https://www.digikey.pt/en/products/detail/chip-quik-inc/RASWLF-031-7OZ/9682010): the 6 joints|1|EUR 10.95|
+|[Chip Quik RASWLF.031 .7OZ solder, lead-free, 0.8 mm](https://www.digikey.pt/en/products/detail/chip-quik-inc/RASWLF-031-7OZ/9682010): the 8 joints|1|EUR 10.95|
 |[Adafruit 4559 shrink tube set](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/4559/12396896): 2 to 12 mm|1|EUR 11.24|
 |[Littelfuse 0287005 car fuse, 5 A](https://www.digikey.pt/en/products/result?keywords=0287005.PXCN): 1 spare|2|EUR 1.01|
 
@@ -77,7 +77,7 @@ Free postage to Portugal from EUR 29, otherwise EUR 2.99, for things sold or sen
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Enerpower charger 16.8 V 2 A, 5.5 x 2.1 mm](https://www.amazon.es/dp/B0BB73CVXJ): made for this battery type, tested (GS), the plug fits without an adapter. Price from Amazon.de, not seen on Amazon.es. Measure it once before first use: 16.8 V, plus in the middle. Never a 19 V laptop charger|1|about EUR 19|
+|[USB-C charging board, IP2368, 4S (16.8 V), 48 x 34 mm](https://www.amazon.es/dp/B0DZGYGGKF): choose the 4S version. Its price and stock could not be seen, EUR 15 is a guess. Same board from another seller: B0BLN9DFNQ. Charge with a normal 20 to 30 W USB-C phone charger, not a 65 or 100 W laptop charger|1|about EUR 15|
 |[M3 x 55 cap screws, stainless](https://www.ebay.de/itm/388567191868): lid; also sold on eBay by length|10|about EUR 8|
 |Screws: 4 x M3 x 20, 2 x M3 x 8, 2 x M2.5 x 8, 2 x M2.5 x 16, 6 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
@@ -100,6 +100,7 @@ Only if you do not own them: soldering iron with a fine tip (about EUR 25), simp
 
 ## Not in the price, but good to know
 
+- A USB-C phone charger of 20 to 30 W and its cable, if you have none.
 - Printer: the case needs a bed of at least 235 x 235 mm, and ASA wants a closed printer. Brass threads go in with the soldering iron.
 - Primer for plastic, under the paint.
 - A tripod that is tall and steady enough for about 1.2 kg.

@@ -1,5 +1,7 @@
 # Airflow and heat results
 
+**24 Dec 2026: these numbers are for the case before USB-C charging.** That one was 8 mm shorter and had fewer cross walls in the air slits. The simulation was not run again.
+
 Shape of 24 Dec 2026: no openings in the sides, air in through covered slits under the bottom edge at both back corners, one fan behind V-shaped slats, no SSD.
 
 Simulated with OpenFOAM 1912, not measured. All loads, materials and outside cooling are assumed. Limits used: chip slows at 85 C, battery 60 C discharging and 45 C charging.
