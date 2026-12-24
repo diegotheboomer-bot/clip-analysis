@@ -52,3 +52,9 @@ were chosen on this same test, so expect a little worse on a new match.
 The three mistakes at the looser limits were 17 read as 7 (twice) and 65 read as 6: one digit was hidden. Players whose shirt was never in the
 training: 39 of 134 runs right at 1.2, 0.6. Only players taller than 85 px in the wide video are tried. The model file
 `number_reader.onnx` (4 MB) is not in git.
+
+Whole match (24 Dec 2026): 184 runs read (118 and 66). Only 2 contradict each other (one number in two places at once), and in the pictures the
+reader is right both times: the tracking label had jumped to another player. **What it shows about the tracking: in 59 of 150 cases (39%) the next
+number read in the same slot is a different one, so a slot is not one person.** Read runs cover only 5% (first half) and 2.5% (second half) of the
+playing time of the outfield slots. So the numbers must first repair the slots (split where the number changes, join by number) before a
+player's distance or passes can carry a real number. Until then the numbers on the site stay marked as samples.

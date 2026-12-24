@@ -52,7 +52,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 ## Next, in order
 
 1. Ball: more labelled footage with the ball between feet, air and ground handling, a full ball answer key.
-2. Identity: read shirt numbers (many frames per player, vote, keep only clear ones), join both halves by number, review page for unclear swaps, then a swap score. In the 29 s test clip only 3 of 21 numbers were clearly readable by eye (40, 7, 35), all on players close to the camera.
+2. Identity: `pitchcam/shirtnumbers.py` reads shirt numbers and is almost never wrong when sure (`docs/SCORING.md`), but sees a clear number only 3 to 5% of the time, and 39% of the time a slot has become another person by the next reading. Next: split and join the slots by number, looks and position, then a swap score; a review page for what stays unclear. Then test the reader on a second match.
 3. Data: 1,000 to 1,500 corrected frames from 10 or more of our own matches.
 4. New rig: run the live software on the board (speed, camera driver, AI chip, button and safe shutdown), 150 minute heat and power test.
 
