@@ -1,4 +1,8 @@
-"""The camera's button, heat and safe switch-off. liveserver.py starts it; without the wires it does nothing and says so.
+"""Heat, battery and safe switch-off of the camera. liveserver.py starts it.
+
+The prototype's button is a plain on/off switch in the battery line: press it in and the camera starts, press it out and the power is gone.
+So switch off on the phone page first; the ring goes dark when everything is saved. The rest of this file is for a camera with a
+switch board (Pololu 2809) and a button that springs back. Turn it on in /etc/haukcam.json: {"button": "GPIO1_A7", "off": "GPIO3_B7"}.
 
     python3 box.py check      on the camera: shows which pins, battery meter and temperatures it can read
     python3 box.py light 5    blinks the button light for 5 seconds (only with the optional light wire)
@@ -24,8 +28,9 @@ import time
 from pathlib import Path
 
 # 40-pin header of the NanoPC-T6, checked in its circuit diagram. Change them in /etc/haukcam.json, for example {"light": "GPIO3_C2"}.
-PINS = {"button": "GPIO1_A7",       # pin 15: the button's normally closed contact holds it at ground, a press lets it go high
-        "off": "GPIO3_B7",          # pin 12, to OFF on the switch board. Pulled low by the chip, so it never cuts the power by itself
+PINS = {"button": None,             # optional: GPIO1_A7 (pin 15). The button's normally closed contact holds it at ground, a press lets it go high.
+                                    # Never set it without that wire: an open pin reads as pressed
+        "off": None,                # optional: GPIO3_B7 (pin 12), to OFF on the switch board. Pulled low by the chip, so it never cuts the power by itself
         "light": None}              # optional: GPIO3_C2 (pin 11) to a ready-made transistor module for the 12 V light
 METER = {"bus": 8, "address": 0x40}     # INA219 battery meter on header pins 3 and 5; optional
 CONFIG = Path("/etc/haukcam.json")
@@ -241,7 +246,9 @@ def switch_off():
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     s = settings()
-    if cmd == "off":
+    if cmd in ("off", "light") and not s[cmd]:
+        print(f"{cmd}: no wire set in {CONFIG}")
+    elif cmd == "off":
         p = Pin(s["off"], out=True)
         p.write(1)
         time.sleep(.5)
@@ -252,6 +259,9 @@ def main():
             time.sleep(.02)
     else:
         for name, what in (("button", "press it while this runs to see 1"), ("light", ""), ("off", "not touched here")):
+            if not s[name]:
+                print(f"{name:8}not used")
+                continue
             try:
                 print(f"{name:8}{s[name]}  found" + (f", reads {Pin(s[name]).read()}. {what}" if name == "button" else f"  {what}"))
                 if name != "button":

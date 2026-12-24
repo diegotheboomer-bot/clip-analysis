@@ -332,7 +332,7 @@ def handler(match):
                 ok, msg = match.up.set_full(d.get("on") is True)
             elif p == "/api/off":
                 match.box.leave("Switched off from the phone")
-                ok, msg = True, "Saving, then switching off. Unplug it only when the light is dark."
+                ok, msg = True, "Saving, then switching off. When the light is dark, press the button on the camera out."
             elif p == "/api/pitch":
                 ok, msg = match.set_pitch(d.get("points"))
             else:
