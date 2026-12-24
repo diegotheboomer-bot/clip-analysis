@@ -1,6 +1,6 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 643, postage about EUR 61: about EUR 700 in total, from 7 online shops and one local shop.** EUR 551 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 646, postage about EUR 61: about EUR 710 in total, from 7 online shops and one local shop.** EUR 554 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
 **First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
@@ -17,7 +17,7 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 |[NanoPC-T6 LTS, 4 GB + 64 GB, bare board](https://www.friendlyelec.com/index.php?route=product/product&product_id=292): the computer|1|EUR 206.19|
 |RTL8822CE Wi-Fi card: option on the same page|1|EUR 9.10|
 |Heatsink T6HS: option on the same page|1|EUR 2.30|
-|[CAM415 camera](https://www.friendlyelec.com/index.php?route=product/product&product_id=292): same shop|2|EUR 94.46|
+|[CAM415 camera](https://www.friendlyelec.com/index.php?route=product/product&product_id=313): on its own page, set the amount to 2. Do not also tick it on the page of the board|2|EUR 94.46|
 
 ## DigiKey
 
@@ -34,7 +34,7 @@ The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 7
 |[Molex 2042811200 Wi-Fi aerial, 200 mm](https://www.digikey.pt/en/products/detail/molex/2042811200/8020428)|2|EUR 8.64|
 |[Wurth 687730200002 flat cable, 200 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): left camera. Must start 6877, not 6876|1|EUR 3.53|
 |[Wurth 687730100002 flat cable, 100 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): right camera. Must start 6877, not 6876|1|EUR 3.53|
-|[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647)|1|EUR 2.53|
+|[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647): 1 spare, it is tiny and easy to overheat|2|EUR 5.06|
 |[Adafruit 261 plug lead](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586): joins the microphone to the board|1|EUR 0.85|
 |[Adafruit 4256 brass threads, M3 x 3 mm, 50 pieces](https://www.digikey.pt/en/products/result?keywords=1528-4256-ND): 9 in the lid. The 3 mm ones, not 4 mm|1 pack|EUR 6.73|
 |[Chip Quik RASWLF.031 .7OZ solder, lead-free, 0.8 mm](https://www.digikey.pt/en/products/detail/chip-quik-inc/RASWLF-031-7OZ/9682010): the 6 joints|1|EUR 10.95|
