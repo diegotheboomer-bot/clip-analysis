@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=100">
+<link rel="stylesheet" href="app.css?v=101">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -104,13 +104,13 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=100">
-<link rel="stylesheet" href="glass.css?v=100">
-<link rel="stylesheet" href="live.css?v=100">
-<link rel="stylesheet" href="match.css?v=100">
-<link rel="stylesheet" href="home.css?v=100">
-<link rel="stylesheet" href="org.css?v=100">
-<link rel="stylesheet" href="pages.css?v=100">
+<link rel="stylesheet" href="club.css?v=101">
+<link rel="stylesheet" href="glass.css?v=101">
+<link rel="stylesheet" href="live.css?v=101">
+<link rel="stylesheet" href="match.css?v=101">
+<link rel="stylesheet" href="home.css?v=101">
+<link rel="stylesheet" href="org.css?v=101">
+<link rel="stylesheet" href="pages.css?v=101">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -148,14 +148,14 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=100"></script>
-<script src="club.js?v=100"></script>
-<script src="org.js?v=100"></script>
-<script src="live.js?v=100"></script>
-<script src="cloud.js?v=100"></script>
-<script src="rings.js?v=100"></script>
-<script src="draw.js?v=100"></script>
-<script src="match.js?v=100"></script>
+<script src="store.js?v=101"></script>
+<script src="club.js?v=101"></script>
+<script src="org.js?v=101"></script>
+<script src="live.js?v=101"></script>
+<script src="cloud.js?v=101"></script>
+<script src="rings.js?v=101"></script>
+<script src="draw.js?v=101"></script>
+<script src="match.js?v=101"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -189,6 +189,7 @@ function route() {
   if (type === "watch") return { page:"game", team, id:page, at, fan:true };
   if (type === "camera") return { page:"camera" };
   if (type === "live") return { page:"live", team, id:page };
+  if (type === "film") return { page:"film", id:team };
   if (type === "org") return { page:"org" };
   if (type === "game") return { page:"game", team, id:page, at };
   return { page:["members","matches"].includes(page) ? page : "overview", team:team || HK.S.cur };
@@ -216,8 +217,10 @@ const PAGES = {
       <p class="demo-note" style="margin-top:14px">Simulated values. The picture is our prototype case design, not a finished product.</p>${cloudBox()}`;
   },
   live: livePage,
+  film: filmPage,
   game(T) {
     const m = T.matches.find(x => x.id === R.id);
+    if (m && !HK.demo) return `<a class="txt" href="#t/${T.id}/matches">All matches</a><div class="card empty">There is no video of this match.</div>`;
     return m ? Match.page(T, m) : `<a class="txt" href="#t/${T.id}/matches">All matches</a><div class="card empty">Match not found.</div>`;
   },
 };
@@ -231,10 +234,10 @@ function render(sync = false) {
   mn.innerHTML = PAGES[R.page](T);
   wire(T); window.scrollTo(0, 0);
   if (location.hash === "#setup" && !$("settings").open) setupClub();
-  if (R.page === "game") Match.open(T, T.matches.find(x => x.id === R.id));
+  if (R.page === "game" && HK.demo) Match.open(T, T.matches.find(x => x.id === R.id));
 }
 function wire(T) {
-  bindOverview(); wireLive(); bindOrg(); drawCloud();
+  bindOverview(); wireLive(); bindOrg(); wireFilm(); drawCloud();
   document.querySelectorAll('[data-m] [data-a="score"]').forEach(b => b.onclick = () => editScore(b.closest("[data-m]").dataset.m));
 }
 addEventListener("hashchange", render);

@@ -219,6 +219,11 @@ class Uploader(threading.Thread):
             r = self.ask("POST", f"{base}/done", json.dumps({"parts": [{"partNumber": i, "etag": s["parts"][str(i)]} for i in range(1, n + 1)]}).encode())
             if r.get("size") != size:
                 raise Gone
+            if root == "cam":
+                pic = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(s["seconds"] // 4), "-i", str(film), "-frames:v", "1", "-vf", "scale=960:-2", "-q:v", "6", "-f", "mjpeg", "-"],
+                                     capture_output=True).stdout
+                if pic:
+                    self.ask("PUT", f"/cam/{s['id']}/still/1", pic)
         except Gone:                                 # too old or not complete on the other side: start this match again
             note.unlink(missing_ok=True)
             raise RuntimeError("The website lost this match. Sending it again.")

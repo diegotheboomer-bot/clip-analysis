@@ -74,6 +74,13 @@ async function camera(req, env, path) {
   const [, id, upload, what] = path;
   if (!/^[0-9a-f]{32}$/.test(id) || !upload) return no(400, "bad address");
   const key = `m/${id}.mp4`;
+  if (req.method === "PUT" && upload === "still") {       // one picture of the match, for the list
+    const n = Number(req.headers.get("Content-Length"));
+    if (!(n > 0 && n <= 4e5)) return no(413, "bad picture");
+    if (!await env.MATCHES.head(key)) return no(410, "start again");
+    await env.MATCHES.put(`p/${id}.jpg`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+    return json({ ok: true });
+  }
   return pieces(req, env.MATCHES.resumeMultipartUpload(key, upload), env.MATCHES, key, what);
 }
 
@@ -88,7 +95,7 @@ async function club(req, env, path) {
         if (l.objects.length) await env.FULL.delete(l.objects.map(o => o.key));
       }
     }
-    await env.MATCHES.delete(key);
+    await env.MATCHES.delete([key, `p/${path[1]}.jpg`]);
     return json({ ok: true });
   }
   if (req.method !== "GET") return no(405, "not allowed");
@@ -102,9 +109,10 @@ async function club(req, env, path) {
   return json(out.sort((a, b) => (b.name > a.name) - (b.name < a.name)));
 }
 
-async function video(req, env, id) {
-  if (!/^[0-9a-f]{32}$/.test(id)) return no(404, "not found");
-  const key = `m/${id}.mp4`, o = req.method === "HEAD" ? await env.MATCHES.head(key) : await env.MATCHES.get(key, { range: req.headers }).catch(() => null);
+async function video(req, env, file) {
+  const [, id, still] = file.match(/^([0-9a-f]{32})(?:\.mp4|(\.jpg))?$/) || [];
+  if (!id) return no(404, "not found");
+  const key = still ? `p/${id}.jpg` : `m/${id}.mp4`, o = req.method === "HEAD" ? await env.MATCHES.head(key) : await env.MATCHES.get(key, { range: req.headers }).catch(() => null);
   if (!o) return no(404, "not found");
   const h = new Headers(HEAD);
   o.writeHttpMetadata(h);
@@ -127,7 +135,7 @@ export default {
     if (path[0] === "cam") return camera(req, env, path);
     if (path[0] === "full") return full(req, env, path);
     if (path[0] === "matches") return club(req, env, path);
-    if (path[0] === "v" && (req.method === "GET" || req.method === "HEAD")) return video(req, env, (path[1] || "").replace(/\.mp4$/, ""));
+    if (path[0] === "v" && (req.method === "GET" || req.method === "HEAD")) return video(req, env, path[1] || "");
     return no(404, "not found");
   },
 };

@@ -134,7 +134,7 @@ class Store:
 
     def __init__(self):
         self.up, self.films, self.fail, self.calls, me = {}, {}, lambda n: None, 0, self
-        self.asked, self.deleted = [], False
+        self.asked, self.deleted, self.stills = [], False, {}
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
@@ -171,6 +171,9 @@ class Store:
                     r = 200, {"id": i, "upload": "u1"}
                 elif p[0] not in me.up:
                     r = 410, {}
+                elif p[1] == "still":
+                    me.stills[p[0]] = body
+                    r = 200, {}
                 elif p[2] == "done":
                     me.films[p[0]] = b"".join(me.up[p[0]][k["partNumber"]] for k in json.loads(body)["parts"])
                     r = 200, {"size": len(me.films[p[0]])}
@@ -227,6 +230,7 @@ class Upload(unittest.TestCase):
 
     def same(self):
         self.assertEqual(len(self.store.films), 1)
+        self.assertTrue(next(iter(self.store.stills.values())).startswith(b"\xff\xd8"), "a picture for the list")
         there, here = self.tmp / "there.mp4", self.box / "match.mp4"
         there.write_bytes(next(iter(self.store.films.values())))
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(there), "-f", "null", "-"], capture_output=True, text=True)
@@ -261,7 +265,7 @@ class Upload(unittest.TestCase):
         self.tries()
         self.same()
         pieces = -(-len(next(iter(self.store.films.values()))) // upload.PIECE)
-        self.assertEqual(self.store.calls - before, pieces - 5 + 1)
+        self.assertEqual(self.store.calls - before, pieces - 5 + 1 + 1, "the pieces that were missing, done, and the picture")
 
     def test_website_forgot_it(self):
         self.store.fail = lambda n: "cut before" if n > 4 else None

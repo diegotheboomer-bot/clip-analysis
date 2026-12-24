@@ -1,6 +1,6 @@
 # Matches go to the website by themselves
 
-The camera sends each finished match (follow cam only) to the club's own storage at Cloudflare. The Camera page of the club website shows it.
+The camera sends each finished match (follow cam only) to the club's own storage at Cloudflare. Connect it once on the Camera page of the club website; the matches then show on its Home and Matches pages, each on its own video page without analysis.
 Tested here with Cloudflare's local simulator, with the connection cut and the server killed in the middle. Not yet used with a real account.
 
 ## Setup, once, on a PC with Node.js
@@ -28,8 +28,9 @@ The camera can also send both camera recordings to a second store, `hauk-full`. 
 
 ## Good to know
 
-- Cost: 10 GB a month is free, then $0.0185 per GB a month from 1 January 2027 ($0.015 before; https://developers.cloudflare.com/r2/pricing). A 100 minute match is about 4.5 GB, so two matches fit for free (one, with the full view).
+- Cost: 10 GB a month is free, then $0.0185 per GB a month from 1 January 2027 ($0.015 before; https://developers.cloudflare.com/r2/pricing). A full match is about 2.3 GB (1080p, 3 Mbit/s), so four matches fit for free (one, with the full view).
 - The camera code can only add matches. The club code can list, watch and delete them, so give it only to people who may delete.
-- Anyone who has the direct address of one video can watch that video. Deleting the match closes it.
+- Anyone who has the direct address of one video can watch that video ("Share" on the video page gives that address, without the club code). Deleting the match closes it.
+- A recording that starts within two hours of a planned match is shown as that match. Others are listed by date until somebody types the opponent.
 - No internet, power cut, camera switched off: it goes on where it was. Nothing is deleted from the camera by itself.
 - Test it without an account: a `.dev.vars` file with test codes, then `npx wrangler dev --local`. The camera side: `python3 ../test_camera.py`.

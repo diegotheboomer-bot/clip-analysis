@@ -48,6 +48,8 @@
   .wait {padding:18px} .wait .hu {grid-template-columns:auto minmax(0,1fr)} .wait .yn {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr} .clubPage .wait .btn {height:44px} .onv {left:10px;top:10px}}
 /* real matches from the camera */
 .cloud {margin-top:22px} .cloud h2 {margin:0;font-size:22px} .cloud .box {display:grid;gap:18px} .cloud p {margin:0;color:var(--ink2);font-size:16px} .cloud .hd2 {margin:0}
-.cloudIn {display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,25vw,420px);gap:18px} .cloudIn video {width:100%;aspect-ratio:16/9;border-radius:var(--radius);background:#000;display:block}
-.cloudList {display:grid;gap:10px;align-content:start;overflow:auto;max-height:100%} .cloudList button {display:grid;gap:2px;text-align:left;padding:14px 16px;border:0;border-radius:var(--r);background:#242428;color:var(--ink);font:inherit;cursor:pointer} .cloudList button[aria-pressed=true] {background:#f4f4f5;color:#000} .cloudList small {opacity:.7;font-size:14.5px}
-@media(max-width:820px) {.cloudIn {grid-template-columns:minmax(0,1fr)} .cloud .rowBtns .btn {flex:1}}
+.fd {display:grid;gap:1px;min-width:0} .fd b {font-size:18px;font-weight:700;font-stretch:92%} .fd small {color:var(--mute);font-size:15px}
+.filmTop {display:grid;gap:12px} .filmTop p {margin:0;color:var(--ink2);font-size:17px} .filmV {display:block;width:100%;aspect-ratio:16/9;border-radius:var(--radius);background:#000}
+.filmName {display:flex;flex-wrap:wrap;align-items:center;gap:12px} .filmName label {font-size:17px;font-weight:650} .filmName input {flex:1;min-width:160px;max-width:420px}
+@media(max-width:620px) {.filmTop .tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%} .clubPage .filmTop .tools .btn {display:inline-flex;padding:0 8px;justify-content:center} .filmName label {width:100%}}
+.season p {margin:auto 0;color:var(--ink2);font-size:17px;line-height:1.45}
