@@ -40,6 +40,9 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 .walk {position:relative;aspect-ratio:16/9;max-height:86vh;width:100%;border-radius:var(--radius);overflow:hidden;background:#000} .walk canvas {position:absolute;inset:0;width:100%;height:100%;display:block} .walk .d3o {cursor:grab;touch-action:pan-y} .walk .d3o:active {cursor:grabbing}
 .cams {position:absolute;z-index:4;left:16px;bottom:16px;display:flex;gap:2px;padding:4px;border-radius:calc(var(--r) + 4px);background:#0e0e10d9} .shop .cams button {height:42px;padding:0 17px;background:none;color:#d6d6da;font-size:15px;white-space:nowrap} .shop .cams button:hover {color:#fff} .shop .cams [aria-pressed=true],.shop .cams [aria-pressed=true]:hover {background:#f2f2f2;color:#111}
 
+/* every picture has the same corners */
+.scan,.gear .pic,.gear .bags {border-radius:var(--radius);overflow:hidden}
+
 /* the camera in 3D. The buttons and the slider start and end on the same lines as the picture */
 .spin {position:relative;height:clamp(380px,50vw,680px);margin-top:-30px;margin-inline:calc(-1*max(0px,4vw))} .spin canvas {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y} .spin canvas:active {cursor:grabbing}
 .part {position:absolute;left:4vw;bottom:0;width:min(360px,34vw);pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s} .part.on {opacity:1;transform:none} .part h3 {font-size:clamp(26px,2.6vw,38px);line-height:1.05;font-weight:750;font-stretch:84%;margin-bottom:10px} .part p {color:var(--ink2)}
@@ -64,7 +67,7 @@ body.shop {margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fo
 .bags {display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 42%;margin-top:16px}
 .shop footer p {max-width:760px} .shop footer {max-width:1320px;margin:auto;padding:70px max(24px,4vw) 130px;display:flex;justify-content:space-between;gap:30px;font-size:14.5px;color:var(--mute)} .shop footer a {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 
-.bar {position:fixed;z-index:6;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100vw - 28px));transform:translate(-50%,130%);display:flex;align-items:center;gap:22px;padding:11px 11px 11px 22px;border-radius:6px;background:#232326;box-shadow:0 0 0 1px var(--line2),0 18px 50px #000a;transition:transform .5s var(--ease);visibility:hidden}
+.bar {position:fixed;z-index:6;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100vw - 28px));transform:translate(-50%,130%);display:flex;align-items:center;gap:22px;padding:11px 11px 11px 22px;border-radius:calc(var(--r) + 11px);background:#232326;box-shadow:0 0 0 1px var(--line2),0 18px 50px #000a;transition:transform .5s var(--ease);visibility:hidden}
 .bar.on {transform:translate(-50%,0);visibility:visible} .bar>div {flex:1;min-width:0} .bar b {display:block;font-weight:550;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .bar small {display:block;color:var(--mute);font-size:14px} .bar strong {font-size:23px;font-weight:620;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 @media(max-width:800px) {
   #name {font-size:33vw;top:11%;white-space:normal} #name span {display:block} #name sup {top:-4.4em;margin-left:.2em}
