@@ -83,6 +83,19 @@ Same case, slits and zigzag cover. 40 C outside, strong sun, 16.6 W. Fan flow wo
 
 Waterproof fan: NMB 06015VE-24P-CT-00, IP68/IP69K, 60 x 60 x 15, same holes, 10 to 27.6 V, 67.7 Pa and 19.4 CFM at 24 V ([data sheet](https://nmbtc.com/wp-content/uploads/parts/documents/06015VE%20data%20sheet.pdf)). It would run straight on the battery after the button. Speed taken as proportional to the voltage. No taller heatsink that fits this board was found.
 
+## Guide pieces and a faster fan (24 Dec 2026, fourth round)
+
+Above the chip about two thirds of the air passes over the fins, not between them. Printed bars under the lid push it down, but the fan then moves less air. Same conditions as above. "Same flow" is simulated at 3.2 CFM; the last column is worked out for the waterproof fan at 14.4 V with the flow it still reaches.
+
+|Tried|Chip, same flow|Suction inside|Chip with the real flow|
+|---|---:|---:|---:|
+|No guide|69.6|11.0 Pa|about 70|
+|One bar, 4 mm, across the fins, 6 mm behind the chip|67.9|14.6 Pa|about 70|
+|Two bars|67.3|18.0 Pa|about 70|
+|Block above the chip, 36 mm long|66.8|20.1 Pa|about 70|
+
+Waterproof fan at its full speed (5.2 CFM, needs a converter board): chip 64, battery 47. It is then 36.5 dB by the data sheet, next to the microphone.
+
 ## If the fan stops
 
 The shape before this one reached 171 C at the chip and 92 C at the battery in a simulated 40 C day with the fan stopped. That run had not settled and is only a warning, and it was not repeated for the new shape. The rule stays: **a stopped fan in the sun is unsafe for the battery.** The camera must watch its temperatures and shut itself down. The battery has its own 60 C cut-off in the design. The fan has two wires, so it has no speed signal: use the chip temperature, or sense the fan current.
