@@ -1,7 +1,7 @@
 // The match in 3D: figures at the real tracked positions on the black pitch, in step with the video.
 // open(host, o) builds it, host is a positioned element. o: { size:[length, width], slots, near (+1 or -1: the touchline the camera stands on),
 //   at(id, t) -> { x, y, vx, vy } in metres and m/s or null (x to the right as the camera sees it, y towards the camera), ball(t) -> [x, y] or null, time() -> seconds, playing() -> bool,
-//   ink (other team's colour as [r, g, b]), no(id) -> text for the shirt or "", pick() -> id or null, choose(id), view(name) }
+//   ink (other team's colour as [r, g, b]), no(id) -> text for the shirt or "", page (true inside a long page: the wheel keeps scrolling it), pick() -> id or null, choose(id), view(name) }
 // Not measured by the camera, so not claimed: how high the ball is, and how arms and legs move. Those are drawn from the running speed.
 import * as T from "./three.min.js";
 
@@ -106,7 +106,7 @@ export function open(host, o) {
   masts.forEach((l, li) => { const S = new T.Matrix4().set(l.y, -l.x, 0, 0, 0, 0, 0, .012 * l.y, 0, -l.z, l.y, 0, 0, -1, 0, l.y); for (const k of Object.keys(PIECES)) { if (k === "hair") continue; const m = new T.InstancedMesh(G[k], shade, inst[k].count); m.instanceMatrix = inst[k].instanceMatrix; m.frustumCulled = false; m.matrixAutoUpdate = false; m.matrix.copy(S); m.renderOrder = 2 + li; m.onBeforeRender = k === "torso" ? r => r.clearStencil() : () => {}; shadow.push(m); sc.add(m); } });
 
   // the number on the back
-  const backs = {}; const plate = keep(new T.CylinderGeometry(.1835, .165, .24, 14, 1, true, Math.PI - .72, 1.44)); plate.scale(1, 1, .64); plate.translate(0, .285, 0);
+  const backs = {}; const plate = keep(new T.CylinderGeometry(.1835, .165, .24, 14, 1, true, Math.PI - .72, 1.44)); plate.scale(1.02, 1, .69); plate.translate(0, .285, 0);
   function number(p) {
     const t = o.no(p), b = backs[p] ||= { t:null }; if (b.t === t) return b; b.t = t; if (b.m) { b.m.material.map.dispose(); b.m.material.dispose(); sc.remove(b.m); b.m = null; } if (!t || t === "GK" || t === "?") return b;
     const c = document.createElement("canvas"); c.width = 160; c.height = 144; const x = c.getContext("2d"); x.font = `800 128px ${o.font || "sans-serif"}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = side(p) === "A" ? "#141416" : "#fff"; x.fillText(t, 80, 78, 150); const q = new T.CanvasTexture(c); q.colorSpace = T.SRGBColorSpace; q.anisotropy = 8;
@@ -173,7 +173,7 @@ export function open(host, o) {
   over.onpointerdown = e => { over.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.clientX, e.clientY]); if (down.size === 1) moved = 0; pinch = 0; };
   over.onpointermove = e => { const q = down.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; if (down.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) { free(); orb.a -= dx * .006; orb.e = clamp(orb.e + dy * .005, .02, 1.5); } } down.set(e.pointerId, [e.clientX, e.clientY]); if (down.size === 2) { const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { free(); orb.d = clamp(orb.d * pinch / d, 4, 120); } pinch = d; moved = 99; } dirty = 30; };
   over.onpointerup = over.onpointercancel = e => { down.delete(e.pointerId); pinch = 0; if (moved <= 6 && e.type === "pointerup") { const r = over.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 26; for (const s of st) { if (!s.on || s.p === "REF") continue; const a = scr(s.x, 0, s.z, r), b = scr(s.x, 1.8, s.z, r); if (!a || !b) continue; const u = clamp(((y - b[1]) / ((a[1] - b[1]) || 1)), 0, 1), d = Math.hypot(x - mix(b[0], a[0], u), y - mix(b[1], a[1], u)); if (d < bd) { bd = d; best = s; } } if (best) o.choose(best.p); } dirty = 30; };
-  over.addEventListener("wheel", e => { e.preventDefault(); free(); orb.d = clamp(orb.d * Math.exp(e.deltaY * .001), 4, 120); dirty = 30; }, { passive:false });
+  if (!o.page) over.addEventListener("wheel", e => { e.preventDefault(); free(); orb.d = clamp(orb.d * Math.exp(e.deltaY * .001), 4, 120); dirty = 30; }, { passive:false });
   const pv = V(0, 0, 0), scr = (x, y, z, r) => { pv.set(x, y, z).project(cam); return pv.z > 1 ? null : [(pv.x * .5 + .5) * r.width, (.5 - pv.y * .5) * r.height]; };
 
   // text on top: the chosen player's tag, and metres for the team shape

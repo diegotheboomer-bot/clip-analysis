@@ -62,7 +62,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 
 // ---- the analysed clip: everything below is read from shop/demo.json, made from the real tracking of this clip
 (async () => {
-  const D = await fetch("shop/demo.json?v=95").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
+  const D = await fetch("shop/demo.json?v=96").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
   const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), OPPc = Rings.ink(D.kit?.B), OPP = `rgb(${OPPc})`, OUR = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches; document.body.style.setProperty("--opp", OPP);
   const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : OPP, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
   const set = (id, t) => { t = String(t); if ($(id).textContent !== t) $(id).textContent = t; }, fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
@@ -153,3 +153,27 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
   new IntersectionObserver(e => { const on = e[e.length - 1].isIntersecting; if (on && !shown) { shown = true; if (!hold) v.play().catch(() => {}); requestAnimationFrame(loop); } else if (!on && shown) { shown = false; v.pause(); } }, { threshold: .1 }).observe($("analysis"));
   addEventListener("resize", () => { mapKey = ""; paint(); }); paint();
 })();
+
+// ---- the camera in 3D, loaded when it is nearly in view
+{
+  const stage = $("spin"), box = $("part"); let C = null;
+  const say = p => { box.classList.toggle("on", !!p); if (p) { box.children[0].textContent = p[0]; box.children[1].textContent = p[1]; } };
+  new IntersectionObserver((l, me) => { if (!l.some(e => e.isIntersecting)) return; me.disconnect(); import("./cam3d.js?v=96").then(m => m.start(stage, { say })).then(c => { C = c; if (!c) $("look").hidden = true; }).catch(() => $("look").hidden = true); }, { rootMargin:"900px" }).observe(stage);
+  document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => { C?.clear(); C?.go(b.dataset.side); }); $("open").oninput = e => C?.open(e.target.value / 100);
+}
+
+// ---- one real move in 3D, going round until somebody takes the camera
+{
+  const stage = $("walk"), cams = stage.querySelector(".cams"); let seen = false, t = 0, was = 0, who = null;
+  new IntersectionObserver(l => seen = l.at(-1).isIntersecting).observe(stage);
+  async function start() {
+    const [m, D] = await Promise.all([import("./replay3d.js?v=96"), fetch("shop/play3d.json?v=96").then(r => r.json())]), end = (D.n - 2) / D.hz, OPP = Rings.ink(D.kit), font = "Archivo, sans-serif", num = p => p === "REF" ? "" : p.startsWith("GK") ? "1" : String(+p.slice(1) + 1);
+    const at = (l, w, t) => { const f = Math.min(D.n - 2, Math.max(0, t * D.hz)), i = Math.floor(f), u = f - i; return Array.from({ length:w }, (_, k) => (l[i * w + k] * (1 - u) + l[(i + 1) * w + k] * u) / 10); };
+    const time = () => { const n = performance.now(); if (seen) t += Math.min(.1, (n - was) / 1000); was = n; if (t > end) t = 0; return t; };
+    const E = m.open(stage, { page:true, size:D.size, slots:D.slots, near:1, ink:OPP, font, at:(p, t) => { const [x, y, vx, vy] = at(D.p[D.slots.indexOf(p)], 4, t); return { x, y, vx, vy }; }, ball:t => t < 0 ? null : at(D.b, 2, t), time, playing:() => seen, no:num, pick:() => who, choose:p => { who = who === p ? null : p; },
+      view:v => { for (const b of cams.children) b.setAttribute("aria-pressed", b.dataset.c === v); },
+      tag:(x, q, p, r) => { const [, , vx, vy] = at(D.p[D.slots.indexOf(p)], 4, t); Rings.tag(x, q, { me:true, col:p[0] === "A" || p === "GKA" ? null : OPP, no:num(p), known:true, speed:Math.hypot(vx, vy) * 3.6, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }); } });
+    if (!E) { $("again").hidden = true; return; } cams.onclick = e => { const b = e.target.closest("button"); if (b) E.go(b.dataset.c); };
+  }
+  new IntersectionObserver((l, me) => { if (!l.some(e => e.isIntersecting)) return; me.disconnect(); start().catch(() => $("again").hidden = true); }, { rootMargin:"900px" }).observe(stage);
+}
