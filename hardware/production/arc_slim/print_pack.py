@@ -5,7 +5,7 @@ out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 FLIP=trimesh.transformations.rotation_matrix(np.pi,(1,0,0))
 # file, piece, colour, how it lies. 'flip' = top face down; 'flat' = its flat front face down.
 JOBS=[('1_test_shell','FitTest_Shell','white','as is'),('1_test_front','FitTest_Front','any','as is'),('1_test_thread','FitTest_Thread','white','as is'),
- ('2_body','Tub','white','as is'),('2_lid','Lid','white','flip'),('2_inner_bracket','Bracket','white','as is'),('2_board_spacer_1','BoardSpacer0','any','as is'),('2_board_spacer_2','BoardSpacer3','any','as is'),
+ ('2_body','Tub','white','as is'),('2_lid','Lid','white','flip'),('2_inner_bracket','Bracket','white','as is'),
  ('3_front','Visor','paint black','as is'),('3_ring_left','RingL','paint orange','flat'),('3_ring_right','RingR','paint orange','flat'),
  ('3_window_frame_left','FrameL','paint black','flat'),('3_window_frame_right','FrameR','paint black','flat'),
  ('3_stripe','BaseStripe','paint orange','as is'),('3_logo','Brand','paint black','as is'),('3_fan_grille','FanGuard','paint black','as is')]

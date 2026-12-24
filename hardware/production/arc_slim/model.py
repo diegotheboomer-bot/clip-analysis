@@ -25,8 +25,8 @@ PACK=(71,74.5,37.5); PACK_Z=11.6
 # FriendlyElec CAM415, from the maker's STEP file and drawing: board, hole pitch, lens front to board, connector.
 CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
 PORT_Z=27.5; THREAD_R=3.175
-ANT=(45,.4,7)   # Linx ANT-W63-FPC-LH stick-on aerial, 45 x 7 x 0.1 plus glue
-BUTTON=(9,2,7.9,37)   # EAO 82-4151 16 mm button: head radius and height, body radius, deepest version below the lid
+ANT=(35,.4,11)   # Molex 204281 stick-on aerial, 35 x 11 x 0.1 plus glue, 200 mm lead
+BUTTON=(9,2,7.9,37)   # EAO 82-4151.1153, 16 mm, white ring, 12 V: head radius and height, body radius, depth below the lid with its terminals
 # Assumed machining and moulding choices
 S=1.20; W=86*S; N=99; R=63*S+3; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44
@@ -49,7 +49,8 @@ FAN=(60,15); FAN_PITCH=50; FAN_X=44.4; FAN_Y=20.4; FAN_Z=6.0; FAN_R=28.5
 PACK_X=-42.8; PACK_Y=-2.3       # left of the board, 34 mm of plug and wiring space behind
 MOUNT_X=0.0; MOUNT_Y=-18.0     # tripod thread: the middle of the underside, about 5 mm from the balance point (balance.py)
 FOOT_R=20.0                     # round steel plate, so it always looks straight; clear of the outlet
-MIC_U=29.0                      # microphone distance from the lens axis, outboard (Adafruit 3421, 16.7 x 12.7 x 1.8 board)
+MIC_U=29.0                      # microphone distance from the lens axis, outboard
+MIC=(4.0,1.6)                   # Soberton EM4015LW, waterproof (IP67): diameter, height. One, on the left: the fan is on the right
 SLIDE=(38,50)                   # flat landing kept free for the quick-release plate (common 38 x 50 mm size)
 SLIT=(3.9,4.5,-14,32,65,4.5)     # air intake: thin slits under the bottom edge at both back corners. Distance in from the outside, width, front end (y), back end (x), pitch and bridge between them
 KEY_Y=-62.0  # button: centred, with the full 37 mm depth free under the lid, ahead of the board
@@ -181,12 +182,12 @@ print('calc lid volume cm3',round(lid.val().Volume()/1000,1),'heatsink top',low+
 # PCB keepouts
 def place(q):
     return q.rotate((0,0,0),(0,0,1),90).translate((BX,BY,0))
-pcb=b(55,40,Z+.8,*PCB,3)
+pcb=b(55,40,Z+.8,*PCB,3);SPACERS=[]
 for i,(u,v) in enumerate(HOLES):
     x,y=BX-v,BY+u
     pcb=pcb.cut(zc(u,v,Z-1,HOLE_R,4))
     # Solid offset-shoulder studs leave the PCB hole centres unchanged.
-    # Stock M2.5 cap screws (an M3 head would touch the 40-pin plug): 8 long straight into the post, 16 long through a printed 8 mm spacer at the two holes next to a slot.
+    # Stock M2.5 cap screws (an M3 head would touch the 40-pin plug): 8 long straight into the post, 16 long at the two holes next to a slot, where the top 8 mm of the post is narrower.
     near_slot=i in (0,3)
     level=Z-8 if near_slot else Z
     tub=tub.union(zc(x,y,2,3.6,level-2).intersect(outer))
@@ -196,7 +197,7 @@ for i,(u,v) in enumerate(HOLES):
     if near_slot:
         sign=1 if i==0 else -1
         flat=b(u,v+sign*6.6,level+4,10,10,10)
-        add('BoardSpacer'+str(i),place(zc(u,v,level,3.1,8).cut(zc(u,v,level-1,1.4,10)).cut(flat)),BLACK,(0,0,38),printed=True)
+        SPACERS.append(place(zc(u,v,level-.2,3.1,8.2).cut(zc(u,v,level-1,1.4,10)).cut(flat)))
     add('BoardBolt'+str(i),place(fast),SS,(0,0,53))
 add('T6',place(pcb),PCB_C,(0,0,32))
 def top(name,x,y,w,d,h):
@@ -236,6 +237,7 @@ tub=tub.union(duct.intersect(outer))
 for i,(u,v) in enumerate(HOLES):   # reopen the board screw holes and shoulders where duct walls cross them
     level=Z-8 if i in (0,3) else Z
     tub=tub.cut(zc(BX-v,BY+u,level-7,1.05,9)).cut(zc(BX-v,BY+u,level,3.4,12))
+for q in SPACERS:tub=tub.union(q)
 # Bought brass 1/4"-20 insert (ruthex, 12.7 long, 8.7 knurl, 8.0 hole), melted or glued in from inside. A 0.8 mm ledge below it means the
 # tripod screw can only pull it tighter, and the thread starts right at the surface.
 foot=zc(MOUNT_X,MOUNT_Y,.8,4,20).union(zc(MOUNT_X,MOUNT_Y,-1,3.4,3));FOOT_SPACE=foot
@@ -252,44 +254,48 @@ for s_,h in ((-1,24),(1,24)):
 for s_ in (-1,1):
     for x in (-24,24):
         tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24))
-for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,44.6,ANT[1],ANT[0],ANT[2]),PCB_C)
-# Charge socket: Tensility 54-00526, 5.5 x 2.1 mm, IP67, panel nut inside. Centred on the back.
-tub=tub.cut(yc(0,R-10,PORT_Z,6.95,15).intersect(b(0,R,PORT_Z,20,60,12.8)))
-add('Charge',yc(0,R,PORT_Z,10,2.5).cut(yc(0,R+1,PORT_Z,2.8,3)).union(yc(0,R-12,PORT_Z,6.95,12.2).intersect(b(0,R,PORT_Z,20,60,12.7)))
-    .union(b(0,R-13.4,PORT_Z,4,3,5)),BLACK)
-hexnut=lambda y,h:cq.Workplane('XZ',origin=(0,y+h,PORT_Z)).polygon(6,20/cos(pi/6)).circle(7).extrude(h)
-add('ChargeNut',hexnut(R-WALL-5.05,3.5).union(yc(0,R-WALL-1.55,PORT_Z,9,1.5).cut(yc(0,R-20,PORT_Z,7,20))),SS)
+for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,42.6,ANT[1],ANT[0],ANT[2]),PCB_C)
+# Charge socket: Tensility 10-06001, 5.5 x 2.1 mm, IP67, 305 mm of wire already on it. Hole from its drawing: 10.9 +0.5, 9.8 +0.5 across
+# the two flats, wall 1.5 to 4 mm. Pushed in from outside, nut and lock washer inside. Centred on the back.
+tub=tub.cut(yc(0,R-10,PORT_Z,5.6,15).intersect(b(0,R,PORT_Z,20,60,10.1)))
+add('Charge',yc(0,R,PORT_Z,6.75,2.5).cut(yc(0,R+1,PORT_Z,2.8,3)).union(yc(0,R-10,PORT_Z,5.45,10.2).intersect(b(0,R,PORT_Z,20,60,9.8)))
+    .union(yc(0,R-17.5,PORT_Z,4.6,7.6)),BLACK)
+hexnut=lambda y,h:cq.Workplane('XZ',origin=(0,y+h,PORT_Z)).polygon(6,13/cos(pi/6)).circle(5.6).extrude(h)
+add('ChargeNut',hexnut(R-WALL-3.65,2.5).union(yc(0,R-WALL-1.15,PORT_Z,7,1.1).cut(yc(0,R-20,PORT_Z,5.6,20))),SS)
 # Power parts behind the battery. Every one is a bought part, see PARTS.md.
 BAY=PACK_Y+PACK[1]/2     # back face of the battery
 add('ThermalCut',b(-30,BAY+2,40,20,3.8,7.5),SS)                                  # 60 C cut-out strapped to the pack
-add('Fuse',b(-49,55,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,55,22))),BLACK)   # Littelfuse FHM
-add('Splice',b(-58.1,47.3,7.1,30,18.6,8.4),'d9822b')                                 # WAGO 221-415
+add('Fuse',b(-49,56.2,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,0,1),90).translate((-21,56.2,22))),BLACK)   # in-line blade fuse holder
+# WAGO 221 lever connectors: no soldering, and they open again. 18.6 deep, 8.4 thick; 13.1, 18.7 or 30 wide for 2, 3 or 5 wires.
+for n_,c_ in (('Ground1',(-58.1,47.3,7.1,30,18.6,8.4)),('Ground2',(-50.5,42.3,23.8,30,8.4,18.6)),('Live',(-25.6,42.3,23.8,18.7,8.4,18.6)),('Switched',(-67,50,42,18.7,18.6,8.4)),
+              ('Twelve',(-67,50,50.6,18.7,18.6,8.4)),('Pack',(-72.5,42.3,23.8,13.1,8.4,18.6)),('AfterFuse',(-46.5,70,38,13.1,8.4,18.6))):add('Splice'+n_,b(*c_),'d9822b')
 for x,y in ((-39.5,44.2),(-26.3,57.4)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
 add('Converter',b(-32.9,50.8,6.5,17.8,17.8,1).union(b(-32.9,50.8,9.9,13,13,5.8)),PCB_C)   # room for Pololu 2834 (smaller), 12 V for the fan and the button light
 add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # Pololu 2809
-add('ButtonPlug',b(-33,-48.6,22,30,9,11),BLACK)                                    # 4-way in-line plug so the lid comes off
+add('MicPlug',b(11.2,-48.6,Z+1.6+4.4,6,8,8.8),WHITE)                               # the board's own 2-pin microphone socket with its plug
 WZ=52.7
 for name,pts,rad in [
-    ('WireBattery',[(-70,BAY+.3,30),(-70,BAY+5,30),(-70,BAY+5,12)],2.4),
-    ('WireCharge',[(0,R-15.2,PORT_Z),(0,60.6,PORT_Z),(-9,60.6,25),(-11,54.4,18),(-11,54.4,7)],1.9),
-    ('WireBoard',[(-50.6,49.6,44.3),(-70,49.6,44.3),(-72,53,38),(-73,54,30)],2.4),
-    ('WireFan',[(14.2,50.2,14.5),(-1,50.2,14.5),(-20,50.2,14.5),(-23.4,51,11)],1.6),
-    ('WireButton',[(0,KEY_Y,H+POCKET+3-BUTTON[3]-.2),(0,KEY_Y,19),(-8,-54,19),(-14,-48.6,22),(-17.8,-48.6,22)],1.5),
-    ('WireButton2',[(-48.2,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-24,40.6,WZ-6),(-18,41.5,30),(-18,46,18),(-18,46,7)],1.5),
-    ('WireSignal',[(77.8,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,59.2,46.5),(12,59.2,46.5),(-12,57.5,40),(-11,45,24),(-11,45,7)],1.3),
-    ('WireMicR',[(63,-68,30),(72,-60,40),(80,-52,46),(84,-46,46),(84,-24,46),(77.8,-24,46)],1),
-    ('WireMicL',[(-63,-68,30),(-62.5,-55,40),(-44,-49.2,50),(80.5,-49.2,50),(80.5,-42,47),(77.8,-42,47)],1),
+    ('WireBattery',[(-70,BAY+1.3,31),(-70,37,35),(-72,40,35.8),(-72,42.3,34.4)],1.2),
+    ('WireCharge',[(0,R-19.3,PORT_Z),(-1,59.3,PORT_Z+1),(-9,59.6,34),(-15,46,37),(-22,42.8,37),(-22,42.3,34)],1.6),
+    ('WireBoard',[(-50.6,49.6,44.3),(-54,49.6,44.3),(-54,63,44.3),(-60,63,42.5),(-60,60,42.5)],1.3),
+    ('WireFan',[(14.2,50.2,14.5),(-5,50.2,14.5),(-12,61,16),(-12,61.5,40),(-12,57,52),(-54,57,52),(-54,63,52),(-60,63,51.2),(-60,60,51.2)],.8),
+    ('WireButton',[(-2,KEY_Y,14.6),(-2,KEY_Y,13),(-6.5,-59,13),(-10,-53,16),(-14,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-54.5,42.3,46),(-54.5,42.3,33.8)],1.5),
+    ('WireOff',[(78.7,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,59.2,46.5),(12,59.2,46.5),(-6,60,43),(-7,57,36),(-6.5,48,28),(-8.5,45,14),(-11,45,7.8)],.9),
+    ('WirePress',[(78.5,-24,46),(84,-24,46),(84,-46,46),(80.5,-49.2,50),(18,-49.2,51),(15.5,-55,48),(12,-56,28),(8,-58,13.6),(3,-61,13.6),(3,-61,14.6)],.7),
+    ('WireMic',[(-63,-68,30),(-62.5,-55,40),(-44,-49.2,49.5),(6,-49.2,49.5),(11.2,-48.8,49.5),(11.2,-48.6,47.8)],.7),
     ('CoaxR',[(46,31,30.5),(75.7,31,29),(83.4,30,29),(83.4,30,45),(97.4,14,45.8)],.6),
     ('CoaxL',[(22,36,30.5),(-1.1,36,28),(-4.4,37.5,28),(-12,38.5,30),(-12,38.5,50.3),(-78,8,50.3),(-90,9,47),(-97.4,8,45.8)],.6)]:
     add(name,cable(pts,rad),ORANGE if rad>2 else '7d8a96',(0,0,20))
 DUCT_HOLES=[(-1.1,50.2,14.5),(75.7,31,29),(-1.1,36,28)]
 for x,y,z in DUCT_HOLES:   # cable holes through the duct wall, closed with a dab of silicone
     tub=tub.cut(yc(0,-4,0,2.2 if z<20 else 1.6,8).rotate((0,0,0),(0,0,1),90).translate((x,y,z)))
+    if z>20:tub=tub.cut(b(x,y,z+5,8,3.2,10))      # aerials: open at the top, so the cable drops in with its plug already on the Wi-Fi card
 tub=tub.union(b(0,R+3,8.5,16,16,7,4)).cut(zc(0,R+6.2,1,2.8,20))
 # Real sealed button through the lid: EAO 82-4151 (16 mm, IP67), nut inside. The light ring is on when the camera is on.
 kr,kh,kb,kd=BUTTON;kt=H+5
 add('Key',zc(0,KEY_Y,kt,kr,kh).cut(ring(0,KEY_Y,kt+kh-.3,7,6.2,1)).union(zc(0,KEY_Y,kt-kd+9,kb,kd-9)).union(b(0,KEY_Y,kt-kd+4.6,9,.8,9.2)),SILVER,UP)
-add('KeyRing',ring(0,KEY_Y,kt+kh-.3,7,6.2,.3),'2f7fd6',UP)
+add('KeyRing',ring(0,KEY_Y,kt+kh-.3,7,6.2,.3),'f4f6f7',UP)
+add('KeyPlugs',b(0,KEY_Y,kt-kd-4.1,11,12,8),'7d8a96',UP)                            # push-on 2.8 mm plugs: nothing to solder
 add('KeyNut',ring(0,KEY_Y,kt-3-3.6,11,8,3.5),SS,UP)
 # Fan in the floor, blowing down. Screws come from inside into blind pads.
 pads=cq.Workplane(obj=cq.Compound.makeCompound([zc(FAN_X+u*FAN_PITCH/2,FAN_Y+v*FAN_PITCH/2,0,5.5,FAN_Z).val() for u in (-1,1) for v in (-1,1)]))
@@ -314,8 +320,8 @@ fan=fan.translate((FAN_X,0,0))
 for u in (-1,1):
     for v in (-1,1):
         x,y=FAN_X+u*FAN_PITCH/2,FAN_Y+v*FAN_PITCH/2
-        fan=fan.cut(zc(x,y,FAN_Z-1,2.15,FAN[1]+2)); tub=tub.cut(zc(x,y,1.6,1.3,6))
-        add(f'FanScrew{u}{v}',zc(x,y,FAN_Z+FAN[1],2.75,3).union(zc(x,y,FAN_Z+FAN[1]-18,1.25,18)),SS,(0,0,20))
+        fan=fan.cut(zc(x,y,FAN_Z-1,2.15,FAN[1]+2)); tub=tub.cut(zc(x,y,.8,1.3,7))
+        add(f'FanScrew{u}{v}',zc(x,y,FAN_Z+FAN[1],2.75,3).union(zc(x,y,FAN_Z+FAN[1]-20,1.25,20)),SS,(0,0,20))
 add('Fan',fan,'2b333b',(0,0,8))
 tub=tub.cut(ring(FAN_X,FAN_Y,-1,FAN_R+3.4,FAN_R+2,2.1))   # drip groove: water creeping along the underside stops here
 # Air intake: slits straight up through the floor, hidden under the rounded bottom edge. They face down, so rain cannot fall in,
@@ -379,7 +385,8 @@ def mask(d):
 tub=tub.cut(outer.cut(skin(FRONT_P)).intersect(mask(0)))
 visor=outer.cut(skin(FRONT_T)).intersect(mask(GAP))
 # Small ribs on the hidden half of the edge fill the gap: snug when painted, easy to sand if too tight.
-ribs=skin(.4).cut(skin(FRONT_T)).intersect(mask(.03)).cut(mask(GAP+.2)).intersect(cq.Workplane(obj=cq.Compound.makeCompound([b(x,-60,27,1.2,200,60).val() for x in (-78,-62,-46,-15,0,15,46,62,78)])))
+# Not along the bottom edge: the piece is printed standing on it.
+ribs=skin(.4).cut(skin(FRONT_T)).intersect(mask(.03)).cut(mask(GAP+.2)).intersect(cq.Workplane(obj=cq.Compound.makeCompound([b(x,-60,27,1.2,200,60).val() for x in (-78,-62,-46,-15,0,15,46,62,78)]))).intersect(b(0,0,68.5,400,400,120))
 visor=visor.union(ribs)
 # Orange line: one thin hoop that stretches about 1 % over the edge and snaps into its groove. Cut at the back, under the socket.
 groove=outer.cut(skin(1.3)).intersect(b(0,0,7.1,360,450,1.6));tub=tub.cut(groove)
@@ -406,10 +413,13 @@ for s,k in [(-1,'L'),(1,'R')]:
     # Glass and frame are set in black silicone, which is also the water seal. Ring and front are then only cosmetic.
     add('WindowSeal'+k,eye(ry(-2,g,g-2.8,.3)),BLACK)
     add('Frame'+k,eye(ry(-1.7,g+.1,g-2.8,1.2).union(ry(-.5,g+.1,g-3.8,3.5))),BLACK,printed=True)
-    # Microphone on the flat face beside the window: 1.2 mm port in the black band, membrane, small board.
-    add('MicSeal'+k,eye(yc(s*MIC_U,-FRONT+WALL+.05,0,3,.3)),SILVER)
-    add('Mic'+k,eye(b(s*MIC_U,-FRONT+WALL+.4+1.4,0,12.7,2.8,16.7)),PCB_C)
-    port=eye(yc(s*MIC_U,-FRONT-2,0,.6,WALL+4));tub=tub.cut(port);visor=visor.cut(port)
+    # Microphone on the flat face beside the window: 1.2 mm port in the black band, waterproof capsule set in silicone in its own pocket.
+    # The other side only gets a shallow dimple, so the front looks the same left and right and has one hole less.
+    if s<0:
+        pocket=eye(yc(s*MIC_U,-FRONT+WALL-.4,0,MIC[0]/2+1.7,2.2).cut(yc(s*MIC_U,-FRONT+WALL,0,MIC[0]/2+.12,3)))
+        port=eye(yc(s*MIC_U,-FRONT-2,0,.6,WALL+4));tub=tub.union(pocket).cut(port);visor=visor.cut(port)
+        add('Mic',eye(yc(s*MIC_U,-FRONT+WALL+.05,0,MIC[0]/2,MIC[1])),SILVER)
+    else:visor=visor.cut(eye(yc(s*MIC_U,-FRONT-2,0,.6,2.5)))
     # Holder from the CAM415 STEP file. Lens: 2.8 mm F1.0 low-light one, head 16.8 across, 22.5 long to the sensor (shop page).
     # Camera sits 1 mm further back than with the stock lens, so the front stays about 1 mm behind the window.
     add('Lens'+k,eye(yc(0,-1,0,8.4,10).union(yc(0,3.3,0,6,9)).union(b(0,(12.3+DEPTH)/2,0,15.6,DEPTH-12.3,15.6)).union(b(0,DEPTH-1.5,0,17,3,17))
@@ -439,8 +449,8 @@ for s,k in [(-1,'L'),(1,'R')]:
         ((cx,-58,44.6),X),((cx,-52.5,top_+1),X),((cx,cy-3,top_+.1),X),((cx,cy,top_-.9),X)]
     else:
         up=BY-3.2;U=lambda k_,z,lo,hi,o:[(d(k_+3.4*cos(radians(v)),z+3.4*sin(radians(v)),o),ax) for v in np.linspace(lo,hi,4)]
-        mid=[(d(24.2,44.5),ax)]+U(30.7,33.4,200,350,1)+U(37.1,50.2,170,10,3)+[(d(40.2,35,4),ax),(d(40.2,25,4),ax),((-7.5,-64.8,17.6),(-.66,.8,0)),((5,-61.8,13.4),(-.4,1,0)),
-             ((cx-13,-62.6,10.4),(-.6,1,0)),((cx-2.8,up-2.6,12.4),(-1,.3,0)),((cx,up-.2,20),X),((cx,up,30),X),((cx,up,top_-3),X),((cx,up+.88,top_-.88),X),((cx,up+3,top_),X),((cx,cy,top_),X)]
+        mid=[(d(24.2,44.5),ax)]+U(30.7,33.4,200,350,1)+U(37.1,47.2,170,10,3)+[(d(40.2,35,4),ax),(d(40.2,25,4),ax),(d(40.2,14.5,4),ax),(d(41.7,10.2,4),ax*[1,1,0]),(d(45.5,7.7,3.6),ax*[1,1,0]),((5,-62.4,7),(-.45,1,0)),
+             ((cx-13,-62.6,7.6),(-.6,1,0)),((cx-2.8,up-2.6,12.4),(-1,.3,0)),((cx,up-.2,20),X),((cx,up,30),X),((cx,up,top_-3),X),((cx,up+.88,top_-.88),X),((cx,up+3,top_),X),((cx,cy,top_),X)]
     way=start[:-2]+soft(start[-2:]+mid)
     assert all(np.dot(u/np.linalg.norm(u),v/np.linalg.norm(v))>.5 for u,v in zip([np.array(q[1],float) for q in way],[np.array(q[1],float) for q in way[1:]])),'cable twists'
     flat,length=ribbon(way)

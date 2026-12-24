@@ -11,7 +11,7 @@ def group(n):
     if n=='FootTrim':return 'trim'
     if s('Key'):return 'button'
     if s('Stud','Lid','Brand'):return 'lid'
-    if s('Wire','Coax','ButtonPlug'):return 'wires'
+    if s('Wire','Coax','MicPlug'):return 'wires'
     if s('Fuse','Splice','Converter','PowerSwitch','ThermalCut'):return 'power'
     if s('Charge'):return 'socket'
     if s('Heatsink','SinkBolt','GapPad'):return 'sink'

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np,trimesh
 D=Path(sys.argv[1] if len(sys.argv)>1 else '.');m=np.load(D/'mesh.npz');P=json.load(open(D/'parameters.json'))
 ASA,AL,STEEL,GLASS=1.07e-3,2.7e-3,7.9e-3,2.5e-3
-FIX={'Battery':400,'Fan':50,'T6':90,'CameraL':10,'CameraR':10,'LensL':35,'LensR':35,'Charge':15,'Key':20,'SSD':8,'NVMeSink':12,'Splice':4,'Converter':3,'PowerSwitch':3,'Fuse':12}   # grams, all estimates until weighed
+FIX={'Battery':400,'Fan':50,'T6':90,'CameraL':10,'CameraR':10,'LensL':35,'LensR':35,'Charge':15,'Key':20,'SpliceGround1':4,'SpliceGround2':4,'SpliceLive':3,'SpliceSwitched':3,'SpliceTwelve':3,'SplicePack':2,'SpliceAfterFuse':2,'Converter':3,'PowerSwitch':3,'Fuse':12}   # grams, all estimates until weighed
 MET={'Foot':STEEL,'FanMesh':STEEL,'Heatsink':AL,'GlassL':GLASS,'GlassR':GLASS}
 PLA=('Tub','Lid','Visor','Bracket','FrameL','FrameR','RingL','RingR','BaseStripe','Brand','FanGuard','Cord','FootTrim')
 W=[];C=[]
