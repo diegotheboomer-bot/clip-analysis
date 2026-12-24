@@ -192,5 +192,18 @@ export function open(host, o) {
     if (dt > .045 && run) { if (++slowN > 40 && shadow[0].visible) shadow.forEach((m, i) => m.visible = i < shadow.length / 4); } else if (slowN > 0) slowN--;   // a slow phone keeps one shadow instead of four
   }
   raf = requestAnimationFrame(frame);
-  return { go, get mode() { return mode; }, poke() { dirty = 9; }, shape(on, t) { shape = on; team = t; dirty = 9; }, close() { cancelAnimationFrame(raf); for (const q of bin) q.dispose?.(); for (const p in backs) backs[p].m?.material.map.dispose(); R.dispose(); R.forceContextLoss?.(); cv.remove(); over.remove(); } };
+  // drawings that lie on the pitch: arrow, circle, free line. Points in metres
+  const drawn = new T.Group(), ink = keep(new T.MeshBasicMaterial({ color:0xe25a1f, transparent:true, opacity:.96, depthWrite:false, side:T.DoubleSide, toneMapped:false, fog:false })); sc.add(drawn);
+  function strip(p, w) { const v = [], ix = []; p.forEach((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d * w / 2, nz = (b[0] - a[0]) / d * w / 2; v.push(q[0] + nx, .05, q[1] + nz, q[0] - nx, .05, q[1] - nz); if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }); return [v, ix]; }
+  function marks(l) {
+    for (const m of [...drawn.children]) { m.geometry.dispose(); drawn.remove(m); }
+    for (const m of l) { const a = m.p[0], b = m.p[m.p.length - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); let v, ix;
+      if (m.k === "ring") [v, ix] = strip(Array.from({ length:65 }, (_, i) => [a[0] + Math.cos(i / 32 * Math.PI) * Math.max(.6, d), a[1] + Math.sin(i / 32 * Math.PI) * Math.max(.6, d)]), .28);
+      else if (m.k === "arrow") { if (d < .1) continue; const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], h = Math.min(1.9, d * .6), c = [b[0] - u[0] * h, b[1] - u[1] * h]; [v, ix] = strip([a, c], .42); const n = v.length / 3; v.push(b[0], .05, b[1], c[0] - u[1] * h * .5, .05, c[1] + u[0] * h * .5, c[0] + u[1] * h * .5, .05, c[1] - u[0] * h * .5); ix.push(n, n + 1, n + 2); }
+      else { let p = m.p; for (let k = 0; k < 2; k++) p = p.flatMap((q, i) => i ? [[p[i - 1][0] * .75 + q[0] * .25, p[i - 1][1] * .75 + q[1] * .25], [p[i - 1][0] * .25 + q[0] * .75, p[i - 1][1] * .25 + q[1] * .75]] : [q]); [v, ix] = strip(p, .34); }
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); const q = new T.Mesh(g, ink); q.renderOrder = 7; q.frustumCulled = false; drawn.add(q); }
+    dirty = 9;
+  }
+  function spotAt(cx, cy) { const r = over.getBoundingClientRect(), p = V((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position); if (p.y > -.002) return null; const k = -cam.position.y / p.y; return [clamp(cam.position.x + p.x * k, -L / 2 - 4, L / 2 + 4), clamp(cam.position.z + p.z * k, -W / 2 - 4, W / 2 + 4)]; }
+  return { marks, spotAt, picture() { R.render(sc, cam); return [cv, over]; }, go, get mode() { return mode; }, poke() { dirty = 9; }, shape(on, t) { shape = on; team = t; dirty = 9; }, close() { cancelAnimationFrame(raf); for (const q of bin) q.dispose?.(); for (const p in backs) backs[p].m?.material.map.dispose(); R.dispose(); R.forceContextLoss?.(); cv.remove(); over.remove(); } };
 }
