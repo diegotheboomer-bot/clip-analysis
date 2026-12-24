@@ -33,7 +33,7 @@ KEY = Path.home() / ".hauk" / "stream.key"           # only on the camera, never
 YOUTUBE = "rtmps://a.rtmps.youtube.com:443/live2/"
 MATCH_MIN = 150                                      # recording time a match day needs
 RESUME_H = 3                                         # a match that was cut off longer ago than this is over
-MB_PER_S, MB_FOLLOW = (2 * 25 + 6) / 8, 6 / 8        # both cameras and the follow cam; the follow cam alone
+MB_PER_S, MB_FOLLOW = (2 * lc.FULL_MBIT + 6) / 8, 6 / 8        # both cameras and the follow cam; the follow cam alone
 
 
 class Paced(lc.FileSource):
@@ -62,7 +62,7 @@ class Match:
         self.net, self.saving, self.box, self.beat = (0, False), False, None, (0.0, time.time())
         self.mark = a.out / ".recording"                 # names the match that is being recorded, so it can go on after a power cut
         a.out.mkdir(parents=True, exist_ok=True)
-        self.up = Uploader(a.out, lambda: self.dir if self.on or self.saving else None)
+        self.up = Uploader(a.out, lambda: self.dir if self.on or self.saving else None, room=lambda: self.free_min() > MATCH_MIN)
         if not self._resume():
             self._run()
         self.up.start()
@@ -262,10 +262,10 @@ def handler(match):
             if p == "/view.mjpg":
                 return self.stream()
             if p == "/api/matches":
-                return self.send(200, [dict(name=d.name, sent=bool(read(d / "upload.json").get("done")), files=[dict(name=f.name, mb=round(f.stat().st_size / 1e6)) for f in sorted(d.glob("*.m[kp][v4]"))])
+                return self.send(200, [dict(name=d.name, sent=bool(read(d / "upload.json").get("done")), youtube=bool(read(d / "upload.json").get("youtube")), files=[dict(name=f.name, mb=round(f.stat().st_size / 1e6)) for f in (d / "match.mp4", d / "follow.mkv") if f.exists()])
                                        for d in sorted(match.a.out.glob("20*"), reverse=True) if d.is_dir() and not ((match.on or match.saving) and d == match.dir)])
             m = re.fullmatch(r"/files/([\w.-]+)/([\w.-]+)", p)
-            if m and ".." not in p:
+            if m and m[2] in ("match.mp4", "follow.mkv"):    # the follow cam only: nobody gets the two full camera pictures from here
                 return self.send_file(match.a.out / m[1] / m[2], "dl=1" in q)
             self.send(404, {"error": "not found"})
 

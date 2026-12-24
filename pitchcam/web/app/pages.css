@@ -50,6 +50,11 @@
 .cloud {margin-top:22px} .cloud h2 {margin:0;font-size:22px} .cloud .box {display:grid;gap:18px} .cloud p {margin:0;color:var(--ink2);font-size:16px} .cloud .hd2 {margin:0}
 .fd {display:grid;gap:1px;min-width:0} .fd b {font-size:18px;font-weight:700;font-stretch:92%} .fd small {color:var(--mute);font-size:15px}
 .filmTop {display:grid;gap:12px} .filmTop p {margin:0;color:var(--ink2);font-size:17px} .filmV {display:block;width:100%;aspect-ratio:16/9;border-radius:var(--radius);background:#000}
-.filmName {display:flex;flex-wrap:wrap;align-items:center;gap:12px} .filmName label {font-size:17px;font-weight:650} .filmName input {flex:1;min-width:160px;max-width:420px}
-@media(max-width:620px) {.filmTop .tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%} .clubPage .filmTop .tools .btn {display:inline-flex;padding:0 8px;justify-content:center} .filmName label {width:100%}}
+.filmName {display:flex;flex-wrap:wrap;align-items:center;gap:12px} .filmName label {flex:0 0 260px;font-size:17px;font-weight:650;overflow-wrap:anywhere} .filmName input {flex:1;min-width:160px;max-width:420px}
+@media(max-width:620px) {.filmTop .tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%} .clubPage .filmTop .tools .btn {display:inline-flex;padding:0 8px;justify-content:center} .filmName label {flex:1 0 100%}}
 .season p {margin:auto 0;color:var(--ink2);font-size:17px;line-height:1.45}
+.mc {position:relative} .ytOver {position:absolute;inset:0 0 auto;aspect-ratio:16/9;display:flex;align-items:flex-end;padding:14px;pointer-events:none} .ytOver .btn {pointer-events:auto}
+.clubPage .btn.watch {background:#f4f4f2;color:#101113;border:0;gap:8px} .tube {position:relative;display:grid;place-items:center;overflow:hidden} .tube img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .tube .btn {position:relative} .tube p {margin:0;padding:24px;max-width:520px;text-align:center;color:var(--ink2);font-size:17px}
+.keep {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .keep button {display:grid;gap:4px;align-content:start;padding:18px 20px;border:0;border-radius:var(--r);background:var(--inner);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line2)} .keep button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ink)} .keep b {font-size:18px} .keep small {color:var(--ink2);font-size:15px;line-height:1.4}
+#keep {display:grid;gap:14px;padding-top:20px;border-top:1px solid var(--line2)} #keep h3 {margin:0;font-size:18px}
+@media(max-width:620px) {.keep {grid-template-columns:minmax(0,1fr)}}

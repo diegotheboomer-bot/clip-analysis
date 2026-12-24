@@ -36,6 +36,17 @@ Streams go to the club's YouTube. The recording is on the club website, without 
 
 A club with 4 matches a month, kept for 6 months, costs about EUR 2.15 a month in storage once it is full (EUR 0.95 without the full view). So the EUR 19 plan below already works on its own.
 
+**Matches kept for as long as the club pays** (owner, 24 Dec 2026; 4 matches a month, 2.3 GB each, prices from 1 January 2027):
+
+| After | Matches | Stored | A month, normal storage | A month, moved to the cheaper kind after 60 days |
+|---|---|---|---|---|
+| 1 year | 48 | 110 GB | EUR 1.91 | EUR 1.03 |
+| 3 years | 144 | 331 GB | EUR 5.74 | EUR 3.10 |
+| 5 years | 240 | 552 GB | EUR 9.56 | EUR 5.17 |
+
+The cheaper kind also charges about EUR 0.01 per GB when a match is watched. One command switches it on (`pitchcam/cloud/README.md`).
+A club that keeps its matches on YouTube costs us nothing for them: the website shows the picture and a button.
+
 **How small the website copy can be** (measured 24 Dec 2026). Four clips of 8 s: two from the 11 December match, two cut from a sharper panorama, private testing only.
 First made at 6 Mbit/s like the camera does, then again smaller, and compared with the clean clip (VMAF, 100 = the same):
 
@@ -48,11 +59,11 @@ First made at 6 Mbit/s like the camera does, then again smaller, and compared wi
 | 720p, 2 Mbit/s | 92, 93 | 82, 86 |
 
 On enlarged stills no difference on the players at 3 Mbit/s. H.264, because old club computers may not play H.265. Encoded on a PC: the board's video chip may need a bit more,
-and night matches have more noise. Check both on the first real recording (`WEB_MBIT` in `upload.py`). The camera keeps the 6 Mbit/s original until it is deleted there.
+and night matches have more noise. Check both on the first real recording (`WEB_MBIT` in `upload.py`). The camera keeps the 6 Mbit/s original until it needs the room for the next match.
 
 **YouTube and children:** YouTube may remove a live stream with players under 16 when no adult is visibly with them, or switch its chat off, and a channel can lose live
 streaming ([YouTube Help](https://support.google.com/youtube/answer/2853834?hl=en), read 24 Dec 2026). It does not say how it treats football matches. So a youth match must
-never depend on YouTube: the recording always goes to the club website too.
+never depend on YouTube alone: for youth teams choose "On this website".
 
 ## Plans that work with these costs (proposal, not decided)
 

@@ -1,4 +1,6 @@
 """Checks of the camera's button, safe switch-off and upload that need no camera: python3 test_camera.py   (about 20 seconds, needs ffmpeg)"""
+import contextlib
+import http.client
 import json
 import random
 import shutil
@@ -9,8 +11,10 @@ import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import box
+import liveserver
 import upload
 
 
@@ -134,7 +138,7 @@ class Store:
 
     def __init__(self):
         self.up, self.films, self.fail, self.calls, me = {}, {}, lambda n: None, 0, self
-        self.asked, self.deleted, self.stills = [], False, {}
+        self.asked, self.deleted, self.stills, self.youtube, self.live = [], False, {}, False, []
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
@@ -165,7 +169,10 @@ class Store:
                         p = ["/".join(p[:3])] + p[3:]
                     if me.deleted:
                         return self.answer(409, {})
-                if p[0] == "new":
+                if p[0] == "live":
+                    me.live.append(json.loads(body))
+                    r = 200, {"skip": me.youtube}
+                elif p[0] == "new":
                     i = f"{d['camera']}/{d['name']}/{d['file']}" if root == "full" else f"{random.getrandbits(128):032x}"
                     me.up[i] = {}
                     r = 200, {"id": i, "upload": "u1"}
@@ -421,6 +428,91 @@ class Upload(unittest.TestCase):
         u = self.fresh()
         u.round()
         self.assertEqual(u.err, "")
+
+    def live(self, lost, folder=None):
+        ((folder or self.box) / "live.json").write_text(json.dumps({"pictures": 9000, "not_live": lost}))
+
+    def test_club_keeps_matches_on_youtube(self):
+        self.store.youtube = True
+        self.live(20)
+        self.tries()
+        self.assertEqual((self.store.films, len(self.store.live)), ({}, 1))
+        self.assertEqual(self.store.live[0]["start"], time.mktime((2026, 12, 24, 10, 0, 0, 0, 0, -1)))
+        self.assertTrue(upload.read(self.box / "upload.json")["youtube"])
+        self.assertTrue((self.box / "match.mp4").exists())
+
+    def test_youtube_missed_a_part(self):
+        """Then the website gets the whole match, or nobody would have it."""
+        self.store.youtube = True
+        for how in ("a gap", "no note after a power cut", "a second piece that was not live"):
+            for f in self.box.iterdir():
+                shutil.rmtree(f) if f.is_dir() else f.unlink()
+            self.store.films.clear()
+            shutil.copy(self.film, self.box / "follow.mkv")
+            if how != "no note after a power cut":
+                self.live(400 if how == "a gap" else 0)
+            if how.startswith("a second"):
+                (self.box / "part2").mkdir()
+                shutil.copy(self.film, self.box / "part2" / "follow.mkv")
+                self.live(9000, self.box / "part2")
+            self.tries()
+            self.same()
+        self.assertEqual(self.store.live, [])
+
+    def test_club_keeps_matches_on_the_website(self):
+        self.live(0)
+        self.tries()
+        self.assertEqual(len(self.store.live), 1)
+        self.same()
+
+    def test_makes_room_only_with_what_arrived(self):
+        self.full_match()
+        self.tries()
+        new = self.tmp / "2026-12-25_10-00-00"
+        new.mkdir()
+        (new / "left_000.mkv").write_bytes(b"x" * 9)
+        full = lambda: [f for f in self.tmp.rglob("*.mkv") if f.name.startswith(("left", "right"))]
+        u = self.fresh()
+        u.room = lambda: len(full()) <= 1                 # there is room once the full view of the old match is gone
+        u.tidy()
+        self.assertEqual(full(), [new / "left_000.mkv"])
+        self.assertTrue((self.box / "match.mp4").exists())
+        u.room = lambda: False
+        self.busy = new
+        u.tidy()
+        self.assertTrue(self.box.exists(), "not during a match")
+        self.busy = None
+        u.tidy()
+        self.assertEqual([d.name for d in u.matches()], [new.name], "a match that has not arrived stays, whatever happens")
+
+    def test_does_not_make_room_while_the_full_view_waits(self):
+        self.full_match()
+        self.store.fail = lambda n: 503 if self.store.asked else None
+        u = self.fresh()
+        with contextlib.suppress(Exception):
+            u.round()
+        u.room = lambda: False
+        u.tidy()
+        self.assertTrue((self.box / "left_000.mkv").exists())
+
+    def test_phone_page_gives_only_the_follow_cam(self):
+        self.full_match()
+        m = SimpleNamespace(a=SimpleNamespace(out=self.tmp), on=False, saving=False, dir=None)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), liveserver.handler(m))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        def get(path):
+            c = http.client.HTTPConnection("127.0.0.1", srv.server_port)
+            c.request("GET", path)
+            r = c.getresponse()
+            return r.status, r.read()
+        try:
+            self.assertEqual([f["name"] for f in json.loads(get("/api/matches")[1])[0]["files"]], ["follow.mkv"])
+            self.assertEqual(get(f"/files/{self.box.name}/follow.mkv")[0], 200)
+            for bad in ("left_000.mkv", "right_000.mkv", "rig.json", "..%2Fcloud.json", "../cloud.json"):
+                self.assertEqual(get(f"/files/{self.box.name}/{bad}")[0], 404, bad)
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
     def test_broken_match_does_not_hold_up_the_next(self):
         bad = self.tmp / "2026-12-23_10-00-00"

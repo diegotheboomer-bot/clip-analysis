@@ -3,7 +3,13 @@
 A match is first packed: the follow cam pieces become one match.mp4 that every phone can play (copied, not re-encoded, so nothing is
 lost). That one stays on the camera. The website gets a copy of half the size (WEB_MBIT), sent in 16 MB pieces. What has arrived is written down after every piece, so a power cut, a lost Wi-Fi or switching the
 camera off costs one piece at most: it goes on next time there is internet. It waits while a match is being recorded, because the live
-stream needs the internet more. Nothing is ever deleted from the camera here. The club's website only ever gets the follow cam.
+stream needs the internet more. The club's website only ever gets the follow cam.
+
+A club can choose to keep its matches on YouTube instead. Then a match that was live from start to end is not sent at all, only its time. One
+with a gap in it still goes to the website, so nothing is lost.
+
+When there is no room left for the next match, the oldest matches that have arrived are removed from the camera, the full view first.
+A match that has not arrived anywhere is never removed.
 
 The full view (both cameras) can go to a second store that is only ours, to train the software on. That is off until somebody switches it on
 on the phone page, which they may only do when the club agreed. It is sent after all the follow cams, never over a phone's hotspot, and made
@@ -83,6 +89,7 @@ def pack(box):
         raise RuntimeError(f"packing failed: {got:.0f} of {want:.0f} s. {r.stderr.strip()[-200:]}")
     with open(tmp, "rb") as f:
         os.fsync(f.fileno())
+    write(box / "live.json", {"whole": was_live(box)})
     os.replace(tmp, done)
     for f in parts:
         f.unlink()
@@ -116,6 +123,12 @@ WEB = "h264", ([], ["-map", "0:a?", "-c:a", "copy", "-movflags", "+faststart", "
 FULL = "hevc", (["-copyts"], ["-fps_mode", "passthrough", "-f", "matroska"])     # same picture times: the two cameras are paired by them
 
 
+def was_live(box):
+    """True when YouTube got the whole match. A power cut leaves a piece without live.json: then we do not know, so no."""
+    d = [read(f.with_name("live.json")) for f in [box / "follow.mkv", *box.glob("part*/follow.mkv")] if f.exists()]
+    return bool(d) and all("pictures" in x for x in d) and sum(x["not_live"] for x in d) <= .01 * sum(x["pictures"] for x in d) > 0
+
+
 def hotspot():
     """True when the internet comes from a phone: 6 GB would eat somebody's mobile data."""
     try:
@@ -136,9 +149,9 @@ class Unwanted(Exception):
 class Uploader(threading.Thread):
     """busy() -> True while recording. status() is for the phone page."""
 
-    def __init__(self, out, busy, cloud=CLOUD, wait=WAIT):
+    def __init__(self, out, busy, cloud=CLOUD, wait=WAIT, room=lambda: True):
         super().__init__(daemon=True)
-        self.out, self.busy, self.cloud, self.wait = out, busy, cloud, wait
+        self.out, self.busy, self.cloud, self.wait, self.room = out, busy, cloud, wait, room      # room() -> True when the next match fits
         self.kick, self.now, self.full, self.err, self.fails = threading.Event(), None, None, "", 0
         self.lock = threading.Lock()                 # held while a folder is being packed or read, so it cannot be deleted under us
 
@@ -233,6 +246,11 @@ class Uploader(threading.Thread):
     def send_web(self, box):
         """The follow cam for the website: made once, sent, then the copy goes. match.mp4 stays."""
         web, half = box / "web.mp4", box / ".web.new"
+        if read(box / "live.json").get("whole") and not (box / "upload.json").exists():
+            about = {"name": box.name, "seconds": round(seconds(box / "match.mp4")), "camera": read(self.cloud).get("camera", ""), "start": time.mktime(time.strptime(box.name, "%Y-%m-%d_%H-%M-%S"))}
+            if self.ask("POST", "/cam/live", json.dumps(about).encode()).get("skip"):
+                write(box / "upload.json", {"done": True, "youtube": True})
+                return True
         if not web.exists():
             if not smaller(box / "match.mp4", half, self.busy, WEB_MBIT, *WEB):
                 return False
@@ -325,7 +343,25 @@ class Uploader(threading.Thread):
                 except RuntimeError as e:
                     if box.exists():
                         self.err, left = str(e), True
+        self.tidy()
         return not left
+
+    def tidy(self):
+        """Makes room for the next match. Only takes what has arrived somewhere else."""
+        def arrived(box):
+            return self.cloud.exists() and read(box / "upload.json").get("done") and (read(box / "full.json").get("done") or not read(self.cloud).get("full"))
+
+        for whole in (False, True):                  # first the big full views, then, if that is not enough, the follow cams too
+            for box in self.matches():
+                if self.busy() or self.room():
+                    return
+                with self.lock:
+                    if arrived(box):
+                        if whole:
+                            shutil.rmtree(box)
+                        else:
+                            for f in [f for f in box.rglob("*.mkv") if re.fullmatch(r"(left|right)_\d+\.mkv", f.name)]:
+                                f.unlink()
 
     def run(self):
         while True:

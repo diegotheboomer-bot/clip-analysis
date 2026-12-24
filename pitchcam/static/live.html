@@ -55,10 +55,10 @@ form{display:flex;gap:10px}form input{flex:1;height:48px;border-radius:var(--r);
       <p>In YouTube Studio: Create, Go live, Stream, then copy the stream key. It stays on this camera.</p></div></details>
     <details id="cl"><summary>Club website<span id="clS"></span></summary><div>
       <form id="cloud"><input id="c" type="password" autocomplete="off" placeholder="Camera link" aria-label="Camera link"><button>Save</button></form>
-      <p>Finished matches go to your website by themselves as soon as there is internet. Your website only gets the follow cam. Everything also stays on the camera until you delete it.</p></div></details>
+      <p>Finished matches go to your website by themselves as soon as there is internet. Your website only gets the follow cam. If your club keeps its matches on YouTube, a match that was live from start to end is not sent again. The camera keeps its own copy until it needs the room for the next match.</p></div></details>
     <details id="fu"><summary>Help improve Hauk<span id="fuS"></span></summary><div>
       <label class="sw"><span>Send the full view of each match to Hauk</span><input type="checkbox" id="full"></label>
-      <p>Switch this on only when your club has agreed. We use it to teach the software to find players and the ball. It is never shown on a website. The video is deleted when you delete the match from your website, and after 90 days at the latest. Single pictures from it can stay longer in our training set. It is not sent over a phone hotspot.</p></div></details>
+      <p>Switch this on only when your club has agreed. We use it to teach the software to find players and the ball. It is never shown on a website. The video is deleted when you delete the match from your website, and after 90 days at the latest. Single pictures from it can stay longer in our training set. It is not sent over a phone hotspot. While this is off, the full view is only inside the camera and is removed when the next match needs the room.</p></div></details>
     <details><summary>Switch the camera off<span></span></summary><div><p>Or hold the button on the camera for 3 seconds. Unplug it only when its light is dark.</p><button id="off">Save and switch off</button></div></details>
   </section>
 </main>
@@ -83,9 +83,9 @@ function draw(){
 async function poll(){try{const r=await fetch("/api/live");S=await r.json();$("net").textContent="Connected to the camera";$("net").className="";draw()}catch{$("net").textContent="No connection. The camera keeps recording.";$("net").className="bad"}setTimeout(poll,1000)}
 async function files(){const l=await fetch("/api/matches").then(r=>r.json()).catch(()=>[]),u=S?S.upload:{};$("films").hidden=!l.length;$("films").replaceChildren(...l.map(m=>{
   const film=m.files.find(x=>x.name==="match.mp4")||m.files.find(x=>x.name==="follow.mkv"),d=text("div","","film"),[a,b]=m.name.split("_"),at=new Date(`${a}T${b.replaceAll("-",":")}`),when=`${at.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${b.slice(0,5).replace("-",":")}`,w=text("span","");
-  w.append(text("b",when),text("small",m.sent?"On your website":u.sending===m.name?`Going to your website, ${u.percent} %`:u.website?"Goes to your website when there is internet":"Only on the camera"));d.append(w);
+  w.append(text("b",when),text("small",m.youtube?"On YouTube":m.sent?"On your website":u.sending===m.name?`Going to your website, ${u.percent} %`:u.website?"Goes to your website when there is internet":"Only on the camera"));d.append(w);
   const k=text(film?"a":"i",film?`Download, ${film.mb<1000?film.mb+" MB":(film.mb/1000).toFixed(1)+" GB"}`:"",film?"btn":"");if(film)k.href=`/files/${m.name}/${film.name}?dl=1`;d.append(k);
-  const x=text("button","Delete");x.onclick=async()=>{if(!confirm(`Delete the match of ${when} from the camera?${m.sent?" It stays on your website.":" It is not on your website, so it is gone for good."}`))return;say((await post("/api/delete",{name:m.name})).message);files()};d.append(x);return d}))}
+  const x=text("button","Delete");x.onclick=async()=>{if(!confirm(`Delete the match of ${when} from the camera?${m.sent?` It stays on ${m.youtube?"YouTube":"your website"}.`:" It is not on your website, so it is gone for good."}`))return;say((await post("/api/delete",{name:m.name})).message);files()};d.append(x);return d}))}
 let held=0;const go=async(path,t)=>{busy=true;$("go").disabled=true;say(t);say((await post(path)).message);await files();setTimeout(()=>{busy=false},700)};
 $("go").onpointerdown=()=>{if(S&&S.recording&&!busy)held=setTimeout(()=>go("/api/stop","Saving the match"),900)};$("go").onpointerup=$("go").onpointerleave=()=>clearTimeout(held);
 $("go").onclick=()=>{if(S&&!S.recording&&!busy)go("/api/start","Starting")};

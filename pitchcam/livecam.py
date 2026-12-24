@@ -31,6 +31,7 @@ from rigstitch import _rodrigues
 OW, OH, FPS = 1920, 1080, 30
 DELAY = 1.5                    # seconds the picture runs behind, so the follow cam can look ahead
 GRID = 16                      # lookup tables are computed every 16 px and stretched: error below 0.1 px, 100x cheaper
+FULL_MBIT = 16                 # recording of each full camera picture, H.265. A match day of 2.5 hours then fits on the board's own 64 GB
 PANO = 1000.0                  # px per radian of the wide view the detectors see (the scale they were trained on)
 FOV_MIN, FOV_MAX = np.radians(28), np.radians(60)   # closest and widest follow picture
 rad = np.radians
@@ -488,7 +489,7 @@ class GstSource:
     """Both cameras on the new board. One GStreamer pipeline, so both share one clock; the 4K recording runs in it too and does not
     wait for the live part (the live queue throws pictures away when it is behind)."""
 
-    def __init__(self, left, right, w=3840, h=2160, record=None, mbit=25, test=False):
+    def __init__(self, left, right, w=3840, h=2160, record=None, mbit=FULL_MBIT, test=False):
         import gi
         gi.require_version("Gst", "1.0")
         from gi.repository import Gst
@@ -559,7 +560,7 @@ class Sender:
         self.p = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "warning", "-y", "-f", "rawvideo", "-pix_fmt", "nv12", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-"] + sound +
                                   ["-map", "0:v", "-map", "1:a"] + encoder() + ["-b:v", f"{mbit}M", "-maxrate", f"{mbit}M", "-bufsize", f"{mbit * 2}M", "-g", str(FPS * 2), "-pix_fmt", "nv12",
                                    "-c:a", "aac", "-b:a", "128k", "-shortest", "-flags", "+global_header", "-f", "tee", "|".join(out)], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=False)
-        self.url, self.bad = url, 0.0
+        self.file, self.url, self.bad, self.n, self.lost = Path(file), url, 0.0, 0, 0
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self):
@@ -572,6 +573,8 @@ class Sender:
                 self.bad = 0.0 if "Recovery successful" in line else time.time()
 
     def write(self, im):
+        self.n += 1
+        self.lost += not self.url or time.time() - self.bad < 5
         self.p.stdin.write(im.data)
 
     def close(self):
@@ -580,6 +583,7 @@ class Sender:
             self.p.wait(15)
         except subprocess.TimeoutExpired:
             self.p.kill()
+        self.file.with_name("live.json").write_text(json.dumps({"pictures": self.n, "not_live": self.lost}))   # upload.py: is all of it on YouTube?
 
 
 class Live(threading.Thread):
