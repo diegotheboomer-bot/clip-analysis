@@ -67,6 +67,22 @@ With the real slats and bends in, the case asks 21 Pa at 3.4 CFM (cover 6, slits
 
 The turned-over boards were quick models with simple added walls, not finished designs. Heat in and out agree within 9 to 17%.
 
+## Cooler without opening the case (24 Dec 2026, third round)
+
+Same case, slits and zigzag cover. 40 C outside, strong sun, 16.6 W. Fan flow worked out from straight-line fan curves, not measured.
+
+|Tried|Flow|Chip|Battery|
+|---|---:|---:|---:|
+|As it is|3.2|70|50|
+|2 mm foam under the lid|3.2|68|50|
+|Heatsink fins carried up to 2 mm under the lid|3.2|65|50|
+|The same, with the lower flow they cause|2.9|67|51|
+|Waterproof fan, battery full (16.8 V)|3.7|68|49|
+|Waterproof fan, battery at 14.4 V|3.1|about 70|about 50|
+|Waterproof fan, battery nearly empty (11 V)|2.4|74|52|
+
+Waterproof fan: NMB 06015VE-24P-CT-00, IP68/IP69K, 60 x 60 x 15, same holes, 10 to 27.6 V, 67.7 Pa and 19.4 CFM at 24 V ([data sheet](https://nmbtc.com/wp-content/uploads/parts/documents/06015VE%20data%20sheet.pdf)). It would run straight on the battery after the button. Speed taken as proportional to the voltage. No taller heatsink that fits this board was found.
+
 ## If the fan stops
 
 The shape before this one reached 171 C at the chip and 92 C at the battery in a simulated 40 C day with the fan stopped. That run had not settled and is only a warning, and it was not repeated for the new shape. The rule stays: **a stopped fan in the sun is unsafe for the battery.** The camera must watch its temperatures and shut itself down. The battery has its own 60 C cut-off in the design. The fan has two wires, so it has no speed signal: use the chip temperature, or sense the fan current.
