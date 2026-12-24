@@ -80,3 +80,10 @@
   .six b {font-size:34px}
   #tab {grid-auto-flow:row;gap:6px} #tab button {grid-template-columns:32px 92px minmax(0,1fr);align-items:center;justify-items:start;gap:12px;min-height:44px;font-size:15px} #tab em {order:3;height:auto;display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:10px} #tab em i {order:-1;height:12px;min-height:0;width:max(5px,calc(100%*var(--h)));border-radius:6px} #tab b {text-align:right;font-size:20px}
 }
+
+/* the 3D view: it fills the picture, the video goes on small in the corner */
+.v3,.cams {position:absolute;z-index:4;display:flex;gap:2px;padding:4px;border-radius:calc(var(--r) + 4px);background:#0e0e10d9} .v3 {right:12px;top:12px} .cams {left:12px;bottom:12px} .cams[hidden] {display:none}
+.v3 button,.cams button {height:36px;padding:0 14px;border:0;border-radius:var(--r);background:none;color:#d6d6da;font:600 14.5px/1 var(--font);cursor:pointer;white-space:nowrap} .v3 button:hover,.cams button:hover {color:#fff} .v3 [aria-pressed=true],.v3 [aria-pressed=true]:hover,.cams [data-c][aria-pressed=true],.cams [data-c][aria-pressed=true]:hover {background:#f2f2f2;color:#111} #shapeB {margin-left:6px} #shapeB[aria-pressed=true] {background:var(--a2);color:#fff}
+.pic .d3o {cursor:grab;touch-action:none} .pic .d3o:active {cursor:grabbing} .on3 #gm {display:none} .on3 .pic video {z-index:4;inset:auto 12px 12px auto;width:23%;height:auto;aspect-ratio:16/9;border-radius:12px;cursor:pointer} .on3 #ringB {visibility:hidden} .on3 #reel {z-index:4}
+.wait3 {position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#000;color:var(--mute);z-index:3} .wait3[hidden] {display:none}
+@media (max-width:760px) { .cams {left:8px;right:8px;bottom:8px;overflow-x:auto;scrollbar-width:none} .cams button {height:40px;flex:none;padding:0 12px} .v3 {right:8px;top:8px} .v3 button {height:40px} .on3 .pic {aspect-ratio:4/5} .on3 .pic video {inset:8px auto auto 8px;width:34%} }
