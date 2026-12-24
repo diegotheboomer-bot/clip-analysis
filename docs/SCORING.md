@@ -35,3 +35,20 @@ Replay of stored detections of 23 minutes of the 11 Dec match, only looking wher
 
 First version (one ball at a time, no memory of fixed spots): 68.5%, 54 times. The offline follow cam, which sees the whole match first: 99.0%.
 Drawing one 1080p picture from two 4K pictures: 10 to 13 ms on a 4-core PC. Not measured on the NanoPC-T6.
+
+## Shirt numbers (`pitchcam/shirtnumbers.py`, 24 Dec 2026)
+
+Tested on the second half of the 11 Dec match: 404 runs (one player, not hidden, not crossed) read by eye before the model saw them, 227 with a
+number and 177 without. Trained on drawn numbers and on the first half of the same match, so it is the same camera, light and kits. The limits
+were chosen on this same test, so expect a little worse on a new match.
+
+| Vote above, share above | Right | Wrong | Number read where there is none |
+|---|---|---|---|
+| best guess, always | 189 of 227 | 38 | not used like this |
+| 0.8, 0.55 | 127 | 3 | 0 of 177 |
+| 1.2, 0.6 | 112 | 2 | 0 of 177 |
+| **1.5, 0.7 (used)** | **86** | **0** | **0 of 177** |
+
+The three mistakes at the looser limits were 17 read as 7 (twice) and 65 read as 6: one digit was hidden. Players whose shirt was never in the
+training: 39 of 134 runs right at 1.2, 0.6. Only players taller than 85 px in the wide video are tried. The model file
+`number_reader.onnx` (4 MB) is not in git.
