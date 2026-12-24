@@ -12,7 +12,7 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |Wi-Fi card|RTL8822CE, option on the same page|The card the maker supports. Its aerial plugs are MHF4, same as our aerials|US$7.90|
 |Bench adapter|12 V 4 A, same page|For testing without the battery|US$10|
 
-**No SSD (24 Dec).** The board has 64 GB built in. Both cameras at 25 Mbit/s each plus the follow cam at 6 make 25 GB an hour, so about 2 hours fit beside the system (its size is not measured yet): one match. The page refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards and are deleted from the camera once they have arrived. The upload is written (`pitchcam/upload.py`) and tested on a PC, not on this board. For two matches in a day add a 256 GB microSD card in the board's own slot, before closing the case. The SSD socket on the board stays free (`USE_SSD` in `model.py` draws one again).
+**No SSD (24 Dec).** The board has 64 GB built in. Both cameras at 16 Mbit/s each plus the follow cam at 6 make 17 GB an hour, so about 3 hours fit beside the system (its size is not measured yet): one match. The page refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards. When the next match does not fit, the camera removes the oldest matches that have arrived. The upload is written (`pitchcam/upload.py`) and tested on a PC, not on this board. For two matches in a day add a 256 GB microSD card in the board's own slot, before closing the case. The SSD socket on the board stays free (`USE_SSD` in `model.py` draws one again).
 
 There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone hotspot or club Wi-Fi. A 4G USB stick would be the next step; no room is drawn for one.
 
@@ -28,7 +28,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
 |Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 5 (2 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 3, [5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457) x 2|13.1, 18.7 or 30 wide x 18.6 x 8.4|Drawing|EUR 8.74 with VAT|
-|Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 77.40 with VAT|
+|Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
 |Charger|[Fuyuang 16.8 V, 5.5 x 2.1 mm plug](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360)|Outside|-|about EUR 25|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
 |Button wires|[Adafruit 1152](https://www.adafruit.com/products/1152), 2.8 mm push-on plugs, 20 cm. If they do not fit the tags, solder: 5 more joints|Allowance|-|US$4.95|
@@ -57,7 +57,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 - **Ring under the case:** 1 mm black self-adhesive rubber, cut with the 1:1 paper template (`FootTrim.dxf` is the same outline). It hides the nine lid screws. Drawn 0.4 mm thick, so the case ends up 0.6 mm taller.
 - **Microphone hole:** 1.2 mm, in front of the microphone, which sits glued in its own pocket and closes the hole.
 - **Foam:** [black EPDM tape, 10 x 3 mm](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720). Inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, battery 3 layers. One 10 m roll does it all.
-- **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/collections/flat-watch-glass), EUR 8.95 each, check the size is in stock), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
+- **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/products/verre-de-montre-premium-plat-cristal-mineral-rond-epaisseur-2-0mm-2mm-watch-glass), EUR 8.95 each), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
 - **Test slice** (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): every piece slices without errors. Body 296 g and 26.5 h, lid 93 g and 5.5 h, everything else about 65 g and 6 h. Nothing has been printed yet.
 
 ## Cameras are mounted upside down
@@ -85,7 +85,11 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 Heatsink height, 40-pin plug height, length of the power plug (45 mm of room), KSD9700 size, and pin 1 to pin 1 on both camera cables.
 
-## Low-light lens: now in the model
+## Low-light lens: in the model, but a second order
+
+**The first build uses the lens that comes with the CAM415** (F1.61, 3.18 mm, 107 degrees wide, infrared filter built in, from a [reseller's page](https://www.fabtolab.com/farm-4k-mipi-camera-cam415)). The two pictures then overlap about 19 degrees. It sits 1 mm deeper behind the window than the F1.0 one: it needs 13.9 of the 15.6 mm the window has as drawn, 16.7 if every tolerance goes the wrong way, so in the worst case the outermost corners get a little dark. Two or three M2 washers under each camera screw bring it forward again. Cut the hole in the foam washer to 12 mm instead of 16.
+
+Why not order the F1.0 lens now: the shop page for the one in the model shows no price and answers filter and thread only on request (24 Dec 2026). [Towin](https://www.towinlens.com/product/wide-angle-lens-s02812711010f) makes a fitting one, on request too.
 
 The owner wants the prototype good at night too, so the CAM415 gets the F1.0 lens. The cameras moved back 1 mm, the lens head is drawn 16.8 mm wide, the cables were re-routed and the lid pockets are 1.7 mm deep. All fit checks pass. The window needs 15.5 mm of the 15.6 mm there is, for an estimated 131 degree corner-to-corner view.
 

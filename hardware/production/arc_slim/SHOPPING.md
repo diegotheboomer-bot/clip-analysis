@@ -1,6 +1,6 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 773, postage about EUR 80: about EUR 850 in total, from 9 online shops and one local shop.** EUR 560 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
+**Parts about EUR 718, postage about EUR 75: about EUR 790 in total, from 8 online shops and one local shop.** EUR 563 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
 
 **Soldering: 10 joints**, all at the table, about 1 to 1.5 hours for a beginner. Five on the small switch board, three on the 12 V converter, two on the microphone. Everything else is levers and plugs.
 
@@ -17,21 +17,13 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 |Heatsink T6HS: option on the same page|1|EUR 2.30|
 |[CAM415 camera](https://www.friendlyelec.com/index.php?route=product/product&product_id=292): same shop|2|EUR 94.46|
 
-## camemaker
-
-China. The lens for night matches. Postage about EUR 8.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[CM-LENS-10640, 2.8 mm F1.0 M12 lens, 650 nm filter](https://www.camemaker.com/shop/cm-lens-10640-lens-2-8mm-f-1-0-1-2-7-m12-board-lens-camemake-3070): replaces the lens on the CAM415|2|about EUR 58|
-
 ## DigiKey
 
 Everything electric in one box. Free postage above EUR 90.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[EAO 82-4151.1153 button, white ring, 12 V](https://octopart.com/part/eao-switch/82-4151.1153): 16 mm steel, waterproof|1|EUR 24.70|
+|[EAO 82-4151.1153 button, white ring, 12 V](https://octopart.com/part/eao-switch/82-4151.1153): 16 mm steel, waterproof. If DigiKey has none: Mouser, TME and Verical list it too|1|EUR 24.70|
 |[Adafruit 1152 push-on wires, 2.8 mm](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1152/7241453): for the button, so it needs no solder|1 pack|EUR 5.70|
 |[Sunon GF60151B6-1E00U-AE9 fan, 60 x 15 mm](https://www.digikey.pt/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614): the only fan|1|EUR 28.92|
 |[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
@@ -57,11 +49,11 @@ Netherlands. The 2834 was almost sold out: order soon. Postage about EUR 12.
 
 ## Reichelt
 
-Germany. Check in the basket that the battery ships to you. Postage about EUR 10.
+Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price has 19 % German VAT|1|EUR 77.40|
+|[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires go from the button to the board|1|EUR 2.41|
 
 ## akkuteile.de
@@ -95,7 +87,7 @@ Germany. The two windows. Postage about EUR 7.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Flat mineral watch glass 34.8 x 2.0 mm](https://masar-shop.com/en/collections/flat-watch-glass): check that this size is in stock|2|EUR 17.90|
+|[Flat mineral watch glass 34.8 x 2.0 mm](https://masar-shop.com/en/products/verre-de-montre-premium-plat-cristal-mineral-rond-epaisseur-2-0mm-2mm-watch-glass): exactly this size: 34.8 across, 2.0 thick|2|EUR 17.90|
 
 ## DIY shop, car shop or one Amazon order
 
@@ -108,7 +100,7 @@ Germany. The two windows. Postage about EUR 7.
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
 |Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
 |Black rubber sheet 1 mm, self-adhesive, A4: ring under the case, hides the screws|1|about EUR 6|
-|Black craft foam 1.5 mm: rings around the lenses|1|about EUR 2|
+|Black craft foam 1.5 mm: rings around the lenses, 12 mm hole for the lens that comes with the camera|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
 |Plastic primer, matt black spray, orange spray RAL 2004|3 cans|about EUR 32|
 |Glue for ABS/ASA: a dot on each coloured piece|1|about EUR 8|
@@ -117,10 +109,16 @@ Germany. The two windows. Postage about EUR 7.
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: skip it if you have one|1|about EUR 12|
 
+## Second order, after the first test
+
+The CAM415 comes with a lens (F1.6, 107 degrees wide) that fits the case, so do not wait for this. For night matches a 2.8 mm F1.0 lens (M12 x 0.5, 1/2.7 inch, 650 nm infrared filter, head at most 16.8 mm wide) lets in about 2.6 times more light: about EUR 60 for two. No shop found so far shows price, filter and size together, so ask the seller for a size drawing first. Not known yet: whether the lens on the CAM415 is glued in.
+
+Two matches on one day, or slow internet at the club: a 256 GB microSD card. Put it in before you close the case, the slot is inside.
+
 ## Tools
 
 Only if you do not own them: soldering iron with a fine tip (about EUR 25), simple multimeter (about EUR 12), wire stripper (about EUR 8).
 
 ## Not needed now
 
-SSD, its cooler, 4G stick, wall adapter for the board, second microphone, printed spacers. The camera records to the board's own 64 GB, about 2 hours.
+SSD, its cooler, 4G stick, wall adapter for the board, second microphone, printed spacers. The camera records to the board's own 64 GB, about 3 hours, and makes room by itself once a match has arrived.
