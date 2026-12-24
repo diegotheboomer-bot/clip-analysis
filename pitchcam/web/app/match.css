@@ -87,3 +87,8 @@
 .pic .d3o {cursor:grab;touch-action:none} .pic .d3o:active {cursor:grabbing} .on3 #gm {display:none} .on3 .pic video {z-index:4;inset:auto 12px 12px auto;width:23%;height:auto;aspect-ratio:16/9;border-radius:12px;cursor:pointer} .on3 #ringB {visibility:hidden} .on3 #reel {z-index:4}
 .wait3 {position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#000;color:var(--mute);z-index:3} .wait3[hidden] {display:none}
 @media (max-width:760px) { .cams {left:8px;right:8px;bottom:8px;overflow-x:auto;scrollbar-width:none} .cams button {height:40px;flex:none;padding:0 12px} .v3 {right:8px;top:8px} .v3 button {height:40px} .on3 .pic {aspect-ratio:4/5} .on3 .pic video {inset:8px auto auto 8px;width:34%} }
+
+/* drawing on a paused moment */
+.pen {z-index:3;pointer-events:none} .pic .pen {cursor:crosshair} .penning .pen {pointer-events:auto;touch-action:none;z-index:5} .penB {position:absolute;z-index:6;right:152px;top:12px;height:44px;padding:0 18px;border:0;border-radius:calc(var(--r) + 4px);background:#0e0e10d9;color:#d6d6da;font:600 14.5px/1 var(--font);cursor:pointer} .penB:hover {color:#fff} .penB[aria-pressed=true] {background:var(--a);color:#fff}
+.pens {z-index:6} .penning #cams,.penning #reel {display:none} .pens [data-k][aria-pressed=true],.pens [data-k][aria-pressed=true]:hover {background:#f2f2f2;color:#111} .pens button:disabled {opacity:.35;cursor:default} .pens [data-do=undo] {margin-left:6px}
+@media (max-width:760px) { .penB {right:142px;top:8px;height:48px;padding:0 14px} .pic .pens button {padding:0 11px;height:36px;flex:1 1 auto} .pens {padding:3px} }
