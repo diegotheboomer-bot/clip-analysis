@@ -53,12 +53,9 @@
     "Battery": "26394b",
     "Aerial-1": "165342",
     "Aerial1": "165342",
-    "Charge": "121921",
-    "ChargeSeal": "121921",
-    "ChargeNut": "121921",
-    "Cap": "121921",
     "ChargeBoard": "165342",
-    "ChargePlug": "121921",
+    "Cap": "121921",
+    "PortBlock": "edf0ef",
     "ThermalCut": "56606c",
     "Fuse": "121921",
     "SpliceGround1": "d9822b",
@@ -73,7 +70,6 @@
     "MicPlug": "edf0ef",
     "WireBattery": "7d8a96",
     "WireCharge": "7d8a96",
-    "CableUsb": "f28c28",
     "WireBoard": "7d8a96",
     "WireFan": "7d8a96",
     "WireButton": "7d8a96",
@@ -390,17 +386,7 @@
       0,
       0
     ],
-    "Charge": [
-      0,
-      0,
-      0
-    ],
-    "ChargeSeal": [
-      0,
-      0,
-      0
-    ],
-    "ChargeNut": [
+    "ChargeBoard": [
       0,
       0,
       0
@@ -410,15 +396,10 @@
       40,
       0
     ],
-    "ChargeBoard": [
+    "PortBlock": [
       0,
       0,
-      0
-    ],
-    "ChargePlug": [
-      0,
-      0,
-      0
+      60
     ],
     "ThermalCut": [
       0,
@@ -486,11 +467,6 @@
       20
     ],
     "WireCharge": [
-      0,
-      0,
-      20
-    ],
-    "CableUsb": [
       0,
       0,
       20

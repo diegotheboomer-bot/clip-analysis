@@ -1,6 +1,6 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 628, postage about EUR 45: about EUR 670 in total, from 5 online shops and one local shop.** EUR 537 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 633, postage about EUR 45: about EUR 680 in total, from 5 online shops and one local shop.** EUR 537 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
 **First order about EUR 640:** everything except the lines marked CAN WAIT (about EUR 37). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
@@ -25,7 +25,7 @@ The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 7
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Adafruit 6069 USB-C socket](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/6069/25897275): round, with screw cap and 30 cm cable: the charging port at the back|1|EUR 5.09|
+|[Adafruit 6069 USB-C socket](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/6069/25897275): not used any more (24 Dec: the charging board has its own port). Leave it in: without it the basket drops under EUR 75 and postage costs EUR 25|1|EUR 5.09|
 |[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
 |[NMB 06015VE-24P-CT-00 fan, waterproof](https://www.digikey.pt/en/products/detail/nmb-technologies-corporation/06015VE-24P-CT-00/15214706): the only fan. 24P in the number, not 12P: the 12P would break on a full battery|1|EUR 22.76|
 |[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
@@ -78,6 +78,7 @@ Free postage to Portugal from EUR 29, otherwise EUR 2.99, for things sold or sen
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[USB-C charging board, IP2368, 4S (16.8 V), 48 x 34 mm](https://www.amazon.es/dp/B0DZGYGGKF): choose the 4S version. Its price and stock could not be seen, EUR 15 is a guess. Same board from another seller: B0BLN9DFNQ. Charge with a normal 20 to 30 W USB-C phone charger, not a 65 or 100 W laptop charger|1|about EUR 15|
+|[Rubber USB-C dust plugs, flat head](https://www.amazon.es/s?k=tapon+silicona+usb+c+hembra): keeps rain out of the charging port. Head at most 14 x 7.5 mm, and a flat one|1 pack|about EUR 5|
 |[M3 x 50 cap screws, stainless](https://www.amazon.es/s?k=tornillos+M3x50+allen+inoxidable): lid. Head at most 5.5 mm wide|10|about EUR 8|
 |Screws: 4 x M3 x 20, 2 x M3 x 8, 2 x M2.5 x 8, 2 x M2.5 x 16, 6 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|

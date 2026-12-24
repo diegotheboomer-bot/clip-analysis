@@ -74,7 +74,7 @@ function layout(){
  model('batt','Battery',-122,12);PORT.bp=[[-157.5,24,22],[-1,.3]];PORT.bm=[[-86.5,-4,22],[1,0]];
  wago('P1',2,-160,95);model('fuse','Fuse',-108,95);PORT.f1=[[-136,95,6],[-1,-.3]];PORT.f2=[[-80,95,6],[1,-.3]];wago('P2',2,-52,95);
  model('cut','ThermalCut',-14,95,0);IT.cut.top=[-14,76,2];PORT.c1=[[-24,95,3],[-1,-.5]];PORT.c2=[[-4,95,3],[1,-.5]];wago('LIVE',3,22,95);
- model('chg','ChargeBoard',10,150);PORT.s1=[[31.7,141,6],[.3,-1]];PORT.s2=[[31.7,141,31],[1,-.3]];model('socket','Charge|ChargeNut|Cap',-70,175,Math.PI);PORT.u1=[[-70,157,9],[0,-1]];PORT.u2=[[-15,146.6,17],[-1,0]];
+ model('chg','ChargeBoard',10,150,Math.PI/2);PORT.s1=[[31.7,141,6],[.3,-1]];PORT.s2=[[31.7,141,31],[1,-.3]];
  wago('G',3,0,28);
  const k=model('key','Key|KeyRing|KeyNut',105,8,0,0);k.children[0].rotation.x=Math.PI/2;k.children[0].position.set(0,11,-18);k.top=[105,-22,2];
  [['kp',-6],['kno',-3],['knc',0],['kc',3],['km',6]].forEach(([n,x])=>{PORT[n]=[[105+x,29,11],[0,1]];box(105+x,26,11,1.6,8,.8,copper,IT.key)});
@@ -85,7 +85,7 @@ function layout(){
  PORT.r2=[[333,20,12],[.6,-1]];PORT.r6=[[333,14,12],[.4,-1]];IT.pins=new T.Group();IT.pins.top=[333,34,26];table.add(IT.pins);
  const w=1.25,t=.7;
  wire('a1','P11','f1',RED,w);wire('a2','f2','P20',RED,w);wire('a3','P21','c1',RED,w);wire('a4','c2','LIVE0',RED,w,[[8,78]]);
- wire('b0','u1','u2',BLK,2.4);wire('b1','s2','LIVE2',RED,w,[[50,116],[46,84]]);wire('b2','s1','G0',BLK,w,[[4,120],[-24,60],[-26,16]]);
+ wire('b1','s2','LIVE2',RED,w,[[50,116],[46,84]]);wire('b2','s1','G0',BLK,w,[[4,120],[-24,60],[-26,16]]);
  wire('c1','LIVE1','kc',RED,w,[[24,66],[60,58],[96,58]]);wire('c2','kno','ON0',RED,w,[[104,66],[130,68]]);
  wire('f1','bm','G1',BLK,w,[[-50,-6],[-16,0]]);wire('f2','bp','P10',RED,w,[[-182,50],[-176,72]]);
  wire('g1','pp','ON2',RED,w,[[178,122],[172,84]]);wire('g2','pm','G2',BLK,w,[[184,92],[176,62],[140,52],[60,46],[34,30],[26,4]]);

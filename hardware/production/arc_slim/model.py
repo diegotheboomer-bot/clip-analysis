@@ -25,7 +25,7 @@ RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 PACK=(71,74.5,37.5); PACK_Z=11.6
 # FriendlyElec CAM415, from the maker's STEP file and drawing: board, hole pitch, lens front to board, connector.
 CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
-PORT_Z=40.0; THREAD_R=3.175
+PORT_Z=19.85; THREAD_R=3.175
 ANT=(35,.4,11)   # Molex 204281 stick-on aerial, 35 x 11 x 0.1 plus glue, 200 mm lead
 BUTTON=(9,2,7.9,37)   # SparkFun 16 mm latching, white ring (about 36 long with head and pins, fits; so does Adafruit 917): head radius and height, body radius, depth below the lid with its terminals
 # Assumed machining and moulding choices
@@ -226,6 +226,10 @@ def wall(x,y,w,d,top):return b(x,y,(2+top)/2,w,d,top-2)
 low_=Z-3
 duct=wall(DL,(DB+BY)/2,2,DB-BY+2,low_).union(wall(DR,(DB+BY)/2,2,DB-BY+2,low_)).union(wall((DL+DR)/2,DB,DR-DL+2,2,low_))
 foam=b(DL,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3).union(b(DR,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3)).union(b((DL+DR)/2,DB,Z-1.5,DR-DL+2,2,3))
+# The back left corner of the duct steps 2.7 mm to the right: the charging board stands there, so its USB-C port is in the middle of the back.
+step=lambda z,h:b(2.9,(23.4+DB+1)/2,z,2,DB+1-23.4,h).union(b(-.15,24.4,z,8.1,2,h))
+gone=b(-1.1,(24+DB+2)/2,20,3.4,DB+2-24,60)
+duct=duct.cut(gone).union(step((2+low_)/2,low_-2));foam=foam.cut(gone).union(step(Z-1.5,3))
 for i,(u,v) in enumerate(HOLES):foam=foam.cut(zc(BX-v,BY+u,Z-12,4.2,14))
 for k in [q for q in ('SSD','Wifi','SSDSlot','WifiSlot','NVMeSink') if q in common.parts]:
     bb=common.parts[k].BoundingBox();foam=foam.cut(b((bb.xmin+bb.xmax)/2,(bb.ymin+bb.ymax)/2,Z-5,bb.xlen+.6,bb.ylen+.6,14))
@@ -238,6 +242,7 @@ for q in SPACERS:tub=tub.union(q)
 # tripod screw can only pull it tighter, and the thread starts right at the surface.
 foot=zc(MOUNT_X,MOUNT_Y,.8,4,20).union(zc(MOUNT_X,MOUNT_Y,-1,3.4,3));FOOT_SPACE=foot
 tub=tub.union(zc(MOUNT_X,MOUNT_Y,0,FOOT_R+1.8,7.2).union(zc(MOUNT_X,MOUNT_Y,0,15.3,10.6)).cut(b(FAN_X,FAN_Y,FAN_Z+9.7,60.2,60.2,20)).union(zc(MOUNT_X,MOUNT_Y,0,7.5,14).intersect(b(MOUNT_X+3.2,MOUNT_Y,7,20,20,20)))).cut(foot)
+tub=tub.union(b(-7,-40,3.6,12,5,7.2))      # joins the plate round the thread to the air wall in front: a 1 mm gap there was the weak spot
 # The duct wall crosses right over this hole. Slot in it, so the thread and the soldering iron get in from above; tape over it afterwards.
 tub=tub.cut(b(DL,MOUNT_Y,25,2.6,10,22))
 add('Foot',ring(MOUNT_X,MOUNT_Y,.8,3.98,THREAD_R,12.7),AU,(0,0,-34))
@@ -253,29 +258,25 @@ for s_ in (-1,1):
     for x in (-24,24):
         tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24))
 for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,42.6,ANT[1],ANT[0],ANT[2]),PCB_C)
-# USB-C charge socket: Adafruit 6069 (maker's drawing PCM-0726). M12 x 1 thread 15 long with a flat (11.4 across), collar 18 x 6 and a
-# 10 mm tail behind it, 300 mm cable with a USB-C plug. It goes in from inside, before the main board: O-ring between collar and wall, nut and
-# screw cap outside. The height keeps the tail above the duct, so it slides in straight.
+# USB-C charging board: IP2368, 4 cells, 48 x 33.9 mm. Part sizes from the seller's pictures. It stands upright behind the duct with its own USB-C
+# port against the back wall, so nothing sticks out. It drops in from above before the main board, which then covers it.
 RI=R-WALL                       # inner face of the back wall
-tub=tub.cut(yc(0,R-10,PORT_Z,6.2,20).intersect(b(-.2,R,PORT_Z,11.8,60,20)))
-add('Charge',yc(0,RI-7,PORT_Z,9,6).union(yc(0,RI-17,PORT_Z,5.5,10.2)).union(yc(0,RI-1.2,PORT_Z,6,15.2).intersect(b(-.3,R,PORT_Z,11.4,60,20)))
-    .cut(b(0,RI+11,PORT_Z,9,8.2,3.2,1.5)),BLACK)
-add('ChargeSeal',yc(0,RI-1,PORT_Z,7,1).cut(yc(0,RI-2,PORT_Z,6,4)),BLACK)
-add('ChargeNut',cq.Workplane('XZ',origin=(0,R+4.2,PORT_Z)).polygon(6,17/cos(pi/6)).circle(6.1).extrude(4),BLACK)
-add('Cap',yc(0,R+4.4,PORT_Z,7.8,10).cut(yc(0,R+4.3,PORT_Z,6.1,8.2)).union(yc(0,R+14.3,PORT_Z,3,3)),BLACK,(0,40,0))
-# USB-C charging board: IP2368, 4 cells, 48 x 33.9 mm. Parts sizes from the seller's pictures. It stands behind the duct in two printed
-# rails and drops in from above with its plug already on. USB-C end to the left, battery wires on the right end.
-CX,CY,CZ=28.9,62.9,29.7         # left end, front face and middle of the board: high enough to clear the air channel in the corner
-add('ChargeBoard',b(CX+24,CY+.8,CZ,48,1.6,33.9).union(b(CX+3.2,CY-1.6,CZ,8.4,3.2,9)).union(b(CX+26,CY-.8,CZ,26,1.6,22))
-    .union(b(CX+22,CY+1.6+3.6,CZ+6,14.5,7.2,14.5)).union(b(CX+9,CY+1.6+4.1,CZ+4,8.2,8.2,11)).union(b(CX+35,CY+1.6+4.1,CZ-4,8.2,8.2,11)),PCB_C)
-add('ChargePlug',b(CX-15,CY-1.6,CZ,27.6,6.6,12.2,1.5).union(b(CX-33,CY-1.6,CZ,8.6,5.4,8)),BLACK)
-rail=b(CX-.1,CY+.8,2+20,4,4.6,40).union(b(CX+48.6,CY+.8,2+18.5,4,4.6,37))
-rail=rail.cut(b(CX+24,CY+.8,CZ-17.05+35,48.6,2,70)).cut(b(CX-.5,CY-1.6,CZ+13.5,6,7,40).intersect(b(CX-3.4,CY-1.6,40,6,7,80).union(b(CX,CY-1.9,40,8,3.9,80))))
-rail=rail.cut(b(CX+46.6,CY+.8,CZ-14,4.6,8,9)).cut(b(CX+47,CY+.8,CZ+14,3,8,11))
-tub=tub.union(rail)
-for x,w in ((12,3),(32,3)):tub=tub.union(b(CX+x,CY+.8,(2+CZ-17.1)/2,w,4.6,CZ-19.1))
-# The spare cable lies in one small coil below the socket, between the two lid posts.
-COIL=[(15*cos(t)*(1 if abs(cos(t))>.99 else 1.02),66.5+13*(t-pi)/(7*pi),16.4+11*sin(t)) for t in [pi+k*pi/6 for k in range(0,43)]]
+PX=-1.6;PY=RI-1;PZ=PORT_Z      # face of the board that carries the port, end with the port, middle
+add('ChargeBoard',b(PX-.8,PY-24,PZ,1.6,48,33.9).union(cq.Workplane('XZ',origin=(PX+1.6,PY+1,PZ)).slot2D(9,3.2,90).extrude(8.4)).union(b(PX+.8,PY-26,PZ,1.6,26,22))
+    .union(b(PX-5.2,PY-22,PZ+6,7.2,14.5,14.5)).union(b(PX-5.7,PY-9,PZ+4,8.2,8.2,11)).union(b(PX-5.7,PY-35,PZ-4,8.2,8.2,11))
+    .cut(cq.Workplane('XZ',origin=(0,PY+1.1,PZ)).slot2D(8.5,2.7,90).extrude(7.6)),PCB_C)
+# Port: 1 mm of wall in front of the board, and outside it a shallow recess for the body of a charging cable and for the rubber plug.
+def pill(y,w,h,d):return cq.Workplane('XZ',origin=(0,y,PZ)).slot2D(h,w,90).extrude(d)
+tub=tub.cut(pill(R+1,3.8,9.7,6)).cut(pill(R+1,8,14.2,3))
+add('Cap',pill(R-.2,7.6,13.8,1.7).union(pill(R-1.8,2.3,8,6)),BLACK,(0,40,0))
+tub=tub.cut(b(PX-.8,PY-3.8,PZ,2,8,34.3))      # the lower corner of the board stands in a small notch in the round inner edge
+def hold(x0,x1,y0,y1,z0,z1):return b((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0)
+G_=.2                           # room on each side of the board
+# The rim of the lid reaches 7.4 mm over the board: it goes down 7.6 mm further forward and slides back. Then a printed block drops in behind it.
+# The block leans on the duct corner, takes the push of the cable, and the main board above keeps it down.
+tub=tub.union(hold(-5,PX-1.6-G_,PY-48,PY-47,2,25)).union(hold(PX+G_,.8,PY-49.5,PY-47,2,34))
+tub=tub.union(hold(-5.6,PX-1.6-G_,PY-4,RI+.5,2,35)).union(hold(PX+G_,.8,PY-4,RI+.5,2,PZ-6))
+add('PortBlock',hold(-3.2,PX,25.6,PY-48.2,3,36.7),WHITE,(0,0,60),printed=True)
 # Power parts behind the battery. Every one is a bought part, see PARTS.md.
 BAY=PACK_Y+PACK[1]/2     # back face of the battery
 add('ThermalCut',b(-30,BAY+2,40,14.5,3.6,8),SS)                                  # 60 C cut-out strapped to the pack
@@ -290,18 +291,18 @@ add('MicPlug',b(11.2,-48.6,Z+1.6+4.4,6,8,8.8),WHITE)                            
 WZ=52.7
 for name,pts,rad in [
     ('WireBattery',[(-70,BAY+1.3,31),(-70,37,35),(-72,40,35.8),(-72,42.3,34.4)],1.2),
-    ('WireCharge',[(CX+45.7,CY-1.5,CZ+14.2),(CX+42,CY-3,44.6),(CX+30,60,44.8),(12,59.8,45),(0,59.8,45),(-9,59.8,44),(-15,57.6,37),(-19,50,35.5),(-22,42.8,37),(-22,42.3,34)],1.4),
-    ('CableUsb',[(-8.9,CY-1.6,CZ),(-10,CY-1.5,CZ-.1),(-12.8,62.6,28),(-14.8,65.2,22.5)]+COIL[0:]+[(14.8,79,30),(14.6,75.5,35),(14.2,69,38.5),(9,61.4,40.2),(3,60.6,40),(.4,62.6,PORT_Z),(0,64.2,PORT_Z)],2.4),
+    ('WireCharge',[(PX-3.2,PY-45.5,PZ+14.2),(-6,40.4,35.6),(-12,41,36.4),(-18,41.4,36.6),(-22,42.3,36.5),(-22,42.3,34)],1.4),
     ('WireBoard',[(-50.6,49.6,44.3),(-54,49.6,44.3),(-54,63,44.3),(-60,63,42.5),(-60,60,42.5)],1.3),
-    ('WireFan',[(14.2,50.2,14.5),(-5,50.2,14.5),(-9,55.5,17),(-9.6,56.7,26),(-9.6,56.7,42),(-12,57,52),(-54,57,52),(-54,63,52),(-60,63,51.2),(-60,60,51.2)],.8),
+    ('WireFan',[(14.2,50.2,14.5),(10,50.2,14.5),(10,60.5,14.5),(10,61,20),(10,61,52),(4,61,52),(-54,57,52),(-54,63,52),(-60,63,51.2),(-60,60,51.2)],.8),
     ('WireButton',[(-2,KEY_Y,14.6),(-2,KEY_Y,13),(-6.5,-59,13),(-10,-53,16),(-14,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-54.5,42.3,46),(-54.5,42.3,33.8)],1.5),
-    ('WireOff',[(78.7,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,58.4,49.5),(12,58.4,49.5),(-4,58,49.5),(-6.6,57.2,45),(-7,56.4,36),(-6.5,48,28),(-8.5,45,14),(-11,45,7.8)],.9),
+    ('WireOff',[(78.7,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,58.4,49.5),(12,58.4,49.5),(-4,58,49.5),(-13.6,57.4,45),(-14.4,56.4,36),(-14.4,50,28),(-14.4,48.5,14),(-14.4,47,7.8)],.9),
     ('WirePress',[(78.5,-24,46),(84,-24,46),(84,-46,46),(80.5,-49.2,50),(18,-49.2,51),(15.5,-55,48),(12,-56,28),(8,-58,13.6),(3,-61,13.6),(3,-61,14.6)],.7),
     ('WireMic',[(-63,-68,30),(-62.5,-55,40),(-44,-49.2,49.5),(6,-49.2,49.5),(11.2,-48.8,49.5),(11.2,-48.6,47.8)],.7),
     ('CoaxR',[(46,31,30.5),(75.7,31,29),(83.4,30,29),(83.4,30,45),(97.4,14,45.8)],.6),
-    ('CoaxL',[(22,36,30.5),(-1.1,36,28),(-4.4,37.5,28),(-12,38.5,30),(-12,38.5,50.3),(-78,8,50.3),(-90,9,47),(-97.4,8,45.8)],.6)]:
+    ('CoaxL',[(22,36,30.5),(4,18,28.4),(-1.1,18,28),(-5.7,19,28.2),(-5.7,33,28.6),(-6.2,36.8,29),(-12,37,31),(-12,38,50.3),(-78,8,50.3),(-90,9,47),(-97.4,8,45.8)],.6)]:
     add(name,cable(pts,rad),ORANGE if rad>2 else '7d8a96',(0,0,20))
-DUCT_HOLES=[(-1.1,50.2,14.5),(75.7,31,29),(-1.1,36,28)]
+DUCT_HOLES=[(75.7,31,29),(-1.1,18,28)]
+tub=tub.cut(yc(10,DB-4,14.5,2.2,8))     # fan wire, through the back of the duct
 for x,y,z in DUCT_HOLES:   # cable holes through the duct wall, closed with a dab of silicone
     tub=tub.cut(yc(0,-4,0,2.2 if z<20 else 1.6,8).rotate((0,0,0),(0,0,1),90).translate((x,y,z)))
     if z>20:tub=tub.cut(b(x,y,z+5,8,3.2,10))      # aerials: open at the top, so the cable drops in with its plug already on the Wi-Fi card

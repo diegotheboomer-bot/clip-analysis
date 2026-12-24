@@ -1,6 +1,6 @@
 # Slim HAUK ARC
 
-Untested design study: 206.4 x 227 x 60 mm (62 mm with the button, 244 mm deep with the cap of the USB-C socket). `arc_flow` was 84.4 mm. The front keeps the same look.
+Untested design study: 206.4 x 227 x 60 mm (62 mm with the button). `arc_flow` was 84.4 mm. The front keeps the same look.
 
 ![Case](images/case.png)
 ![Lid off](images/inside.png)
@@ -25,7 +25,7 @@ Untested design study: 206.4 x 227 x 60 mm (62 mm with the button, 244 mm deep w
 - **Nothing inside shows:** a black printed ring behind each window, a black frame round it, and V-shaped black slats under the fan.
 - **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
 - **Colours are separate printed pieces** that you paint and push in: see below.
-- **Back:** one USB-C socket for charging, in the middle, with a screw cap. The case is 8 mm deeper for it: the charging board stands behind the fan duct. No strap loop: the owner did not want it.
+- **Back:** one USB-C port for charging, in the middle, flush with the wall, with a rubber plug. It is the port of the charging board itself, which stands beside the fan duct. **Measure the real board before printing the body:** its size comes from the seller's pictures. The port is only rain safe with the plug in. No strap loop: the owner did not want it.
 
 - **Nothing shows through the openings underneath.** Above each slit the air passes a bend, and the fan sits behind V-shaped black slats, which replace the steel mesh. `see_check.py` looks in along 40,000 lines from below: all of them end on the shell or the slats.
 
