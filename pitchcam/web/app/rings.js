@@ -56,7 +56,7 @@ const Rings = (() => {
     const h = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), off = Math.abs((h - 17 + 540) % 360 - 180); if (off < 22) return [152, 152, 157];
     const s = .74, l = .54, a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)];
   }
-  return { draw, follow, ink };
+  return { draw, follow, ink, tag:(x, s, o) => tag(x, s, o, o.col || WHITE, s.r, s.r * .3) };
 })();
 
 // Who is who: the shirt number once it is known (read from the video or typed by the coach), until then a temporary number.

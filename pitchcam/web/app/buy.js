@@ -62,7 +62,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 
 // ---- the analysed clip: everything below is read from shop/demo.json, made from the real tracking of this clip
 (async () => {
-  const D = await fetch("shop/demo.json?v=94").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
+  const D = await fetch("shop/demo.json?v=95").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
   const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), OPPc = Rings.ink(D.kit?.B), OPP = `rgb(${OPPc})`, OUR = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches; document.body.style.setProperty("--opp", OPP);
   const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : OPP, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
   const set = (id, t) => { t = String(t); if ($(id).textContent !== t) $(id).textContent = t; }, fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };

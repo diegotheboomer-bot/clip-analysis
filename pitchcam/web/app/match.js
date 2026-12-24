@@ -7,7 +7,7 @@ const Match = (() => {
   let OPP = "#98989d", OPPc = [152, 152, 157];
   const INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=94").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=95").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
   const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
   // Sample numbers, as a coach would have typed them. Everyone else is still a question mark.
   const SAMPLE = { A1:"3", A2:"5", A3:"7", A5:"10", A6:"4", A7:"2", A8:"8", A10:"9", B1:"4", B3:"10", B6:"9", B9:"7" };
@@ -18,7 +18,8 @@ const Match = (() => {
     return `<header class="mTop"><a class="txt" href="${R.fan ? "#club/" + T.id : `#t/${T.id}/matches`}">${R.fan ? "Club page" : "All matches"}</a>
         <div class="mScore">${side(L, "l")}<button id="mEdit" aria-label="Edit score"><strong>${a}</strong><i></i><strong>${b}</strong></button>${side(Q, "r")}</div>
         <p>${[HK.fmtDate(m.at), m.comp].filter(Boolean).map(E).join(", ")}</p><div class="act"><button class="btn" id="mShare">Share</button><a class="btn" id="mDown" download>Download</a></div></header>
-      <section class="watchRow"><div class="stage" id="stage"><div class="pic"><video id="gv" playsinline preload="auto"></video><canvas id="gm" aria-label="Players. Click one to see only that player."></canvas><button id="reel" hidden></button></div>
+      <section class="watchRow"><div class="stage" id="stage"><div class="pic"><video id="gv" playsinline preload="auto"></video><canvas id="gm" aria-label="Players. Click one to see only that player."></canvas><button id="reel" hidden></button><div class="v3" id="mode3"><button aria-pressed="true">Video</button><button aria-pressed="false">3D</button></div>
+            <div class="cams" id="cams" hidden>${[["tv", "Sideline"], ["above", "Above"], ["goal", "Goal"], ["eyes", "Player's view"]].map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === "tv"}">${n}</button>`).join("")}<button id="shapeB" aria-pressed="false">Team shape</button></div><p class="wait3" id="wait3" hidden>Loading 3D</p></div>
           <div class="mBar"><button class="pp" id="pp" aria-label="Play"></button><span id="tm">0:00</span><div class="line" id="trk"><canvas id="band"></canvas><i id="fill"></i><div id="mks"></div></div>
             <button class="tool" id="slow" aria-label="Playback speed">1×</button><button class="tool" id="ringB" aria-pressed="true">Rings</button><button class="tool" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
           <div class="both" id="nums"></div></div>
@@ -28,7 +29,7 @@ const Match = (() => {
         <figure class="flow"><header><h3>Who had the ball</h3><p>Tap a bar to watch that part</p></header><canvas id="fl"></canvas></figure>
         <div class="cards">${CARDS.map(([k, n]) => `<figure><header><h3>${n}</h3><p id="p_${k}"></p></header><canvas id="c_${k}"></canvas><div class="facts" id="f_${k}"></div></figure>`).join("")}</div></section>
       <section class="squadT"><div class="hd3"><h2>Players</h2><select id="statS" aria-label="Show"></select><div class="picks" id="stats"></div></div><div id="tab"></div></section>
-      <footer>Demo. The video is a real match we filmed on 11 December with our first prototype. The numbers come from its automatic tracking, a test version: it misses many passes and can mix up players who cross. Score, team names, player names and shirt numbers are samples.</footer>`;
+      <footer>Demo. The video is a real match we filmed on 11 December with our first prototype. The numbers come from its automatic tracking, a test version: it misses many passes and can mix up players who cross. In 3D the places and speeds are measured; how arms and legs move and how high the ball is are drawn, not measured. Score, team names, player names and shirt numbers are samples.</footer>`;
   }
 
   // The match is stored in two-minute files. This makes them behave like one video, and holds the player positions that belong to each file.
@@ -56,7 +57,15 @@ const Match = (() => {
       const speed = p => { const l = c.P.get(D.slots.indexOf(p)), a = l && at(l, Math.max(0, f - 15), 6), b = l && at(l, Math.min(c.n - 1, f + 15), 6), k = a && b && !a[2] && !b[2] ? Math.hypot(a[0] - b[0], a[1] - b[1]) * 3.6 : null; return k != null && k < 32 ? k : null; };
       return { box, pos, ball:at(c.B, f, 9), speed, turn:D.turn[parts[n].h] };
     }
-    return { len, parts, snap, now:() => (parts[i]?.a || 0) + (want ?? v.currentTime), base:() => parts[i]?.a || 0, get file() { return parts[i]?.src; }, go(t, play) { t = Math.max(0, Math.min(len - .2, t)); const n = find(t); part(n, t - parts[n].a, play || !v.paused); } };
+    // one player at time t, evened out over 0.8 s so the 3D figures run smoothly: position in metres and speed in m/s
+    const WIN = [-12, -8, -4, 0, 4, 8, 12].map(d => [d, Math.exp(-d * d / 98)]);
+    function where(id, t) {
+      const n = find(t), c = got.get(n); if (!c) { fetchData(n); return null; } const l = c.P.get(D.slots.indexOf(id)); if (!l) return null; const f = (t - parts[n].a) * D.fps, q = []; let w = 0, x = 0, y = 0, dm = 0; if (c.n - f < 900) fetchData(n + 1);
+      for (const [d, k] of WIN) { const p = at(l, Math.max(0, Math.min(c.n - 1, f + d)), 9); if (p) { q.push([d, k, p]); w += k; x += k * p[0]; y += k * p[1]; dm += k * d; } } if (!w) return null; x /= w; y /= w; dm /= w;
+      let vx = 0, vy = 0, z = 0; for (const [d, k, p] of q) { vx += k * (d - dm) * (p[0] - x); vy += k * (d - dm) * (p[1] - y); z += k * (d - dm) ** 2; } if (z) { vx *= D.fps / z; vy *= D.fps / z; } return { x, y, vx, vy };
+    }
+    function ballAt(t) { const n = find(t), c = got.get(n); if (!c) return null; const f = (t - parts[n].a) * D.fps, q = [-4, 0, 4].map(d => at(c.B, f + d, 9)).filter(Boolean); return q.length ? [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length] : null; }
+    return { len, parts, snap, where, ballAt, now:() => (parts[i]?.a || 0) + (want ?? v.currentTime), base:() => parts[i]?.a || 0, get file() { return parts[i]?.src; }, go(t, play) { t = Math.max(0, Math.min(len - .2, t)); const n = find(t); part(n, t - parts[n].a, play || !v.paused); } };
   }
 
   async function open(T, m) {
@@ -190,13 +199,23 @@ const Match = (() => {
     $("mSide").onclick = e => { const b = e.target.closest("button"); if (!b || S.team === b.dataset.v) return; S.team = b.dataset.v; if (S.pick && team(S.pick) !== S.team) S.pick = null; all(); };
     $("ringB").onclick = () => { S.rings = !S.rings; $("ringB").setAttribute("aria-pressed", S.rings); S.f.paint(); };
     $("mks").innerHTML = raw.filter(e => e.k === "shot").map(e => `<button class="${mine(e.p) ? "" : "b"}" style="left:${e.t / F.len * 100}%" data-i="${e.i}" title="Shot, ${clock(e.t)}" aria-label="Shot, ${clock(e.t)}"></button>`).join(""); $("mks").onclick = e => { const b = e.target.closest("button"); if (b) jump(+b.dataset.i); };
-    function all() { side(); bar($("nums"), ["A", "B"]); bar($("nums2"), [S.team]); tiles(); ana(); table(); for (const b of $("mSide").children) b.setAttribute("aria-pressed", b.dataset.v === S.team); S.f?.paint(); }
+    function all() { side(); bar($("nums"), ["A", "B"]); bar($("nums2"), [S.team]); tiles(); ana(); table(); for (const b of $("mSide").children) b.setAttribute("aria-pressed", b.dataset.v === S.team); S.f?.paint(); S.d3?.poke(); if (S.d3) tell(); }
     function frame(at) {
       const t = F.base() + at, s = F.snap(t); $("fill").style.width = t / F.len * 100 + "%"; $("tm").textContent = clock(t); marks(s); live(s);
       const r = S.reel; if (r && !v.seeking && t > r.list[r.n].t + 2.5 && t < r.list[r.n].t + 9) { if (++r.n < r.list.length) clip(); else { stopReel(); v.pause(); } }
     }
+    // ---- the same moment in 3D. The video goes on in the corner and is the clock
+    const seg = $("mode3").children, cams = $("cams"), mark3 = m => { for (const b of cams.querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === m); }, tell = () => S.d3?.shape($("shapeB").getAttribute("aria-pressed") === "true", S.team);
+    async function to3d(on) {
+      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=95"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
+      S.d3 = m?.open(cv.parentNode, { size:D.size, slots:D.slots, near:1, ink:OPPc, font, at:(p, t) => { const q = F.where(p, t); return q && { ...q, y:-q.y, vy:-q.vy }; }, ball:t => { const b = F.ballAt(t); return b && [b[0], -b[1]]; }, time:F.now, playing:() => !v.paused, no:p => p === "REF" ? "" : no(p), pick:() => S.pick, choose:p => choose(p), view:mark3,
+        tag:(x, q, p, r) => Rings.tag(x, q, { me:true, col:mine(p) ? null : OPPc, no:no(p), known:known(p), speed:F.snap(F.now())?.speed(p), still:v.paused, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }) }) || null;
+      if (!S.d3) { to3d(false); toast("This device cannot show 3D."); return; } mark3("tv"); tell();
+    }
+    seg[0].onclick = () => to3d(false); seg[1].onclick = () => to3d(true); v.onclick = () => S.d3 && to3d(false);
+    cams.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.c) S.d3?.go(b.dataset.c); else { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); tell(); } };
     F.go(R.at ? +R.at / D.fps - 3 : 0); S.f = Rings.follow(v, frame); S.size = () => { flow(); ana(); S.f.paint(); }; addEventListener("resize", S.size); all(); flow(); if (R.at) v.play().catch(() => {});
   }
-  function close() { turns++; if (!X) return; X.f?.stop(); const v = X.v; v.onplay = v.onpause = v.onloadedmetadata = v.onended = null; v.pause(); removeEventListener("keydown", X.keys); removeEventListener("resize", X.size); X = null; }
+  function close() { turns++; if (!X) return; X.f?.stop(); X.d3?.close(); X.d3 = null; const v = X.v; v.onplay = v.onpause = v.onloadedmetadata = v.onended = null; v.pause(); removeEventListener("keydown", X.keys); removeEventListener("resize", X.size); X = null; }
   return { page, open, close };
 })();
