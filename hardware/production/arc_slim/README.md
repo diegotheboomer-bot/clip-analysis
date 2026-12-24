@@ -67,6 +67,8 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 
 Photos of an opened Veo Cam 3 ([EverPC repair shop, Feb 2025](https://everpc.net/2025/02/18/error-parpadeo-de-leds-en-camara-veo3-tras-caida-balonazo/)) show an all-plastic shell. The computer module is bolted to an aluminium heatsink with a small fan, set in a pocket on the underside behind a mesh. The electronics sit in a separate closed box, so the cooling air never touches them. The label reads IP44 and "CAUTION HOT SURFACE".
 
+Veo rates Cam 2 to 33 C and Cam 3 to 45 C ([comparison](https://support.veo.com/hc/en-us/articles/22689559243537-Compare-Veo-Cam-2-Veo-Cam-3-and-Veo-Cam-3-5G-features)). A Cam 2 [shut down near the end of streamed matches in Texas](https://soccerstripes.com/veo-camera-2-review-record-livestream/). So test live streaming in the sun first. The photos show one fan-type cable; the fan itself is not visible.
+
 We blow air through the electronics instead, because a bought board has tall connectors on the chip side. **For the product with our own board, copy Veo's layout:** closed electronics, heatsink and fan in an outside pocket underneath.
 
 ## Rebuild and check

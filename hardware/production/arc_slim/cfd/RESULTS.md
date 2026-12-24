@@ -49,6 +49,24 @@ Limits: chip 85, battery 60 while running. Heat in and out agree within 10% in t
 |Extra opening in the floor behind the board|64 at 5.7 CFM|5.0 instead of 4.6 CFM, chip no cooler, one more hole|
 |Extra slot under the nose, 10 mm|69 at 5.7 CFM|Cooler cameras, but the air skips the chip|
 
+## Other layouts and openings (24 Dec 2026, second round)
+
+With the real slats and bends in, the case asks 21 Pa at 3.4 CFM (cover 6, slits about 5, over the heatsink about 6, round the board edge about 2). With the estimated curve of the 5 V Noctua that gives about 3.2 CFM: chip 70 C, battery 50 C. All rows: 40 C outside, strong sun, 16.6 W.
+
+|Tried|Flow|Chip|Battery|Result|
+|---|---:|---:|---:|---|
+|**The case as it is**|**3.2**|**70**|**50**|**kept**|
+|Fan blows in, warm air out of the slits (`--reverse`)|3.4|68|58|against 69 and 49 at the same flow: battery too close to its 60 C cut-out, and it would suck spray in|
+|Fan 16 mm further forward|3.2|70|50|no change|
+|Board turned over, air in at the front edge|3.2|86|48|the air passes beside the fins|
+|Board turned over the other way|3.2|82|53|same|
+|Board turned over, air in at the front and back|3.2|94|50|same|
+|3 mm less space above the heatsink|3.2|67|51|needs 8 Pa more, so the flow drops again|
+|Slits 5.2 instead of 4.5 mm wide|3.4|-|-|14.7 instead of 14.8 Pa: no gain|
+|Fan cover with one slope and wider gaps|3.4|-|-|2.5 instead of 6.1 Pa, about 1 C on the chip, but 72 instead of 1 of 30,000 drops from below get in|
+
+The turned-over boards were quick models with simple added walls, not finished designs. Heat in and out agree within 9 to 17%.
+
 ## If the fan stops
 
 The shape before this one reached 171 C at the chip and 92 C at the battery in a simulated 40 C day with the fan stopped. That run had not settled and is only a warning, and it was not repeated for the new shape. The rule stays: **a stopped fan in the sun is unsafe for the battery.** The camera must watch its temperatures and shut itself down. The battery has its own 60 C cut-off in the design. The fan has two wires, so it has no speed signal: use the chip temperature, or sense the fan current.
