@@ -73,3 +73,13 @@ We blow air through the electronics instead, because a bought board has tall con
 ## Rebuild and check
 
 Run from an empty folder named `arc_slim`: `python model.py`, then `insert_check.py`, `camera_path.py`, `boss_check.py`, `rain_check.py`, `see_check.py`, `balance.py`, `visor_check.py`, `routing.py`, `validate.py`, and `optics.py` from `../arc_proto`. Simulation: see [cfd/RESULTS.md](cfd/RESULTS.md).
+
+## Safety check, 24 Dec (desk check only: sums and data sheets, nothing built)
+
+Open, waiting for the owner:
+
+- **Mast:** without strings a 7 m mast can tip at about 25 km/h of wind (feet 0.85 m out, 7.1 kg tripod assumed). Above 3 m: three strings and pegs every time.
+- **One screw:** the camera hangs on one 1/4 inch thread in printed plastic. A second bolt underneath with a safety line to the pole is not in the design yet.
+- **Charging:** nothing stops charging when the battery is above 45 C, and a 65 or 100 W charger can push 4 to 5 A through the 2.5 A heat cut-out. The IP2368 chip has an input for a battery temperature sensor (10k) and one that sets the current. Whether the bought board brings them out is not known.
+- **Charging board:** always live, low in a vented case. It needs the protective spray as much as the computer.
+- **ASA burns.** Bought battery cases normally use flame-retardant plastic.

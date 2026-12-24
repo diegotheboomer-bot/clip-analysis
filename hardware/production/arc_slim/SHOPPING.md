@@ -85,7 +85,7 @@ Free postage to Portugal from EUR 29, otherwise EUR 2.99, for things sold or sen
 |Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
 |Silicone cord 1.8 mm, 1 m: lid seal. Or skip it and cast the seal in the groove with neutral silicone, cling film over the lid|1|about EUR 5|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
-|Protective spray for circuit boards: CAN WAIT, but must be on the board before any rain|1|about EUR 12|
+|Protective spray for circuit boards: CAN WAIT, but must be on the computer and the charging board before any rain|1|about EUR 12|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug): CAN WAIT. Keeps the time without internet|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
