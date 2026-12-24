@@ -35,8 +35,8 @@ def roof(label,x,y,z,sign):
 xy=[center(k) for k in json.load(open('materials.json'))['colors'] if k.startswith('Bolt')]
 d=params;
 body('Tub')
-check('bottom counterbores',xy,[.05,1,2.4,2.99],3.2)
-check('sleeves incl skirt',xy,np.r_[np.arange(3.02,H,.5),H-3.01,H-2.99,H-.02],1.7)
+check('bottom counterbores',xy,[.05,1,2.4,4,6,7.99],3.2)
+check('sleeves incl skirt',xy,np.r_[np.arange(8.02,H,.5),H-3.01,H-2.99,H-.02],1.7)
 for i in range(4):
     level=Z-8 if i in (0,3) else Z
     check('PCB'+str(i),[center('BoardBolt'+str(i))],level-np.arange(.1,7,.25),1.05)

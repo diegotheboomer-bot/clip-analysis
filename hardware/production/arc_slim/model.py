@@ -129,10 +129,10 @@ lid=lid.cut(pocket)
 tc=[];lc=[];boss=[]
 for i,(x,y) in enumerate(centers):
     boss.append(zc(x,y,0,5,H).val());print('calc post',i,round(x,1),round(y,1))
-    tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4)).val())
+    tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,9)).val())
     lc.append(zc(x,y,H-1,2.0,4.4).val())      # 4.0 hole for a bought M3 x 3.0 short insert (CNC Kitchen, 4.6 knurl)
     add('Stud'+str(i),ring(x,y,H,2.0,1.55,3),AU,UP)
-    add('Bolt'+str(i),zc(x,y,3,1.5,55).union(zc(x,y,.1,2.75,2.9).cut(zc(x,y,0,1.25,1.4))),SS,(0,0,-98))
+    add('Bolt'+str(i),zc(x,y,8,1.5,50).union(zc(x,y,5.1,2.75,2.9).cut(zc(x,y,5,1.25,1.4))),SS,(0,0,-98))
 _o=list(max(getattr(floor.buffer(-2),'geoms',[floor.buffer(-2)]),key=lambda g:g.area).simplify(.02).exterior.coords)[:-1]
 tub=tub.union(cq.Workplane(obj=cq.Compound.makeCompound(boss)).intersect(outer)).cut(cq.Compound.makeCompound(tc))
 lid=lid.cut(cq.Compound.makeCompound(lc)).cut(zc(0,KEY_Y,H,8.1,9))   # EAO cut-out: 16 +0.3/+0.1

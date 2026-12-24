@@ -78,11 +78,11 @@ Free postage to Portugal from EUR 29, otherwise EUR 2.99, for things sold or sen
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[USB-C charging board, IP2368, 4S (16.8 V), 48 x 34 mm](https://www.amazon.es/dp/B0DZGYGGKF): choose the 4S version. Its price and stock could not be seen, EUR 15 is a guess. Same board from another seller: B0BLN9DFNQ. Charge with a normal 20 to 30 W USB-C phone charger, not a 65 or 100 W laptop charger|1|about EUR 15|
-|[M3 x 55 cap screws, stainless](https://www.ebay.de/itm/388567191868): lid; also sold on eBay by length|10|about EUR 8|
+|[M3 x 50 cap screws, stainless](https://www.amazon.es/s?k=tornillos+M3x50+allen+inoxidable): lid. Head at most 5.5 mm wide|10|about EUR 8|
 |Screws: 4 x M3 x 20, 2 x M3 x 8, 2 x M2.5 x 8, 2 x M2.5 x 16, 6 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
 |Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
-|Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
+|Silicone cord 1.8 mm, 1 m: lid seal. Or skip it and cast the seal in the groove with neutral silicone, cling film over the lid|1|about EUR 5|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
 |Protective spray for circuit boards: CAN WAIT, but must be on the board before any rain|1|about EUR 12|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug): CAN WAIT. Keeps the time without internet|1 each|about EUR 5|
