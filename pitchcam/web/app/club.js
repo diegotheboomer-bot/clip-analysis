@@ -84,7 +84,7 @@ function until(at) {
   const h=(new Date(at)-Date.now())/36e5, day=Math.round((new Date(at).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
   return h<0?"Now":day===0?`In ${Math.max(1,Math.round(h))} ${Math.round(h)>1?"hours":"hour"}`:day===1?"Tomorrow":`In ${day} days`;
 }
-const shot = m => `shop/t${[...m.id].reduce((s,c)=>s+c.charCodeAt(0),0)%6+1}.webp?v=97`;
+const shot = m => `shop/t${[...m.id].reduce((s,c)=>s+c.charCodeAt(0),0)%6+1}.webp?v=98`;
 const played = T => T.matches.filter(m=>m.state!=="next").sort((a,b)=>b.at.localeCompare(a.at));
 const badge = m => { const r=HK.result(m); return r?`<i class="won ${r}">${{W:"Won",D:"Drew",L:"Lost"}[r]}</i>`:""; };
 // A match is a picture with the result on it. Nothing to read in rows.
@@ -112,7 +112,7 @@ function nextUp(T,m) {
 function cover(T,m) {
   if (m.state==="processing") return `<div class="cover"><img alt="" src="${shot(m)}"><span class="coverIn"><p>The video of ${E(m.opp)} is being prepared.</p></span></div>`;
   const [left,right]=teams(m,T), [a,b]=scoreLR(m);
-  return `<a class="cover" href="${mLink(T,m)}" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="shop/last2.webp?v=97">
+  return `<a class="cover" href="${mLink(T,m)}" aria-label="Watch the match against ${E(m.opp)}"><img alt="" src="shop/last2.webp?v=98">
     <span class="coverIn"><p>${["Last match",HK.fmtDate(m.at),m.comp].filter(Boolean).map(E).join(", ")}</p>
     <span class="lines">${[[left,a],[right,b]].map(([x,n])=>`<div>${HK.crest(x.n,x.k,32)}<b class="cut">${E(x.n)}</b><strong>${n}</strong></div>`).join("")}</span>
     <span class="watch play">${icon("play",15)}Watch</span></span></a>`;
@@ -120,7 +120,7 @@ function cover(T,m) {
 // Four real moments of the match in the demo; each opens the match at that second.
 const STILLS=[[53680,"Ball won"],[53722,"Pass, 13 m"],[54340,"Pass, 11 m"],[54556,"Ball won"]];
 const moments=(T,m)=>`<section class="sec"><h2>Moments</h2><div class="grid4">${STILLS.map(([f,n],i)=>
-  `<a class="mo4" href="${mLink(T,m,f)}"><span class="pic"><img alt="" loading="lazy" src="shop/n${i+1}.webp?v=97"><time>${Math.floor(f/1800)}:${String(Math.floor(f/30)%60).padStart(2,"0")}</time></span><b>${n}</b></a>`).join("")}</div></section>`;
+  `<a class="mo4" href="${mLink(T,m,f)}"><span class="pic"><img alt="" loading="lazy" src="shop/n${i+1}.webp?v=98"><time>${Math.floor(f/1800)}:${String(Math.floor(f/30)%60).padStart(2,"0")}</time></span><b>${n}</b></a>`).join("")}</div></section>`;
 const coming=t=>t.matches.filter(m=>m.state==="next"&&new Date(m.at)>Date.now()-864e5).sort((a,b)=>a.at.localeCompare(b.at))[0];
 const squads=()=>`<section class="sec"><div class="hd2"><h2>Teams</h2>${R.fan?"":'<a class="txt" href="#org">Whole club</a>'}</div><div class="grid4">${HK.S.teams.map(teamCard).join("")}</div></section>`;
 function home(T) {
