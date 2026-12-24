@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 646, postage about EUR 61: about EUR 710 in total, from 7 online shops and one local shop.** EUR 554 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 646, postage about EUR 62: about EUR 710 in total, from 7 online shops and one local shop.** EUR 554 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 670:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -51,13 +51,13 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the light in the button|1|EUR 2.41|
 |[ruthex 1/4 inch camera thread, 12.7 mm long](https://www.reichelt.com/de/en/shop/product/3d_printing_threaded_inserts_1_4_x12_7_pack_of_20-332222): the tripod thread|1 pack|EUR 10.33|
 
-## Electan
+## PTRobotics
 
-Spain, sends to Portugal. Made to order, so order it early. If it takes too long: The Pi Hut (UK) had 17. Postage about EUR 4.
+Portugal. 3 in stock on 24 December. Postage about EUR 5 is a guess. Postage about EUR 5.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Adafruit 917 on/off button, white ring, 5 V](https://www.electan.com/rugged-p-9360.html): 16 mm metal, stays in when pressed. Not number 558, that one springs back. Not one marked 6-24 V|1|EUR 9.67|
+|[SparkFun on/off button, white ring, 16 mm (PTR006582)](https://www.ptrobotics.com/push-button/6582-metal-pushbutton-latching-16mm-branco.html): stainless steel, IP65, stays in when pressed (Latching). Not the one called Momentaneo, that one springs back|1|EUR 9.84|
 
 ## A2-Battery
 

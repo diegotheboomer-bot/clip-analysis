@@ -26,7 +26,7 @@ PACK=(71,74.5,37.5); PACK_Z=11.6
 CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
 PORT_Z=27.5; THREAD_R=3.175
 ANT=(35,.4,11)   # Molex 204281 stick-on aerial, 35 x 11 x 0.1 plus glue, 200 mm lead
-BUTTON=(9,2,7.9,37)   # Adafruit 917, 16 mm, white ring (35.3 deep, fits): head radius and height, body radius, depth below the lid with its terminals
+BUTTON=(9,2,7.9,37)   # SparkFun 16 mm latching, white ring (about 36 long with head and pins, fits; so does Adafruit 917): head radius and height, body radius, depth below the lid with its terminals
 # Assumed machining and moulding choices
 S=1.20; W=86*S; N=99; R=63*S+3; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44

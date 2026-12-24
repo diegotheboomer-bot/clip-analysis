@@ -20,7 +20,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
-|Power button|[Adafruit 917](https://www.adafruit.com/product/917), on/off, stays in when pressed, white ring on 3 to 6 V, contacts 3 A. Rubber ring under the head, no IP rating given|16 hole, head 18, 35.3 deep with its pins. The drawing keeps 37|Drawing|US$4.95|
+|Power button|[SparkFun 16 mm, latching, white ring](https://www.ptrobotics.com/push-button/6582-metal-pushbutton-latching-16mm-branco.html) ([drawing](http://cdn.sparkfun.com/datasheets/Components/Switches/com-11966.pdf)), stays in when pressed, IP65, stainless steel, ring on 5 to 12 V, contacts 3 A at 250 V AC, no DC figure given. Replaces the Adafruit 917 (sold out at the shop on the list; it fits the same hole and wiring)|16 hole, head 18, about 36 long with its pins, head included. The drawing keeps 37 below the lid|Drawing|EUR 9.84|
 |Charge socket|[Tensility 10-06001](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220), 5.5 x 2.1 mm, waterproof, wires already on it|Same panel cut-out as the 54-00526 it replaces|Drawing|EUR 8.65 with VAT|
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
 |Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
