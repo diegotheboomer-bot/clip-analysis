@@ -25,7 +25,7 @@ Simulated with OpenFOAM 1912, not measured. All loads, materials and outside coo
 
 ## The 5 V fan of the first build (24 Dec 2026)
 
-The prototype uses a Noctua NF-A6x15 5V, so that no 12 V converter is needed. It pushes less than the Sunon. Its flow in this case is **estimated** at 3.4 CFM from the maker's two end points ([13.8 CFM free, 2.43 mm H2O blocked](https://noctua.at/en/nf-a6x15-5v-pwm/specification), PWM version of the same fan) and the 28 Pa at 4.2 CFM below. `heat.py --cfm 3.4 --watts 16.6 --sun`, 40 C outside:
+Since 24 Dec 2026 the prototype uses a waterproof fan straight on the battery (third round below). Before that it was planned with a Noctua NF-A6x15 5V, so that no 12 V converter is needed. It pushes less than the Sunon. Its flow in this case is **estimated** at 3.4 CFM from the maker's two end points ([13.8 CFM free, 2.43 mm H2O blocked](https://noctua.at/en/nf-a6x15-5v-pwm/specification), PWM version of the same fan) and the 28 Pa at 4.2 CFM below. `heat.py --cfm 3.4 --watts 16.6 --sun`, 40 C outside:
 
 |Fan|Flow|Chip|Battery|Wi-Fi|
 |---|---:|---:|---:|---:|

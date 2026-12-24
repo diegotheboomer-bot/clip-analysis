@@ -79,7 +79,7 @@ function layout(){
  const k=model('key','Key|KeyRing|KeyNut',105,8,0,0);k.children[0].rotation.x=Math.PI/2;k.children[0].position.set(0,11,-18);k.top=[105,-22,2];
  [['kp',-6],['kno',-3],['knc',0],['kc',3],['km',6]].forEach(([n,x])=>{PORT[n]=[[105+x,29,11],[0,1]];box(105+x,26,11,1.6,8,.8,copper,IT.key)});
  IT.key.children.slice(1).forEach(o=>o.position.sub(IT.key.position));
- wago('ON',2,150,95);wago('FIVE',3,205,-30);wago('FG',3,165,-30);
+ wago('ON',3,150,95);wago('FIVE',2,205,-30);wago('FG',3,165,-30);
  model('fan','Fan',85,-120);PORT.fr=[[99,-90,8],[.1,1]];PORT.fb=[[94,-90,8],[-.1,1]];
  model('t6','T6|RK|LAN.|HDMI.|USB.|DC|TypeC|SD|CSI.|GPIO|Wifi|WifiSlot|SSDSlot|Heatsink|SinkBolt|GapPad|GpioPlug',292,62);const p=model('plug','DCPlug',222,109,0,10);p.top=[222,124,4];PORT.pp=[[199,111,15],[-1,.25]];PORT.pm=[[199,107,15],[-1,-.25]];
  PORT.r2=[[333,20,12],[.6,-1]];PORT.r6=[[333,14,12],[.4,-1]];IT.pins=new T.Group();IT.pins.top=[333,34,26];table.add(IT.pins);
@@ -88,9 +88,9 @@ function layout(){
  wire('b1','s2','LIVE2',RED,w,[[44,120],[44,84]]);wire('b2','s1','G0',BLK,w,[[-2,118],[-24,60],[-26,16]]);
  wire('c1','LIVE1','kc',RED,w,[[24,66],[60,58],[96,58]]);wire('c2','kno','ON0',RED,w,[[104,66],[130,68]]);
  wire('f1','bm','G1',BLK,w,[[-50,-6],[-16,0]]);wire('f2','bp','P10',RED,w,[[-182,50],[-176,72]]);
- wire('g1','pp','ON1',RED,w,[[178,122],[172,84]]);wire('g2','pm','G2',BLK,w,[[184,92],[176,62],[140,52],[60,46],[34,30],[26,4]]);
- wire('h1','r2','FIVE2',RED,t,[[330,-24],[270,-62],[226,-62]]);wire('h2','r6','FG2',BLK,t,[[322,-52],[262,-78],[190,-72]]);
- wire('e1','fr','FIVE0',RED,t,[[112,-66],[180,-62]]);wire('e2','fb','FG0',BLK,t,[[100,-58],[140,-56]]);wire('e5','kp','FIVE1',RED,t,[[99,48],[132,46],[186,20],[188,-34]]);wire('e6','km','FG1',BLK,t,[[126,42],[146,10],[146,-40]]);
+ wire('g1','pp','ON2',RED,w,[[178,122],[172,84]]);wire('g2','pm','G2',BLK,w,[[184,92],[176,62],[140,52],[60,46],[34,30],[26,4]]);
+ wire('h1','r2','FIVE1',RED,t,[[330,-24],[270,-62],[226,-62]]);wire('h2','r6','FG2',BLK,t,[[322,-52],[262,-78],[190,-72]]);
+ wire('e1','fr','ON1',RED,t,[[118,-60],[124,-20],[128,30],[148,62]]);wire('e2','fb','FG0',BLK,t,[[100,-58],[140,-56]]);wire('e5','kp','FIVE0',RED,t,[[99,48],[132,46],[186,20],[188,-34]]);wire('e6','km','FG1',BLK,t,[[126,42],[146,10],[146,-40]]);
  wago('demo',3,-60,-90);wire('w0',[[-105,-150,3],[1,.6]],'demo1',RED,w)}
 
 /* scene 3: into the case */

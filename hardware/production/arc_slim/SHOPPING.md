@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 630, postage about EUR 104: about EUR 730 in total, from 8 online shops and one local shop.** EUR 527 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 635, postage about EUR 104: about EUR 740 in total, from 8 online shops and one local shop.** EUR 532 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 700:** everything except the lines marked CAN WAIT (about EUR 31). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 710:** everything except the lines marked CAN WAIT (about EUR 31). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -27,6 +27,7 @@ The small electric parts. This basket is under the limit for free postage (about
 |---|---|---|
 |[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
 |[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
+|[NMB 06015VE-24P-CT-00 fan, waterproof](https://www.digikey.pt/en/products/detail/nmb-technologies-corporation/06015VE-24P-CT-00/15214706): the only fan. 24P in the number, not 12P: the 12P would break on a full battery|1|EUR 22.76|
 |[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
 |[WAGO 221-412 lever connector, 2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703): 3 needed, 1 spare|4|EUR 2.80|
 |[WAGO 221-413 lever connector, 3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610)|4|EUR 3.44|
@@ -43,8 +44,7 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
-|[Noctua NF-A6x15 5V fan](https://www.reichelt.com/de/en/shop/product/noctua_nf-a6x15_5v-410183): the only fan. The 5 V one, not FLX (12 V)|1|EUR 17.46|
-|[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the fan and the light|1|EUR 2.41|
+|[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the light in the button|1|EUR 2.41|
 
 ## Electan
 
