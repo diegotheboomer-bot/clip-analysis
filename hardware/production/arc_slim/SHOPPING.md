@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 613, postage about EUR 88: about EUR 700 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA and paint are not counted: already owned.
+**Parts about EUR 621, postage about EUR 88: about EUR 710 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA and paint are not counted: already owned.
 
-**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 670:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -90,6 +90,7 @@ Germany. The two windows. Postage about EUR 7.
 |Protective spray for circuit boards: CAN WAIT, but before the first wet match. Against damp|1|about EUR 12|
 |5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
 |Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 6 joints|1 small roll|about EUR 5|
+|microSD card, 32 GB, a known brand: puts the software on the computer. A PC needs a card slot or reader to fill it|1|about EUR 8|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
