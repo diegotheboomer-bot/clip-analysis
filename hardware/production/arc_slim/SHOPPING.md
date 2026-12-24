@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 613, postage about EUR 88: about EUR 700 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 630, postage about EUR 104: about EUR 730 in total, from 8 online shops and one local shop.** EUR 527 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 690:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -25,7 +25,6 @@ The small electric parts. This basket is under the limit for free postage (about
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Adafruit 917 on/off button, white ring, 5 V](https://www.adafruit.com/product/917): 16 mm metal, stays in when pressed. Not number 558, that one springs back. Price from Adafruit; type the number into the DigiKey search, stock there not confirmed|1|EUR 5.70|
 |[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
 |[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
 |[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
@@ -47,14 +46,29 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |[Noctua NF-A6x15 5V fan](https://www.reichelt.com/de/en/shop/product/noctua_nf-a6x15_5v-410183): the only fan. The 5 V one, not FLX (12 V)|1|EUR 17.46|
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the fan and the light|1|EUR 2.41|
 
+## Electan
+
+Spain, sends to Portugal. Made to order, so order it early. If it takes too long: The Pi Hut (UK) had 17. Postage about EUR 4.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[Adafruit 917 on/off button, white ring, 5 V](https://www.electan.com/rugged-p-9360.html): 16 mm metal, stays in when pressed. Not number 558, that one springs back. Not one marked 6-24 V|1|EUR 9.67|
+
+## A2-Battery
+
+Germany. Postage to Portugal not shown before checkout: about EUR 12 is a guess. Postage about EUR 12.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[Charger 16.8 V 2 A, 5.5 x 2.1 mm plug, FY1702000](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872): for this battery type (CC/CV, TUV and GS tested). Full in about 3 hours. Measure first: 16.8 V and plus in the middle. Never a 19 V laptop charger, never USB-C to round plug cables|1|EUR 19.19|
+
 ## ampul.eu
 
 Czech Republic. Postage about EUR 5.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Charger 16.8 V 1 A, 5.5 x 2.1 mm plug](https://ampul.eu/en/battery-chargers/3170-power-supply-168v-1a-55x21mm-li-ion-battery-charge): fills the battery in about 6 hours. Not the 5.5 x 2.5 mm version, not the 8 A one, never a 19 V laptop charger|1|EUR 7.00|
-|[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C, the page starts on 40|2|EUR 3.00|
+|[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C in the drop-down, the page starts on 40. Rated for 250 V AC, no DC figure given: it is a second guard behind the one inside the battery|2|EUR 3.00|
 
 ## 3DJake
 

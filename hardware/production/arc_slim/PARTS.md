@@ -27,7 +27,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
 |Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 4 (1 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 4|13.1 or 18.7 wide x 18.6 x 8.4|Drawing|EUR 6.24 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
-|Charger|[ampul.eu 16.8 V 1 A, 5.5 x 2.1 mm plug, plus in the middle](https://ampul.eu/en/battery-chargers/3170-power-supply-168v-1a-55x21mm-li-ion-battery-charge)|Outside|Shop page|EUR 7.00 with VAT|
+|Charger|[A2-Battery FY1702000, 16.8 V 2 A, 5.5 x 2.1 mm plug](https://shop.a2-gmbh.de/Shop/ladegeraet-lithium-ionen-16-8v-4s-li-ion-2a-inklusive-wechseladapter-hohlstecker-a7898391635872), states CC/CV, TUV and GS. Polarity not stated: measure plus in the middle before first use. The 1 A one from ampul.eu does not say how it charges. Best known alternative: [MEAN WELL GC30E-5P1J](https://www.meanwell.com/Upload/PDF/GC30E/GC30E-SPEC.PDF), 1.6 A, centre plus, about EUR 43 at energom.hu; none in stock at DigiKey until April 2027|Outside|Shop page|EUR 19.19 with VAT|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
 
 ## Cameras, sound, radio
@@ -78,7 +78,8 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 - Switch off on the phone page first: it stops, saves and shuts down. Pressing the button out in the middle of a match cuts the power at once; the last part of the recording can be lost.
 - **Left out to keep it simple (24 Dec 2026):** the Pololu 2809 switch board (switches off by itself after saving, a knock cannot stop a match) and the Pololu 2834 12 V converter. The 3D files still show their place, so the 2809 can go in later: about EUR 10 plus postage, a button that springs back (Adafruit 558, same hole) and 5 more joints. The software for it is there (`pitchcam/box.py`). The final product has this on its own board.
 - If the battery gets hot, the cut-out disconnects it at 60 C. It does **not** guard the 45 C limit for charging: do not charge in the sun. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives 1 A), that the board starts by itself when the button is pressed in, that the ring goes dark after "Save and switch off", shutdown on heat, and that the socket still charges after a cut-out reset.
+- **To check on the bench before closing the case:** charge current (no limit found for this pack; the charger gives 2 A, 1 A per cell string), that the board starts by itself when the button is pressed in, that the ring goes dark after "Save and switch off", shutdown on heat, and that the socket still charges after a cut-out reset.
+- **Phone charger (USB-C):** not on this prototype. A phone charger gives 5, 9, 15 or 20 V, the battery needs a controlled 16.8 V, so it takes an extra board. USB-C charging is planned on the board of the final product.
 - **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
 
 ## Measure when the parts arrive
