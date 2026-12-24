@@ -6,7 +6,7 @@ from scipy.spatial import Delaunay
 from shapely import contains_xy
 from shapely.geometry import MultiPolygon,Polygon
 P=json.load(open('parameters.json'));m=np.load('mesh.npz')
-names=['Tub','Lid','Visor','BaseStripe','RingL','RingR','GlassL','GlassR','FrameL','FrameR','WindowSealL','WindowSealR','Brand','Key','KeyNut','Charge','ChargeNut','Cord','Foot',
+names=['Tub','Lid','Visor','BaseStripe','RingL','RingR','GlassL','GlassR','FrameL','FrameR','WindowSealL','WindowSealR','Brand','Key','KeyNut','Charge','ChargeSeal','ChargeNut','Cap','Cord','Foot',
        'FanGuard','Fan','Mic']+[k[:-2] for k in m.files if k.startswith(('Bolt','Stud','FootBolt')) and k.endswith('_v')]
 s=trimesh.util.concatenate([trimesh.Trimesh(m[k+'_v'],m[k+'_f']) for k in names])
 t=trimesh.Trimesh(m['Tub_v'],m['Tub_f']);rng=np.random.default_rng(0)

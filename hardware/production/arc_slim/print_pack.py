@@ -9,7 +9,7 @@ JOBS=[('1_test_shell','FitTest_Shell','white','as is'),('1_test_front','FitTest_
  ('3_front','Visor','paint black','as is'),('3_ring_left','RingL','paint orange','flat'),('3_ring_right','RingR','paint orange','flat'),
  ('3_window_frame_left','FrameL','paint black','flat'),('3_window_frame_right','FrameR','paint black','flat'),
  ('3_stripe','BaseStripe','paint orange','as is'),('3_logo','Brand','paint black','as is'),('3_fan_grille','FanGuard','paint black','as is'),
- ('3_socket_cap','Cap','paint black','flat'),('3_lens_ring_left','ShadeL','paint black','flat'),('3_lens_ring_right','ShadeR','paint black','flat')]
+ ('3_lens_ring_left','ShadeL','paint black','flat'),('3_lens_ring_right','ShadeR','paint black','flat')]
 for name,part,colour,how in JOBS:
     t=trimesh.load(f'stl/{part}.stl')
     if how=='flip':t.apply_transform(FLIP)

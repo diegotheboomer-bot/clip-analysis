@@ -25,11 +25,11 @@ RJ_H=14; USB_H=16; HDMI_H=14; DC_H=11; C_H=4; FPC_H=3; DRIVE_H=5; CARD_H=5
 PACK=(71,74.5,37.5); PACK_Z=11.6
 # FriendlyElec CAM415, from the maker's STEP file and drawing: board, hole pitch, lens front to board, connector.
 CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
-PORT_Z=27.5; THREAD_R=3.175
+PORT_Z=40.0; THREAD_R=3.175
 ANT=(35,.4,11)   # Molex 204281 stick-on aerial, 35 x 11 x 0.1 plus glue, 200 mm lead
 BUTTON=(9,2,7.9,37)   # SparkFun 16 mm latching, white ring (about 36 long with head and pins, fits; so does Adafruit 917): head radius and height, body radius, depth below the lid with its terminals
 # Assumed machining and moulding choices
-S=1.20; W=86*S; N=99; R=63*S+3; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
+S=1.20; W=86*S; N=99; R=63*S+11; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44
 from window import FRONT,LAND,RECESS,PUPIL_R
 BASELINE=75
@@ -113,7 +113,7 @@ wire=outer.faces('<Z').val().outerWire()
 floor=Polygon(path(wire))
 wire=wire.offset2D(-POST)[0]
 route=path(wire)
-aim=[(23,63),(84,46),(90.5,-14),(51.5,-59.3),(0,-101),(-51.5,-59.3),(-90.5,-14),(-84,46),(-23,63)]
+aim=[(23,70),(84,50),(90.5,-14),(51.5,-59.3),(0,-101),(-51.5,-59.3),(-90.5,-14),(-84,50),(-23,70)]
 dist=sorted(route.project(Point(p)) for p in aim)
 centers=[route.interpolate(t).coords[0] for t in dist]
 span=max(y-x for x,y in zip(dist,dist[1:]+[dist[0]+route.length]))
@@ -253,13 +253,29 @@ for s_ in (-1,1):
     for x in (-24,24):
         tub=tub.union(b(PACK_X+x,PACK_Y+s_*(PACK[1]/2+1.6),14,14,2,24))
 for s_ in (-1,1):add('Aerial'+str(s_),b(s_*(W-WALL-ANT[1]/2-.15),5.5,42.6,ANT[1],ANT[0],ANT[2]),PCB_C)
-# Charge socket: Tensility 10-06001, 5.5 x 2.1 mm, IP67, 305 mm of wire already on it. Hole from its drawing: 10.9 +0.5, 9.8 +0.5 across
-# the two flats, wall 1.5 to 4 mm. Pushed in from outside, nut and lock washer inside. Centred on the back.
-tub=tub.cut(yc(0,R-10,PORT_Z,5.6,15).intersect(b(0,R,PORT_Z,20,60,10.1)))
-add('Charge',yc(0,R,PORT_Z,6.75,2.5).cut(yc(0,R+1,PORT_Z,2.8,3)).union(yc(0,R-10,PORT_Z,5.45,10.2).intersect(b(0,R,PORT_Z,20,60,9.8)))
-    .union(yc(0,R-17.5,PORT_Z,4.6,7.6)).cut(yc(0,R-7.5,PORT_Z,2.8,9).cut(yc(0,R-7.5,PORT_Z,1,7.5))),BLACK)
-hexnut=lambda y,h:cq.Workplane('XZ',origin=(0,y+h,PORT_Z)).polygon(6,13/cos(pi/6)).circle(5.6).extrude(h)
-add('ChargeNut',hexnut(R-WALL-3.65,2.5).union(yc(0,R-WALL-1.15,PORT_Z,7,1.1).cut(yc(0,R-20,PORT_Z,5.6,20))),SS)
+# USB-C charge socket: Adafruit 6069 (maker's drawing PCM-0726). M12 x 1 thread 15 long with a flat (11.4 across), collar 18 x 6 and a
+# 10 mm tail behind it, 300 mm cable with a USB-C plug. It goes in from inside, before the main board: O-ring between collar and wall, nut and
+# screw cap outside. The height keeps the tail above the duct, so it slides in straight.
+RI=R-WALL                       # inner face of the back wall
+tub=tub.cut(yc(0,R-10,PORT_Z,6.2,20).intersect(b(-.2,R,PORT_Z,11.8,60,20)))
+add('Charge',yc(0,RI-7,PORT_Z,9,6).union(yc(0,RI-17,PORT_Z,5.5,10.2)).union(yc(0,RI-1.2,PORT_Z,6,15.2).intersect(b(-.3,R,PORT_Z,11.4,60,20)))
+    .cut(b(0,RI+11,PORT_Z,9,8.2,3.2,1.5)),BLACK)
+add('ChargeSeal',yc(0,RI-1,PORT_Z,7,1).cut(yc(0,RI-2,PORT_Z,6,4)),BLACK)
+add('ChargeNut',cq.Workplane('XZ',origin=(0,R+4.2,PORT_Z)).polygon(6,17/cos(pi/6)).circle(6.1).extrude(4),BLACK)
+add('Cap',yc(0,R+4.4,PORT_Z,7.8,10).cut(yc(0,R+4.3,PORT_Z,6.1,8.2)).union(yc(0,R+14.3,PORT_Z,3,3)),BLACK,(0,40,0))
+# USB-C charging board: IP2368, 4 cells, 48 x 33.9 mm. Parts sizes from the seller's pictures. It stands behind the duct in two printed
+# rails and drops in from above with its plug already on. USB-C end to the left, battery wires on the right end.
+CX,CY,CZ=28.9,62.9,29.7         # left end, front face and middle of the board: high enough to clear the air channel in the corner
+add('ChargeBoard',b(CX+24,CY+.8,CZ,48,1.6,33.9).union(b(CX+3.2,CY-1.6,CZ,8.4,3.2,9)).union(b(CX+26,CY-.8,CZ,26,1.6,22))
+    .union(b(CX+22,CY+1.6+3.6,CZ+6,14.5,7.2,14.5)).union(b(CX+9,CY+1.6+4.1,CZ+4,8.2,8.2,11)).union(b(CX+35,CY+1.6+4.1,CZ-4,8.2,8.2,11)),PCB_C)
+add('ChargePlug',b(CX-15,CY-1.6,CZ,27.6,6.6,12.2,1.5).union(b(CX-33,CY-1.6,CZ,8.6,5.4,8)),BLACK)
+rail=b(CX-.1,CY+.8,2+20,4,4.6,40).union(b(CX+48.6,CY+.8,2+18.5,4,4.6,37))
+rail=rail.cut(b(CX+24,CY+.8,CZ-17.05+35,48.6,2,70)).cut(b(CX-.5,CY-1.6,CZ+13.5,6,7,40).intersect(b(CX-3.4,CY-1.6,40,6,7,80).union(b(CX,CY-1.9,40,8,3.9,80))))
+rail=rail.cut(b(CX+46.6,CY+.8,CZ-14,4.6,8,9)).cut(b(CX+47,CY+.8,CZ+14,3,8,11))
+tub=tub.union(rail)
+for x,w in ((12,3),(32,3)):tub=tub.union(b(CX+x,CY+.8,(2+CZ-17.1)/2,w,4.6,CZ-19.1))
+# The spare cable lies in one small coil below the socket, between the two lid posts.
+COIL=[(15*cos(t)*(1 if abs(cos(t))>.99 else 1.02),66.5+13*(t-pi)/(7*pi),16.4+11*sin(t)) for t in [pi+k*pi/6 for k in range(0,43)]]
 # Power parts behind the battery. Every one is a bought part, see PARTS.md.
 BAY=PACK_Y+PACK[1]/2     # back face of the battery
 add('ThermalCut',b(-30,BAY+2,40,14.5,3.6,8),SS)                                  # 60 C cut-out strapped to the pack
@@ -274,11 +290,12 @@ add('MicPlug',b(11.2,-48.6,Z+1.6+4.4,6,8,8.8),WHITE)                            
 WZ=52.7
 for name,pts,rad in [
     ('WireBattery',[(-70,BAY+1.3,31),(-70,37,35),(-72,40,35.8),(-72,42.3,34.4)],1.2),
-    ('WireCharge',[(0,R-19.3,PORT_Z),(-1,59.3,PORT_Z+1),(-9,59.6,34),(-15,46,37),(-22,42.8,37),(-22,42.3,34)],1.6),
+    ('WireCharge',[(CX+45.7,CY-1.5,CZ+14.2),(CX+42,CY-3,44.6),(CX+30,60,44.8),(12,59.8,45),(0,59.8,45),(-9,59.8,44),(-15,57.6,37),(-19,50,35.5),(-22,42.8,37),(-22,42.3,34)],1.4),
+    ('CableUsb',[(-8.9,CY-1.6,CZ),(-10,CY-1.5,CZ-.1),(-12.8,62.6,28),(-14.8,65.2,22.5)]+COIL[0:]+[(14.8,79,30),(14.6,75.5,35),(14.2,69,38.5),(9,61.4,40.2),(3,60.6,40),(.4,62.6,PORT_Z),(0,64.2,PORT_Z)],2.4),
     ('WireBoard',[(-50.6,49.6,44.3),(-54,49.6,44.3),(-54,63,44.3),(-60,63,42.5),(-60,60,42.5)],1.3),
-    ('WireFan',[(14.2,50.2,14.5),(-5,50.2,14.5),(-12,61,16),(-12,61.5,40),(-12,57,52),(-54,57,52),(-54,63,52),(-60,63,51.2),(-60,60,51.2)],.8),
+    ('WireFan',[(14.2,50.2,14.5),(-5,50.2,14.5),(-9,55.5,17),(-9.6,56.7,26),(-9.6,56.7,42),(-12,57,52),(-54,57,52),(-54,63,52),(-60,63,51.2),(-60,60,51.2)],.8),
     ('WireButton',[(-2,KEY_Y,14.6),(-2,KEY_Y,13),(-6.5,-59,13),(-10,-53,16),(-14,-48.6,22),(-53,-48.6,22),(-56,-45,28),(-56,-45,WZ),(-56,37,WZ),(-54.5,42.3,46),(-54.5,42.3,33.8)],1.5),
-    ('WireOff',[(78.7,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,59.2,46.5),(12,59.2,46.5),(-6,60,43),(-7,57,36),(-6.5,48,28),(-8.5,45,14),(-11,45,7.8)],.9),
+    ('WireOff',[(78.7,-8,46.5),(80,-8,46.5),(80,34,46.5),(74,42,46.5),(74,58.4,49.5),(12,58.4,49.5),(-4,58,49.5),(-6.6,57.2,45),(-7,56.4,36),(-6.5,48,28),(-8.5,45,14),(-11,45,7.8)],.9),
     ('WirePress',[(78.5,-24,46),(84,-24,46),(84,-46,46),(80.5,-49.2,50),(18,-49.2,51),(15.5,-55,48),(12,-56,28),(8,-58,13.6),(3,-61,13.6),(3,-61,14.6)],.7),
     ('WireMic',[(-63,-68,30),(-62.5,-55,40),(-44,-49.2,49.5),(6,-49.2,49.5),(11.2,-48.8,49.5),(11.2,-48.6,47.8)],.7),
     ('CoaxR',[(46,31,30.5),(75.7,31,29),(83.4,30,29),(83.4,30,45),(97.4,14,45.8)],.6),
@@ -288,8 +305,6 @@ DUCT_HOLES=[(-1.1,50.2,14.5),(75.7,31,29),(-1.1,36,28)]
 for x,y,z in DUCT_HOLES:   # cable holes through the duct wall, closed with a dab of silicone
     tub=tub.cut(yc(0,-4,0,2.2 if z<20 else 1.6,8).rotate((0,0,0),(0,0,1),90).translate((x,y,z)))
     if z>20:tub=tub.cut(b(x,y,z+5,8,3.2,10))      # aerials: open at the top, so the cable drops in with its plug already on the Wi-Fi card
-# Printed cap for the socket: a pin like the charger's plug holds it. Pull it out to charge.
-add('Cap',yc(0,R+2.6,PORT_Z,8,2).union(yc(0,R-6.5,PORT_Z,2.7,9.2)).cut(yc(0,R-7,PORT_Z,1.25,9)).edges('>Y').chamfer(.6),BLACK,(0,40,0),printed=True)
 # Real sealed button through the lid: EAO 82-4151 (16 mm, IP67), nut inside. The light ring is on when the camera is on.
 kr,kh,kb,kd=BUTTON;kt=H+5
 add('Key',zc(0,KEY_Y,kt,kr,kh).cut(ring(0,KEY_Y,kt+kh-.3,7,6.2,1)).union(zc(0,KEY_Y,kt-kd+9,kb,kd-9)).union(b(0,KEY_Y,kt-kd+4.6,9,.8,9.2)),SILVER,UP)
@@ -361,10 +376,10 @@ for ext,q in COVER:
     if ext:tub=tub.union(q.intersect(outer))
 for ext,q in COVER:
     if not ext:tub=tub.cut(q.cut(_keep))
-# Two thin cross walls inside each bend: without them spray from below could fly the length of a slit and pass (5 to 7 of 158,000 rays, now 0).
+# Thin cross walls inside each bend, at most 18 mm apart: without them spray from below could fly the length of a slit and pass.
 _shells=[q for ext,q in COVER if ext]
 for q,sh in zip([q for s_ in (-1,1) for q in LINES[s_]],_shells):
-    for f in (.34,.67):
+    for f in [(i+1)/(int(q.length/18)+1) for i in range(int(q.length/18))]:
         m_=q.interpolate(f,normalized=True);e_=q.interpolate(f+.01,normalized=True)
         rib=cq.Workplane().box(1.2,24,13).rotate((0,0,0),(0,0,1),math.degrees(math.atan2(e_.y-m_.y,e_.x-m_.x))).translate((m_.x,m_.y,CZ+.6+6.5))
         tub=tub.union(rib.intersect(sh).intersect(outer))
