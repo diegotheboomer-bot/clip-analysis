@@ -1,7 +1,7 @@
 """Sends finished matches to the club's website by itself. liveserver.py starts it.
 
 A match is first packed: the follow cam pieces become one match.mp4 that every phone can play (copied, not re-encoded, so nothing is
-lost). Then it is sent in 16 MB pieces. What has arrived is written down after every piece, so a power cut, a lost Wi-Fi or switching the
+lost). That one stays on the camera. The website gets a copy of half the size (WEB_MBIT), sent in 16 MB pieces. What has arrived is written down after every piece, so a power cut, a lost Wi-Fi or switching the
 camera off costs one piece at most: it goes on next time there is internet. It waits while a match is being recorded, because the live
 stream needs the internet more. Nothing is ever deleted from the camera here. The club's website only ever gets the follow cam.
 
@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 
 CLOUD = Path.home() / ".hauk" / "cloud.json"         # only on the camera, never in a reply or a log
 PIECE = 16 << 20                                     # the store wants equal pieces of 5 MB or more; the free plan takes 100 MB at most
+WEB_MBIT = 3                                         # follow cam on the website, 1080p, H.264 because every browser plays it. Measured: docs/COSTS.md
 FULL_MBIT = 4                                        # per camera, H.265. The shirt numbers were read from 6 Mbit/s for both together. Check on the first real match
 WAIT = (5, 15, 60, 300)                              # seconds before trying again
 
@@ -89,13 +90,13 @@ def pack(box):
     return True
 
 
-def smaller(src, out, stop):
-    """One recording of one camera at FULL_MBIT, with the same picture times (the two cameras are paired by them). False when stop() says so."""
+def smaller(src, out, stop, mbit, codec, extra):
+    """The same film with fewer bits, by the board's video chip when there is one. False when stop() says so."""
     have = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
-    chip = "hevc_rkmpp" in have and os.path.exists("/dev/mpp_service")
-    enc = ["-c:v", "hevc_rkmpp"] if chip else ["-c:v", "libx264", "-preset", "veryfast"]
-    p = subprocess.Popen(["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", "-copyts", "-i", str(src), "-map", "0:v", "-fps_mode", "passthrough", *enc,
-                          "-b:v", f"{FULL_MBIT}M", "-maxrate", f"{2 * FULL_MBIT}M", "-bufsize", f"{4 * FULL_MBIT}M", "-g", "60", "-f", "matroska", str(out)],
+    chip = f"{codec}_rkmpp" in have and os.path.exists("/dev/mpp_service")
+    enc = ["-c:v", f"{codec}_rkmpp"] if chip else ["-c:v", "libx264", "-preset", "veryfast"]
+    p = subprocess.Popen(["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", *extra[0], "-i", str(src), "-map", "0:v", *enc,
+                          "-b:v", f"{mbit}M", "-maxrate", f"{2 * mbit}M", "-bufsize", f"{4 * mbit}M", "-g", "60", *extra[1], str(out)],
                          stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     while True:
         try:
@@ -107,8 +108,12 @@ def smaller(src, out, stop):
                 p.communicate()
                 return False
     if p.returncode or length(out) < length(src) - 2:
-        raise RuntimeError(f"making the full view smaller failed. {err.strip()[-200:]}")
+        raise RuntimeError(f"making the film smaller failed. {err.strip()[-200:]}")
     return True
+
+
+WEB = "h264", ([], ["-map", "0:a?", "-c:a", "copy", "-movflags", "+faststart", "-f", "mp4"])
+FULL = "hevc", (["-copyts"], ["-fps_mode", "passthrough", "-f", "matroska"])     # same picture times: the two cameras are paired by them
 
 
 def hotspot():
@@ -220,6 +225,18 @@ class Uploader(threading.Thread):
         write(note, {"done": True, "id": s["id"], "size": size})
         return True
 
+    def send_web(self, box):
+        """The follow cam for the website: made once, sent, then the copy goes. match.mp4 stays."""
+        web, half = box / "web.mp4", box / ".web.new"
+        if not web.exists():
+            if not smaller(box / "match.mp4", half, self.busy, WEB_MBIT, *WEB):
+                return False
+            os.replace(half, web)
+        if self.send(web, box / "upload.json", "cam", {"name": box.name}):
+            web.unlink()
+            return True
+        return False
+
     def send_full(self, box):
         """Both cameras of one match, recording by recording, with the file that says how the two pictures fit together."""
         note, work = box / "full.json", box / ".full"
@@ -243,7 +260,7 @@ class Uploader(threading.Thread):
                     small = work / name
                     if not small.exists():           # finished files only: a half made one has another name
                         half = work / "half"
-                        if not smaller(f, half, self.busy):
+                        if not smaller(f, half, self.busy, FULL_MBIT, *FULL):
                             return False
                         os.replace(half, small)
                 if not self.send(small, work / (name + ".json") if f.suffix == ".mkv" else box / ".rig.sent.json", "full", {"name": box.name, "file": name}):
@@ -276,7 +293,17 @@ class Uploader(threading.Thread):
                 self.err, left = str(e), True
                 continue
             if self.cloud.exists() and not read(box / "upload.json").get("done"):
-                self.send(box / "match.mp4", box / "upload.json", "cam", {"name": box.name})
+                try:
+                    if not self.send_web(box):
+                        return False                 # a match has started
+                except FileNotFoundError:            # deleted on the phone while we were at it
+                    if box.exists():
+                        raise
+                except RuntimeError as e:            # a broken film must not hold up the others; a website that says no stops us
+                    if "making the film smaller" not in str(e):
+                        raise
+                    if box.exists():
+                        self.err, left = str(e), True
         self.now = None
         for box in self.matches():                   # every follow cam is on the website: now the full views
             if self.busy() or not read(self.cloud).get("full"):

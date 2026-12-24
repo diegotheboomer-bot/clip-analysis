@@ -227,7 +227,14 @@ class Upload(unittest.TestCase):
 
     def same(self):
         self.assertEqual(len(self.store.films), 1)
-        self.assertEqual(next(iter(self.store.films.values())), (self.box / "match.mp4").read_bytes())
+        there, here = self.tmp / "there.mp4", self.box / "match.mp4"
+        there.write_bytes(next(iter(self.store.films.values())))
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(there), "-f", "null", "-"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stderr), (0, ""), "the film on the website is whole")
+        self.assertAlmostEqual(upload.seconds(there), upload.seconds(here), delta=.1)
+        self.assertLess(there.stat().st_size, .65 * here.stat().st_size, "about half the size")
+        self.assertLess(there.read_bytes().index(b"moov"), 1000, "starts to play before all of it is there")
+        self.assertFalse((self.box / "web.mp4").exists(), "the copy for the website does not stay on the camera")
 
     def test_plain(self):
         self.assertEqual(self.tries(), 0)
@@ -253,7 +260,7 @@ class Upload(unittest.TestCase):
         self.store.fail, before = lambda n: None, self.store.calls
         self.tries()
         self.same()
-        pieces = -(-(self.box / "match.mp4").stat().st_size // upload.PIECE)
+        pieces = -(-len(next(iter(self.store.films.values()))) // upload.PIECE)
         self.assertEqual(self.store.calls - before, pieces - 5 + 1)
 
     def test_website_forgot_it(self):
@@ -269,6 +276,18 @@ class Upload(unittest.TestCase):
         self.busy = self.tmp / "2026-12-24_12-00-00"
         self.assertFalse(self.fresh().round())
         self.assertEqual(self.store.calls, 0)
+
+    def test_match_starts_while_the_film_is_made_smaller(self):
+        real = upload.smaller
+        try:
+            upload.smaller = lambda *a: (setattr(self, "busy", "now"), real(*a[:2], lambda: True, 300, *a[4:]))[1]
+            self.assertFalse(self.fresh().round())
+        finally:
+            upload.smaller = real
+        self.assertEqual(self.store.calls, 0)
+        self.busy = None
+        self.tries()
+        self.same()
 
     def test_wrong_code_is_said_plainly(self):
         self.u.set_cloud(self.store.link[:-24] + "x" * 24)
