@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club dashboard · Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 main { padding:30px clamp(18px,3.2vw,44px) 70px; width:100%; max-width:1480px; animation:in .35s var(--ease) }
 @keyframes in { from { opacity:0; transform:translateY(6px) } }
@@ -104,13 +104,13 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 /* match view: open stat row and moments list (no boxes) */
 .l3 { gap:0 } .l3 div { background:none; border-radius:0; padding:6px 14px } .l3 div:first-child { padding-left:0 } .l3 div + div { border-left:1px solid var(--line) }
 </style>
-<link rel="stylesheet" href="club.css?v=93">
-<link rel="stylesheet" href="glass.css?v=93">
-<link rel="stylesheet" href="live.css?v=93">
-<link rel="stylesheet" href="match.css?v=93">
-<link rel="stylesheet" href="home.css?v=93">
-<link rel="stylesheet" href="org.css?v=93">
-<link rel="stylesheet" href="pages.css?v=93">
+<link rel="stylesheet" href="club.css?v=94">
+<link rel="stylesheet" href="glass.css?v=94">
+<link rel="stylesheet" href="live.css?v=94">
+<link rel="stylesheet" href="match.css?v=94">
+<link rel="stylesheet" href="home.css?v=94">
+<link rel="stylesheet" href="org.css?v=94">
+<link rel="stylesheet" href="pages.css?v=94">
 </head>
 <body class="clubPage">
 <header class="mast"><div id="topbar"></div></header>
@@ -148,12 +148,13 @@ main .card, main .glass { background:var(--c1); border:1px solid var(--line); bo
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="store.js?v=93"></script>
-<script src="club.js?v=93"></script>
-<script src="org.js?v=93"></script>
-<script src="live.js?v=93"></script>
-<script src="rings.js?v=93"></script>
-<script src="match.js?v=93"></script>
+<script src="store.js?v=94"></script>
+<script src="club.js?v=94"></script>
+<script src="org.js?v=94"></script>
+<script src="live.js?v=94"></script>
+<script src="cloud.js?v=94"></script>
+<script src="rings.js?v=94"></script>
+<script src="match.js?v=94"></script>
 <script>
 const $ = id => document.getElementById(id), E = HK.esc;
 const club = () => HK.S.club;
@@ -211,7 +212,7 @@ const PAGES = {
             <div class="kv"><span>Model</span><b>Hauk Cam P1 (prototype)</b></div><div class="kv"><span>Serial number</span><b>HC-P1-7KQ2</b></div>
             <div class="kv"><span>Software</span><b>0.4.2, up to date</b></div><div class="kv"><span>Last match</span><b>${lastRecorded()}</b></div>
             <div class="rowBtns"><button class="btn sm" onclick="toast('Checking for updates… none (demo)')">Check for updates</button><button class="btn sm ghost" onclick="toast('Demo: would remove the camera from this club')">Remove from club</button></div></details></div></div>
-      <p class="demo-note" style="margin-top:14px">Simulated values. The picture is our prototype case design, not a finished product.</p>`;
+      <p class="demo-note" style="margin-top:14px">Simulated values. The picture is our prototype case design, not a finished product.</p>${cloudBox()}`;
   },
   live: livePage,
   game(T) {
@@ -232,7 +233,7 @@ function render(sync = false) {
   if (R.page === "game") Match.open(T, T.matches.find(x => x.id === R.id));
 }
 function wire(T) {
-  bindOverview(); wireLive(); bindOrg();
+  bindOverview(); wireLive(); bindOrg(); drawCloud();
   document.querySelectorAll('[data-m] [data-a="score"]').forEach(b => b.onclick = () => editScore(b.closest("[data-m]").dataset.m));
 }
 addEventListener("hashchange", render);

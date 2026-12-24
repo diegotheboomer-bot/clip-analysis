@@ -1,0 +1,312 @@
+"""Checks of the camera's button, safe switch-off and upload that need no camera: python3 test_camera.py   (about 20 seconds, needs ffmpeg)"""
+import json
+import random
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import box
+import upload
+
+
+class FakeMatch:
+    def __init__(self):
+        self.on, self.saving, self.log, self.bad = False, False, [], ""
+
+    def start(self):
+        self.log.append("start")
+        self.on = True
+        return True, ""
+
+    def stop(self):
+        if self.on:
+            self.log.append("stop")
+        self.on = False
+
+    def trouble(self):
+        return self.bad
+
+
+class FakePin:
+    v = 0
+
+    def read(self):
+        return self.v
+
+    def write(self, on):
+        self.v = on
+
+
+def rig(**k):
+    b = box.Box(FakeMatch(), FakePin(), FakePin(), volts=k.get("volts", lambda: None), temperature=k.get("heat", lambda: 50), power_off=lambda: b.match.log.append("off"), clock=lambda: b.t)
+    b.t = 100.0
+    return b
+
+
+def run(b, seconds, down=False):
+    b.button.v = int(down)
+    for _ in range(round(seconds * 50)):
+        b.t += .02
+        b.step()
+
+
+def settle(b):
+    for _ in range(100):
+        if "off" in b.match.log:
+            break
+        time.sleep(.01)
+    return b.match.log
+
+
+class Button(unittest.TestCase):
+    def press(self, b, s):
+        run(b, .5), run(b, s, True), run(b, .5)
+
+    def test_short_press_starts_and_never_stops(self):
+        b = rig()
+        self.press(b, .2)
+        self.press(b, .2)
+        self.assertEqual(b.match.log, ["start"])
+
+    def test_two_seconds_does_nothing(self):
+        b = rig()
+        self.press(b, 2)
+        self.assertEqual(b.match.log, [])
+
+    def test_hold_switches_off(self):
+        b = rig()
+        self.press(b, 3.2)
+        self.assertEqual(settle(b), ["off"])
+
+    def test_hold_during_match_needs_five_seconds_and_saves_first(self):
+        b = rig()
+        self.press(b, .2), self.press(b, 4)
+        self.assertEqual(b.match.log, ["start"])
+        self.press(b, 5.2)
+        self.assertEqual(settle(b), ["start", "stop", "off"])
+
+    def test_loose_wire_never_switches_off(self):
+        b = rig()
+        run(b, 60, True)
+        self.assertTrue(b.stuck)
+        run(b, 1)
+        self.assertEqual(b.match.log, [])
+
+    def test_bouncing_contact(self):
+        b = rig()
+        for _ in range(20):
+            run(b, .02, True), run(b, .02)
+        self.assertEqual(b.match.log, [])
+
+
+class Guard(unittest.TestCase):
+    def test_too_hot(self):
+        b = rig(heat=lambda: 96)
+        run(b, 9)
+        self.assertFalse(b.leaving)
+        run(b, 7)
+        self.assertEqual(settle(b), ["off"])
+
+    def test_empty_battery_but_not_a_short_dip(self):
+        v = [14.8]
+        b = rig(volts=lambda: v[0])
+        run(b, 20)
+        v[0] = 12.0
+        run(b, 4)
+        v[0] = 14.8
+        run(b, 60)
+        self.assertFalse(b.leaving)
+        v[0] = 12.5
+        run(b, 60)
+        self.assertEqual(settle(b), ["off"])
+
+    def test_percent(self):
+        self.assertEqual([box.percent(x) for x in (None, 11, 12.8, 14.4, 17)], [None, 0, 5, 42, 100])
+
+
+class Store:
+    """The website's side, with every fault we can think of."""
+
+    def __init__(self):
+        self.up, self.films, self.fail, self.calls, me = {}, {}, lambda n: None, 0, self
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def answer(self, code, d):
+                t = json.dumps(d).encode()
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(t)))
+                self.end_headers()
+                self.wfile.write(t)
+
+            def go(self):
+                me.calls += 1
+                body = self.rfile.read(int(self.headers["Content-Length"]))
+                f = me.fail(me.calls)
+                if f == "cut before":
+                    return self.connection.close()
+                p = self.path.split("/")[2:]
+                if self.headers["Authorization"] != "Bearer " + "c" * 24:
+                    return self.answer(401, {})
+                if p[0] == "new":
+                    i = f"{random.getrandbits(128):032x}"
+                    me.up[i] = {}
+                    r = 200, {"id": i, "upload": "u1"}
+                elif p[0] not in me.up:
+                    r = 410, {}
+                elif p[2] == "done":
+                    me.films[p[0]] = b"".join(me.up[p[0]][k["partNumber"]] for k in json.loads(body)["parts"])
+                    r = 200, {"size": len(me.films[p[0]])}
+                else:
+                    me.up[p[0]][int(p[2])] = body
+                    r = 200, {"etag": "e" + p[2]}
+                if f == "cut after":
+                    return self.connection.close()
+                self.answer(*((f, {}) if isinstance(f, int) else r))
+            do_POST = do_PUT = go
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.link = f"http://127.0.0.1:{self.srv.server_port}/#" + "c" * 24
+
+
+class Upload(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.film = Path(tempfile.mkdtemp()) / "follow.mkv"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=12", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-c:v", "libx264", "-preset", "ultrafast",
+                        "-b:v", "6M", "-c:a", "aac", "-shortest", str(cls.film)], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.film.parent)
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.piece, upload.PIECE = upload.PIECE, 700_000
+        self.store, self.busy, self.box = Store(), None, self.tmp / "2026-12-24_10-00-00"
+        self.box.mkdir()
+        shutil.copy(self.film, self.box / "follow.mkv")
+        self.u = self.fresh()
+        self.assertTrue(self.u.set_cloud(self.store.link)[0])
+
+    def tearDown(self):
+        upload.PIECE = self.piece
+        self.store.srv.shutdown()
+        self.store.srv.server_close()
+        shutil.rmtree(self.tmp)
+
+    def fresh(self):
+        """What is left after the camera was switched off and on: only the files."""
+        return upload.Uploader(self.tmp, lambda: self.busy, self.tmp / "cloud.json", (.01,))
+
+    def tries(self, most=60):
+        for n in range(most):
+            try:
+                if self.fresh().round():
+                    return n
+            except Exception as e:
+                self.last = e
+        self.fail(f"never finished: {self.last}")
+
+    def same(self):
+        self.assertEqual(len(self.store.films), 1)
+        self.assertEqual(next(iter(self.store.films.values())), (self.box / "match.mp4").read_bytes())
+
+    def test_plain(self):
+        self.assertEqual(self.tries(), 0)
+        self.same()
+        self.assertFalse((self.box / "follow.mkv").exists())
+        n = self.store.calls
+        self.tries()
+        self.assertEqual(self.store.calls, n, "a match that arrived is not sent again")
+
+    def test_every_third_call_fails(self):
+        for how in ("cut before", "cut after", 503):
+            self.store.fail = lambda n, how=how: how if n % 3 == 0 else None
+            (self.box / "upload.json").unlink(missing_ok=True)
+            self.store.films.clear()
+            self.tries()
+            self.same()
+
+    def test_goes_on_where_it_was(self):
+        self.store.fail = lambda n: "cut before" if n > 6 else None
+        for _ in range(3):
+            with self.assertRaises(Exception):
+                self.fresh().round()
+        self.store.fail, before = lambda n: None, self.store.calls
+        self.tries()
+        self.same()
+        pieces = -(-(self.box / "match.mp4").stat().st_size // upload.PIECE)
+        self.assertEqual(self.store.calls - before, pieces - 5 + 1)
+
+    def test_website_forgot_it(self):
+        self.store.fail = lambda n: "cut before" if n > 4 else None
+        with self.assertRaises(Exception):
+            self.fresh().round()
+        self.store.up.clear()
+        self.store.fail = lambda n: None
+        self.tries()
+        self.same()
+
+    def test_waits_for_the_match(self):
+        self.busy = self.tmp / "2026-12-24_12-00-00"
+        self.assertFalse(self.fresh().round())
+        self.assertEqual(self.store.calls, 0)
+
+    def test_wrong_code_is_said_plainly(self):
+        self.u.set_cloud(self.store.link[:-24] + "x" * 24)
+        with self.assertRaisesRegex(RuntimeError, "does not know this camera"):
+            self.fresh().round()
+
+    def test_links(self):
+        for bad in ("http://club.example/#" + "c" * 24, "https://club.example/", "https://club.example/#short", "hello"):
+            self.assertFalse(self.u.set_cloud(bad)[0], bad)
+        self.assertEqual((self.tmp / "cloud.json").stat().st_mode & 0o777, 0o600)
+
+    def test_pieces_and_a_cut_off_file(self):
+        """Power fails in the middle of a match: the file ends anywhere, a second one starts."""
+        raw = self.film.read_bytes()
+        (self.box / "follow.mkv").write_bytes(raw[:len(raw) * 2 // 3])
+        for n in (2, 10):
+            (self.box / f"part{n}").mkdir()
+            shutil.copy(self.film, self.box / f"part{n}" / "follow.mkv")
+        (self.box / "part3").mkdir()
+        (self.box / "part3" / "follow.mkv").write_bytes(b"")
+        self.assertTrue(upload.pack(self.box))
+        self.assertAlmostEqual(upload.seconds(self.box / "match.mp4"), 8 + 12 + 12, delta=1.2)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(self.box / "match.mp4"), "-f", "null", "-"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0)
+
+    def test_killed_while_recording(self):
+        """What a real power cut leaves: a file without an end, never closed."""
+        f = self.box / "follow.mkv"
+        f.unlink()
+        p = subprocess.Popen(["ffmpeg", "-v", "error", "-re", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-c:v", "libx264", "-preset", "ultrafast",
+                              "-g", "60", "-c:a", "aac", "-flags", "+global_header", "-f", "tee", "-map", "0:v", "-map", "1:a", f"[f=matroska:onfail=ignore]{f}"], stdin=subprocess.DEVNULL)
+        time.sleep(7)
+        p.kill()
+        p.wait()
+        self.assertTrue(upload.seconds(f) == 0 and upload.length(f) > 3, (upload.seconds(f), upload.length(f)))
+        (self.box / "part2").mkdir()
+        shutil.copy(self.film, self.box / "part2" / "follow.mkv")
+        want = upload.length(f) + 12
+        self.assertTrue(upload.pack(self.box))
+        self.assertAlmostEqual(upload.seconds(self.box / "match.mp4"), want, delta=.5)
+
+    def test_broken_match_does_not_hold_up_the_next(self):
+        bad = self.tmp / "2026-12-23_10-00-00"
+        bad.mkdir()
+        (bad / "follow.mkv").write_bytes(b"not a video" * 1000)
+        self.fresh().round()
+        self.same()
+
+
+if __name__ == "__main__":
+    unittest.main()

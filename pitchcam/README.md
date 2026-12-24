@@ -91,10 +91,21 @@ When the prototype is here, in this order:
 5. Angle between the cameras, once per case: record 1 minute with houses or trees where the views meet, then
    `python3 rigstitch.py calibrate LEFT.mp4 RIGHT.mp4 --lens lens.json --upside-down -o rig_new.json`.
 6. `sudo ./setup_live.sh install /dev/videoL /dev/videoR "wifi-password"`: the page starts by itself at every power-on.
+   The installer also sets up the button, the safe switch-off and a restart if the program or the board hangs. Log in again after it, then `python3 box.py check`.
 7. On the page: tap **Mark the pitch** (drag the picture to each corner and tap it), add the YouTube stream key, press **Start match**. Test 150 minutes on battery before a real match.
 
 What it does when something goes wrong: no internet, the match keeps recording and live comes back by itself; a camera loses a picture, the last one
 is shown twice so sound stays right; the picture stops, a new part of the same match starts by itself.
+
+**Button** (`box.py`): a short press starts the match. Hold 3 seconds and let go (5 during a match): it stops, saves and switches off. A short press
+during a match does nothing. The ring is dark when it is safe to unplug. Too hot or battery nearly empty: it saves and switches off by itself (the battery
+part needs the optional INA219 meter).
+
+**After the match** (`upload.py`): the parts of a match are joined into one `match.mp4` and sent to the club website, see `cloud/README.md`.
+It waits while a match is recorded and goes on where it was after a power cut.
+
+Checked without the camera: `python3 test_camera.py`, and a real run with recordings that was killed in the middle of a match and went on by itself.
+Not checked yet: the real button, the switch board, heat and battery readings on the NanoPC-T6.
 
 ## Stitching the two videos
 

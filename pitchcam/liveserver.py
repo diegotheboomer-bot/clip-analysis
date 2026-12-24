@@ -3,7 +3,8 @@
     python3 liveserver.py --cal rig_new.json --left /dev/video11 --right /dev/video20 --ball ball.rknn --players player.rknn
     python3 liveserver.py --cal rig.json --files LEFT.mp4 RIGHT.mp4        test it anywhere with a recording
 
-Start always records. It also goes live when a YouTube key is saved and "Live" is on. Nothing here can stop the recording except Stop.
+Start always records. It also goes live when a YouTube key is saved and "Live" is on. Only Stop, the button on the camera, too much heat
+or an empty battery end a recording. If the power fails or this program dies in the middle of a match, the same match goes on by itself.
 """
 import argparse
 import json
@@ -23,12 +24,15 @@ import cv2
 import numpy as np
 
 import livecam as lc
+from box import HOT, LOW, Box
 from server import make_handler
+from upload import Uploader, read
 
 HERE = Path(__file__).parent
 KEY = Path.home() / ".hauk" / "stream.key"           # only on the camera, never in a reply or a log
 YOUTUBE = "rtmps://a.rtmps.youtube.com:443/live2/"
 MATCH_MIN = 150                                      # recording time a match day needs
+RESUME_H = 3                                         # a match that was cut off longer ago than this is over
 MB_PER_S, MB_FOLLOW = (2 * 25 + 6) / 8, 6 / 8        # both cameras and the follow cam; the follow cam alone
 
 
@@ -55,8 +59,41 @@ class Match:
     def __init__(self, a):
         self.a, self.cal_file, self.lock, self.live, self.on, self.t0, self.dir, self.want_live = a, Path(a.cal), threading.Lock(), None, False, 0, None, True
         self.finder = lc.Finder(a.ball, a.players, per_look=a.squares) if a.ball or a.players else None
-        self.net, self.saving = (0, False), False
-        self._run()
+        self.net, self.saving, self.box, self.beat = (0, False), False, None, (0.0, time.time())
+        self.mark = a.out / ".recording"                 # names the match that is being recorded, so it can go on after a power cut
+        a.out.mkdir(parents=True, exist_ok=True)
+        self.up = Uploader(a.out, lambda: self.dir if self.on or self.saving else None)
+        if not self._resume():
+            self._run()
+        self.up.start()
+
+    def _resume(self):
+        try:
+            d = self.a.out / self.mark.read_text().strip()
+            t0 = time.mktime(time.strptime(d.name, "%Y-%m-%d_%H-%M-%S"))
+        except (OSError, ValueError):
+            return False
+        last = max((f.stat().st_mtime for f in d.rglob("*.mkv")), default=0)
+        if not d.is_dir() or not 0 <= time.time() - max(t0, last) < RESUME_H * 3600 or self.free_min() < 5:
+            self.mark.unlink(missing_ok=True)
+            return False
+        self.dir, self.on, self.t0 = d, True, t0
+        try:
+            self._run(self._part(), self._url())
+        except Exception as e:                           # cameras not awake yet: _keep tries again every second
+            self._run()
+            self.live.halt, self.live.err = True, str(e)
+        threading.Thread(target=self._keep, daemon=True).start()
+        print(f"going on with {d.name}", flush=True)
+        return True
+
+    def _part(self):
+        n = 2
+        while (self.dir / f"part{n}").exists():
+            n += 1
+        p = self.dir / f"part{n}"
+        p.mkdir()
+        return p
 
     def _run(self, folder=None, url=None):
         cal = json.loads(self.cal_file.read_text())
@@ -67,18 +104,24 @@ class Match:
 
     def _keep(self):
         """If the picture stops while a match is on, start again in a new part of the same match by itself."""
-        n = 1
+        wait = 1
         while self.on:
-            time.sleep(1)
+            time.sleep(wait)
             with self.lock:
                 if self.on and self.live.halt:
-                    n += 1
-                    part = self.dir / f"part{n}"
-                    part.mkdir(exist_ok=True)
+                    self.live.join(5)
+                    if self.free_min() < 1:
+                        continue
+                    part = self._part()
                     try:
                         self._run(part, self._url())
                     except Exception as e:
                         self.live.err = str(e)
+                        if not any(part.iterdir()):
+                            part.rmdir()
+                    wait = min(20, wait * 2)             # a camera that is really dead must not make a thousand pieces
+                else:
+                    wait = 1
 
     def _url(self):
         if not self.want_live:
@@ -96,6 +139,8 @@ class Match:
             self.dir.mkdir(parents=True)
             self._run(self.dir, self._url())
             self.on, self.t0 = True, time.time()
+            self.mark.write_text(self.dir.name)
+            os.sync()                                    # so that it survives a power cut one second from now
         threading.Thread(target=self._keep, daemon=True).start()
         return True, "Recording"
 
@@ -103,19 +148,41 @@ class Match:
         with self.lock:
             if not self.on:
                 return True, "Already stopped"
-            self.on = False
-        self.saving = True
+            self.on, self.saving = False, True
+            self.mark.unlink(missing_ok=True)
         threading.Thread(target=self._save, daemon=True).start()
         return True, "Saving the match"
 
     def _save(self):
         with self.lock:
             self.live.finish()
-            self._run()
+            os.sync()
             self.saving = False
+            self.up.kick.set()
+            if not (self.box and self.box.leaving):
+                self._run()
+
+    def trouble(self):
+        """Something a person must look at now, or "". Shown on the phone page and by the light."""
+        if self.live.halt and not self.saving:
+            return "No picture from the cameras."
+        if self.on and self.free_min() < 5:
+            return "The memory is almost full."
+        b = self.box
+        if b and b.heat is not None and b.heat >= HOT:
+            return "The camera is very hot. Put it in the shade."
+        if b and b.battery is not None and b.battery <= LOW:
+            return "The battery is almost empty."
+        return ""
+
+    def alive(self):
+        """For the system's watchdog: False when pictures stopped without an error, so this program hangs and must be started again."""
+        t = self.live.now[0] if self.live.now else -1.0
+        if t != self.beat[0] or self.live.halt or self.saving:
+            self.beat = (t, time.time())
+        return time.time() - self.beat[1] < 30
 
     def free_min(self):
-        self.a.out.mkdir(parents=True, exist_ok=True)
         return shutil.disk_usage(self.a.out).free / 1e6 / (MB_FOLLOW if self.a.files else MB_PER_S) / 60
 
     def _internet(self):
@@ -143,9 +210,13 @@ class Match:
                 out.append([name, light > 22 and sharp > 12, "" if light > 22 and sharp > 12 else "Very dark: is the cap still on?" if light <= 22 else "Looks blurred: wipe the lens."])
         m = self.free_min()
         out.append(["Space", m > MATCH_MIN, f"{m / 60:.0f} hours left" if m > MATCH_MIN else f"Only {m:.0f} min left. Delete old matches below."])
-        t = max((int(f.read_text()) / 1000 for f in Path("/sys/class/thermal").glob("thermal_zone*/temp") if f.read_text().strip().isdigit()), default=None)
-        if t is not None:
-            out.append(["Heat", t < 82, "" if t < 82 else f"{t:.0f} °C: put the camera in the shade."])
+        b = self.box
+        if b and b.heat is not None:
+            out.append(["Heat", b.heat < HOT, "" if b.heat < HOT else f"{b.heat:.0f} °C: put the camera in the shade."])
+        if b and b.battery is not None:
+            out.append(["Battery", b.battery > LOW, f"{b.battery} %" if b.battery > LOW else f"Only {b.battery} % left. Charge it first."])
+        if b and b.stuck:
+            out.append(["Button", False, "The button on the camera has a loose wire. Use this page instead."])
         if self.want_live:
             net = self._internet()
             out.append(["Internet", net, "" if net else "Not connected. The match is recorded anyway."])
@@ -156,7 +227,7 @@ class Match:
     def state(self):
         s = self.live.status()
         r = self.live.rig
-        return dict(space=round(self.free_min()), saving=self.saving, recording=self.on, seconds=round(time.time() - self.t0) if self.on else 0, live=self.want_live, key=KEY.exists(), pitch=r.pitch.tolist() if r.pitch is not None else None,
+        return dict(space=round(self.free_min()), saving=self.saving, trouble=self.trouble(), note=self.box.note if self.box else "", leaving=bool(self.box and self.box.leaving), upload=self.up.status(), recording=self.on, seconds=round(time.time() - self.t0) if self.on else 0, live=self.want_live, key=KEY.exists(), pitch=r.pitch.tolist() if r.pitch is not None else None,
                     checks=self.checks(), **{k: v for k, v in s.items() if k not in ("seconds", "on")})
 
     def set_pitch(self, pts):
@@ -179,6 +250,8 @@ def handler(match):
             p, _, q = self.path.partition("?")
             if p == "/":
                 return self.send(200, (HERE / "static" / "live.html").read_bytes(), "text/html; charset=utf-8")
+            if p == "/archivo.woff2":
+                return self.send(200, (HERE / "web" / "app" / "archivo.woff2").read_bytes(), "font/woff2")
             if p == "/api/live":
                 return self.send(200, match.state())
             if p == "/view.jpg":
@@ -187,8 +260,8 @@ def handler(match):
             if p == "/view.mjpg":
                 return self.stream()
             if p == "/api/matches":
-                return self.send(200, [dict(name=d.name, files=[dict(name=f.name, mb=round(f.stat().st_size / 1e6)) for f in sorted(d.glob("*.mkv"))])
-                                       for d in sorted(match.a.out.glob("20*"), reverse=True) if d.is_dir() and not (match.on and d == match.dir)])
+                return self.send(200, [dict(name=d.name, sent=bool(read(d / "upload.json").get("done")), files=[dict(name=f.name, mb=round(f.stat().st_size / 1e6)) for f in sorted(d.glob("*.m[kp][v4]"))])
+                                       for d in sorted(match.a.out.glob("20*"), reverse=True) if d.is_dir() and not ((match.on or match.saving) and d == match.dir)])
             m = re.fullmatch(r"/files/([\w.-]+)/([\w.-]+)", p)
             if m and ".." not in p:
                 return self.send_file(match.a.out / m[1] / m[2], "dl=1" in q)
@@ -239,16 +312,36 @@ def handler(match):
             elif p == "/api/delete":
                 name = str(d.get("name", ""))
                 box = match.a.out / name
-                ok = bool(re.fullmatch(r"20[\d_-]{17,20}", name)) and box.is_dir() and not (match.on and box == match.dir)
+                ok, msg = bool(re.fullmatch(r"20[\d_-]{17,20}", name)) and box.is_dir() and not ((match.on or match.saving) and box == match.dir), "Not found"
                 if ok:
-                    shutil.rmtree(box)
-                msg = "Deleted" if ok else "Not found"
+                    ok = match.up.lock.acquire(timeout=1)
+                    msg = "Deleted" if ok else "This match is being prepared. Try again in a minute."
+                if ok:
+                    try:
+                        shutil.rmtree(box)
+                    finally:
+                        match.up.lock.release()
+            elif p == "/api/cloud":
+                ok, msg = match.up.set_cloud(str(d.get("link", "")))
+            elif p == "/api/off":
+                match.box.leave("Switched off from the phone")
+                ok, msg = True, "Saving, then switching off. Unplug it only when the light is dark."
             elif p == "/api/pitch":
                 ok, msg = match.set_pitch(d.get("points"))
             else:
                 return self.send(404, {"ok": False, "message": "Not found"})
             self.send(200 if ok else 409, {"ok": ok, "message": msg})
     return H
+
+
+def heartbeat(match):
+    """Tells systemd every few seconds that we are fine (WatchdogSec in setup_live.sh). Silence for a minute: it starts us again."""
+    addr = os.environ.get("NOTIFY_SOCKET")
+    while addr:
+        if match.alive():
+            with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as s:
+                s.sendto(b"WATCHDOG=1", "\0" + addr[1:] if addr[0] == "@" else addr)
+        time.sleep(5)
 
 
 def main():
@@ -263,6 +356,9 @@ def main():
     if not a.files and not (a.left and a.right):
         ap.error("give --left and --right, or --files")
     m = Match(a)
+    m.box = Box.for_camera(m)
+    m.box.start()
+    threading.Thread(target=heartbeat, args=(m,), daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), handler(m))
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     print(f"Hauk Cam ready on port {a.port}", flush=True)
