@@ -1,10 +1,14 @@
 # Shopping list, prototype v2
 
-**Total: about EUR 820, plus about EUR 60 postage from about ten shops (guess).** EUR 572 of it are prices seen on a shop page in December 2026; the rest, marked *about*, are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA filament is not counted: already owned.
+**Parts about EUR 773, postage about EUR 80: about EUR 850 in total, from 9 online shops and one local shop.** EUR 560 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
+
+**Soldering: 10 joints**, all at the table, about 1 to 1.5 hours for a beginner. Five on the small switch board, three on the 12 V converter, two on the microphone. Everything else is levers and plugs.
 
 Everything is a bought part or a printed piece. No custom metal.
 
-## FriendlyElec (China): order this first, it takes longest
+## FriendlyElec
+
+China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
@@ -12,90 +16,111 @@ Everything is a bought part or a printed piece. No custom metal.
 |RTL8822CE Wi-Fi card: option on the same page|1|EUR 9.10|
 |Heatsink T6HS: option on the same page|1|EUR 2.30|
 |[CAM415 camera](https://www.friendlyelec.com/index.php?route=product/product&product_id=292): same shop|2|EUR 94.46|
-|Postage: not shown before checkout||about EUR 23|
 
-## Lenses (China)
+## camemaker
 
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[2.8 mm F1.0 M12 lens, 1/2.7", 650 nm filter](https://www.camemaker.com/shop/cm-lens-10640-lens-2-8mm-f-1-0-1-2-7-m12-board-lens-camemake-3070): for night matches; replaces the lens on the CAM415|2|about EUR 58|
-
-## RS
+China. The lens for night matches. Postage about EUR 8.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[EAO 82-4151.1123 button, 16 mm, 12 V blue ring](https://ie.rs-online.com/web/p/push-button-switches/2478762): the link opens the 24 V twin: pick .1123|1|EUR 23.12|
-|[Wurth 687730100002 flat cable, 100 mm](https://uk.rs-online.com/web/p/ribbon-cable/1222721): right camera. Must start 6877, not 6876|1|EUR 4.19|
-|[Black EPDM foam tape 10 x 3 mm, 10 m](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720): air walls and battery|1|EUR 21.19|
-|[Black neutral-cure silicone, 310 ml](https://de.rs-online.com/web/p/dichtmittel/0512783): glass seal and tripod thread. Not the vinegar-smelling kind|1|about EUR 12|
+|[CM-LENS-10640, 2.8 mm F1.0 M12 lens, 650 nm filter](https://www.camemaker.com/shop/cm-lens-10640-lens-2-8mm-f-1-0-1-2-7-m12-board-lens-camemake-3070): replaces the lens on the CAM415|2|about EUR 58|
 
 ## DigiKey
 
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[Tensility 54-00526 charge socket](https://www.digikey.com.br/en/products/detail/tensility-international-corp/54-00526/27685459): 5.5 x 2.1 mm, IP67|1|EUR 8.80|
-|[Wurth 687730200002 flat cable, 200 mm](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): left camera. Must start 6877, not 6876|1|EUR 3.14|
-|[Sunon GF60151B6-1E00U-AE9 fan, 60 x 15 mm](https://www.digikey.nl/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614): the only fan|1|EUR 28.45|
-|[Linx ANT-W63-FPC-LH100M4 aerial, 100 mm](https://www.digikey.ie/en/products/detail/te-connectivity-linx/ANT-W63-FPC-LH100M4/16629901): right side|1|EUR 3.48|
-|[Littelfuse FHM fuse holder + 5 A blade fuse](https://octopart.com/part/littelfuse/0FHM0003ZXJB): 0FHM0003ZXJ, sealed, any ending that is in stock|1|about EUR 6|
-|[Pololu 2809 switch board](https://www.pololu.com/product/2809): turns the camera on and off|1|EUR 5.70|
-|[Pololu 2834 12 V converter](https://www.pololu.com/product/2834): fan and button light|1|EUR 14.92|
-
-## BerryBase
+Everything electric in one box. Free postage above EUR 90.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Adafruit SPH0645 microphone (3421)](https://www.berrybase.de/adafruit-i2s-mems-mikrofon-breakout-sph0645lm4h)|2|EUR 17.80|
-|[WAGO 221-415](https://www.berrybase.de/wago-221-415-verbindungsklemme-5-fach): joins all the grounds|1|EUR 0.80|
-|[5.5 x 2.1 mm solder plug](https://www.berrybase.de/dc-stecker-hohlstecker-5-5x2-1mm-mit-knickschutz-loetmontage): power into the board|1|EUR 0.30|
-|JST-SM 4-way plug pair, 2 x 20 ribbon plug, 1 diode 1N4148, wire, shrink tube|1 set|about EUR 12|
+|[EAO 82-4151.1153 button, white ring, 12 V](https://octopart.com/part/eao-switch/82-4151.1153): 16 mm steel, waterproof|1|EUR 24.70|
+|[Adafruit 1152 push-on wires, 2.8 mm](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1152/7241453): for the button, so it needs no solder|1 pack|EUR 5.70|
+|[Sunon GF60151B6-1E00U-AE9 fan, 60 x 15 mm](https://www.digikey.pt/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614): the only fan|1|EUR 28.92|
+|[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
+|[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
+|[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
+|[WAGO 221-412 lever connector, 2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703): 2 in the power line, 1 for the button, 2 spare|5|EUR 3.50|
+|[WAGO 221-413 lever connector, 3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610)|3|EUR 2.58|
+|[WAGO 221-415 lever connector, 5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457)|2|EUR 2.66|
+|[Molex 2042811200 Wi-Fi aerial, 200 mm](https://www.digikey.pt/en/products/detail/molex/2042811200/8020428)|2|EUR 8.64|
+|[Wurth 687730200002 flat cable, 200 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): left camera. Must start 6877, not 6876|1|EUR 3.53|
+|[Wurth 687730100002 flat cable, 100 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): right camera. Must start 6877, not 6876|1|EUR 3.53|
+|[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647)|1|EUR 2.53|
+|[Adafruit 261 plug lead](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586): joins the microphone to the board|1|EUR 0.85|
 
-## Power
+## Opencircuit
 
-|Part|Amount|Price with VAT|
-|---|---|---|
-|Ansmann 2447-3035-60 battery, 75 Wh|1|EUR 77.40|
-|[Fuyuang 16.8 V charger, 5.5 x 2.1 mm](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360): never use a 19 V laptop charger|1|about EUR 25|
-|[KSD9700 heat cut-out, 60 C, normally closed](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): pick 60 C|1|EUR 1.50|
-
-## Metal bits
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[CNC Kitchen insert M3 x 3.0 short, 100 pcs](https://cnckitchen.store/products/heat-set-insert-m3-x-3-short-version-100-pieces): 9 in the lid. Not the 5.7 mm ones|1 pack|EUR 8.90|
-|[ruthex insert 1/4"-20, 12.7 mm long, 20 pcs](https://www.3djake.de/ruthex/gewindeeinsatz-1-4-20-stueck): the tripod thread|1 pack|EUR 9.99|
-|[M3 x 55 cap screws, stainless (DIN 912)](https://www.ebay.de/itm/388567191868): lid|9 + 1 spare|about EUR 10|
-|M3 cap screws: 4 x 18 mm, 2 x 8 mm: fan (18), camera holder (8)|1 set|about EUR 6|
-|M2.5 cap screws, assorted box (2 x 16 mm, 2 x 8 mm): board; the heatsink may need two more|1 set|about EUR 4|
-|M2 x 6 screws: cameras|8|about EUR 3|
-
-## Windows, glue, paint
+Netherlands. The 2834 was almost sold out: order soon. Postage about EUR 12.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[Flat mineral watch glass 34.8 x 2.0 mm](https://masar-shop.com/en/collections/flat-watch-glass): check the size is in stock|2|EUR 17.90|
-|Black rubber sheet 1 mm, self-adhesive, A4: ring under the case, hides the lid screws. Cut it with the paper template in the print pack|1|about EUR 6|
-|Waterproof acoustic vent stickers, about 6 mm across: one behind each microphone hole: lets sound in, keeps rain out|2|about EUR 8|
-|Black EVA foam sheet 1.5 mm: rings round the lenses, cut with scissors|1|about EUR 2|
-|[Plastic primer spray, 400 ml](https://www.modulor.de/en/montana-tech-primer-spray-plastic-primer.html): fits ABS and ASA|1|EUR 12.50|
-|[Spray paint: matt black, and orange RAL 2004](https://toom.de/p/autolackspray-ral-2004-reinorange-400-ml/1949354)|2|about EUR 20|
-|Glue for ABS/ASA: a dot on each coloured piece|1|about EUR 8|
+|[Pololu 2809 switch board](https://opencircuit.shop/product/mini-pushbutton-power-switch-reverse-voltage): turns the camera on and off|1|EUR 10.00|
+|[Pololu 2834 12 V converter](https://opencircuit.shop/product/pololu-12v-1a-step-down-voltage-regulator): fan and button light|1|EUR 10.45|
+
+## Reichelt
+
+Germany. Check in the basket that the battery ships to you. Postage about EUR 10.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price has 19 % German VAT|1|EUR 77.40|
+|[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires go from the button to the board|1|EUR 2.41|
+
+## akkuteile.de
+
+Germany. Postage about EUR 14.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[Fuyuang FY1682000 charger, 16.8 V 2 A](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360): 5.5 x 2.1 mm plug. Never use a 19 V laptop charger|1|about EUR 25|
+
+## ampul.eu
+
+Czech Republic. Postage about EUR 4.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C, the page starts on 40|2|EUR 3.00|
+
+## 3DJake
+
+The brass threads. Postage about EUR 5.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[CNC Kitchen insert M3 x 3 short, 100 pieces](https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-short): 9 in the lid|1 pack|EUR 10.75|
+|[ruthex insert 1/4"-20, 12.7 mm long](https://www.3djake.de/ruthex/gewindeeinsatz-1-4-20-stueck): the tripod thread|1 pack|EUR 9.99|
+
+## Masar
+
+Germany. The two windows. Postage about EUR 7.
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[Flat mineral watch glass 34.8 x 2.0 mm](https://masar-shop.com/en/collections/flat-watch-glass): check that this size is in stock|2|EUR 17.90|
+
+## DIY shop, car shop or one Amazon order
+
+
+
+|Part|Amount|Price with VAT|
+|---|---|---|
+|[M3 x 55 cap screws, stainless](https://www.ebay.de/itm/388567191868): lid; also sold on eBay by length|10|about EUR 8|
+|Screws: 4 x M3 x 20, 2 x M3 x 8, 4 x M2.5 x 8, 8 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
+|Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
+|Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
+|Black rubber sheet 1 mm, self-adhesive, A4: ring under the case, hides the screws|1|about EUR 6|
+|Black craft foam 1.5 mm: rings around the lenses|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
+|Plastic primer, matt black spray, orange spray RAL 2004|3 cans|about EUR 32|
+|Glue for ABS/ASA: a dot on each coloured piece|1|about EUR 8|
 |Protective spray for circuit boards: against damp|1|about EUR 12|
-|Thermal pad 32 x 32 mm, cap for the 5.5 mm socket|1 each|about EUR 6|
+|5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
+|Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket|1 each|about EUR 5|
+|Tripod plate, Arca style, with 1/4 inch screw: skip it if you have one|1|about EUR 12|
 
-## Tripod
+## Tools
 
-|Part|Amount|Price with VAT|
-|---|---|---|
-|Quick-release plate 38 x 50 mm with 1/4 inch screw (Arca style): skip it if your old plate comes off the first case|1|about EUR 12|
-
-## Any laptop-parts seller
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[Wi-Fi aerial with MHF4 plug, 20 to 30 cm cable](https://www.ebay.de/itm/135399655561): left side; the matching Linx one is out of stock|1|about EUR 10|
+Only if you do not own them: soldering iron with a fine tip (about EUR 25), simple multimeter (about EUR 12), wire stripper (about EUR 8).
 
 ## Not needed now
 
-SSD, its cooler, 4G stick, wall adapter for the board. The camera records to the board's own 64 GB, about 2 hours.
+SSD, its cooler, 4G stick, wall adapter for the board, second microphone, printed spacers. The camera records to the board's own 64 GB, about 2 hours.

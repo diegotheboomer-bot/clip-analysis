@@ -12,7 +12,7 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |Wi-Fi card|RTL8822CE, option on the same page|The card the maker supports. Its aerial plugs are MHF4, same as our aerials|US$7.90|
 |Bench adapter|12 V 4 A, same page|For testing without the battery|US$10|
 
-**No SSD (24 Dec).** The board has 64 GB built in. Both cameras at 25 Mbit/s each plus the follow cam at 6 make 25 GB an hour, so about 2 hours fit beside the system (its size is not measured yet): one match. The page refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards and are deleted from the camera once they have arrived. **The upload is not written yet.** For two matches in a day add a 256 GB microSD card in the board's own slot, before closing the case. The SSD socket on the board stays free (`USE_SSD` in `model.py` draws one again).
+**No SSD (24 Dec).** The board has 64 GB built in. Both cameras at 25 Mbit/s each plus the follow cam at 6 make 25 GB an hour, so about 2 hours fit beside the system (its size is not measured yet): one match. The page refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards and are deleted from the camera once they have arrived. The upload is written (`pitchcam/upload.py`) and tested on a PC, not on this board. For two matches in a day add a 256 GB microSD card in the board's own slot, before closing the case. The SSD socket on the board stays free (`USE_SSD` in `model.py` draws one again).
 
 There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone hotspot or club Wi-Fi. A 4G USB stick would be the next step; no room is drawn for one.
 
@@ -20,18 +20,18 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
-|Power button|[EAO 82-4151.1123](https://ie.rs-online.com/web/p/push-button-switches/2478762) (12 V blue ring; the link is the 24 V twin, .1124). 16 mm steel, IP67, push to make|Head 18 x 2 on top; 16 hole; 37 deep under the lid (its deepest version; this one is 32.5)|Drawing|EUR 18.80|
-|Charge socket|[Tensility 54-00526](https://www.digikey.com.br/en/products/detail/tensility-international-corp/54-00526/27685459), 5.5 x 2.1 mm, IP67, 7.5 A|Flange 20 x 2.5; 13.9 hole with two flats; 17.6 long with nut|Drawing|US$7.64|
+|Power button|[EAO 82-4151.1153](https://octopart.com/part/eao-switch/82-4151.1153), **white** 12 V ring. 16 mm steel, IP67, one NO and one NC contact|Head 18 x 2 on top; 16 hole; 37 deep under the lid (its deepest version; this one is 32.5)|Drawing|EUR 24.70 with VAT|
+|Charge socket|[Tensility 10-06001](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220), 5.5 x 2.1 mm, waterproof, wires already on it|Same panel cut-out as the 54-00526 it replaces|Drawing|EUR 8.65 with VAT|
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
 |On/off switch board|[Pololu 2809](https://www.pololu.com/product/2809), 4.5-32 V|15.2 x 17.8 x 3|Drawing|US$4.95|
 |12 V converter (fan, button light)|[Pololu 2834](https://www.pololu.com/product/2834), 1 A. Fan and light need about 0.15 A|Part is 12.7 x 17.8 x 3.6; the drawing keeps the larger 17.8 x 17.8 x 8 space|Shop page|US$12.95|
-|Fuse holder and 5 A fuse|[Littelfuse 0FHM0003ZXJT-F5](https://www.farnell.com/datasheets/3185899.pdf), sealed|56 long, 17 x 22|Drawing|about EUR 6, stock not confirmed|
+|Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
-|Ground connector|WAGO 221-415|30 x 18.6 x 8.4|Drawing|EUR 0.80 with VAT|
+|Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 5 (2 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 3, [5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457) x 2|13.1, 18.7 or 30 wide x 18.6 x 8.4|Drawing|EUR 8.74 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 77.40 with VAT|
 |Charger|[Fuyuang 16.8 V, 5.5 x 2.1 mm plug](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360)|Outside|-|about EUR 25|
-|Plug into the board|[Solder plug 5.5 x 2.1 mm](https://www.berrybase.de/dc-stecker-hohlstecker-5-5x2-1mm-mit-knickschutz-loetmontage) with strain relief|10.8 x 45 with its strain relief|Allowance|EUR 0.30 with VAT|
-|Button in-line plug|4-way JST-SM pair, so the lid comes off|30 x 9 x 11|Allowance|about EUR 2|
+|Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
+|Button wires|[Adafruit 1152](https://www.adafruit.com/products/1152), 2.8 mm push-on plugs, 20 cm. If they do not fit the tags, solder: 5 more joints|Allowance|-|US$4.95|
 
 ## Cameras, sound, radio
 
@@ -42,9 +42,9 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 16 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
 |Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, **200 mm**, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn at 193 mm|Listing|about EUR 2.55|
 |Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|GBP 2.85|
-|2 microphones|[Adafruit 3421](https://www.adafruit.com/product/3421), 3.3 V, both on one set of board pins|16.7 x 12.7 x 1.8|Drawing|US$6.95 each|
-|2 aerials|Right: [Linx ANT-W63-FPC-LH100M4](https://www.digikey.ie/en/products/detail/te-connectivity-linx/ANT-W63-FPC-LH100M4/16629901), 100 mm cable. Left: the 200 mm one is out of stock (9 weeks), so any stick-on laptop Wi-Fi aerial with an **MHF4** plug and 20 to 30 cm of cable|45 x 7 x 0.1, stick-on|Drawing (right)|EUR 2.83; left about EUR 10|
-|40-pin plug on the board|2 x 20 ribbon (IDC) plug|51 x 6.6, 11 high|Allowance|about EUR 2|
+|Microphone|[Soberton EM4015LW](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647) on an [Adafruit 261](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586) lead, into the MIC socket of the board. One, behind the left side of the front|4 x 1.5|Drawing|EUR 3.38 with VAT|
+|2 aerials|[Molex 2042811200](https://www.digikey.pt/en/products/detail/molex/2042811200/8020428), stick-on, 200 mm cable, MHF4L plug|Drawn as 45 x 7 x 0.1|Drawing|EUR 4.32 each with VAT|
+|40-pin plug on the board|Ribbon cable for the Raspberry Pi, one end cut off; two of its wires are used (pins 12 and 15)|51 x 6.6, 11 high|Allowance|EUR 2.41|
 |Fan|[Sunon GF60151B6](https://www.digikey.nl/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614), 12 V (runs from 4.5 to 13.8 V), IP68|60 x 60 x 15|Drawing|EUR 28.45 with VAT|
 |Heatsink|FriendlyElec T6HS|8 high|**Estimated from a photo**|US$2|
 
@@ -53,9 +53,9 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 - **Filament:** white ASA for everything, about 0.45 kg before supports. The black and orange pieces are printed in the same white and painted, or printed in coloured ASA.
 - **Tripod thread:** bought brass insert, [ruthex 1/4"-20, 12.7 mm long](https://www.3djake.de/ruthex/gewindeeinsatz-1-4-20-stueck), 8.7 mm knurl in an 8.0 mm hole. It goes in **from inside**, with a soldering iron, down onto a 0.8 mm ledge, so the tripod screw pulls it against solid plastic and can never pull it out. Put a blob of silicone over its top end: it is the one hole in the floor that leads inside. **There is no custom metal part any more.**
 - **Lid:** 9 brass inserts, [CNC Kitchen M3 x 3.0 short](https://cnckitchen.store/products/heat-set-insert-m3-x-3-short-version-100-pieces) (4.0 mm hole), and 9 cap screws M3 x 55 from below.
-- **Other screws**, straight into the plastic: fan 4 x M3 x 18, camera holder 2 x M3 x 8, board 2 x M2.5 x 8 and 2 x M2.5 x 16. The two long ones pass a printed 8 mm spacer, flat side towards the slot. An M3 head on the board would touch the 40-pin plug. Cameras 8 x M2 x 6.
+- **Other screws**, straight into the plastic: fan 4 x M3 x 20, camera holder 2 x M3 x 8, board 4 x M2.5 x 8. An M3 head on the board would touch the 40-pin plug. Cameras 8 x M2 x 6. The printed board spacers are gone.
 - **Ring under the case:** 1 mm black self-adhesive rubber, cut with the 1:1 paper template (`FootTrim.dxf` is the same outline). It hides the nine lid screws. Drawn 0.4 mm thick, so the case ends up 0.6 mm taller.
-- **Microphone holes:** a waterproof acoustic vent sticker, about 6 mm, behind each 1.2 mm hole.
+- **Microphone hole:** 1.2 mm, in front of the microphone, which sits glued in its own pocket and closes the hole.
 - **Foam:** [black EPDM tape, 10 x 3 mm](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720). Inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, battery 3 layers. One 10 m roll does it all.
 - **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/collections/flat-watch-glass), EUR 8.95 each, check the size is in stock), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
 - **Test slice** (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): every piece slices without errors. Body 296 g and 26.5 h, lid 93 g and 5.5 h, everything else about 65 g and 6 h. Nothing has been printed yet.
@@ -68,13 +68,17 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 ## How it is wired
 
-- Battery + -> heat cut-out -> fuse -> switch board. The charge socket joins on the battery side of the switch board, so it charges with the camera off.
+![Wiring](images/wiring.png)
+
+**10 solder joints**, all at the table: 5 on the switch board, 3 on the 12 V converter, 2 on the microphone. The first plan had about 39.
+
+- Battery + -> fuse -> heat cut-out -> LIVE. The charge socket joins at LIVE, so it charges with the camera off.
 - The board accepts 5 to 20 V, so the 11 to 16.8 V battery feeds it directly. The battery allows 5.2 A; the camera uses about 1 A.
-- Switch board -> main board and the 12 V converter -> fan and button light. All grounds meet in the WAGO.
-- **Button:** wire it from pin A of the switch board to **ground**, which can only turn it on. Do not wire it from A to B: then a second press cuts the power in the middle of a recording.
-- While on, the same press also reaches the main board through one diode. Software then stops recording, saves, and turns the switch board off with a pulse on its OFF pin.
-- If the battery gets hot, the cut-out disconnects it. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives up to 2 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset. The software for the button is not written yet.
+- LIVE -> switch board -> SWITCHED -> main board and the 12 V converter -> fan and button ring.
+- **Button:** NO goes to pin A of the switch board, C to ground. It can only turn the camera on, so a second press never cuts the power in a match. NC goes to pin 15 of the board, so the software sees the press.
+- The software stops the recording, saves, and turns the power off with a pulse from pin 12 to OFF (`pitchcam/box.py`).
+- If the battery gets hot, the cut-out disconnects it at 60 C. It does **not** guard the 45 C limit for charging: do not charge in the sun. If the chip gets hot, the board shuts itself down.
+- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives up to 2 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset.
 - **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
 
 ## Measure when the parts arrive

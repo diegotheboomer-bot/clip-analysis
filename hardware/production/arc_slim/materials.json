@@ -26,11 +26,9 @@
     "GapPad": "91babc",
     "Brand": "121921",
     "Lid": "edf0ef",
-    "BoardSpacer0": "121921",
     "BoardBolt0": "56606c",
     "BoardBolt1": "56606c",
     "BoardBolt2": "56606c",
-    "BoardSpacer3": "121921",
     "BoardBolt3": "56606c",
     "T6": "165342",
     "RK": "121921",
@@ -60,23 +58,29 @@
     "ChargeNut": "56606c",
     "ThermalCut": "56606c",
     "Fuse": "121921",
-    "Splice": "d9822b",
+    "SpliceGround1": "d9822b",
+    "SpliceGround2": "d9822b",
+    "SpliceLive": "d9822b",
+    "SpliceSwitched": "d9822b",
+    "SpliceTwelve": "d9822b",
+    "SplicePack": "d9822b",
+    "SpliceAfterFuse": "d9822b",
     "Converter": "165342",
     "PowerSwitch": "165342",
-    "ButtonPlug": "121921",
-    "WireBattery": "f28c28",
+    "MicPlug": "edf0ef",
+    "WireBattery": "7d8a96",
     "WireCharge": "7d8a96",
-    "WireBoard": "f28c28",
+    "WireBoard": "7d8a96",
     "WireFan": "7d8a96",
     "WireButton": "7d8a96",
-    "WireButton2": "7d8a96",
-    "WireSignal": "7d8a96",
-    "WireMicR": "7d8a96",
-    "WireMicL": "7d8a96",
+    "WireOff": "7d8a96",
+    "WirePress": "7d8a96",
+    "WireMic": "7d8a96",
     "CoaxR": "7d8a96",
     "CoaxL": "7d8a96",
     "Key": "c7cdd2",
-    "KeyRing": "2f7fd6",
+    "KeyRing": "f4f6f7",
+    "KeyPlugs": "7d8a96",
     "KeyNut": "56606c",
     "FanGuard": "121921",
     "FanScrew-1-1": "56606c",
@@ -90,8 +94,7 @@
     "GlassL": "223344",
     "WindowSealL": "121921",
     "FrameL": "121921",
-    "MicSealL": "c7cdd2",
-    "MicL": "165342",
+    "Mic": "c7cdd2",
     "LensL": "121921",
     "ShadeL": "121921",
     "FixL0": "56606c",
@@ -104,8 +107,6 @@
     "GlassR": "223344",
     "WindowSealR": "121921",
     "FrameR": "121921",
-    "MicSealR": "c7cdd2",
-    "MicR": "165342",
     "LensR": "121921",
     "ShadeR": "121921",
     "FixR0": "56606c",
@@ -252,11 +253,6 @@
       0,
       84
     ],
-    "BoardSpacer0": [
-      0,
-      0,
-      38
-    ],
     "BoardBolt0": [
       0,
       0,
@@ -271,11 +267,6 @@
       0,
       0,
       53
-    ],
-    "BoardSpacer3": [
-      0,
-      0,
-      38
     ],
     "BoardBolt3": [
       0,
@@ -422,7 +413,37 @@
       0,
       0
     ],
-    "Splice": [
+    "SpliceGround1": [
+      0,
+      0,
+      0
+    ],
+    "SpliceGround2": [
+      0,
+      0,
+      0
+    ],
+    "SpliceLive": [
+      0,
+      0,
+      0
+    ],
+    "SpliceSwitched": [
+      0,
+      0,
+      0
+    ],
+    "SpliceTwelve": [
+      0,
+      0,
+      0
+    ],
+    "SplicePack": [
+      0,
+      0,
+      0
+    ],
+    "SpliceAfterFuse": [
       0,
       0,
       0
@@ -437,7 +458,7 @@
       0,
       0
     ],
-    "ButtonPlug": [
+    "MicPlug": [
       0,
       0,
       0
@@ -467,22 +488,17 @@
       0,
       20
     ],
-    "WireButton2": [
+    "WireOff": [
       0,
       0,
       20
     ],
-    "WireSignal": [
+    "WirePress": [
       0,
       0,
       20
     ],
-    "WireMicR": [
-      0,
-      0,
-      20
-    ],
-    "WireMicL": [
+    "WireMic": [
       0,
       0,
       20
@@ -503,6 +519,11 @@
       84
     ],
     "KeyRing": [
+      0,
+      0,
+      84
+    ],
+    "KeyPlugs": [
       0,
       0,
       84
@@ -572,12 +593,7 @@
       0,
       0
     ],
-    "MicSealL": [
-      0,
-      0,
-      0
-    ],
-    "MicL": [
+    "Mic": [
       0,
       0,
       0
@@ -638,16 +654,6 @@
       0
     ],
     "FrameR": [
-      0,
-      0,
-      0
-    ],
-    "MicSealR": [
-      0,
-      0,
-      0
-    ],
-    "MicR": [
       0,
       0,
       0
