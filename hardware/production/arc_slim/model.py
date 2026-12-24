@@ -26,7 +26,7 @@ PACK=(71,74.5,37.5); PACK_Z=11.6
 CAM=(32,32,1.29); CAM_PITCH=28; DEPTH=23.3; FLAT_T=.3; BEND=5
 PORT_Z=27.5; THREAD_R=3.175
 ANT=(35,.4,11)   # Molex 204281 stick-on aerial, 35 x 11 x 0.1 plus glue, 200 mm lead
-BUTTON=(9,2,7.9,37)   # EAO 82-4151.1153, 16 mm, white ring, 12 V: head radius and height, body radius, depth below the lid with its terminals
+BUTTON=(9,2,7.9,37)   # Adafruit 917, 16 mm, white ring (35.3 deep, fits): head radius and height, body radius, depth below the lid with its terminals
 # Assumed machining and moulding choices
 S=1.20; W=86*S; N=99; R=63*S+3; H=55.0; WALL=2.8; POCKET=2.0  # plastic lid: 5 mm rim, 3 mm skin
 CORD=1.8; WIDTH=2.0; CRUSH=1/3; GD=CORD*(1-CRUSH); TILT=25; YAW=44
@@ -270,8 +270,8 @@ add('Fuse',b(-49,56.2,26.5,24,17,22,3).union(yc(0,0,0,4.5,56).rotate((0,0,0),(0,
 for n_,c_ in (('Ground1',(-58.1,47.3,7.1,30,18.6,8.4)),('Ground2',(-50.5,42.3,23.8,30,8.4,18.6)),('Live',(-25.6,42.3,23.8,18.7,8.4,18.6)),('Switched',(-67,50,42,18.7,18.6,8.4)),
               ('Twelve',(-67,50,50.6,18.7,18.6,8.4)),('Pack',(-72.5,42.3,23.8,13.1,8.4,18.6)),('AfterFuse',(-46.5,70,38,13.1,8.4,18.6))):add('Splice'+n_,b(*c_),'d9822b')
 for x,y in ((-39.5,44.2),(-26.3,57.4)):tub=tub.union(zc(x,y,2,2.4,3.9)).cut(zc(x,y,2.6,.8,6))
-add('Converter',b(-32.9,50.8,6.5,17.8,17.8,1).union(b(-32.9,50.8,9.9,13,13,5.8)),PCB_C)   # room for Pololu 2834 (smaller), 12 V for the fan and the button light
-add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # Pololu 2809
+add('Converter',b(-32.9,50.8,6.5,17.8,17.8,1).union(b(-32.9,50.8,9.9,13,13,5.8)),PCB_C)   # left out of the first build: room for Pololu 2834
+add('PowerSwitch',b(-14.5,47.5,5.2,15.2,17.8,3.1),PCB_C)                         # left out of the first build: room for Pololu 2809
 add('MicPlug',b(11.2,-48.6,Z+1.6+4.4,6,8,8.8),WHITE)                               # the board's own 2-pin microphone socket with its plug
 WZ=52.7
 for name,pts,rad in [

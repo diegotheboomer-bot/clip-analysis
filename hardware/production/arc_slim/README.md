@@ -21,7 +21,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its push-on wires come off, so the lid lifts away.
-- **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
+- **Behind the battery:** 34 mm of room for the fuse, heat cut-out, lever connectors and wires.
 - **Nothing inside shows:** a black foam washer behind each window, a black frame round it, and V-shaped black slats under the fan.
 - **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
 - **Colours are separate printed pieces** that you paint and push in: see below.
@@ -52,7 +52,7 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 
 ## Open before paying for the final case
 
-- **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery goes past its 60 C limit. The parts for it are now in the case (heat cut-out, switch board). The software is written; the bench test is not done. With the fan running at 40 C outside and strong sun: chip 65 C, battery 48 C, lid 61 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
+- **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery goes past its 60 C limit. The parts for it are now in the case (heat cut-out). The software shuts the board down when the chip gets too hot; the bench test is not done. With the 5 V fan running at 40 C outside and strong sun: chip 69 C, battery 49 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
 - **No parts have been measured.** Most sizes are from maker drawings; the ones that are not are marked in PARTS.md. Print a cheap dummy first.
 - Tightest gaps: network socket to the end of a thin inner air wall 0.3 mm (sand the wall if the board will not drop in), 40-pin plug to a board screw or wall 0.45 mm, battery to its holder 0.5 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
 - **Tripod mount:** a bought brass 1/4"-20 insert in a solid block in the middle of the floor, pushed in from inside onto a ledge. Pull goes into solid plastic, not into the knurl. Not pull-tested. Fit the quick-release plate firmly so the whole floor around it carries the camera, not only the thread.

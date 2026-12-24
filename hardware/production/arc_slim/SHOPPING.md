@@ -1,10 +1,10 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 705, postage about EUR 67: about EUR 770 in total, from 7 online shops and one local shop.** EUR 570 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
+**Parts about EUR 613, postage about EUR 88: about EUR 700 in total, from 6 online shops and one local shop.** EUR 510 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA and paint are not counted: already owned.
 
-**First order about EUR 700:** everything except the lines marked CAN WAIT (about EUR 75). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
-**Soldering: 10 joints**, all at the table, about 1 to 1.5 hours for a beginner. Five on the small switch board, three on the 12 V converter, two on the microphone. Everything else is levers and plugs.
+**Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
 Everything is a bought part or a printed piece. No custom metal.
 
@@ -21,33 +21,21 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 
 ## DigiKey
 
-Everything electric in one box. Free postage from US$90 before VAT (about EUR 84), else US$35. This basket is about EUR 86: take nothing out.
+The small electric parts. This basket is under the limit for free postage (about EUR 84 before VAT), so EUR 33 postage is counted. If you still need a multimeter, wire stripper or soldering iron, buy them here: over the limit the postage falls away. Postage about EUR 33.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
-|[EAO 82-4151.1153 button, white ring, 12 V](https://octopart.com/part/eao-switch/82-4151.1153): 16 mm steel, waterproof. If DigiKey has none: Mouser, TME and Verical list it too|1|EUR 24.70|
-|[Adafruit 1152 push-on wires, 2.8 mm](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1152/7241453): for the button, so it needs no solder|1 pack|EUR 5.70|
-|[Sunon GF60151B6-1E00U-AE9 fan, 60 x 15 mm](https://www.digikey.pt/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614): the only fan|1|EUR 28.92|
+|[Adafruit 917 on/off button, white ring, 5 V](https://www.adafruit.com/product/917): 16 mm metal, stays in when pressed. Not number 558, that one springs back. Price from Adafruit; type the number into the DigiKey search, stock there not confirmed|1|EUR 5.70|
 |[Tensility 10-06001 charge socket](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220): 5.5 x 2.1 mm, waterproof, wires already on it|1|EUR 8.65|
 |[Tensility 10-01063 plug with wires](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711): 5.5 x 2.1 mm, power into the board|1|EUR 5.60|
 |[MPD BF353 fuse holder with wires](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223): takes a normal 5 A car fuse|1|EUR 4.67|
-|[WAGO 221-412 lever connector, 2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703): 2 in the power line, 1 for the button, 2 spare|5|EUR 3.50|
-|[WAGO 221-413 lever connector, 3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610)|3|EUR 2.58|
-|[WAGO 221-415 lever connector, 5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457)|2|EUR 2.66|
+|[WAGO 221-412 lever connector, 2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703): 3 needed, 1 spare|4|EUR 2.80|
+|[WAGO 221-413 lever connector, 3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610)|4|EUR 3.44|
 |[Molex 2042811200 Wi-Fi aerial, 200 mm](https://www.digikey.pt/en/products/detail/molex/2042811200/8020428)|2|EUR 8.64|
 |[Wurth 687730200002 flat cable, 200 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): left camera. Must start 6877, not 6876|1|EUR 3.53|
 |[Wurth 687730100002 flat cable, 100 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): right camera. Must start 6877, not 6876|1|EUR 3.53|
 |[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647)|1|EUR 2.53|
 |[Adafruit 261 plug lead](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586): joins the microphone to the board|1|EUR 0.85|
-
-## Opencircuit
-
-Netherlands. The 2834 was almost sold out: order soon. Postage about EUR 12.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[Pololu 2809 switch board](https://opencircuit.shop/product/mini-pushbutton-power-switch-reverse-voltage): turns the camera on and off|1|EUR 10.00|
-|[Pololu 2834 12 V converter](https://opencircuit.shop/product/pololu-12v-1a-step-down-voltage-regulator): fan and button light|1|EUR 10.45|
 
 ## Reichelt
 
@@ -56,7 +44,8 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |Part|Amount|Price with VAT|
 |---|---|---|
 |[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
-|[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires go from the button to the board|1|EUR 2.41|
+|[Noctua NF-A6x15 5V fan](https://www.reichelt.com/de/en/shop/product/noctua_nf-a6x15_5v-410183): the only fan. The 5 V one, not FLX (12 V)|1|EUR 17.46|
+|[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the fan and the light|1|EUR 2.41|
 
 ## ampul.eu
 
@@ -97,11 +86,10 @@ Germany. The two windows. Postage about EUR 7.
 |Black rubber sheet 1 mm, self-adhesive, A4: CAN WAIT. Ring under the case, hides the screws|1|about EUR 6|
 |Black craft foam 1.5 mm: rings around the lenses, 12 mm hole for the lens that comes with the camera|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
-|Plastic primer, matt black spray, orange spray RAL 2004: CAN WAIT. Only the look|3 cans|about EUR 32|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
 |Protective spray for circuit boards: CAN WAIT, but before the first wet match. Against damp|1|about EUR 12|
 |5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
-|Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 10 joints|1 small roll|about EUR 5|
+|Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 6 joints|1 small roll|about EUR 5|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
@@ -117,4 +105,4 @@ Only if you do not own them: soldering iron with a fine tip (about EUR 25), simp
 
 ## Not needed now
 
-SSD, its cooler, 4G stick, wall adapter for the board, second microphone, printed spacers. The camera records to the board's own 64 GB, about 3 hours, and makes room by itself once a match has arrived.
+Switch board, 12 V converter, SSD, its cooler, 4G stick, wall adapter for the board, second microphone, printed spacers. The camera records to the board's own 64 GB, about 3 hours, and makes room by itself once a match has arrived.

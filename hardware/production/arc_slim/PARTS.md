@@ -20,18 +20,15 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 
 |Part|What to buy|Size in the model|Size from|Price|
 |---|---|---|---|---|
-|Power button|[EAO 82-4151.1153](https://octopart.com/part/eao-switch/82-4151.1153), **white** 12 V ring. 16 mm steel, IP67, one NO and one NC contact|Head 18 x 2 on top; 16 hole; 37 deep under the lid (its deepest version; this one is 32.5)|Drawing|EUR 24.70 with VAT|
+|Power button|[Adafruit 917](https://www.adafruit.com/product/917), on/off, stays in when pressed, white ring on 3 to 6 V, contacts 3 A. Rubber ring under the head, no IP rating given|16 hole, head 18, 35.3 deep with its pins. The drawing keeps 37|Drawing|US$4.95|
 |Charge socket|[Tensility 10-06001](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-06001/24624220), 5.5 x 2.1 mm, waterproof, wires already on it|Same panel cut-out as the 54-00526 it replaces|Drawing|EUR 8.65 with VAT|
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
-|On/off switch board|[Pololu 2809](https://www.pololu.com/product/2809), 4.5-32 V|15.2 x 17.8 x 3|Drawing|US$4.95|
-|12 V converter (fan, button light)|[Pololu 2834](https://www.pololu.com/product/2834), 1 A. Fan and light need about 0.15 A|Part is 12.7 x 17.8 x 3.6; the drawing keeps the larger 17.8 x 17.8 x 8 space|Shop page|US$12.95|
 |Fuse holder and 5 A fuse|[MPD BF353](https://www.digikey.pt/en/products/detail/mpd-memory-protection-devices/BF353/8119223), wires already on it, takes a car fuse|24 x 17 x 22 for the body|**Allowance: measure it**|EUR 4.67 with VAT|
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
-|Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 5 (2 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 3, [5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457) x 2|13.1, 18.7 or 30 wide x 18.6 x 8.4|Drawing|EUR 8.74 with VAT|
+|Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 4 (1 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 4|13.1 or 18.7 wide x 18.6 x 8.4|Drawing|EUR 6.24 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
 |Charger|[ampul.eu 16.8 V 1 A, 5.5 x 2.1 mm plug, plus in the middle](https://ampul.eu/en/battery-chargers/3170-power-supply-168v-1a-55x21mm-li-ion-battery-charge)|Outside|Shop page|EUR 7.00 with VAT|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
-|Button wires|[Adafruit 1152](https://www.adafruit.com/products/1152), 2.8 mm push-on plugs, 20 cm. If they do not fit the tags, solder: 5 more joints|Allowance|-|US$4.95|
 
 ## Cameras, sound, radio
 
@@ -44,8 +41,8 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|GBP 2.85|
 |Microphone|[Soberton EM4015LW](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647) on an [Adafruit 261](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586) lead, into the MIC socket of the board. One, behind the left side of the front|4 x 1.5|Drawing|EUR 3.38 with VAT|
 |2 aerials|[Molex 2042811200](https://www.digikey.pt/en/products/detail/molex/2042811200/8020428), stick-on, 200 mm cable, MHF4L plug|Drawn as 45 x 7 x 0.1|Drawing|EUR 4.32 each with VAT|
-|40-pin plug on the board|Ribbon cable for the Raspberry Pi, one end cut off; two of its wires are used (pins 12 and 15)|51 x 6.6, 11 high|Allowance|EUR 2.41|
-|Fan|[Sunon GF60151B6](https://www.digikey.nl/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614), 12 V (runs from 4.5 to 13.8 V), IP68|60 x 60 x 15|Drawing|EUR 28.45 with VAT|
+|40-pin plug on the board|Ribbon cable for the Raspberry Pi, one end cut off; two of its wires are used (pin 2 = 5 V, pin 6 = minus)|51 x 6.6, 11 high|Allowance|EUR 2.41|
+|Fan|[Noctua NF-A6x15 5V](https://www.reichelt.com/de/en/shop/product/noctua_nf-a6x15_5v-410183), 5 V, 0.17 A. **Not waterproof**; the Sunon 12 V one it replaces was IP68|60 x 60 x 15|Shop page|EUR 17.46 with VAT|
 |Heatsink|FriendlyElec T6HS|8 high|**Estimated from a photo**|US$2|
 
 ## Printed pieces, screws and gluing
@@ -70,15 +67,16 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 ![Wiring](images/wiring.png)
 
-**10 solder joints**, all at the table: 5 on the switch board, 3 on the 12 V converter, 2 on the microphone. The first plan had about 39.
+**6 solder joints**, all at the table: 4 on the button, 2 on the microphone. **No small circuit boards.** The pins of the button are 1.7 mm wide, too narrow for common push-on plugs, so its wires are soldered.
 
 - Battery + -> fuse -> heat cut-out -> LIVE. The charge socket joins at LIVE, so it charges with the camera off.
 - The board accepts 5 to 20 V, so the 11 to 16.8 V battery feeds it directly. The battery allows 5.2 A; the camera uses about 1 A.
-- LIVE -> switch board -> SWITCHED -> main board and the 12 V converter -> fan and button ring.
-- **Button:** NO goes to pin A of the switch board, C to ground. It can only turn the camera on, so a second press never cuts the power in a match. NC goes to pin 15 of the board, so the software sees the press.
-- The software stops the recording, saves, and turns the power off with a pulse from pin 12 to OFF (`pitchcam/box.py`).
+- LIVE -> button (C to NO) -> ON -> main board. Pressed in: power. Pressed out: none.
+- Fan and button ring run on the board's own 5 V (header pins 2 and 6). In the [board's circuit diagram](https://wiki.friendlyelec.com/wiki/images/4/44/NanoPC-T6_LTS_2310_SCH.pdf), page 20, that 5 V is enabled by a supply that goes off at shutdown, so the ring goes dark when it is safe to press the button out. Read from the diagram, not tried.
+- Switch off on the phone page first: it stops, saves and shuts down. Pressing the button out in the middle of a match cuts the power at once; the last part of the recording can be lost.
+- **Left out to keep it simple (24 Dec 2026):** the Pololu 2809 switch board (switches off by itself after saving, a knock cannot stop a match) and the Pololu 2834 12 V converter. The 3D files still show their place, so the 2809 can go in later: about EUR 10 plus postage, a button that springs back (Adafruit 558, same hole) and 5 more joints. The software for it is there (`pitchcam/box.py`). The final product has this on its own board.
 - If the battery gets hot, the cut-out disconnects it at 60 C. It does **not** guard the 45 C limit for charging: do not charge in the sun. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives 1 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset.
+- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives 1 A), that the board starts by itself when the button is pressed in, that the ring goes dark after "Save and switch off", shutdown on heat, and that the socket still charges after a cut-out reset.
 - **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
 
 ## Measure when the parts arrive

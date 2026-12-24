@@ -23,6 +23,17 @@ Simulated with OpenFOAM 1912, not measured. All loads, materials and outside coo
 - At another outside temperature, move every number by the same amount: 45 C outside adds 5. The model is linear, and the runs of the shape before this one showed the same.
 - Heat in and out agree within 5%.
 
+## The 5 V fan of the first build (24 Dec 2026)
+
+The prototype uses a Noctua NF-A6x15 5V, so that no 12 V converter is needed. It pushes less than the Sunon. Its flow in this case is **estimated** at 3.4 CFM from the maker's two end points ([13.8 CFM free, 2.43 mm H2O blocked](https://noctua.at/en/nf-a6x15-5v-pwm/specification), PWM version of the same fan) and the 28 Pa at 4.2 CFM below. `heat.py --cfm 3.4 --watts 16.6 --sun`, 40 C outside:
+
+|Fan|Flow|Chip|Battery|Wi-Fi|
+|---|---:|---:|---:|---:|
+|Sunon 12 V|4.2 CFM|65|48|69|
+|**Noctua 5 V**|**3.4 CFM**|**69**|**49**|**71**|
+
+Limits: chip 85, battery 60 while running. Heat in and out agree within 10% in this run.
+
 ## Air
 
 - Fan: Sunon GF60151B6 on the maker's own [curve](https://www.sunonusa.com/wp-content/uploads/2026/01/GF60151B6-1E00U-AE9-D06080140G-01-1.pdf): 28 Pa at 5 CFM, 25 Pa at 6 CFM. Earlier versions of this page used a straight line between its two end points, which gave a little too much flow.

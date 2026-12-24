@@ -21,48 +21,33 @@ const mat=(g,w,d,x,y)=>{const m=put(new T.PlaneGeometry(w,d),M('#5b6167',{roughn
 mat(solder,2600,2600,0,0);mat(table,2600,2600,0,0);
 const rope=(pts,r,m,by,seg=60)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p)),false,'centripetal'),seg,r,10),m,null,by);
 
-/* the two small boards, holes and rings where the real ones are */
-const P1=1.27,rows=[7.62,5.08,2.54,0,-2.54,-5.08,-7.62];
-const BOARDS={sw:{w:15.24,h:17.78,pads:[...rows.slice(0,6).map((y,i)=>[-6.35,y,i==2||i==3]),...rows.map((y,i)=>[6.35,y,i==2||i==3])]},reg:{w:12.7,h:17.78,pads:[-5.08,-2.54,0,2.54,5.08].map((x,i)=>[x,-7.62,i==1])}};
-function board(k,face,by){              // face: 'back' shows the letters, 'top' the chips (mirrored, as when you turn it over)
- const B=BOARDS[k],g=new T.Group(),s=face=='top'?-1:1,sh=new T.Shape();sh.moveTo(-B.w/2,-B.h/2);sh.lineTo(B.w/2,-B.h/2);sh.lineTo(B.w/2,B.h/2);sh.lineTo(-B.w/2,B.h/2);
- for(const [x,y] of B.pads){const h=new T.Path();h.absarc(s*x,y,.51,0,7,true);sh.holes.push(h)}
- const o=put(new T.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false,curveSegments:16}),green,null,g);o.rotation.x=-Math.PI/2;
- for(const [x,y,sq] of B.pads){let q;if(sq){q=new T.Shape();q.moveTo(-.9,-.9);q.lineTo(.9,-.9);q.lineTo(.9,.9);q.lineTo(-.9,.9);const h=new T.Path();h.absarc(0,0,.52,0,7,true);q.holes.push(h);q=new T.ShapeGeometry(q,16)}else q=new T.RingGeometry(.52,.95,28);const m=put(q,tin,V(s*x,y,1.63),g);m.rotation.x=-Math.PI/2;m.castShadow=false}
- if(face=='back'){const c=document.createElement('canvas'),u=60;c.width=B.w*u;c.height=B.h*u;const x=c.getContext('2d');x.fillStyle='#fff';x.font='700 92px Archivo,Arial,sans-serif';x.textBaseline='middle';
-  const w=(t,X,Y,a='left',r=0)=>{x.save();x.translate((X+B.w/2)*u,(B.h/2-Y)*u);x.rotate(r);x.textAlign=a;x.fillText(t,0,0);x.restore()};
-  if(k=='sw'){w('VOUT',-5,6.35);w('GND',-5,1.27);w('VIN',5,6.35,'right');w('GND',5,1.27,'right');w('ON',5,-2.54,'right');w('OFF',5,-5.08,'right');w('CTRL',5,-7.62,'right');
-   x.strokeStyle='#fff';x.lineWidth=9;const q=(X,Y)=>[(X+B.w/2)*u,(B.h/2-Y)*u];x.beginPath();for(const y of[-2.9,-4.7]){x.moveTo(...q(-5,y));x.lineTo(...q(-4.2,y));x.moveTo(...q(-3.8,y));x.arc(...q(-4,y),12,0,7)}x.moveTo(...q(-3.3,-2.7));x.lineTo(...q(-3.3,-4.9));x.moveTo(...q(-3.3,-3.8));x.lineTo(...q(-2.6,-3.8));x.stroke()}
-  else['VOUT','GND','VIN','SHDN','PG'].forEach((t,i)=>w(t,B.pads[i][0],-6.2,'left',-Math.PI/2));
-  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(B.w,B.h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.7}));m.rotation.x=-Math.PI/2;m.position.y=1.64;g.add(m)}
- else if(k=='sw'){box(-2.6,5.8,2,3.4,3.2,.9,black,g);box(2.6,5.8,2,3.4,3.2,.9,black,g);box(0,-5.4,2.4,4.6,3.4,1.7,steel,g);cyl(0,-5.4,3.5,.9,.8,black,g);for(const [x,y] of[[-2,1.5],[1,2],[2.5,0],[-1,-1],[-3,-2]])box(x,y,1.9,1.4,.8,.7,M('#b59a7c'),g)}
- else{put(new T.CylinderGeometry(3.3,3.3,2.8,8),black,V(2.4,-1,3),g);box(-3.2,1.2,2,3,3,.9,black,g);for(const [x,y] of[[-3,6.8],[-.6,6.6],[1.8,6.4],[4.2,5.6],[-3.6,-3.4]])box(x,y,2.1,1.8,1.1,1,M('#b59a7c'),g)}
- by.add(g);return g}
 const coneG=(()=>{const p=[];for(let i=0;i<=14;i++){const t=i/14;p.push(new T.Vector2(.44+.5*Math.pow(1-t,2.3),t*1.25))}p.push(new T.Vector2(.38,1.33),new T.Vector2(0,1.36));return new T.LatheGeometry(p,32)})();
 
-/* scene 1: soldering */
-const Z=7;                                                                 // height of the board's underside while soldering
-const bs=board('sw','back',solder);bs.position.copy(V(0,0,Z));const br=board('reg','back',solder);br.position.copy(V(40,0,Z));
-for(const x of[0,40])box(x,1,Z/2,x?9:7,x?9:13,Z,M('#d9dcde',{roughness:.8}),solder);
-const at=(b,i)=>{const p=BOARDS[b].pads[i];return[p[0]+(b=='reg'?40:0),p[1],Z+1.6]};
+/* scene 1: soldering. The button stands on its head, tabs up; the microphone wires lie beside it */
+const TOP=24;{const g=new T.Group();solder.add(g);const white=M('#f4f6f7',{roughness:.4});
+ put(new T.CylinderGeometry(9,9,1.5,48),steel,V(0,0,.75),g);put(new T.TorusGeometry(9.1,.35,10,48),white,V(0,0,.5),g).rotation.x=Math.PI/2;
+ put(new T.CylinderGeometry(7.9,7.9,16,48),steel,V(0,0,9.5),g);for(let i=0;i<9;i++){const t=put(new T.TorusGeometry(7.9,.32,8,48),steel,V(0,0,3+i*1.5),g);t.rotation.x=Math.PI/2}
+ put(new T.CylinderGeometry(7.2,7.2,6,48),black,V(0,0,20.5),g)}
+const TAB={plus:[-5.6,0,'+'],minus:[5.6,0,'−'],nc:[-2.2,3.2,'NC'],no:[2.2,3.2,'NO'],c:[0,-3.6,'C']};
+for(const k in TAB)box(TAB[k][0],TAB[k][1],TOP+2.2,1.7,.4,5.4,tin,solder);
+const tab=k=>[TAB[k][0],TAB[k][1]-.45,TOP+3];
 // number, place, wire colour, side the wire leaves to
-const JOINTS={1:[at('sw',6),RED,[26,14]],2:[at('sw',5),'#e8e8e8',[-24,-16]],3:[at('sw',11),'#8f979e',[26,-14]],4:[at('sw',3),BLK,[-26,2]],5:[at('sw',0),RED,[-24,16]],6:[at('reg',2),RED,[42,-26]],7:[at('reg',1),BLK,[35,-28]],8:[at('reg',0),RED,[27,-24]],
- 9:[[100,1.9,3],RED],10:[[100,-1.9,3],BLK]};
+const JOINTS={1:[tab('c'),RED,[-10,-26]],2:[tab('no'),RED,[24,18]],3:[tab('plus'),RED,[-27,6]],4:[tab('minus'),BLK,[27,-8]],5:[[100,1.9,3],RED],6:[[100,-1.9,3],BLK]};
 for(const n in JOINTS){const [p,c,to]=JOINTS[n],g=new T.Group(),J=JOINTS[n].g=g;solder.add(g);
- if(to){const w=new T.Group();g.add(w);const r=n==2||n==3?.5:.8,cu=n==2||n==3?.28:.42;cyl(p[0],p[1],p[2]-.4,cu,4.2,copper,w);
-  const d=[to[0]-p[0],to[1]-p[1]],l=Math.hypot(...d);rope([[p[0],p[1],p[2]-2.2],[p[0],p[1],p[2]-4.4],[p[0]+d[0]/l*3,p[1]+d[1]/l*3,1.6],[to[0],to[1],r]],r,M(c),w);J.w=w;
-  J.s=put(coneG,tin,V(...p),g)}
+ if(to){const w=new T.Group();g.add(w);const d=[to[0]-p[0],to[1]-p[1]],l=Math.hypot(...d),u=d.map(v=>v/l);cyl(p[0],p[1],p[2]-.1,.36,3.2,copper,w);
+  rope([[p[0],p[1],p[2]+1.3],[p[0],p[1],p[2]+4],[p[0]+u[0]*4,p[1]+u[1]*4,p[2]+7.5],[p[0]+u[0]*13,p[1]+u[1]*13,14],[to[0],to[1],.9]],.8,M(c),w);J.w=w;
+  J.s=put(new T.SphereGeometry(1,24,16),tin,V(...p),g);J.sc=[.95,1.5,.72];J.s.scale.set(...J.sc);J.tube=put(new T.CylinderGeometry(1.35,1.35,6.4,20),M('#1b1d20',{transparent:true,opacity:.93}),V(...p),g)}
  else{const w=new T.Group();g.add(w);rope([[100.4+2.6,p[1],p[2]],[112,p[1],p[2]-.6],[126,p[1]*.8,3]],.55,M(c),w);rope([[100-2.6,p[1],p[2]],[88,p[1],p[2]-1],[76,p[1]*.35,1.5]],.35,M(c),g);
   for(const s of[-1,1]){const q=put(new T.CylinderGeometry(.22,.22,4,12),copper,V(100+s*1.2,p[1],p[2]),s>0?w:g);q.rotation.z=Math.PI/2}J.w=w;
-  J.s=put(new T.SphereGeometry(1,24,16),tin,V(...p),g);J.s.scale.set(2.3,.62,.62);J.flat=1;J.tube=put(new T.CylinderGeometry(.95,.95,9,20),black,V(...p),g);J.tube.rotation.z=Math.PI/2}}
+  J.s=put(new T.SphereGeometry(1,24,16),tin,V(...p),g);J.sc=[2.3,.62,.62];J.s.scale.set(...J.sc);J.flat=1;J.tube=put(new T.CylinderGeometry(.95,.95,9,20),black,V(...p),g);J.tube.rotation.z=Math.PI/2}}
 cyl(73,0,1.2,2,1.6,steel,solder);cyl(73,0,2.05,1.7,.1,black,solder);box(130,0,2.6,8,6,4.6,M('#eceff1'),solder);
 const iron=new T.Group();{const a=(h,r,r2,y,m)=>{const o=put(new T.CylinderGeometry(r2,r,h,24),m,new T.Vector3(0,y,0),iron)};a(7,.22,1.5,3.5,tin);a(26,2.1,2.1,20,steel);a(3,4.4,4.4,34.5,black);a(70,5,4.2,71,M('#2a2d31',{roughness:.8}))}
 const feed=new T.Group();{const o=put(new T.CylinderGeometry(.4,.4,60,12),tin,new T.Vector3(0,30,0),feed)}solder.add(iron,feed);
 const lean=(o,az,el)=>o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),V(Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el)));
-const qual=new T.Group();solder.add(qual);{const q=new T.Group();qual.add(q);box(-60,0,5,30,11,1.6,green,q);cyl(-60,0,2,5,4,M('#d9dcde'),q);
- [-70,-60,-51,-47].forEach((x,i)=>{const r=put(new T.RingGeometry(.4,.95,28),tin,V(x,0,5.83),q);r.rotation.x=-Math.PI/2;cyl(x,0,6.3,.42,3,copper,q)});
- put(coneG,tin,V(-70,0,5.8),q);const b=put(new T.SphereGeometry(1.05,24,18),M('#b9bec2',{metalness:.7,roughness:.55}),V(-60,0,7.35),q);
- for(const x of[-51,-47])put(coneG,tin,V(x,0,5.8),q);const br=put(new T.SphereGeometry(1,28,18),tin,V(-49,0,6.05),q);br.scale.set(2.6,.62,.95)}
+const qual=new T.Group();solder.add(qual);{const q=new T.Group();qual.add(q);box(-60,30,2,32,12,4,black,q);
+ for(const x of[-70,-60,-51,-47]){box(x,30,6.4,1.7,.4,5.4,tin,q);cyl(x,29.6,7.6,.36,4.6,copper,q);rope([[x,29.6,9.6],[x,29.6,12],[x-.6,27,15],[x-1.4,20,16.5]],.8,M(x==-47?BLK:RED),q)}
+ const a=put(new T.SphereGeometry(1,24,16),tin,V(-70,29.6,7),q);a.scale.set(.95,1.6,.75);put(new T.SphereGeometry(1.25,24,18),M('#b9bec2',{metalness:.7,roughness:.55}),V(-60,28.7,8.2),q);
+ for(const x of[-51,-47]){const o=put(new T.SphereGeometry(1,24,16),tin,V(x,29.6,7),q);o.scale.set(.95,1.6,.75)}const br=put(new T.SphereGeometry(1,28,18),tin,V(-49,29.6,7),q);br.scale.set(2.4,.7,.7)}
 
 /* the real parts */
 const PC={};let have=false;const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
@@ -90,25 +75,22 @@ function layout(){
  wago('P1',2,-160,95);model('fuse','Fuse',-108,95);PORT.f1=[[-136,95,6],[-1,-.3]];PORT.f2=[[-80,95,6],[1,-.3]];wago('P2',2,-52,95);
  model('cut','ThermalCut',-14,95,0);IT.cut.top=[-14,76,2];PORT.c1=[[-24,95,3],[-1,-.5]];PORT.c2=[[-4,95,3],[1,-.5]];wago('LIVE',3,22,95);
  model('socket','Charge|ChargeNut',22,150);PORT.s1=[[19,139,7],[-.9,-.5]];PORT.s2=[[25,139,7],[.9,-.5]];
- wago('G1',5,0,28);wago('G2',5,72,-22);
- const s=IT.sw=board('sw','top',table);s.position.copy(V(72,88,1));s.top=[72,106,2];const pt=(X,Y,b,i)=>[X-BOARDS[b].pads[i][0],Y+BOARDS[b].pads[i][1],2.8];
- PORT.vin=[pt(72,88,'sw',6),[-1,0]];PORT.gnd=[pt(72,88,'sw',9),[-1,0]];PORT.off=[pt(72,88,'sw',11),[-1,-.3]];PORT.vout=[pt(72,88,'sw',0),[1,0]];PORT.a=[pt(72,88,'sw',5),[1,-.2]];
- wago('SWITCHED',3,122,95);const r=IT.reg=board('reg','top',table);r.position.copy(V(122,42,1));r.top=[122,59,2];PORT.rin=[pt(122,42,'reg',2),[0,-1]];PORT.rgnd=[pt(122,42,'reg',1),[.2,-1]];PORT.rout=[pt(122,42,'reg',0),[.6,-1]];
- wago('TWELVE',3,150,-6);model('fan','Fan',100,-105);PORT.fr=[[114,-75,8],[.1,1]];PORT.fb=[[109,-75,8],[-.1,1]];
- const k=model('key','Key|KeyRing|KeyNut',205,-95,0,0);k.children[0].rotation.x=Math.PI/2;k.children[0].position.set(0,11,-18);k.top=[205,-124,2];
- [['kno',-6],['kc',-3],['knc',0],['kp',3],['km',6]].forEach(([n,x],i)=>{PORT[n]=[[205+x,-74,11],[0,1]];box(205+x,-77,11,1.6,8,.8,copper,IT.key)});
+ wago('G',3,0,28);
+ const k=model('key','Key|KeyRing|KeyNut',105,8,0,0);k.children[0].rotation.x=Math.PI/2;k.children[0].position.set(0,11,-18);k.top=[105,-22,2];
+ [['kp',-6],['kno',-3],['knc',0],['kc',3],['km',6]].forEach(([n,x])=>{PORT[n]=[[105+x,29,11],[0,1]];box(105+x,26,11,1.6,8,.8,copper,IT.key)});
  IT.key.children.slice(1).forEach(o=>o.position.sub(IT.key.position));
+ wago('ON',2,150,95);wago('FIVE',3,205,-30);wago('FG',3,165,-30);
+ model('fan','Fan',85,-120);PORT.fr=[[99,-90,8],[.1,1]];PORT.fb=[[94,-90,8],[-.1,1]];
  model('t6','T6|RK|LAN.|HDMI.|USB.|DC|TypeC|SD|CSI.|GPIO|Wifi|WifiSlot|SSDSlot|Heatsink|SinkBolt|GapPad|GpioPlug',292,62);const p=model('plug','DCPlug',222,109,0,10);p.top=[222,124,4];PORT.pp=[[199,111,15],[-1,.25]];PORT.pm=[[199,107,15],[-1,-.25]];
- PORT.r12=[[333,20,12],[.6,-1]];PORT.r15=[[333,14,12],[.4,-1]];IT.pins=new T.Group();IT.pins.top=[333,34,26];table.add(IT.pins);wago('NC',2,262,-60);
+ PORT.r2=[[333,20,12],[.6,-1]];PORT.r6=[[333,14,12],[.4,-1]];IT.pins=new T.Group();IT.pins.top=[333,34,26];table.add(IT.pins);
  const w=1.25,t=.7;
  wire('a1','P11','f1',RED,w);wire('a2','f2','P20',RED,w);wire('a3','P21','c1',RED,w);wire('a4','c2','LIVE0',RED,w,[[8,78]]);
- wire('b1','s2','LIVE2',RED,w,[[44,120],[44,84]]);wire('b2','s1','G10',BLK,w,[[-2,118],[-24,60],[-26,16]]);
- wire('c1','vin','LIVE1',RED,w,[[46,76]]);wire('c2','gnd','G13',BLK,w,[[40,60],[30,14]]);wire('c3','vout','SWITCHED0',RED,w,[[100,78]]);
- wire('d1','rin','SWITCHED1',RED,w,[[112,16],[98,30],[100,66],[112,74]]);wire('d2','rgnd','G23',BLK,w,[[124,8],[108,-46]]);wire('d3','rout','TWELVE0',RED,w,[[128,-6],[130,-24]]);wire('d4','G14','G20',BLK,w,[[22,4],[36,-30]]);
- wire('e1','fr','TWELVE1',RED,t,[[132,-46]]);wire('e2','fb','G22',BLK,t);wire('e3','a','kno','#e8e8e8',t,[[100,74],[172,60],[192,-20]]);wire('e4','kc','G24',BLK,t,[[196,-44],[140,-52],[100,-52]]);wire('e5','kp','TWELVE2',RED,t,[[206,-40],[176,-36]]);wire('e6','km','G21',BLK,t,[[213,-44],[196,-34],[140,-42],[86,-52]]);
- wire('f1','bm','G11',BLK,w,[[-50,-6],[-16,0]]);wire('f2','bp','P10',RED,w,[[-182,50],[-176,72]]);
- wire('g1','pp','SWITCHED2',RED,w,[[170,124],[146,118],[144,82]]);wire('g2','pm','G12',BLK,w,[[172,84],[160,66],[60,62],[34,44],[34,6],[8,2]]);
- wire('h1','r12','off','#aab1b7',t,[[330,-24],[240,-34],[180,20],[150,62],[90,60],[60,66]]);wire('h2','r15','NC0','#aab1b7',t,[[322,-80],[262,-88]]);wire('h3','knc','NC1','#e8e8e8',t,[[214,-56],[238,-84]]);
+ wire('b1','s2','LIVE2',RED,w,[[44,120],[44,84]]);wire('b2','s1','G0',BLK,w,[[-2,118],[-24,60],[-26,16]]);
+ wire('c1','LIVE1','kc',RED,w,[[24,66],[60,58],[96,58]]);wire('c2','kno','ON0',RED,w,[[104,66],[130,68]]);
+ wire('f1','bm','G1',BLK,w,[[-50,-6],[-16,0]]);wire('f2','bp','P10',RED,w,[[-182,50],[-176,72]]);
+ wire('g1','pp','ON1',RED,w,[[178,122],[172,84]]);wire('g2','pm','G2',BLK,w,[[184,92],[176,62],[140,52],[60,46],[34,30],[26,4]]);
+ wire('h1','r2','FIVE2',RED,t,[[330,-24],[270,-62],[226,-62]]);wire('h2','r6','FG2',BLK,t,[[322,-52],[262,-78],[190,-72]]);
+ wire('e1','fr','FIVE0',RED,t,[[112,-66],[180,-62]]);wire('e2','fb','FG0',BLK,t,[[100,-58],[140,-56]]);wire('e5','kp','FIVE1',RED,t,[[99,48],[132,46],[186,20],[188,-34]]);wire('e6','km','FG1',BLK,t,[[126,42],[146,10],[146,-40]]);
  wago('demo',3,-60,-90);wire('w0',[[-105,-150,3],[1,.6]],'demo1',RED,w)}
 
 /* scene 3: into the case */
@@ -116,7 +98,7 @@ const where={};                                                           // pie
 STEPS.build.forEach((s,i)=>{for(const re in s.add)s.add[re]={off:s.add[re]||[0,0,0],i}});
 function arrive(){for(const h of build.children){h.steps=[];STEPS.build.forEach((s,i)=>{for(const re in s.add)if(new RegExp('^('+re+')$').test(h.name))h.steps.push([i,s.add[re].off])})}}
 // where each piece floats in the parts list
-const APART=[['Lid|Brand|Stud',[0,0,250]],['Key.*',[0,0,310]],['Cord',[0,0,222]],['LidFoam',[0,0,205]],['Heatsink|SinkBolt',[0,0,165]],['T6|RK|LAN.|HDMI.|USB.|DC|TypeC|SD|CSI.|GPIO|GpioPlug|BoardBolt|GapPad',[0,0,135]],['Wifi|WifiSlot|SSDSlot',[0,0,100]],['DuctFoam',[0,0,85]],['Fan|FanScrew',[0,0,62]],['Battery|ThermalCut',[-50,0,95]],['Camera.|Lens.|Shade.|Fix.|Cable.|Bracket|Anchor',[0,-65,95]],['Mic|WireMic|MicPlug',[-20,-60,60]],['Visor|Ring.',[0,-100,0]],['Glass.|WindowSeal.|Frame.',[0,-60,0]],['Fuse|Splice.*|Converter|PowerSwitch|DCPlug',[-60,50,70]],['Wire.*|Coax.',[0,20,118]],['Aerial.*',[0,0,75]],['Charge|ChargeNut',[0,65,0]],['FanGuard',[0,0,-50]],['Foot',[0,0,-62]],['Bolt',[0,0,-110]],['FootTrim',[0,0,-185]]];
+const APART=[['Lid|Brand|Stud',[0,0,250]],['Key.*',[0,0,310]],['Cord',[0,0,222]],['LidFoam',[0,0,205]],['Heatsink|SinkBolt',[0,0,165]],['T6|RK|LAN.|HDMI.|USB.|DC|TypeC|SD|CSI.|GPIO|GpioPlug|BoardBolt|GapPad',[0,0,135]],['Wifi|WifiSlot|SSDSlot',[0,0,100]],['DuctFoam',[0,0,85]],['Fan|FanScrew',[0,0,62]],['Battery|ThermalCut',[-50,0,95]],['Camera.|Lens.|Shade.|Fix.|Cable.|Bracket|Anchor',[0,-65,95]],['Mic|WireMic|MicPlug',[-20,-60,60]],['Visor|Ring.',[0,-100,0]],['Glass.|WindowSeal.|Frame.',[0,-60,0]],['Fuse|Splice.*|DCPlug',[-60,50,70]],['Wire.*|Coax.',[0,20,118]],['Aerial.*',[0,0,75]],['Charge|ChargeNut',[0,65,0]],['FanGuard',[0,0,-50]],['Foot',[0,0,-62]],['Bolt',[0,0,-110]],['FootTrim',[0,0,-185]]];
 
 /* steps */
 let ch='solder',n=0,t0=0,dirty=true,anim=null,sel='';const tags=[];
@@ -134,7 +116,7 @@ function show(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.k==ch);
  $('nav').hidden=parts;$('tags').textContent='';tags.length=0;$('cap').textContent='';t0=performance.now();anim=null;
  if(parts)listParts();else{
-  const L=STEPS[ch],num=s.j?'':`Step ${n+1} of ${L.length}`,sub=s.j?`Joint ${s.j} of 10${s.wire?' · '+s.wire:''}${s.len?' · '+s.len:''}${s.to?' · goes to '+s.to:''}`:num;
+  const L=STEPS[ch],num=s.j?'':`Step ${n+1} of ${L.length}`,sub=s.j?`Joint ${s.j} of 6${s.wire?' · '+s.wire:''}${s.len?' · '+s.len:''}${s.to?' · goes to '+s.to:''}`:num;
   $('text').innerHTML=`<p class="k">${esc(sub)}</p><h2>${esc(s.t)}</h2><ol>${s.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.stop?`<p class="stop">${esc(s.stop)}</p>`:''}<p class="why"><b>Why</b>${esc(s.why)}</p>`;
   $('text').scrollTop=0;$('bar').innerHTML=L.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('');
   const last=ch=='build'&&n==L.length-1;$('back').disabled=ch=='solder'&&!n;$('next').textContent=n<L.length-1?'Next':ch=='solder'?'Go to wiring':ch=='wire'?'Go to building':'See the parts'}
@@ -144,18 +126,19 @@ function show(){
  if(location.hash!='#'+ch+(parts?'':'-'+(n+1)))history.replaceState(null,'','#'+ch+(parts?'':'-'+(n+1)));dirty=true}
 function solderStep(s){
  qual.visible=s.show=='quality';iron.visible=feed.visible=!!s.j;
- for(const k in JOINTS){const j=JOINTS[k].g,done=s.j?+k<s.j:n>10;j.visible=done||+k==s.j||(JOINTS[k][2]==null);j.s.visible=done||+k==s.j;const at=JOINTS[k][0];j.w.position.set(0,0,0);j.s.scale.set(...(j.flat?[2.3,.62,.62]:[1,1,1]));if(j.tube)j.tube.position.copy(V(at[0]+(done?0:14),at[1],at[2]));
-  if(s.j&&(done||+k==s.j)&&(+k<9)==(s.j<9)&&(+k<6)==(s.j<6))tag(k,[at[0],at[1]+(j.flat?(k==9?4:-4):0),at[2]+(j.flat?1:4.2)],'n'+(done?' old':''))}
+ for(const k in JOINTS){const j=JOINTS[k].g,done=s.j?+k<s.j:n>6,me=+k==s.j,at=JOINTS[k][0];j.visible=done||me||(JOINTS[k][2]==null);j.s.visible=done||me;j.w.position.set(0,0,0);j.s.scale.set(...j.sc);j.tube.visible=j.flat||done||me;j.tube.position.copy(j.flat?V(at[0]+(done?0:14),at[1],at[2]):V(at[0],at[1],at[2]+(done?0:9)));
+  if(s.j&&(done||me)&&(+k<5)==(s.j<5))tag(k,j.flat?[at[0],at[1]+(k==5?4:-4),at[2]+1]:[at[0]+(JOINTS[k][2][0]>at[0]?3:-3),at[1],at[2]+3],'n'+(done?' old':''))}
  for(const [x,...p] of s.tags||[])tag(x,p);
- if(s.j){const [p]=JOINTS[s.j],f=s.j>8,sd=p[0]>(p[0]>20?40:0)?1:-1;aim(f?[100,0,3,64,0,46]:s.j>5?[40,-5,Z,48,(s.j-7)*-16,44]:[0,p[1]*.45,Z,54,sd*24,48]);
-  const az=f?-.9:s.j>5?-Math.PI/2+.75:sd>0?-.35:Math.PI+.35,az2=f?1.2:s.j>5?-Math.PI/2-.8:sd>0?-1.35:-1.8;
-  lean(iron,az,.72);lean(feed,az2,.62);const J=JOINTS[s.j].g;
-  anim=t=>{t=calm?5:t%9.5;const up=f?1:ramp(t,0,1),i=ramp(t,1.1,1.9)-ramp(t,5.9,6.6),g=ramp(t,3.1,3.5)-ramp(t,4.9,5.4),c=ramp(t,3.5,4.9);
-   J.w.position.set(f?(1-ramp(t,0,1))*4:0,f?0:-(1-up)*5,0);J.s.visible=c>0;const e=Math.max(.02,c);J.s.scale.set(...(f?[2.3*e,.62*e,.62*e]:[.55+.45*e,e,.55+.45*e]));
-   const a=V(...p).add(new T.Vector3(0,f?.4:.35,0)),di=new T.Vector3(0,1,0).applyQuaternion(iron.quaternion),df=new T.Vector3(0,1,0).applyQuaternion(feed.quaternion);
+ if(s.j){const [p,,to]=JOINTS[s.j],f=!to,side=p[0]>.1||s.j==2?1:-1;aim(f?[100,0,3,64,0,46]:[0,0,TOP+3,60,[0,0,14,-14,14][s.j],38]);
+  if(!f)for(const k in TAB)if(k!={1:'c',2:'no',3:'plus',4:'minus'}[s.j])tag(TAB[k][2],[TAB[k][0],TAB[k][1],TOP-3.5],'dim');
+  const az=f?-.9:-Math.PI/2+side*-.75,az2=f?1.2:-Math.PI/2+side*.7;
+  lean(iron,az,f?.72:.45);lean(feed,az2,f?.62:.4);const J=JOINTS[s.j].g;
+  anim=t=>{t=calm?5:t%9.5;const up=ramp(t,0,1),i=ramp(t,1.1,1.9)-ramp(t,5.9,6.6),g=ramp(t,3.1,3.5)-ramp(t,4.9,5.4),c=ramp(t,3.5,4.9);
+   if(f)J.w.position.set((1-up)*4,0,0);else J.w.position.set(0,(1-up)*5,0);J.s.visible=c>0;const e=Math.max(.02,c);J.s.scale.set(...J.sc.map(v=>v*e));
+   const a=V(p[0],p[1]-(f?0:.5),p[2]+(f?.4:0)),di=new T.Vector3(0,1,0).applyQuaternion(iron.quaternion),df=new T.Vector3(0,1,0).applyQuaternion(feed.quaternion);
    iron.position.copy(a).addScaledVector(di,.7+(1-i)*22);feed.position.copy(a).addScaledVector(df,.6+(1-g)*16-c*g*.3);
-   if(J.tube)J.tube.position.copy(V(p[0]+14*(1-ramp(t,7,7.9)),p[1],p[2]));
-   $('cap').textContent=t<1.1?(f?'Tube on first, then twist the ends':'Push the wire up through the hole'):t<3.1?'Iron on ring and wire together: count to two'.replace('ring and wire',f?'both wires':'ring and wire'):t<4.9?'Feed solder into the joint, not onto the iron':t<5.9?'Solder away first':t<6.7?'Then the iron':f?'Slide the tube over and warm it':'Hold still for 3 seconds';return true}}
+   const k=1-ramp(t,7,7.9);J.tube.position.copy(f?V(p[0]+14*k,p[1],p[2]):V(p[0],p[1],p[2]+9*k+(1-up)*5));
+   $('cap').textContent=t<1.1?(f?'Tube on first, then twist the ends':'Tube on the wire first, wire flat against the pin'):t<3.1?(f?'Iron on both wires: count to two':'Iron on pin and wire together: count to two'):t<4.9?'Feed solder into the joint, not onto the iron':t<5.9?'Solder away first':t<6.7?'Then the iron':'Slide the tube over and warm it';return true}}
  else aim(s.cam)}
 const upTo=(L,i,k)=>new Set(L.slice(0,i+1).flatMap(s=>s[k]||[]));
 function wireStep(s){
@@ -167,7 +150,7 @@ function wireStep(s){
 function buildStep(s,parts){
  for(const h of build.children){const a=h.steps,first=a.length?a[0][0]:/^Coax/.test(h.name)?6:/^Splice/.test(h.name)?9:-1;h.visible=parts||a.length&&first<=n;h.go=null;h.position.set(0,0,0);
   const lid=/^(Lid|Brand|Stud)$/.test(h.name);if(!parts&&lid&&n>0&&n<11)h.visible=false;
-  if(/^Coax/.test(h.name))h.visible=parts||n>=6;if(h.name=='GpioPlug')h.visible=parts||n>=9;
+  if(/^Coax/.test(h.name))h.visible=parts||n>=6;if(h.name=='GpioPlug')h.visible=parts||n>=9;if(/^(Converter|PowerSwitch|WirePress|KeyPlugs)$/.test(h.name)){h.visible=false;continue}   // left out of the simple version; the drawing keeps their place
   if(parts){const o=APART.find(([re])=>new RegExp('^('+re+')$').test(h.name));if(o)h.position.copy(V(...o[1]))}
   else{const q=a.find(x=>x[0]==n);if(q)h.go=q[1]}}
  if(parts){aim([0,-20,62,1090,-32,16]);light();return}
