@@ -29,7 +29,7 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
 |Lever connectors|WAGO 221: [2-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-412/13175703) x 5 (2 spare), [3-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-413/13549610) x 3, [5-way](https://www.digikey.pt/en/products/detail/wago-corporation/221-415/13549457) x 2|13.1, 18.7 or 30 wide x 18.6 x 8.4|Drawing|EUR 8.74 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 80.00 with 23 % VAT|
-|Charger|[Fuyuang 16.8 V, 5.5 x 2.1 mm plug](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360)|Outside|-|about EUR 25|
+|Charger|[ampul.eu 16.8 V 1 A, 5.5 x 2.1 mm plug, plus in the middle](https://ampul.eu/en/battery-chargers/3170-power-supply-168v-1a-55x21mm-li-ion-battery-charge)|Outside|Shop page|EUR 7.00 with VAT|
 |Plug into the board|[Tensility 10-01063](https://www.digikey.pt/en/products/detail/tensility-international-corp/10-01063/3507711), wires already on it|10.8 x 45 with its strain relief|Allowance|EUR 5.60 with VAT|
 |Button wires|[Adafruit 1152](https://www.adafruit.com/products/1152), 2.8 mm push-on plugs, 20 cm. If they do not fit the tags, solder: 5 more joints|Allowance|-|US$4.95|
 
@@ -78,7 +78,7 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 - **Button:** NO goes to pin A of the switch board, C to ground. It can only turn the camera on, so a second press never cuts the power in a match. NC goes to pin 15 of the board, so the software sees the press.
 - The software stops the recording, saves, and turns the power off with a pulse from pin 12 to OFF (`pitchcam/box.py`).
 - If the battery gets hot, the cut-out disconnects it at 60 C. It does **not** guard the 45 C limit for charging: do not charge in the sun. If the chip gets hot, the board shuts itself down.
-- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives up to 2 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset.
+- **To check on the bench before closing the case:** charge current (Ansmann does not publish a limit; the charger gives 1 A), button logic, shutdown on heat, and that the socket still charges after a cut-out reset.
 - **Never plug a 19 V laptop charger into the socket.** It fits, and it is too much for the battery. Label the charger.
 
 ## Measure when the parts arrive

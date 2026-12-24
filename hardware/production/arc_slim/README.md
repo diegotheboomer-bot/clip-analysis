@@ -8,6 +8,8 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 
 **Everything inside is drawn at the size of a part you can buy, with stock cables: see [PARTS.md](PARTS.md).**
 
+**How to solder, wire and build it, in 3D, with the reason for every step: `guide/`.** Open it through a web server (`python3 -m http.server` in that folder), it loads its parts from `parts.json`. Rebuild that file with `viewer/export_guide.py`.
+
 ## What changed from arc_flow
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.

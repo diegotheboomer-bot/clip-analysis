@@ -1,6 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 718, postage about EUR 75: about EUR 790 in total, from 8 online shops and one local shop.** EUR 563 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
+**Parts about EUR 705, postage about EUR 67: about EUR 770 in total, from 7 online shops and one local shop.** EUR 570 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA is not counted: already owned.
+
+**First order about EUR 700:** everything except the lines marked CAN WAIT (about EUR 75). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 10 joints**, all at the table, about 1 to 1.5 hours for a beginner. Five on the small switch board, three on the 12 V converter, two on the microphone. Everything else is levers and plugs.
 
@@ -19,7 +21,7 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 
 ## DigiKey
 
-Everything electric in one box. Free postage above EUR 90.
+Everything electric in one box. Free postage from US$90 before VAT (about EUR 84), else US$35. This basket is about EUR 86: take nothing out.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
@@ -56,25 +58,18 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires go from the button to the board|1|EUR 2.41|
 
-## akkuteile.de
-
-Germany. Postage about EUR 14.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[Fuyuang FY1682000 charger, 16.8 V 2 A](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360): 5.5 x 2.1 mm plug. Never use a 19 V laptop charger|1|about EUR 25|
-
 ## ampul.eu
 
-Czech Republic. Postage about EUR 4.
+Czech Republic. Postage about EUR 5.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
+|[Charger 16.8 V 1 A, 5.5 x 2.1 mm plug](https://ampul.eu/en/battery-chargers/3170-power-supply-168v-1a-55x21mm-li-ion-battery-charge): fills the battery in about 6 hours. Not the 5.5 x 2.5 mm version, not the 8 A one, never a 19 V laptop charger|1|EUR 7.00|
 |[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C, the page starts on 40|2|EUR 3.00|
 
 ## 3DJake
 
-The brass threads. Postage about EUR 5.
+The brass threads. Postage about EUR 10.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
@@ -99,15 +94,16 @@ Germany. The two windows. Postage about EUR 7.
 |Screws: 4 x M3 x 20, 2 x M3 x 8, 4 x M2.5 x 8, 8 x M2 x 6: fan, camera holder, board, cameras. An assorted box is cheapest|1 box|about EUR 12|
 |Black foam tape, 10 x 3 mm (window seal, EPDM): air walls and battery|1 roll|about EUR 6|
 |Black neutral silicone: windows and tripod thread. Not the kind that smells of vinegar|1|about EUR 8|
-|Black rubber sheet 1 mm, self-adhesive, A4: ring under the case, hides the screws|1|about EUR 6|
+|Black rubber sheet 1 mm, self-adhesive, A4: CAN WAIT. Ring under the case, hides the screws|1|about EUR 6|
 |Black craft foam 1.5 mm: rings around the lenses, 12 mm hole for the lens that comes with the camera|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
-|Plastic primer, matt black spray, orange spray RAL 2004|3 cans|about EUR 32|
-|Glue for ABS/ASA: a dot on each coloured piece|1|about EUR 8|
-|Protective spray for circuit boards: against damp|1|about EUR 12|
+|Plastic primer, matt black spray, orange spray RAL 2004: CAN WAIT. Only the look|3 cans|about EUR 32|
+|Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
+|Protective spray for circuit boards: CAN WAIT, but before the first wet match. Against damp|1|about EUR 12|
 |5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
-|Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket|1 each|about EUR 5|
-|Tripod plate, Arca style, with 1/4 inch screw: skip it if you have one|1|about EUR 12|
+|Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 10 joints|1 small roll|about EUR 5|
+|Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
+|Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 
 ## Second order, after the first test
 
