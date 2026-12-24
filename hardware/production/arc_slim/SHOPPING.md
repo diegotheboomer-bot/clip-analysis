@@ -1,8 +1,8 @@
 # Shopping list, prototype v2
 
-**Parts about EUR 635, postage about EUR 104: about EUR 740 in total, from 8 online shops and one local shop.** EUR 532 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
+**Parts about EUR 643, postage about EUR 61: about EUR 700 in total, from 7 online shops and one local shop.** EUR 551 of it are prices seen on a shop page in December 2026; lines marked *about* are estimates. Dollar prices use the ECB rate of 23 December and 23 % VAT; customs can add a little. White ASA, paint and the microSD card from the Raspberry Pi are not counted: already owned.
 
-**First order about EUR 710:** everything except the lines marked CAN WAIT (about EUR 31). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
+**First order about EUR 660:** everything except the lines marked CAN WAIT (about EUR 43). The rest is needed to make it work or keep it safe. What each part is for, and every step in 3D: the build guide in `guide/`.
 
 **Soldering: 6 joints**, about half an hour: four wires on the button, two on the microphone. **No small circuit boards.** Everything else is levers and plugs.
 
@@ -21,7 +21,7 @@ China, 1 to 3 weeks. Order this first. Postage about EUR 20.
 
 ## DigiKey
 
-The small electric parts. This basket is under the limit for free postage (about EUR 84 before VAT), so EUR 33 postage is counted. If you still need a multimeter, wire stripper or soldering iron, buy them here: over the limit the postage falls away. Postage about EUR 33.
+The small parts. Free postage from EUR 75 before VAT; this basket is about EUR 79. Below 75 they charge EUR 25, so do not leave anything out.
 
 |Part|Amount|Price with VAT|
 |---|---|---|
@@ -36,6 +36,10 @@ The small electric parts. This basket is under the limit for free postage (about
 |[Wurth 687730100002 flat cable, 100 mm](https://www.digikey.pt/en/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): right camera. Must start 6877, not 6876|1|EUR 3.53|
 |[Soberton EM4015LW microphone](https://www.digikey.pt/en/products/detail/soberton-inc/EM4015LW-38C10NF/7069647)|1|EUR 2.53|
 |[Adafruit 261 plug lead](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/261/5353586): joins the microphone to the board|1|EUR 0.85|
+|[Adafruit 4256 brass threads, M3 x 3 mm, 50 pieces](https://www.digikey.pt/en/products/result?keywords=1528-4256-ND): 9 in the lid. The 3 mm ones, not 4 mm|1 pack|EUR 6.73|
+|[Chip Quik RASWLF.031 .7OZ solder, lead-free, 0.8 mm](https://www.digikey.pt/en/products/detail/chip-quik-inc/RASWLF-031-7OZ/9682010): the 6 joints|1|EUR 10.95|
+|[Adafruit 4559 shrink tube set](https://www.digikey.pt/en/products/detail/adafruit-industries-llc/4559/12396896): 2 to 12 mm|1|EUR 11.24|
+|[Littelfuse 0287005 car fuse, 5 A](https://www.digikey.pt/en/products/result?keywords=0287005.PXCN): 1 spare|2|EUR 1.01|
 
 ## Reichelt
 
@@ -45,6 +49,7 @@ Germany. Ships the battery to Portugal in 6 to 9 days. Postage about EUR 13.
 |---|---|---|
 |[Ansmann 2447-3035-60 battery, 75 Wh](https://www.reichelt.com/de/en/shop/product/lithium-ion_rechargeable_battery_pack_14_54_v_5200_mah_4s2p-414382): price with 23 % VAT|1|EUR 80.00|
 |[40-pin ribbon cable, 30 cm](https://www.reichelt.com/de/en/shop/product/raspberry_pi_-_gpio_cable_40-pin_30cm_grey-293579): two of its wires bring 5 V to the light in the button|1|EUR 2.41|
+|[ruthex 1/4 inch camera thread, 12.7 mm long](https://www.reichelt.com/de/en/shop/product/3d_printing_threaded_inserts_1_4_x12_7_pack_of_20-332222): the tripod thread|1 pack|EUR 10.33|
 
 ## Electan
 
@@ -70,15 +75,6 @@ Czech Republic. Postage about EUR 5.
 |---|---|---|
 |[KSD9700 heat cut-out, NC](https://ampul.eu/en/thermostats/4089-thermostat-ksd9700-250v-5a-nc): choose 60 C in the drop-down, the page starts on 40. Rated for 250 V AC, no DC figure given: it is a second guard behind the one inside the battery|2|EUR 3.00|
 
-## 3DJake
-
-The brass threads. Postage about EUR 10.
-
-|Part|Amount|Price with VAT|
-|---|---|---|
-|[CNC Kitchen insert M3 x 3 short, 100 pieces](https://www.3djake.com/cnc-kitchen/threaded-inserts-m3-short): 9 in the lid|1 pack|EUR 10.75|
-|[ruthex insert 1/4"-20, 12.7 mm long](https://www.3djake.de/ruthex/gewindeeinsatz-1-4-20-stueck): the tripod thread|1 pack|EUR 9.99|
-
 ## Masar
 
 Germany. The two windows. Postage about EUR 7.
@@ -101,9 +97,8 @@ Germany. The two windows. Postage about EUR 7.
 |Black craft foam 1.5 mm: rings around the lenses, 12 mm hole for the lens that comes with the camera|1|about EUR 2|
 |Silicone cord 1.8 mm, 1 m: lid seal|1|about EUR 5|
 |Glue for ABS/ASA: CAN WAIT. A dot on each coloured piece|1|about EUR 8|
-|Protective spray for circuit boards: on the board before the first wet match. Against damp|1|about EUR 12|
-|5 A car fuses, small wire set (0.5 and 0.75 mm2), heat-proof tape, shrink tube|1 set|about EUR 14|
-|Solder wire, lead-free with flux inside, 0.7 to 1 mm: the 6 joints|1 small roll|about EUR 5|
+|Protective spray for circuit boards: CAN WAIT, but must be on the board before any rain|1|about EUR 12|
+|Small wire set (0.5 and 0.75 mm2), heat-proof tape|1 set|about EUR 8|
 |Clock battery for the board (3 V coin cell on wires, 2-pin 1.25 mm plug), cap for the charge socket: CAN WAIT. The first keeps the time without internet, the cap goes on before the first wet match|1 each|about EUR 5|
 |Tripod plate, Arca style, with 1/4 inch screw: CAN WAIT, or skip it if you have one|1|about EUR 12|
 

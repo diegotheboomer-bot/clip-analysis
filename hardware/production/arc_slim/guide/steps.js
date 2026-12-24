@@ -105,10 +105,10 @@ const PARTS = [
  ['Microphone and its lead','Sound.',3,'Mic|MicPlug|WireMic'],
  ['Ribbon cable','Two of its wires carry 5 V to the light in the button.',2,'GpioPlug|WireOff'],
  ['2 glass windows','Keep rain off the lenses.',18,'Glass.'],
- ['Brass threads','Nine for the lid, one for the tripod.',21,'Stud|Foot'],
+ ['Brass threads','Nine for the lid, one for the tripod.',17,'Stud|Foot'],
  ['Screws','Nine long ones for the lid, a box of small ones.',20,'Bolt|BoardBolt|FanScrew|Fix.|Anchor'],
  ['Cord, silicone, foam','Rain seal, window seal, and strips that guide the air.',21,'Cord|WindowSeal.|DuctFoam|LidFoam|Shade.'],
- ['Wire, shrink tube, tape, fuses, solder','Solder is a thin metal wire that melts at the tip of the iron.',19,'WireBattery|WireBoard|WireCharge|WireFan|WireButton']]],
+ ['Wire, shrink tube, tape, fuses, solder','Solder is a thin metal wire that melts at the tip of the iron.',31,'WireBattery|WireBoard|WireCharge|WireFan|WireButton']]],
 ['Can wait until after the first test', [
  ['Glue for the coloured pieces','When the pieces are painted. A push fit is enough for testing.',8,'Visor|Ring.'],
  ['Protective spray for the boards','Against damp. Before the first wet match.',12,'T6'],
