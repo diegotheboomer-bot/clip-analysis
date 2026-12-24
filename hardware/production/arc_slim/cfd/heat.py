@@ -33,6 +33,7 @@ SOLID={'tub':(.2,0,['Tub','MicL','MicR','GlassL','GlassR','FrameL','FrameR','Rin
  'pcb':(20,LOAD[3],['T6','SSDSlot','WifiSlot','CSI0','CSI1','DC','HDMI0','HDMI1','HDMI2','LAN0','LAN1','SD','TypeC','USB2','USB3','DCPlug']),
  'wifi':(4,LOAD[2],['Wifi']),'ssd':(4,LOAD[1],['SSD']),'sink':(167,0,['NVMeSink','Heatsink']),
  'chip':(5,LOAD[0],['RK']),'pad':(3,0,['GapPad'])}
+SOLID={k:(c_,w_,[q for q in v if q+'_v' in m.files]) for k,(c_,w_,v) in SOLID.items()};SOLID={k:v for k,v in SOLID.items() if v[2]}      # without the SSD its heat goes too
 names=['air']+list(SOLID)
 def edges(lo,hi,marks,c):
     q=np.unique([lo,hi,*[v for v in marks if lo<v<hi]]);e=[]
@@ -42,7 +43,7 @@ c=a.cell
 bb=lambda k:(m[k+'_v'].min(0),m[k+'_v'].max(0))
 fins=[v for x in sorted(P['FINS']+[q for q in P['SSDFINS'] if min(abs(q-f) for f in P['FINS'])>1.5]) for v in (x-P['FIN_T']/2,x+P['FIN_T']/2)]
 walls=[v for q in P['BOARD_BOX'] for v in (q-1,q+1)]   # duct under the board
-bx=[v for k in ('Battery','T6','RK','SSD','GapPad') for v in (bb(k)[0][0],bb(k)[1][0])]
+bx=[v for k in ('Battery','T6','RK','SSD','GapPad') if k+'_v' in m.files for v in (bb(k)[0][0],bb(k)[1][0])]
 by=[v for k in ('Battery','T6','RK','GapPad') for v in (bb(k)[0][1],bb(k)[1][1])]
 near=lambda vs,keep:[v for v in vs if all(abs(v-u)>.8 for u in keep)]
 SL=MultiPolygon([Polygon(g) for g in P['SLITS']]);sb=SL.bounds;sw=P['SLIT'][1]      # intake slits: grid lines on both edges of their straight parts

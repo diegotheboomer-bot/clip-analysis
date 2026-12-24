@@ -53,7 +53,7 @@ MIC_U=29.0                      # microphone distance from the lens axis, outboa
 SLIDE=(38,50)                   # flat landing kept free for the quick-release plate (common 38 x 50 mm size)
 SLIT=(3.9,4.5,-14,32,65,4.5)     # air intake: thin slits under the bottom edge at both back corners. Distance in from the outside, width, front end (y), back end (x), pitch and bridge between them
 KEY_Y=-62.0  # button: centred, with the full 37 mm depth free under the lid, ahead of the board
-GAP=.15; FRONT_T=1.0   # colour pieces: play around each printed piece, thickness of the black front
+GAP=.25; FRONT_T=1.0; FRONT_P=1.2   # colour pieces: play around each printed piece, thickness of the black front
 WHITE='edf0ef'; BLACK='121921'; SILVER='c7cdd2'; ORANGE='f28c28'; PCB_C='165342'; SS='56606c'; AU='c28c43'
 def b(x,y,z,w,d,h,r=0):
     q=cq.Workplane().box(w,d,h)
@@ -127,10 +127,10 @@ lid=lid.cut(pocket)
 tc=[];lc=[];boss=[]
 for i,(x,y) in enumerate(centers):
     boss.append(zc(x,y,0,5,H).val());print('calc post',i,round(x,1),round(y,1))
-    tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4.5)).val())
-    lc.append(zc(x,y,H-1,2.2,4.4).val())
-    add('Stud'+str(i),ring(x,y,H,2.2,1.55,3.3),AU,UP)
-    add('Bolt'+str(i),zc(x,y,3.5,1.5,H-.5).union(zc(x,y,1,2.9,2.5).cut(zc(x,y,.9,1.2,1.4))),SS,(0,0,-98))
+    tc.append(zc(x,y,-1,1.7,84).union(zc(x,y,-1,3.2,4)).val())
+    lc.append(zc(x,y,H-1,2.0,4.4).val())      # 4.0 hole for a bought M3 x 3.0 short insert (CNC Kitchen, 4.6 knurl)
+    add('Stud'+str(i),ring(x,y,H,2.0,1.55,3),AU,UP)
+    add('Bolt'+str(i),zc(x,y,3,1.5,55).union(zc(x,y,.1,2.75,2.9).cut(zc(x,y,0,1.25,1.4))),SS,(0,0,-98))
 # Assumed die-cut adhesive foot. Keep central metal landing and tether clear.
 _o,_i=[list(max(getattr(floor.buffer(-d),'geoms',[floor.buffer(-d)]),key=lambda g:g.area).simplify(.02).exterior.coords)[:-1] for d in (2,9.6)]
 footprint=cq.Workplane(origin=(0,0,-.4)).polyline(_o).close().polyline(_i).close().extrude(.4)
@@ -173,7 +173,7 @@ def thick(grow,z,h):
     q=out[0]
     for k in out[1:]:q=q.union(k)
     return q
-lid=lid.cut(thick(.1,H+4,2))
+lid=lid.cut(thick(.2,H+3.9,2))
 add('Brand',thick(0,H+4,1),BLACK,UP,printed=True)
 add('Lid',lid,WHITE,UP,printed=True)
 cq.exporters.export(lid,'Lid.step')
@@ -186,17 +186,17 @@ for i,(u,v) in enumerate(HOLES):
     x,y=BX-v,BY+u
     pcb=pcb.cut(zc(u,v,Z-1,HOLE_R,4))
     # Solid offset-shoulder studs leave the PCB hole centres unchanged.
-    # TODO: measure shoulder contact and stock fastener length.
+    # Stock M2.5 cap screws (an M3 head would touch the 40-pin plug): 8 long straight into the post, 16 long through a printed 8 mm spacer at the two holes next to a slot.
     near_slot=i in (0,3)
     level=Z-8 if near_slot else Z
     tub=tub.union(zc(x,y,2,3.6,level-2).intersect(outer))
     if u<50:tub=tub.union(b(x,y+6,level/2-2,2.6,12,level-8))
-    tub=tub.cut(zc(x,y,level-7,1.3,9))
-    fast=zc(u,v,level-6,1.25,Z+1.6-level+6).union(zc(u,v,Z+1.6,2.4,2))
+    tub=tub.cut(zc(x,y,level-7,1.05,9))
+    fast=zc(u,v,Z+1.6-(16 if near_slot else 8),1.0,16 if near_slot else 8).union(zc(u,v,Z+1.6,2.25,2.5))
     if near_slot:
         sign=1 if i==0 else -1
         flat=b(u,v+sign*6.6,level+4,10,10,10)
-        fast=fast.union(zc(u,v,level,3.1,8).cut(flat))
+        add('BoardSpacer'+str(i),place(zc(u,v,level,3.1,8).cut(zc(u,v,level-1,1.4,10)).cut(flat)),BLACK,(0,0,38),printed=True)
     add('BoardBolt'+str(i),place(fast),SS,(0,0,53))
 add('T6',place(pcb),PCB_C,(0,0,32))
 def top(name,x,y,w,d,h):
@@ -210,12 +210,13 @@ top('DC',102.34,76.35,10,12.7,DC_H)
 top('TypeC',85.27,4.02,8.94,7.9,C_H)
 top('SD',103.27,44,13.21,11.91,3)
 for i,x in enumerate((3.5,9.2)):top('CSI'+str(i),x,39.7,3.4,20.6,FPC_H)
+USE_SSD=False     # the camera records to the board's own 64 GB; True puts the SSD and its cooler back
 for name,x,y,l,h in [('SSD',45.55,18.1,80,DRIVE_H),('Wifi',89.25,42.8,30,CARD_H)]:
-    add(name,place(b(x,y,Z-h/2,l,22,h)),PCB_C,(0,0,30))
+    if name!='SSD' or USE_SSD:add(name,place(b(x,y,Z-h/2,l,22,h)),PCB_C,(0,0,30))
     add(name+'Slot',place(b(x+(-l/2 if l==80 else l/2),y,Z-2,5,21,4).cut(b(x,y,Z-h/2,l,22,h))),BLACK,(0,0,30))
 # Akasa A-M2HS01-BK, 71 x 22 x 6.4 mm, sticks on. Its fin shape is not published: base 2 mm and six fins are assumed.
-SSDFINS=[51.2,54.1,57.0,60.7,64.4,67.3]
-add('NVMeSink',place(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,18.1,Z-DRIVE_H-1,71,22,2).val()])).union(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,BX-x,Z-DRIVE_H-4,71,1.2,4.8).val() for x in SSDFINS])))),BLACK,(0,0,30))
+SSDFINS=[51.2,54.1,57.0,60.7,64.4,67.3] if USE_SSD else []
+if USE_SSD:add('NVMeSink',place(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,18.1,Z-DRIVE_H-1,71,22,2).val()])).union(cq.Workplane(obj=cq.Compound.makeCompound([b(45.5,BX-x,Z-DRIVE_H-4,71,1.2,4.8).val() for x in SSDFINS])))),BLACK,(0,0,30))
 # 40-pin header with a ribbon-cable (IDC) plug: a row of loose jumper plugs would be too tall for the lid.
 top('GPIO',31.3,2.95,50.8,5.1,8.5)
 add('GpioPlug',place(b(31.3,2.95,Z+1.6+2.6+5.5,51,6.6,11).cut(b(31.3,2.95,Z+1.6+4.5,50.9,5.2,8.2))),BLACK,(0,0,46))
@@ -229,22 +230,17 @@ low_=Z-3
 duct=wall(DL,(DB+BY)/2,2,DB-BY+2,low_).union(wall(DR,(DB+BY)/2,2,DB-BY+2,low_)).union(wall((DL+DR)/2,DB,DR-DL+2,2,low_))
 foam=b(DL,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3).union(b(DR,(DB+BY)/2+1.05,Z-1.5,2,DB-BY-.1,3)).union(b((DL+DR)/2,DB,Z-1.5,DR-DL+2,2,3))
 for i,(u,v) in enumerate(HOLES):foam=foam.cut(zc(BX-v,BY+u,Z-12,4.2,14))
-for k in ('SSD','Wifi','SSDSlot','WifiSlot','NVMeSink'):
+for k in [q for q in ('SSD','Wifi','SSDSlot','WifiSlot','NVMeSink') if q in common.parts]:
     bb=common.parts[k].BoundingBox();foam=foam.cut(b((bb.xmin+bb.xmax)/2,(bb.ymin+bb.ymax)/2,Z-5,bb.xlen+.6,bb.ylen+.6,14))
 tub=tub.union(duct.intersect(outer))
 for i,(u,v) in enumerate(HOLES):   # reopen the board screw holes and shoulders where duct walls cross them
     level=Z-8 if i in (0,3) else Z
-    tub=tub.cut(zc(BX-v,BY+u,level-7,1.3,9)).cut(zc(BX-v,BY+u,level,3.4,12))
-# One metal plate, flush with the floor, with the tripod thread cut straight into it: the quick-release plate clamps metal
-# to metal and its screw grips from the first turn. Four screws from inside hold it.
-foot=zc(MOUNT_X,MOUNT_Y,0,FOOT_R,4.5).union(zc(MOUNT_X,MOUNT_Y,0,13.5,8));FOOT_SPACE=foot
-tub=tub.cut(foot).union(zc(MOUNT_X,MOUNT_Y,0,FOOT_R+1.8,7.2).union(zc(MOUNT_X,MOUNT_Y,0,15.3,10.6)).cut(foot).cut(b(FAN_X,FAN_Y,FAN_Z+9.7,60.2,60.2,20)))
-for x in (MOUNT_X-10,MOUNT_X+10):
-    for y in (MOUNT_Y-13.75,MOUNT_Y+13.75):
-        foot=foot.cut(zc(x,y,1,1.4,8))
-        tub=tub.cut(zc(x,y,4,1.7,5)).cut(zc(x,y,7.2,3.2,4))
-        add(f'FootBolt{x:g}_{y:g}',zc(x,y,7.2,3,1).union(zc(x,y,1.2,1.4,6)),SS,(0,0,-35))
-add('Foot',foot.cut(zc(MOUNT_X,MOUNT_Y,-1,THREAD_R,10)),SS,(0,0,-34))
+    tub=tub.cut(zc(BX-v,BY+u,level-7,1.05,9)).cut(zc(BX-v,BY+u,level,3.4,12))
+# Bought brass 1/4"-20 insert (ruthex, 12.7 long, 8.7 knurl, 8.0 hole), melted or glued in from inside. A 0.8 mm ledge below it means the
+# tripod screw can only pull it tighter, and the thread starts right at the surface.
+foot=zc(MOUNT_X,MOUNT_Y,.8,4,20).union(zc(MOUNT_X,MOUNT_Y,-1,3.4,3));FOOT_SPACE=foot
+tub=tub.union(zc(MOUNT_X,MOUNT_Y,0,FOOT_R+1.8,7.2).union(zc(MOUNT_X,MOUNT_Y,0,15.3,10.6)).cut(b(FAN_X,FAN_Y,FAN_Z+9.7,60.2,60.2,20)).union(zc(MOUNT_X,MOUNT_Y,0,7.5,14).intersect(b(MOUNT_X+3.2,MOUNT_Y,7,20,20,20)))).cut(foot)
+add('Foot',ring(MOUNT_X,MOUNT_Y,.8,3.98,THREAD_R,12.7),AU,(0,0,-34))
 add('Battery',b(PACK_X,PACK_Y,PACK_Z+PACK[2]/2,*PACK,3),'26394b',(0,0,12))
 print('calc battery gap to lid',top_in-PACK_Z-PACK[2])
 for x in (-66,-22):
@@ -303,7 +299,7 @@ tub=tub.union(pads.intersect(outer)).union(collar.intersect(outer)).cut(zc(FAN_X
 tub=tub.cut(zc(FAN_X,FAN_Y,1.95,FAN_R+1.3,FAN_Z))
 # V-shaped slats: they hide the inside from every angle and keep fingers out. The lower half blows forward, away from the intake slits.
 guard=ring(FAN_X,FAN_Y,2,FAN_R+1.15,FAN_R-.6,FAN_Z-2.05)
-_hole=zc(FAN_X,FAN_Y,0,FAN_R-.2,10);LEAN=2.9;SP=4.3;ST=1.6;Z0,Z1=.3,FAN_Z-.05;ZM=(Z0+Z1)/2      # lean of each half, pitch, thickness seen from below: lean > gap, so nothing shows
+_hole=zc(FAN_X,FAN_Y,0,FAN_R-.2,10);LEAN=3.3;SP=4.3;ST=1.2;Z0,Z1=.3,FAN_Z-.05;ZM=(Z0+Z1)/2      # lean of each half, pitch, thickness seen from below: lean > gap, so nothing shows
 for i in range(-8,8):
     y=FAN_Y+i*SP-1.4;q=cq.Workplane('YZ',origin=(FAN_X-30,0,0)).polyline([(y,Z0),(y+ST,Z0),(y+ST+LEAN,ZM),(y+ST,Z1),(y,Z1),(y+LEAN,ZM)]).close().extrude(60).intersect(_hole)
     if q.solids().vals():guard=guard.union(q)
@@ -319,7 +315,7 @@ for u in (-1,1):
     for v in (-1,1):
         x,y=FAN_X+u*FAN_PITCH/2,FAN_Y+v*FAN_PITCH/2
         fan=fan.cut(zc(x,y,FAN_Z-1,2.15,FAN[1]+2)); tub=tub.cut(zc(x,y,1.6,1.3,6))
-        add(f'FanScrew{u}{v}',zc(x,y,FAN_Z+FAN[1],3.2,2.2).union(zc(x,y,2,1.25,FAN_Z+FAN[1]-2)),SS,(0,0,20))
+        add(f'FanScrew{u}{v}',zc(x,y,FAN_Z+FAN[1],2.75,3).union(zc(x,y,FAN_Z+FAN[1]-18,1.25,18)),SS,(0,0,20))
 add('Fan',fan,'2b333b',(0,0,8))
 tub=tub.cut(ring(FAN_X,FAN_Y,-1,FAN_R+3.4,FAN_R+2,2.1))   # drip groove: water creeping along the underside stops here
 # Air intake: slits straight up through the floor, hidden under the rounded bottom edge. They face down, so rain cannot fall in,
@@ -380,8 +376,11 @@ tub=tub.cut(band(GROOVE[0],WIDTH,H-GROOVE[1],4)).cut(band(-3,OPEN+8,H,5))
 def mask(d):
     q=cq.Workplane('YZ',origin=(-140,0,0)).moveTo(-200,7.9).lineTo(-72,7.9).threePointArc((-37,12),(-12,27.5)).threePointArc((-37,42.6),(-72,46)).lineTo(-200,46).close()
     return (q.offset2D(-d) if d else q).extrude(280).intersect(b(0,-200,57.9+d,360,390,100))
-tub=tub.cut(outer.cut(skin(FRONT_T+.1)).intersect(mask(0)))
+tub=tub.cut(outer.cut(skin(FRONT_P)).intersect(mask(0)))
 visor=outer.cut(skin(FRONT_T)).intersect(mask(GAP))
+# Small ribs on the hidden half of the edge fill the gap: snug when painted, easy to sand if too tight.
+ribs=skin(.4).cut(skin(FRONT_T)).intersect(mask(.03)).cut(mask(GAP+.2)).intersect(cq.Workplane(obj=cq.Compound.makeCompound([b(x,-60,27,1.2,200,60).val() for x in (-78,-62,-46,-15,0,15,46,62,78)])))
+visor=visor.union(ribs)
 # Orange line: one thin hoop that stretches about 1 % over the edge and snaps into its groove. Cut at the back, under the socket.
 groove=outer.cut(skin(1.3)).intersect(b(0,0,7.1,360,450,1.6));tub=tub.cut(groove)
 stripe=outer.cut(skin(1.2)).intersect(b(0,0,7.1,360,450,1.3)).cut(b(0,R,7,.3,20,4))
@@ -398,7 +397,9 @@ for s,k in [(-1,'L'),(1,'R')]:
     lip=g+1.1
     collar=eye(ry(-FRONT,lip,g-LAND,1).union(ry(-4,lip,g+.1,1.2)))
     visor=visor.cut(eye(yc(0,-12,0,lip+GAP,20)))
-    tub=tub.union(eye(ry(-3.9,g+4,g-1,8)).intersect(skin(FRONT_T+.1)).cut(groove)).cut(eye(yc(0,-12,0,g+.2,15.1))).cut(eye(yc(0,0,0,g-1,8))).cut(eye(yc(0,-12,0,lip+GAP,9.3)))
+    bars=cq.Workplane(obj=cq.Compound.makeCompound([b(0,-3.4,lip,1.4,1.2,4).rotate((0,0,0),(0,1,0),a).val() for a in range(0,360,45)]))
+    collar=collar.union(eye(ry(-4,lip+GAP-.03,lip-.3,1.2).intersect(bars)))
+    tub=tub.union(eye(ry(-3.9,g+4,g-1,8)).intersect(skin(FRONT_P)).cut(groove)).cut(eye(yc(0,-12,0,g+.2,15.1))).cut(eye(yc(0,0,0,g-1,8))).cut(eye(yc(0,-12,0,lip+GAP,9.3)))
     add('Ring'+k,collar,ORANGE,(0,-95,0),printed=True)
     add('Glass'+k,eye(yc(0,-4,0,g,2)),'223344')
     # Black printed frame: goes in from the front and stops on a ledge of the shell, so a hit pushes the glass into solid plastic.
@@ -457,7 +458,7 @@ for s in (-1,1):
     y=by+7.5*s
     tub=tub.union(zc(0,y,2,4.5,8)).cut(zc(0,y,4,1.3,8))
     bracket=bracket.cut(zc(0,y,8,1.6,8)).cut(zc(0,y,20,3,20))
-    add('Anchor'+str(s),zc(0,y,5,1.25,9).union(zc(0,y,14,2.4,2)),SS,(0,0,33))
+    add('Anchor'+str(s),zc(0,y,6,1.25,8).union(zc(0,y,14,2.75,3)),SS,(0,0,33))
 for q in (tub,bracket):
     for v in q.solids().vals()[:8]:
         g=v.BoundingBox();print('calc piece',round(v.Volume()),[round(t,1) for t in (g.xmin,g.xmax,g.ymin,g.ymax,g.zmin,g.zmax)])
@@ -477,9 +478,13 @@ for k in ('LAN0','LAN1','HDMI0','HDMI1','HDMI2','USB2','USB3','DC','TypeC','SD',
     print('calc body to housing and board fasteners mm',k,round(clearance,3))
     # The foam frame is allowed to touch the board; the duct wall under it is 3 mm below.
     if clearance<(.4 if k=='GpioPlug' else 1.0)-1e-6:print('TIGHT',k)
-for name,minimum in [("Tub",.5),("NVMeSink",3)]:
+for name,minimum in [("Tub",.5)]+[("NVMeSink",3)]*USE_SSD:
     gap=common.parts["Battery"].distance(common.parts[name])
     print("calc battery to",name,"mm",round(gap,3))
     assert gap>=minimum-1e-6
 add('DuctFoam',foam,'2b333b',(0,0,10))
 finish()
+# Small pieces to print first: one window corner, the same corner of the black front, and the tripod thread.
+box_=b(EYE,EY-4,28,58,70,60);t_=common.parts['Tub']
+for n_,q in (('FitTest_Shell',cq.Workplane(obj=t_).intersect(box_)),('FitTest_Front',cq.Workplane(obj=common.parts['Visor']).intersect(box_)),('FitTest_Thread',cq.Workplane(obj=t_).intersect(zc(MOUNT_X,MOUNT_Y,0,11,15)))):
+    v_=max(q.solids().vals(),key=lambda v:v.Volume());v_.exportStl('stl/'+n_+'.stl',.04,.12,relative=False);print('fit test',n_,[round(x,1) for x in (v_.BoundingBox().xlen,v_.BoundingBox().ylen,v_.BoundingBox().zlen)],round(v_.Volume()/1000,1),'cm3')

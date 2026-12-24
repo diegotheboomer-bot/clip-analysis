@@ -2,7 +2,6 @@
 
 Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot strip). `arc_flow` was 84.4 mm. The front keeps the same look.
 
-![Before and after](images/before_after.png)
 ![Case](images/case.png)
 ![Lid off](images/inside.png)
 ![Parts](images/exploded.png)
@@ -12,9 +11,9 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 ## What changed from arc_flow
 
 - **Thinner:** the battery sits beside the board instead of under it. The board is turned 90 degrees so its camera sockets face the cameras.
-- **Cooling, new on 23 Dec: no openings in the sides, one fan.** Air comes in through four thin slits (4.5 mm) hidden under the bottom edge at the two back corners, crosses the heatsink on the board, drops through the open nose, runs back past the SSD and leaves through the one fan in the floor. Two inner walls with foam on top stop it taking a short cut. Blue and orange arrows in the picture above show the path.
+- **Cooling, new on 23 Dec: no openings in the sides, one fan.** Air comes in through four thin slits (4.5 mm) hidden under the bottom edge at the two back corners, crosses the heatsink on the board, drops through the open nose, runs back along the floor and leaves through the one fan in the floor. Two inner walls with foam on top stop it taking a short cut. Blue and orange arrows in the picture above show the path.
 - **Rain:** the slits face straight down and are the lowest point, so rain cannot fall in. Splashes from below hit the bend above the slit and run back out. In `rain_check.py`, 0 of 30,000 drops from any direction above level get inside, and no straight splash from below reaches the electronics. It does not cover fine mist drawn in by the fan, so keep it off wet grass and puddles.
-- **No SSD (24 Dec):** the camera records to the 64 GB on the board and uploads afterwards. The SSD and its cooler are still drawn, so one can be added. See PARTS.md.
+- **No SSD (24 Dec):** the camera records to the 64 GB on the board and uploads afterwards. See PARTS.md.
 - **Battery is held down** by two foam strips under the lid. Before this nothing held it from above.
 - **Lid is white plastic, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2).
 - **Lid fit:** covers the full top with an even shoulder. Nine screws from below, hidden by the foot strip. A soft cord in a groove keeps rain out of the joint.
@@ -23,9 +22,13 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 - **Behind the battery:** 34 mm of room for the fuse, heat cut-out, switch board, converter and wires.
 - **Nothing inside shows:** a black foam washer behind each window, a black frame round it, and V-shaped black slats under the fan.
 - **Camera bracket** is printed and held by two screws. The cameras sit upside down so stock flat cables meet the right pins: see [PARTS.md](PARTS.md).
-- **Colours are separate printed pieces, no paint, tape or stickers:** see below.
+- **Colours are separate printed pieces** that you paint and push in: see below.
 - **Back:** one real panel socket instead of two. The strap loop is centred under it.
 - **Nothing shows through the openings underneath.** Above each slit the air passes a bend, and the fan sits behind V-shaped black slats, which replace the steel mesh. `see_check.py` looks in along 40,000 lines from below: all of them end on the shell or the slats.
+
+## Print and buy
+
+`print/` is ready for the printer: every piece the right way round, the guide with settings and assembly, and the shopping list as PDF. The same list is in [SHOPPING.md](SHOPPING.md).
 
 ## Coloured pieces
 
@@ -35,20 +38,22 @@ Untested design study: 206.4 x 229.8 x 60 mm (62.4 mm with the button and foot s
 |Black|Visor (front), Brand (logo), FanGuard, FrameL, FrameR, Bracket|
 |Orange|BaseStripe (line), RingL, RingR|
 
-- **Material: ASA.** White, black and orange filament is coloured all the way through and made for sun. White nylon prints without paint too, but [yellows under UV](https://eprints.whiterose.ac.uk/id/eprint/175984). Largest piece 206 x 230 x 57 mm.
-- **Order:** window frame, glass (both in black silicone, which is the water seal), black front, orange rings. The orange line stretches about 1% and snaps into its groove, open at the back under the socket. Fan guard and logo drop in. The front, rings, line and logo are glued on their hidden side.
+- **Material: ASA.** Print everything in white and paint the black and orange pieces before fitting (plastic primer, two thin coats, let them harden for a day), or print them in black and orange ASA and skip the paint.
+- **Fit:** 0.25 mm of room all round for the paint. Small ribs, on edges nobody sees, press the front and the camera rings into place. The orange line stretches about 1% and snaps into its groove. The fan grille drops in and the fan holds it. The front, rings and logo also get a dot of glue on the hidden side, because a push fit alone can work loose in the sun.
+- **Print the three small test pieces first** (`1_test_...`): a corner of the shell, a corner of the front and the tripod thread. If the front corner is loose or too tight after painting, change `GAP` in `model.py`.
+- **Order:** window frame, glass (both in black silicone, which is the water seal), front, rings.
 - The glass rests on the frame and the frame on the shell, so a hit pushes it into solid plastic.
-- Gaps are 0.15 mm around each piece (0.1 mm for the logo). `colour_check.py` pulls every piece out in steps and finds no collision. **Print a test corner first**: a home printer may need more gap. Wall behind the orange line is 1.5 mm.
+- `colour_check.py` pulls every piece out in steps and finds no collision. Wall behind the orange line is 1.5 mm.
 - Final product: the same pieces, moulded.
 
 ## Open before paying for the final case
 
 - **The camera must shut down if the fan stops.** Simulated with the fan stopped in the sun, the battery goes past its 60 C limit. The parts for it are now in the case (heat cut-out, switch board), but the software and bench test are not done. With the fan running at 40 C outside and strong sun: chip 65 C, battery 48 C, lid 61 C. See [cfd/RESULTS.md](cfd/RESULTS.md).
 - **No parts have been measured.** Most sizes are from maker drawings; the ones that are not are marked in PARTS.md. Print a cheap dummy first.
-- Tightest gaps: battery to its holder 0.6 mm, 40-pin plug to a board screw or wall 0.7 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
-- **Tripod mount:** a round steel plate in the middle of the underside, 40 mm wide, flush with the floor. The 1/4"-20 thread is cut straight into it and is 8 mm deep, so a quick-release plate clamps metal to metal and its screw grips from the first turn. Use a plate whose screw sticks out less than 8 mm. Four screws from inside hold it.
+- Tightest gaps: network socket to the end of a thin inner air wall 0.3 mm (sand the wall if the board will not drop in), 40-pin plug to a board screw or wall 0.45 mm, battery to its holder 0.5 mm, Wi-Fi socket to duct 1.25 mm, other connectors 2.2 mm.
+- **Tripod mount:** a bought brass 1/4"-20 insert in a solid block in the middle of the floor, pushed in from inside onto a ledge. Pull goes into solid plastic, not into the knurl. Not pull-tested. Fit the quick-release plate firmly so the whole floor around it carries the camera, not only the thread.
 - The space kept free for the quick-release plate is 38 x 50 mm, long side front to back. A wider plate would cover part of the fan outlet.
-- **Balance:** the weight sits 8 mm behind and 7 mm to the battery side of the thread, inside the 20 mm radius of the plate. Before it was 22 mm behind, outside the plate. Calculated with `balance.py` from estimated part weights, about 1.3 kg in total. Weigh the real parts.
+- **Balance:** the weight sits 8 mm behind and 8 mm to the battery side of the thread, inside the 20 mm radius of the plate. Before it was 22 mm behind, outside the plate. Calculated with `balance.py` from estimated part weights, about 1.2 kg in total. Weigh the real parts.
 - Vented, not sealed. No IP rating. The fan can pull in fine mist, so the board needs a protective coating and a spray test.
 - Aerial range is untested. The plastic lid should help.
 - Heatsink outline is traced from the maker's photo, about 0.5 mm accurate. Its height (8 mm) is estimated from a photo. There are 6.3 mm free above it. Measure it.

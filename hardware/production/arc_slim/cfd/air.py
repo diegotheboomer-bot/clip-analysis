@@ -43,7 +43,7 @@ for k in ('CableL','CableR'):
         v=np.asarray(q.vertices);n=np.linalg.svd(v-v.mean(0))[2][2];plugs.append(trimesh.convex.convex_hull(np.vstack([v+1.2*n,v-1.2*n])))
 plugs.append(trimesh.creation.box(bounds=[[-57.8,-42.4,50.8],[-54.2,-40.4,54.6]]))      # wire notch in the inner wall, filled by the wires
 for x,y,z in P['DUCT_HOLES']:plugs+=[trimesh.creation.box(bounds=[[x-2,y-2.4,z-2.4],[x+2,y+2.4,z+2.4]])]
-for g,ks in groups.items():put(g,*[part(k) for k in ks],*(plugs if g=='tub' else []))
+for g,ks in groups.items():put(g,*[part(k) for k in ks if k+'_v' in m.files],*(plugs if g=='tub' else []))
 fx,fy,fz,fr=P['FAN_X'],P['FAN_Y'],P['FAN_Z'],P['FAN_R']
 # The frame sits flat on the floor with a 1.9 mm deep recess under the blades. The air leaves inside that recess, 1.3 mm above the slats, so the slats steer it here too.
 rim=trimesh.creation.annulus(r_min=fr-.1,r_max=29.8,height=2.2,sections=72);rim.apply_translation([fx,fy,fz+1.1])

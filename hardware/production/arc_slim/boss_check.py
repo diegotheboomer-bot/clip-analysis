@@ -1,4 +1,4 @@
-"""Sample actual tub, insert pockets and captive metal foot. All lengths calc mm."""
+"""Sample actual tub, insert pockets and tripod insert sleeve. All lengths calc mm."""
 import numpy as np
 from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
@@ -33,20 +33,18 @@ def roof(label,x,y,z,sign):
     print('calc',label,'axial wall mm',round(float(t),3))
     assert t>=1.5
 xy=[center(k) for k in json.load(open('materials.json'))['colors'] if k.startswith('Bolt')]
-d=params;foot=[(x,y) for x in (d['MOUNT_X']-10,d['MOUNT_X']+10) for y in (d['MOUNT_Y']-13.75,d['MOUNT_Y']+13.75)]
+d=params;
 body('Tub')
-check('bottom counterbores',xy,[.05,1,2.9,3.49],3.2)
-check('sleeves incl skirt',xy,np.r_[np.arange(3.52,H,.5),H-3.01,H-2.99,H-.02],1.7)
+check('bottom counterbores',xy,[.05,1,2.4,2.99],3.2)
+check('sleeves incl skirt',xy,np.r_[np.arange(3.02,H,.5),H-3.01,H-2.99,H-.02],1.7)
 for i in range(4):
     level=Z-8 if i in (0,3) else Z
-    check('PCB'+str(i),[center('BoardBolt'+str(i))],level-np.arange(.1,7,.25),1.3)
+    check('PCB'+str(i),[center('BoardBolt'+str(i))],level-np.arange(.1,7,.25),1.05)
 check('carrier bosses',[center('Anchor'+str(i)) for i in (-1,1)],np.arange(4.1,10,.25),1.3)
-check('mount through',foot,[4.6,7.1],1.7)
-roof('mount shoulder',d['MOUNT_X']-12.4,d['MOUNT_Y']-13.75,7.19,-1)
-roof('floor above tripod thread',d['MOUNT_X'],d['MOUNT_Y'],8.01,1)
-body('Foot')
-check('metal threads',foot,np.arange(1.1,4.4,.25),1.4)
+M=[(d['MOUNT_X'],d['MOUNT_Y'])]
+check('tripod insert sleeve',M,np.arange(1.0,13.4,.4),4.0)
+check('ledge under the insert',M,[.2,.4,.6],3.4)
 body('Lid')
-check('blind insert pockets',xy,H+np.arange(.05,3.4,.15),2.2)
+check('blind insert pockets',xy,H+np.arange(.05,3.4,.15),2.0)
 for x,y in xy:
     roof('insert cap',x,y,H+3.41,1)

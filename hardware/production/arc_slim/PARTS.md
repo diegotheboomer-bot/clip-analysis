@@ -1,5 +1,7 @@
 # Real parts inside the slim case
 
+**To buy: use [SHOPPING.md](SHOPPING.md)** (every part, link, price and total). This page explains sizes, wiring and what is not proven.
+
 Every part in `model.py` is drawn at the size of a part you can buy. Prices checked December 2026, without VAT or postage unless noted. "Drawing" = size from the maker. "Listing" = size from a shop page. "Allowance" = no exact size found, so extra space is kept. **Nothing has been measured on a real part yet.**
 
 ## Board and storage
@@ -8,11 +10,9 @@ Every part in `model.py` is drawn at the size of a part you can buy. Prices chec
 |---|---|---|---|
 |Main board|[FriendlyElec NanoPC-T6 LTS](https://www.friendlyelec.com/index.php?route=product/product&product_id=292), **4 GB** + 64 GB storage, bare board|Two camera ports, video encoder and AI chip on one board. 8 GB costs US$90 more. Our estimate is about 2 GB in use, not measured. Memory cannot be added later|US$179|
 |Wi-Fi card|RTL8822CE, option on the same page|The card the maker supports. Its aerial plugs are MHF4, same as our aerials|US$7.90|
-|SSD: **left out** (24 Dec), only if the built-in storage proves too small|Any brand-name 250 GB M.2 2280 NVMe with chips on **one side only**, for example [WD Blue SN580](https://www.tomshardware.com/reviews/wd-blue-sn580-ssd)|Two 4K videos at 30 Mbit/s each are 27 GB an hour, so about 9 hours. 500 GB is not needed if matches upload. Two-sided ones do not take the cooler below|[EUR 54.20](https://arvutitark.ee/en/pc-components/hard-drives-hddssd/pooljuhtkettad-ssd/wd-blue-sn580-nvme-ssd-250gb-m2-1280093), date of that price unknown|
-|SSD cooler: only with an SSD|[Akasa A-M2HS01-BK](https://aio.lv/en/product--akasa-a-m2hs01-bk--1015783.md), aluminium with fins, sticks on with its own thermal tape|71 x 22 x 6.4 on the shop page. The fin shape in the model is assumed|EUR 8.99|
 |Bench adapter|12 V 4 A, same page|For testing without the battery|US$10|
 
-**Storage without an SSD.** The board has 64 GB built in. The software records both cameras at 25 Mbit/s each plus the follow cam at 6, together 25 GB an hour, so about 2 hours fit beside the system (its size is not measured yet): one match. The page already refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards and are deleted from the camera once they have arrived. **The upload is not written yet.** For two matches in a day add a 256 GB microSD card in the board's own slot (put it in before closing the case). The SSD and its cooler are still drawn in the model and counted in the heat runs, so the space stays free and the real camera should run slightly cooler.
+**No SSD (24 Dec).** The board has 64 GB built in. Both cameras at 25 Mbit/s each plus the follow cam at 6 make 25 GB an hour, so about 2 hours fit beside the system (its size is not measured yet): one match. The page refuses to start a recording with less than 10 minutes of room. Follow cam goes live to YouTube, the files go to the cloud over Wi-Fi afterwards and are deleted from the camera once they have arrived. **The upload is not written yet.** For two matches in a day add a 256 GB microSD card in the board's own slot, before closing the case. The SSD socket on the board stays free (`USE_SSD` in `model.py` draws one again).
 
 There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone hotspot or club Wi-Fi. A 4G USB stick would be the next step; no room is drawn for one.
 
@@ -25,13 +25,13 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |Socket cap|Silicone cap for a 5.5 mm jack|Outside, not drawn|-|about EUR 1|
 |On/off switch board|[Pololu 2809](https://www.pololu.com/product/2809), 4.5-32 V|15.2 x 17.8 x 3|Drawing|US$4.95|
 |12 V converter (fan, button light)|[Pololu 2834](https://www.pololu.com/product/2834), 1 A. Fan and light need about 0.15 A|Part is 12.7 x 17.8 x 3.6; the drawing keeps the larger 17.8 x 17.8 x 8 space|Shop page|US$12.95|
-|Fuse holder and 5 A fuse|[Littelfuse 0FHM0003ZXJT-F5](https://www.farnell.com/datasheets/3185899.pdf), sealed|56 long, 17 x 22|Drawing|not checked|
-|Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|not checked|
-|Ground connector|WAGO 221-415|30 x 18.6 x 8.4|Drawing|not checked|
+|Fuse holder and 5 A fuse|[Littelfuse 0FHM0003ZXJT-F5](https://www.farnell.com/datasheets/3185899.pdf), sealed|56 long, 17 x 22|Drawing|about EUR 6, stock not confirmed|
+|Heat cut-out on the battery|KSD9700, 60 C, normally closed, 5 A|20 x 7.5 x 3.8|Listing (they vary)|EUR 1.22|
+|Ground connector|WAGO 221-415|30 x 18.6 x 8.4|Drawing|EUR 0.80 with VAT|
 |Battery|Ansmann 2447-3035-60, 75 Wh|71 x 74.5 x 37.5|Drawing|EUR 77.40 with VAT|
 |Charger|[Fuyuang 16.8 V, 5.5 x 2.1 mm plug](https://www.akkuteile.de/en/fuyuang-14-4v-14-8v-16-8v-li-ion-charger-4s-dc-plug-5-5mm-2-1mm_400614_2360)|Outside|-|about EUR 25|
-|Plug into the board|Straight moulded 5.5 x 2.1 mm plug with wires|10.8 x 45 with its strain relief|Allowance|not checked|
-|Button in-line plug|4-way JST-SM pair, so the lid comes off|30 x 9 x 11|Allowance|not checked|
+|Plug into the board|[Solder plug 5.5 x 2.1 mm](https://www.berrybase.de/dc-stecker-hohlstecker-5-5x2-1mm-mit-knickschutz-loetmontage) with strain relief|10.8 x 45 with its strain relief|Allowance|EUR 0.30 with VAT|
+|Button in-line plug|4-way JST-SM pair, so the lid comes off|30 x 9 x 11|Allowance|about EUR 2|
 
 ## Cameras, sound, radio
 
@@ -41,26 +41,24 @@ There is **no 4G slot** that we can confirm on the LTS board. Live needs a phone
 |2 low-light lenses|2.8 mm **F1.0**, M12 x 0.5, 1/2.7", 650 nm infrared filter, replace the CAM415 lens|Head 16.8 across, 22.5 long to the sensor|[Shop page](https://www.camemaker.com/shop/cm-lens-10640-lens-2-8mm-f-1-0-1-2-7-m12-board-lens-camemake-3070) for one such lens|about US$25 each|
 |2 lens washers|Black EVA foam, 1.5 mm, cut to 34 mm outside and 16 mm hole, stretched over the lens. Hides the inside|34 x 1.5|Cut to size|about EUR 2|
 |Left camera cable|[Wurth 687730200002](https://www.digikey.fi/en/products/detail/w%C3%BCrth-elektronik/687730200002/2811316): 30-way, 0.5 mm, **200 mm**, contacts on **opposite** sides. The near-identical 687**6**30200002 has them on the same side: wrong|16 wide, drawn at 193 mm|Listing|about EUR 2.55|
-|Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|not checked|
+|Right camera cable|[Wurth 687730100002](https://www.digikey.fr/fr/products/detail/w%C3%BCrth-elektronik/687730100002/4573449): same, **100 mm**. A longer one leaves spare cable under the lid|16 wide, drawn at 99 mm|Listing|GBP 2.85|
 |2 microphones|[Adafruit 3421](https://www.adafruit.com/product/3421), 3.3 V, both on one set of board pins|16.7 x 12.7 x 1.8|Drawing|US$6.95 each|
-|2 aerials|[Linx ANT-W63-FPC-LH](https://uk.rs-online.com/web/p/wifi-antennas/2493320): 100 mm cable right, 200 mm left|45 x 7 x 0.1, stick-on|Drawing|not checked|
-|40-pin plug on the board|2 x 20 ribbon (IDC) plug|51 x 6.6, 11 high|Allowance|not checked|
+|2 aerials|Right: [Linx ANT-W63-FPC-LH100M4](https://www.digikey.ie/en/products/detail/te-connectivity-linx/ANT-W63-FPC-LH100M4/16629901), 100 mm cable. Left: the 200 mm one is out of stock (9 weeks), so any stick-on laptop Wi-Fi aerial with an **MHF4** plug and 20 to 30 cm of cable|45 x 7 x 0.1, stick-on|Drawing (right)|EUR 2.83; left about EUR 10|
+|40-pin plug on the board|2 x 20 ribbon (IDC) plug|51 x 6.6, 11 high|Allowance|about EUR 2|
 |Fan|[Sunon GF60151B6](https://www.digikey.nl/en/products/detail/sunon-fans/GF60151B6-1E00U-AE9/20195614), 12 V (runs from 4.5 to 13.8 V), IP68|60 x 60 x 15|Drawing|EUR 28.45 with VAT|
 |Heatsink|FriendlyElec T6HS|8 high|**Estimated from a photo**|US$2|
 
-## Printed pieces and gluing
+## Printed pieces, screws and gluing
 
-|Part|What to buy|Notes|Price|
-|---|---|---|---|
-|White, black and orange ASA|1 kg white, small amounts of black and orange|About 0.4 kg of white if printed solid, under 40 g of the others, before supports|not checked|
-|Glue for the coloured pieces|Glue made for ASA/ABS|Test on a scrap|not checked|
-|2 window glasses|Flat mineral watch glass, 34.8 mm across, 2.0 mm thick, sold in 0.1 mm steps, for example [Masar](https://masar-shop.com/en/collections/flat-watch-glass)|Check the 34.8 size is in stock|EUR 8.95 each|
-|Tripod plate|Round steel, 40 mm wide: 4.5 mm thick rim, 8 mm thick middle (27 mm wide), one 1/4"-20 thread, four M3 holes on 20 x 27.5 mm|**The only custom metal part.** Turned by a local machine shop or CNC service|EUR 30-60, guess|
-|**Foam strip (new)**|[Black EPDM tape, 10 x 3 mm, 10 m roll](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720)|On the inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, on the battery 3 layers. One roll does it all|EUR 17.23 plus VAT|
-|Screws, 1.8 mm silicone cord, foot strip, thermal pad|M3 x 55 for the lid; the rest are in `model.py`|-|EUR 40-60 with glue, foam and board coating, guess|
-|Window seal|Black neutral-cure silicone|Glass and window frame|not checked|
-
-Test slice (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): all pieces slice without errors. White 394 g, black about 34 g, orange about 5 g. Body about 27 h, lid 5.5 h, the rest about 4 h. Print the lid top-down. Nothing has been printed yet.
+- **Filament:** white ASA for everything, about 0.45 kg before supports. The black and orange pieces are printed in the same white and painted, or printed in coloured ASA.
+- **Tripod thread:** bought brass insert, [ruthex 1/4"-20, 12.7 mm long](https://www.3djake.de/ruthex/gewindeeinsatz-1-4-20-stueck), 8.7 mm knurl in an 8.0 mm hole. It goes in **from inside**, with a soldering iron, down onto a 0.8 mm ledge, so the tripod screw pulls it against solid plastic and can never pull it out. Put a blob of silicone over its top end: it is the one hole in the floor that leads inside. **There is no custom metal part any more.**
+- **Lid:** 9 brass inserts, [CNC Kitchen M3 x 3.0 short](https://cnckitchen.store/products/heat-set-insert-m3-x-3-short-version-100-pieces) (4.0 mm hole), and 9 cap screws M3 x 55 from below.
+- **Other screws**, straight into the plastic: fan 4 x M3 x 18, camera holder 2 x M3 x 8, board 2 x M2.5 x 8 and 2 x M2.5 x 16. The two long ones pass a printed 8 mm spacer, flat side towards the slot. An M3 head on the board would touch the 40-pin plug. Cameras 8 x M2 x 6.
+- **Ring under the case:** 1 mm black self-adhesive rubber, cut with the 1:1 paper template (`FootTrim.dxf` is the same outline). It hides the nine lid screws. Drawn 0.4 mm thick, so the case ends up 0.6 mm taller.
+- **Microphone holes:** a waterproof acoustic vent sticker, about 6 mm, behind each 1.2 mm hole.
+- **Foam:** [black EPDM tape, 10 x 3 mm](https://de.rs-online.com/web/p/schaumstoff-klebebander/6191720). Inner walls 1 layer, over the network socket and other plugs 2 to 5 layers, battery 3 layers. One 10 m roll does it all.
+- **Windows:** two flat mineral watch glasses, 34.8 x 2.0 mm ([Masar](https://masar-shop.com/en/collections/flat-watch-glass), EUR 8.95 each, check the size is in stock), set in black neutral-cure silicone. Not the vinegar-smelling kind: it attacks electronics.
+- **Test slice** (PrusaSlicer, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% fill, supports): every piece slices without errors. Body 296 g and 26.5 h, lid 93 g and 5.5 h, everything else about 65 g and 6 h. Nothing has been printed yet.
 
 ## Cameras are mounted upside down
 
@@ -81,7 +79,7 @@ Both cables are drawn at their full length. The spare hangs in a loop behind eac
 
 ## Measure when the parts arrive
 
-Heatsink height, 40-pin plug height, moulded power plug length, KSD9700 size, and pin 1 to pin 1 on both camera cables.
+Heatsink height, 40-pin plug height, length of the power plug (45 mm of room), KSD9700 size, and pin 1 to pin 1 on both camera cables.
 
 ## Low-light lens: now in the model
 
