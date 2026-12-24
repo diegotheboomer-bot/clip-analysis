@@ -6,3 +6,8 @@ workers_dev = true
 [[r2_buckets]]
 binding = "MATCHES"
 bucket_name = "hauk-matches"
+
+# The full view of both cameras, for training our own software. No address on the internet opens it.
+[[r2_buckets]]
+binding = "FULL"
+bucket_name = "hauk-full"

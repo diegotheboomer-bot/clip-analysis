@@ -98,6 +98,8 @@ class Match:
     def _run(self, folder=None, url=None):
         cal = json.loads(self.cal_file.read_text())
         a = self.a
+        if folder and not a.files:
+            (folder / "rig.json").write_text(json.dumps(cal))   # how the two pictures of this match fit together
         src = Paced(a.files, a.start, a.shift) if a.files else lc.GstSource(a.left, a.right, record=folder)
         self.live = lc.Live(src, cal, folder and folder / "follow.mkv", url, self.finder, mic=a.mic, looks=a.looks)
         self.live.start()
@@ -318,11 +320,16 @@ def handler(match):
                     msg = "Deleted" if ok else "This match is being prepared. Try again in a minute."
                 if ok:
                     try:
-                        shutil.rmtree(box)
+                        for _ in range(3):               # the full view may be written in it at this moment
+                            shutil.rmtree(box, ignore_errors=True)
+                        ok = not box.exists()
+                        msg = msg if ok else "Could not delete everything. Try again."
                     finally:
                         match.up.lock.release()
             elif p == "/api/cloud":
                 ok, msg = match.up.set_cloud(str(d.get("link", "")))
+            elif p == "/api/full":
+                ok, msg = match.up.set_full(d.get("on") is True)
             elif p == "/api/off":
                 match.box.leave("Switched off from the phone")
                 ok, msg = True, "Saving, then switching off. Unplug it only when the light is dark."

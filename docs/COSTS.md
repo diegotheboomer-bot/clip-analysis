@@ -10,7 +10,7 @@ The analysis time is measured on the 11 December match (50.5 minutes of play) an
 | Analysis: find players and ball | about EUR 3.00 | 3.7 h on a rented RTX 4090 at $0.89/h. Measured: 1.9 h for 50.5 min (two runs) |
 | Analysis: tracking, passes, page data | about EUR 1.00 | 1.2 h on the same machine. Measured: 37 min for 50.5 min on 4 processor cores |
 | Keep the follow cam on the website | EUR 0.08 a month, EUR 0.91 a year | 4.4 GB (6 Mbit/s) at $0.0185 per GB a month, Cloudflare R2, the price from 1 Jan 2027 |
-| Private wide copy for the analysis, deleted after a month | EUR 0.08, once | about 4.5 GB (the shirt numbers need this quality). Not built yet |
+| Private wide copy for the analysis, deleted after a month | EUR 0.08, once | about 4.5 GB (the shirt numbers need this quality). The camera now sends both views unstitched (`upload.py`); stitching them on our side is not built |
 | People watching it | EUR 0 | R2 does not charge for traffic |
 | Live on YouTube | EUR 0 | an own live player would cost $1 per 1,000 minutes watched (Cloudflare Stream) |
 | Card payment | 2.2% + EUR 0.25 | Stripe Portugal: 1.5% + 0.25, and 0.7% for subscriptions |
@@ -23,6 +23,22 @@ training on a free detector (see AGENTS.md, Licensing).
 
 Cheaper later: `balldetect.py` sends the ball model one tile at a time, 14 per picture. In groups, or only near the play, it should be several times
 faster. Not measured yet.
+
+## The start: live and follow cam, no analysis yet (owner, 24 Dec 2026)
+
+Streams go to the club's YouTube. The full view comes only to us, to train on. The analysis is released later.
+
+| Per full match | Cost |
+|---|---|
+| Live on YouTube | EUR 0 |
+| Keep the follow cam | EUR 0.08 a month |
+| Keep the full view for 90 days | EUR 0.30, once (about 5.8 GB) |
+
+A club with 4 matches a month, kept for 6 months, costs about EUR 3 a month in storage once it is full. So the EUR 19 plan below already works on its own.
+
+**YouTube and children:** YouTube may remove a live stream with players under 16 when no adult is visibly with them, or switch its chat off, and a channel can lose live
+streaming ([YouTube Help](https://support.google.com/youtube/answer/2853834?hl=en), read 24 Dec 2026). It does not say how it treats football matches. So a youth match must
+never depend on YouTube: the recording always goes to the club website too.
 
 ## Plans that work with these costs (proposal, not decided)
 

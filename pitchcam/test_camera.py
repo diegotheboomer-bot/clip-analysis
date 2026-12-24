@@ -134,6 +134,7 @@ class Store:
 
     def __init__(self):
         self.up, self.films, self.fail, self.calls, me = {}, {}, lambda n: None, 0, self
+        self.asked, self.deleted = [], False
 
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a):
@@ -152,11 +153,20 @@ class Store:
                 f = me.fail(me.calls)
                 if f == "cut before":
                     return self.connection.close()
-                p = self.path.split("/")[2:]
+                root, *p = self.path.split("/")[1:]
                 if self.headers["Authorization"] != "Bearer " + "c" * 24:
                     return self.answer(401, {})
+                if root == "full":
+                    if p[0] == "new":
+                        d = json.loads(body)
+                        p = ["new"]
+                        me.asked.append((d["name"], d["file"]))
+                    else:
+                        p = ["/".join(p[:3])] + p[3:]
+                    if me.deleted:
+                        return self.answer(409, {})
                 if p[0] == "new":
-                    i = f"{random.getrandbits(128):032x}"
+                    i = f"{d['camera']}/{d['name']}/{d['file']}" if root == "full" else f"{random.getrandbits(128):032x}"
                     me.up[i] = {}
                     r = 200, {"id": i, "upload": "u1"}
                 elif p[0] not in me.up:
@@ -299,6 +309,95 @@ class Upload(unittest.TestCase):
         want = upload.length(f) + 12
         self.assertTrue(upload.pack(self.box))
         self.assertAlmostEqual(upload.seconds(self.box / "match.mp4"), want, delta=.5)
+
+    def full_match(self):
+        """Two recordings per camera, one of them after a power cut, and an empty one."""
+        self.names = ["left_000.mkv", "right_000.mkv", "part2-left_000.mkv", "part2-right_000.mkv", "rig.json", "part2-rig.json"]
+        for n in self.names:
+            f = self.box / n.replace("part2-", "part2/")
+            f.parent.mkdir(exist_ok=True)
+            f.write_text('{"f": 1}') if f.suffix == ".json" else shutil.copy(self.film, f)
+        raw = self.film.read_bytes()
+        (self.box / "left_000.mkv").write_bytes(raw[:len(raw) * 2 // 3])
+        (self.box / "right_001.mkv").write_bytes(b"")
+        self.assertTrue(self.fresh().set_full(True)[0])
+
+    def full_there(self):
+        got = {k.rsplit("/", 1)[1]: v for k, v in self.store.films.items() if k.count("/") == 2}
+        self.assertEqual(sorted(got), sorted(self.names))
+        self.assertFalse((self.box / ".full").exists(), "nothing left behind")
+        for n, b in got.items():
+            src = self.box / n.replace("part2-", "part2/")
+            if src.suffix == ".json":
+                self.assertEqual(b, src.read_bytes())
+                continue
+            f = self.tmp / "got.mkv"
+            f.write_bytes(b)
+            times = [subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "packet=pts_time", "-of", "csv=p=0", str(x)], capture_output=True, text=True).stdout.split() for x in (src, f)]
+            a, b = ([round(float(t.strip(",")), 2) for t in sorted(x, key=lambda t: float(t.strip(",")))] for x in times)
+            self.assertEqual(a[:len(b)], b, "same picture times: the two cameras are paired by them")
+            self.assertLessEqual(len(a) - len(b), 2)
+
+    def test_full_view_is_off_by_itself(self):
+        self.full_match()
+        self.fresh().set_full(False)
+        self.tries()
+        self.assertEqual(self.store.asked, [])
+        self.assertTrue(self.fresh().set_full(True)[0])
+        other = self.store.link.replace("127.0.0.1", "localhost")
+        self.fresh().set_cloud(other)
+        self.assertFalse(self.fresh().status()["full"], "another website: ask again")
+        self.fresh().set_cloud("")
+        self.assertFalse(self.fresh().set_full(True)[0])
+
+    def test_full_view(self):
+        self.full_match()
+        self.tries()
+        self.full_there()
+        self.assertTrue((self.box / "left_000.mkv").exists(), "the recording stays on the camera")
+        n = self.store.calls
+        self.tries()
+        self.assertEqual(self.store.calls, n)
+
+    def test_full_view_with_bad_internet(self):
+        self.full_match()
+        for how in ("cut before", "cut after"):
+            self.store.fail = lambda n, how=how: how if n % 4 == 0 else None
+            (self.box / "full.json").unlink(missing_ok=True)
+            self.tries()
+            self.full_there()
+
+    def test_full_view_waits(self):
+        """Not over a hotspot, and it stops when a match starts."""
+        self.full_match()
+        real = upload.hotspot
+        try:
+            upload.hotspot = lambda: True
+            self.fresh().round()
+            self.assertEqual(self.store.asked, [])
+        finally:
+            upload.hotspot = real
+        u = self.fresh()
+        self.store.fail = lambda n: setattr(self, "busy", "now") if self.store.asked else None
+        u.round()
+        self.assertEqual(len(self.store.asked), 1)
+        self.busy, self.store.fail = None, lambda n: None
+        self.tries()
+        self.full_there()
+
+    def test_deleted_match_is_not_sent(self):
+        self.full_match()
+        self.store.deleted = True
+        self.tries()
+        self.assertFalse([k for k in self.store.films if "/" in k])
+        self.assertTrue(upload.read(self.box / "full.json")["deleted"])
+
+    def test_deleted_on_the_phone_meanwhile(self):
+        self.full_match()
+        self.store.fail = lambda n: shutil.rmtree(self.box, ignore_errors=True) if self.store.asked else None
+        u = self.fresh()
+        u.round()
+        self.assertEqual(u.err, "")
 
     def test_broken_match_does_not_hold_up_the_next(self):
         bad = self.tmp / "2026-12-23_10-00-00"

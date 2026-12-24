@@ -3,7 +3,11 @@
 A match is first packed: the follow cam pieces become one match.mp4 that every phone can play (copied, not re-encoded, so nothing is
 lost). Then it is sent in 16 MB pieces. What has arrived is written down after every piece, so a power cut, a lost Wi-Fi or switching the
 camera off costs one piece at most: it goes on next time there is internet. It waits while a match is being recorded, because the live
-stream needs the internet more. Nothing is ever deleted from the camera here. Only the follow cam is sent, never the two wide recordings.
+stream needs the internet more. Nothing is ever deleted from the camera here. The club's website only ever gets the follow cam.
+
+The full view (both cameras) can go to a second store that is only ours, to train the software on. That is off until somebody switches it on
+on the phone page, which they may only do when the club agreed. It is sent after all the follow cams, never over a phone's hotspot, and made
+smaller first by the board's video chip: about 6 GB for a full match instead of 36. No website or club code can open that store.
 
 The address and the camera's own code are in ~/.hauk/cloud.json (set on the phone page). The other end is cloud/worker.js.
 """
@@ -11,6 +15,8 @@ import http.client
 import json
 import os
 import re
+import secrets
+import shutil
 import subprocess
 import threading
 import time
@@ -19,6 +25,7 @@ from urllib.parse import urlsplit
 
 CLOUD = Path.home() / ".hauk" / "cloud.json"         # only on the camera, never in a reply or a log
 PIECE = 16 << 20                                     # the store wants equal pieces of 5 MB or more; the free plan takes 100 MB at most
+FULL_MBIT = 4                                        # per camera, H.265. The shirt numbers were read from 6 Mbit/s for both together. Check on the first real match
 WAIT = (5, 15, 60, 300)                              # seconds before trying again
 
 
@@ -82,8 +89,43 @@ def pack(box):
     return True
 
 
+def smaller(src, out, stop):
+    """One recording of one camera at FULL_MBIT, with the same picture times (the two cameras are paired by them). False when stop() says so."""
+    have = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
+    chip = "hevc_rkmpp" in have and os.path.exists("/dev/mpp_service")
+    enc = ["-c:v", "hevc_rkmpp"] if chip else ["-c:v", "libx264", "-preset", "veryfast"]
+    p = subprocess.Popen(["nice", "-n", "15", "ffmpeg", "-v", "error", "-y", "-copyts", "-i", str(src), "-map", "0:v", "-fps_mode", "passthrough", *enc,
+                          "-b:v", f"{FULL_MBIT}M", "-maxrate", f"{2 * FULL_MBIT}M", "-bufsize", f"{4 * FULL_MBIT}M", "-g", "60", "-f", "matroska", str(out)],
+                         stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    while True:
+        try:
+            err = p.communicate(timeout=1)[1]
+            break
+        except subprocess.TimeoutExpired:
+            if stop():
+                p.kill()
+                p.communicate()
+                return False
+    if p.returncode or length(out) < length(src) - 2:
+        raise RuntimeError(f"making the full view smaller failed. {err.strip()[-200:]}")
+    return True
+
+
+def hotspot():
+    """True when the internet comes from a phone: 6 GB would eat somebody's mobile data."""
+    try:
+        r = subprocess.run(["nmcli", "-g", "GENERAL.METERED", "device", "show"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return any(l.startswith("yes") for l in r.stdout.splitlines())
+
+
 class Gone(Exception):
     """The website no longer knows this upload."""
+
+
+class Unwanted(Exception):
+    """The club deleted this match: do not send its full view."""
 
 
 class Uploader(threading.Thread):
@@ -92,7 +134,7 @@ class Uploader(threading.Thread):
     def __init__(self, out, busy, cloud=CLOUD, wait=WAIT):
         super().__init__(daemon=True)
         self.out, self.busy, self.cloud, self.wait = out, busy, cloud, wait
-        self.kick, self.now, self.err, self.fails = threading.Event(), None, "", 0
+        self.kick, self.now, self.full, self.err, self.fails = threading.Event(), None, None, "", 0
         self.lock = threading.Lock()                 # held while a folder is being packed or read, so it cannot be deleted under us
 
     def set_cloud(self, link):
@@ -105,10 +147,21 @@ class Uploader(threading.Thread):
         if (u.scheme != "https" and not (u.scheme == "http" and local)) or not u.hostname or not re.fullmatch(r"[\w-]{20,100}", u.fragment):
             return False, "That is not a camera link. Copy the whole line."
         self.cloud.parent.mkdir(mode=0o700, exist_ok=True)
-        write(self.cloud, {"url": f"{u.scheme}://{u.netloc}", "code": u.fragment}, 0o600)
+        old = read(self.cloud)                       # another website: somebody has to agree to the full view again
+        same = old.get("url") == f"{u.scheme}://{u.netloc}"
+        write(self.cloud, {"url": f"{u.scheme}://{u.netloc}", "code": u.fragment, "camera": old.get("camera") or secrets.token_hex(4), "full": same and bool(old.get("full"))}, 0o600)
         self.fails, self.err = 0, ""
         self.kick.set()
         return True, "Saved on the camera"
+
+    def set_full(self, on):
+        c = read(self.cloud)
+        if not c:
+            return False, "Connect the club website first"
+        c["full"], c["camera"] = bool(on), c.get("camera") or secrets.token_hex(4)
+        write(self.cloud, c, 0o600)
+        self.kick.set()
+        return True, "The full view is sent to Hauk after each match" if on else "The full view stays on the camera"
 
     def ask(self, method, path, body=b"", timeout=60):
         c = read(self.cloud)
@@ -122,6 +175,8 @@ class Uploader(threading.Thread):
                 raise Gone
             if r.status in (401, 403):
                 raise RuntimeError("The website does not know this camera. Paste the camera link again.")
+            if r.status == 409:
+                raise Unwanted
             if r.status != 200:
                 raise RuntimeError(f"The website answered {r.status}")
             return json.loads(text)
@@ -132,18 +187,17 @@ class Uploader(threading.Thread):
         busy = self.busy()
         return [d for d in sorted(self.out.glob("20*")) if d.is_dir() and d != busy]
 
-    def send(self, box):
-        """True when the whole match is on the website. Returns False when a match starts: it goes on afterwards."""
-        note, film = box / "upload.json", box / "match.mp4"
+    def send(self, film, note, root, about):
+        """True when the whole file is there. Returns False when a match starts: it goes on afterwards."""
         s = read(note)
         size = film.stat().st_size
         if s.get("done"):
             return True
         if s.get("size") != size or not s.get("upload"):
             s = {"size": size, "seconds": round(seconds(film)), "parts": {}}
-            s.update(self.ask("POST", "/cam/new", json.dumps({"name": box.name, "size": size, "seconds": s["seconds"]}).encode()))
+            s.update(self.ask("POST", f"/{root}/new", json.dumps({**about, "camera": read(self.cloud).get("camera", ""), "size": size, "seconds": s["seconds"]}).encode()))
             write(note, s)
-        base, n = f"/cam/{s['id']}/{s['upload']}", -(-size // PIECE)
+        base, n = f"/{root}/{s['id']}/{s['upload']}", -(-size // PIECE)
         try:
             with open(film, "rb") as f:
                 for i in range(1, n + 1):
@@ -151,7 +205,8 @@ class Uploader(threading.Thread):
                         continue
                     if self.busy():
                         return False
-                    self.now = (box.name, round(100 * (i - 1) / n))
+                    if root == "cam":
+                        self.now = (about["name"], round(100 * (i - 1) / n))
                     f.seek((i - 1) * PIECE)
                     s["parts"][str(i)] = self.ask("PUT", f"{base}/{i}", f.read(PIECE), 180)["etag"]
                     write(note, s)
@@ -163,6 +218,48 @@ class Uploader(threading.Thread):
             note.unlink(missing_ok=True)
             raise RuntimeError("The website lost this match. Sending it again.")
         write(note, {"done": True, "id": s["id"], "size": size})
+        return True
+
+    def send_full(self, box):
+        """Both cameras of one match, recording by recording, with the file that says how the two pictures fit together."""
+        note, work = box / "full.json", box / ".full"
+        s = read(note) or {"sent": []}
+        if s.get("done"):
+            return True
+        files = sorted(f for f in box.rglob("*") if re.fullmatch(r"(left|right)_\d+\.mkv|rig\.json", f.name) and work not in f.parents)
+        try:
+            for k, f in enumerate(files):
+                name = str(f.relative_to(box)).replace("/", "-")
+                if name in s["sent"]:
+                    continue
+                if self.busy() or hotspot() or not read(self.cloud).get("full"):
+                    return False
+                self.full = (box.name, round(100 * k / len(files)))
+                small = f
+                if f.suffix == ".mkv":
+                    if length(f) <= 0:               # cut off by a power cut before anything was in it
+                        continue
+                    work.mkdir(exist_ok=True)
+                    small = work / name
+                    if not small.exists():           # finished files only: a half made one has another name
+                        half = work / "half"
+                        if not smaller(f, half, self.busy):
+                            return False
+                        os.replace(half, small)
+                if not self.send(small, work / (name + ".json") if f.suffix == ".mkv" else box / ".rig.sent.json", "full", {"name": box.name, "file": name}):
+                    return False
+                s["sent"].append(name)
+                write(note, s)
+                (box / ".rig.sent.json").unlink(missing_ok=True)
+                if f.suffix == ".mkv":
+                    small.unlink()
+                    (work / (name + ".json")).unlink()
+        except Unwanted:
+            s["deleted"] = True
+        s["done"] = True
+        write(note, s)
+        if work.exists():
+            shutil.rmtree(work)
         return True
 
     def round(self):
@@ -179,7 +276,23 @@ class Uploader(threading.Thread):
                 self.err, left = str(e), True
                 continue
             if self.cloud.exists() and not read(box / "upload.json").get("done"):
-                self.send(box)
+                self.send(box / "match.mp4", box / "upload.json", "cam", {"name": box.name})
+        self.now = None
+        for box in self.matches():                   # every follow cam is on the website: now the full views
+            if self.busy() or not read(self.cloud).get("full"):
+                break
+            if read(box / "upload.json").get("done") and not read(box / "full.json").get("done"):
+                with self.lock:
+                    there = box.exists()
+                try:
+                    if there:
+                        self.send_full(box)
+                except FileNotFoundError:            # deleted on the phone while we were at it
+                    if box.exists():
+                        raise
+                except RuntimeError as e:
+                    if box.exists():
+                        self.err, left = str(e), True
         return not left
 
     def run(self):
@@ -190,9 +303,10 @@ class Uploader(threading.Thread):
             except (OSError, http.client.HTTPException, ValueError, KeyError, RuntimeError) as e:
                 self.fails += 1
                 self.err = str(e) if isinstance(e, RuntimeError) else "No internet. It goes on by itself."
-            self.now = None
+            self.now = self.full = None
             self.kick.wait(self.wait[min(self.fails, len(self.wait)) - 1] if self.fails else self.wait[-1])
             self.kick.clear()
 
     def status(self):
-        return dict(website=self.cloud.exists(), sending=self.now and self.now[0], percent=self.now and self.now[1], problem=self.err)
+        return dict(website=self.cloud.exists(), sending=self.now and self.now[0], percent=self.now and self.now[1], problem=self.err,
+                    full=bool(read(self.cloud).get("full")), full_percent=self.full and self.full[1])

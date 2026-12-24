@@ -11,9 +11,24 @@ Tested here with Cloudflare's local simulator, with the connection cut and the s
 4. Store them: `npx wrangler secret put CAMERA_CODE` and `npx wrangler secret put CLUB_CODE`. Never put them in a file here.
 5. On the camera's phone page, Club website: paste `https://ADDRESS/#CAMERA_CODE`. On the club website, Camera page: paste `https://ADDRESS/#CLUB_CODE`.
 
+## The full view, for training our own software
+
+The camera can also send both camera recordings to a second store, `hauk-full`. Off by default: the switch is on the camera's phone page, "Help improve Hauk".
+
+- Make the store before `npx wrangler deploy`: `npx wrangler r2 bucket create hauk-full`.
+- **Do this too, the phone page promises it:** `npx wrangler r2 bucket lifecycle add hauk-full old f/ --expire-days 90`. It deletes every full view after 90 days.
+- No code and no web address opens this store. Only somebody signed in to our Cloudflare account can.
+- Deleting a match on the club website deletes its full view as well, and the camera cannot send it again. Pictures already cut out for training must be removed by hand.
+- Sent after the follow cams, not during a match, not over a phone hotspot (`nmcli` has to call the network metered: check this on the board).
+- About 6 GB for a full match (H.265, 4 Mbit/s per camera, made by the board's video chip). At 20 Mbit/s upload that is 40 minutes.
+  The quality is a guess until the first real recording: compare the ball and the shirt numbers in it with the 25 Mbit/s original.
+- One `CAMERA_CODE` is for one club. For many clubs each camera needs its own code first.
+- **Before the first club switches it on:** a written agreement that allows training, and for players under 18 one that covers the parents. Have a lawyer check it.
+  Veo has this in its contract: clause 4.3 of its [data processing agreement](https://www.veo.com/legal/security-gdpr-compliance).
+
 ## Good to know
 
-- Cost: 10 GB a month is free, then $0.0185 per GB a month from 1 January 2027 ($0.015 before; https://developers.cloudflare.com/r2/pricing). A 100 minute match is about 4.5 GB, so two matches fit for free.
+- Cost: 10 GB a month is free, then $0.0185 per GB a month from 1 January 2027 ($0.015 before; https://developers.cloudflare.com/r2/pricing). A 100 minute match is about 4.5 GB, so two matches fit for free (one, with the full view).
 - The camera code can only add matches. The club code can list, watch and delete them, so give it only to people who may delete.
 - Anyone who has the direct address of one video can watch that video. Deleting the match closes it.
 - No internet, power cut, camera switched off: it goes on where it was. Nothing is deleted from the camera by itself.

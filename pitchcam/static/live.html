@@ -55,7 +55,10 @@ form{display:flex;gap:10px}form input{flex:1;height:48px;border-radius:var(--r);
       <p>In YouTube Studio: Create, Go live, Stream, then copy the stream key. It stays on this camera.</p></div></details>
     <details id="cl"><summary>Club website<span id="clS"></span></summary><div>
       <form id="cloud"><input id="c" type="password" autocomplete="off" placeholder="Camera link" aria-label="Camera link"><button>Save</button></form>
-      <p>Finished matches go to your website by themselves as soon as there is internet. Only the follow cam is sent. Everything also stays on the camera until you delete it.</p></div></details>
+      <p>Finished matches go to your website by themselves as soon as there is internet. Your website only gets the follow cam. Everything also stays on the camera until you delete it.</p></div></details>
+    <details id="fu"><summary>Help improve Hauk<span id="fuS"></span></summary><div>
+      <label class="sw"><span>Send the full view of each match to Hauk</span><input type="checkbox" id="full"></label>
+      <p>Switch this on only when your club has agreed. We use it to teach the software to find players and the ball. It is never shown on a website. The video is deleted when you delete the match from your website, and after 90 days at the latest. Single pictures from it can stay longer in our training set. It is not sent over a phone hotspot.</p></div></details>
     <details><summary>Switch the camera off<span></span></summary><div><p>Or hold the button on the camera for 3 seconds. Unplug it only when its light is dark.</p><button id="off">Save and switch off</button></div></details>
   </section>
 </main>
@@ -75,7 +78,7 @@ function draw(){
   if(!marks)$("tip").textContent=S.view==="you steer"?"You are steering. It goes back to the ball after 8 seconds.":S.ball!=="seen"?"Looking for the ball. The view stays with the players.":"The camera follows the ball. Drag the picture to look somewhere else.";$("mark").disabled=S.recording;$("mark").textContent=marks?"Cancel":S.pitch?"Mark the pitch again":"Mark the pitch";
   $("live").checked=S.live;const key=JSON.stringify(S.checks);
   if(key!==shown){shown=key;$("checks").replaceChildren(...S.checks.map(([n,ok,t])=>{const d=text("div","",ok?"chk":"chk no");d.innerHTML=ok?'<i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i>':"<i>!</i>";d.append(text("b",n),text("span",ok&&!t?"Good":t));return d}))}
-  $("k").placeholder=S.key?"Key saved. Type a new one to change it":"Stream key";$("ytS").textContent=!S.live?"Off":S.key?"On":"No key yet";const u=S.upload;$("clS").textContent=!u.website?"Not connected":u.sending?`Sending, ${u.percent} %`:u.problem||"Connected";$("c").placeholder=u.website?"Connected. Paste a new link to change it":"Camera link";if(shownUp!==(shownUp=JSON.stringify(u)))files();
+  $("k").placeholder=S.key?"Key saved. Type a new one to change it":"Stream key";$("ytS").textContent=!S.live?"Off":S.key?"On":"No key yet";const u=S.upload;$("clS").textContent=!u.website?"Not connected":u.sending?`Sending, ${u.percent} %`:u.problem||"Connected";$("full").checked=u.full;$("full").disabled=!u.website;$("fuS").textContent=!u.website?"Connect the website first":!u.full?"Off":u.full_percent!=null?`Sending, ${u.full_percent} %`:"On";$("c").placeholder=u.website?"Connected. Paste a new link to change it":"Camera link";if(shownUp!==(shownUp=JSON.stringify(u)))files();
   $("why").classList.toggle("now",!!S.trouble);if(Date.now()-said>6000)$("why").textContent=S.leaving?"Saving, then switching off. Unplug it only when the light is dark.":S.trouble?S.trouble:S.note?S.note:S.recording?"Both cameras are being recorded in full. You can lock your phone.":S.checks.every(c=>c[1])?"Everything is ready.":S.space<10?"There is no room for a match yet.":"You can still start. The match is recorded in any case.";dots()}
 async function poll(){try{const r=await fetch("/api/live");S=await r.json();$("net").textContent="Connected to the camera";$("net").className="";draw()}catch{$("net").textContent="No connection. The camera keeps recording.";$("net").className="bad"}setTimeout(poll,1000)}
 async function files(){const l=await fetch("/api/matches").then(r=>r.json()).catch(()=>[]),u=S?S.upload:{};$("films").hidden=!l.length;$("films").replaceChildren(...l.map(m=>{
@@ -89,6 +92,7 @@ $("go").onclick=()=>{if(S&&!S.recording&&!busy)go("/api/start","Starting")};
 $("go").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&S&&S.recording&&!e.repeat&&!busy&&confirm("Stop recording?"))go("/api/stop","Saving the match")};
 $("live").onchange=async e=>say((await post("/api/live",{on:e.target.checked})).message);
 $("key").onsubmit=async e=>{e.preventDefault();say((await post("/api/key",{key:$("k").value})).message);$("k").value=""};
+$("full").onchange=async e=>say((await post("/api/full",{on:e.target.checked})).message);
 $("cloud").onsubmit=async e=>{e.preventDefault();say((await post("/api/cloud",{link:$("c").value})).message);$("c").value=""};
 $("off").onclick=async()=>{if(!confirm(S&&S.recording?"Stop the match, save it and switch the camera off?":"Switch the camera off?"))return;say((await post("/api/off")).message);scrollTo(0,0)};
 // look around: drag the picture or press the arrows. While marking the pitch the view is held.

@@ -5,6 +5,10 @@
 //   CAMERA_CODE  the camera may add matches, nothing else
 //   CLUB_CODE    the website may list, watch and delete matches
 // A video is opened by its own id, 32 random characters, because a video player cannot send a code.
+//
+// Two stores: MATCHES has the follow cams the club watches. FULL has the full view of both cameras, sent only when the club agreed, to train our
+// software. Nothing in this file can read from FULL: it is opened from our own Cloudflare account only. When the club deletes a match,
+// its full view goes too, and a mark stays behind so that a camera that was still sending does not bring it back.
 
 const PIECE = 16 << 20, MAX = 40e9;                       // piece size must be the same as in upload.py
 const HEAD = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Range", "Access-Control-Allow-Methods": "GET, HEAD, DELETE",
@@ -19,18 +23,9 @@ async function allowed(req, code) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
-async function camera(req, env, path) {
-  if (!await allowed(req, env.CAMERA_CODE)) return no(401, "unknown camera");
-  if (req.method === "POST" && path[1] === "new") {
-    const d = await req.json().catch(() => ({}));
-    if (!/^20\d\d-\d\d-\d\d_\d\d-\d\d-\d\d$/.test(d.name) || !(d.size > 0 && d.size < MAX) || !(d.seconds >= 0)) return no(400, "bad match");
-    const id = crypto.randomUUID().replaceAll("-", "");
-    const up = await env.MATCHES.createMultipartUpload(`m/${id}.mp4`, { httpMetadata: { contentType: "video/mp4" }, customMetadata: { name: d.name, seconds: String(Math.round(d.seconds)) } });
-    return json({ id, upload: up.uploadId });
-  }
-  const [, id, upload, what] = path;
-  if (!/^[0-9a-f]{32}$/.test(id) || !upload) return no(400, "bad address");
-  const key = `m/${id}.mp4`, up = env.MATCHES.resumeMultipartUpload(key, upload);
+const CAM = /^[0-9a-f]{8}$/, NAME = /^20\d\d-\d\d-\d\d_\d\d-\d\d-\d\d$/, FILE = /^(part\d+-)?((left|right)_\d+\.mkv|rig\.json)$/;
+
+async function pieces(req, up, store, key, what) {
   try {
     if (req.method === "PUT" && /^[1-9]\d{0,3}$/.test(what)) {
       const n = Number(req.headers.get("Content-Length"));
@@ -38,22 +33,62 @@ async function camera(req, env, path) {
       return json({ etag: (await up.uploadPart(Number(what), req.body)).etag });
     }
     if (req.method === "POST" && what === "done") {
-      const done = await env.MATCHES.head(key);           // the camera may ask again when our first answer got lost
+      const { parts } = await req.json(), done = await store.head(key);           // the camera may ask again when our first answer got lost
       if (done) return json({ size: done.size });
-      return json({ size: (await up.complete((await req.json()).parts)).size });
+      return json({ size: (await up.complete(parts)).size });
     }
   } catch (e) {
-    // 10024: this upload does not exist (any more). 10025: a piece is missing. In both cases the camera starts this match again.
+    // 10024: this upload does not exist (any more). 10025: a piece is missing. In both cases the camera starts this file again.
     if (/10024|10025|does not exist|could not be found/i.test(e.message)) return no(410, "start again");
     return no(503, "storage is busy");
   }
   return no(404, "not found");
 }
 
+async function full(req, env, path) {
+  if (!await allowed(req, env.CAMERA_CODE)) return no(401, "unknown camera");
+  if (!env.FULL) return no(501, "no store for the full view");
+  if (req.method === "POST" && path[1] === "new") {
+    const d = await req.json().catch(() => ({}));
+    if (!CAM.test(d.camera) || !NAME.test(d.name) || !FILE.test(d.file) || !(d.size > 0 && d.size < MAX)) return no(400, "bad file");
+    if (await env.FULL.head(`x/${d.camera}/${d.name}`)) return no(409, "the club deleted this match");
+    const id = `${d.camera}/${d.name}/${d.file}`, up = await env.FULL.createMultipartUpload("f/" + id);
+    return json({ id, upload: up.uploadId });
+  }
+  const [, cam, name, file, upload, what] = path;
+  if (!CAM.test(cam) || !NAME.test(name) || !FILE.test(file) || !upload) return no(400, "bad address");
+  if (await env.FULL.head(`x/${cam}/${name}`)) return no(409, "the club deleted this match");
+  const key = `f/${cam}/${name}/${file}`;
+  return pieces(req, env.FULL.resumeMultipartUpload(key, upload), env.FULL, key, what);
+}
+
+async function camera(req, env, path) {
+  if (!await allowed(req, env.CAMERA_CODE)) return no(401, "unknown camera");
+  if (req.method === "POST" && path[1] === "new") {
+    const d = await req.json().catch(() => ({}));
+    if (!NAME.test(d.name) || !(d.size > 0 && d.size < MAX) || !(d.seconds >= 0)) return no(400, "bad match");
+    const id = crypto.randomUUID().replaceAll("-", "");
+    const up = await env.MATCHES.createMultipartUpload(`m/${id}.mp4`, { httpMetadata: { contentType: "video/mp4" }, customMetadata: { name: d.name, seconds: String(Math.round(d.seconds)), camera: CAM.test(d.camera) ? d.camera : "" } });
+    return json({ id, upload: up.uploadId });
+  }
+  const [, id, upload, what] = path;
+  if (!/^[0-9a-f]{32}$/.test(id) || !upload) return no(400, "bad address");
+  const key = `m/${id}.mp4`;
+  return pieces(req, env.MATCHES.resumeMultipartUpload(key, upload), env.MATCHES, key, what);
+}
+
 async function club(req, env, path) {
   if (!await allowed(req, env.CLUB_CODE)) return no(401, "wrong code");
   if (req.method === "DELETE" && /^[0-9a-f]{32}$/.test(path[1])) {
-    await env.MATCHES.delete(`m/${path[1]}.mp4`);
+    const key = `m/${path[1]}.mp4`, { camera: cam, name } = (await env.MATCHES.head(key))?.customMetadata || {};
+    if (env.FULL && CAM.test(cam) && NAME.test(name)) {
+      await env.FULL.put(`x/${cam}/${name}`, "");
+      for (let l = { truncated: true }; l.truncated;) {
+        l = await env.FULL.list({ prefix: `f/${cam}/${name}/` });
+        if (l.objects.length) await env.FULL.delete(l.objects.map(o => o.key));
+      }
+    }
+    await env.MATCHES.delete(key);
     return json({ ok: true });
   }
   if (req.method !== "GET") return no(405, "not allowed");
@@ -90,6 +125,7 @@ export default {
     const path = new URL(req.url).pathname.split("/").slice(1);
     if (req.method === "OPTIONS") return new Response(null, { headers: HEAD });
     if (path[0] === "cam") return camera(req, env, path);
+    if (path[0] === "full") return full(req, env, path);
     if (path[0] === "matches") return club(req, env, path);
     if (path[0] === "v" && (req.method === "GET" || req.method === "HEAD")) return video(req, env, (path[1] || "").replace(/\.mp4$/, ""));
     return no(404, "not found");
