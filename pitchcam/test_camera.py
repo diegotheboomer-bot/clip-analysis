@@ -291,7 +291,7 @@ class Upload(unittest.TestCase):
     def test_match_starts_while_the_film_is_made_smaller(self):
         real = upload.smaller
         try:
-            upload.smaller = lambda *a: (setattr(self, "busy", "now"), real(*a[:2], lambda: True, 300, *a[4:]))[1]
+            upload.smaller = lambda *a: (setattr(self, "busy", "now"), real(*a[:2], lambda: True, 300, a[4], (["-re", *a[5][0]], a[5][1])))[1]     # at playing speed, so that it is never done before the match starts
             self.assertFalse(self.fresh().round())
         finally:
             upload.smaller = real

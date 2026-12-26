@@ -28,20 +28,24 @@ const filmOf = m => pairs.get(m.id);
 const matchOf = f => HK.S.teams.flatMap(t => t.matches.map(m => [t, m])).find(([, m]) => filmOf(m) === f);
 const loose = () => { const used = new Set(pairs.values()); return (FILMS || []).filter(f => !used.has(f)); };
 
+let seen = 0;   // when the list was last asked for
 async function drawCloud() {
   if (R.page === "camera") cloudCard();
   if (asked || !cloudLink()) return;
-  asked = true;
+  asked = true; seen = Date.now(); const before = JSON.stringify([FILMS, filmsErr]);
   try {
     const r = await cloudAsk(cloudLink(), "/matches");
     if (r.status === 401) { localStorage.removeItem(CLOUD); filmsErr = "That code is not right. Paste the website link again."; }
     else if (!r.ok) throw 0;
     else { FILMS = (await r.json()).filter(f => ("yt" in f ? f.id === f.name && /^([\w-]{11})?$/.test(f.yt) : /^[0-9a-f]{32}$/.test(f.id)) && /^20\d\d-\d\d-\d\d_\d\d-\d\d-\d\d$/.test(f.name)); filmsErr = ""; }
   } catch { filmsErr = "No connection to your matches right now. They are safe."; }
-  pairFilms();
+  pairFilms(); if (before === JSON.stringify([FILMS, filmsErr])) return;
   if (["overview", "matches", "film"].includes(R.page) && !R.fan && !document.querySelector(".modal:not([hidden])") && !$("settings").open) { const y = scrollY; render(true); scrollTo(0, y); }
   else if (R.page === "camera") cloudCard();
 }
+// A finished match appears by itself: the list is asked for again every minute, and when the coach comes back to the page. Never while a match plays.
+function cloudAgain() { if (document.hidden || !cloudLink() || !["overview", "matches"].includes(R.page) || Date.now() - seen < 20000) return; asked = false; drawCloud(); }
+setInterval(cloudAgain, 60000); document.addEventListener("visibilitychange", cloudAgain);
 function cloudReset() { FILMS = KEEP = null; asked = false; pairFilms(); }
 
 // Camera page: connect once, then it only says that it works.

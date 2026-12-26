@@ -203,7 +203,9 @@ class Match:
     def checks(self):
         """What a coach needs to know before kick-off, in plain words: [name, ok, what to do]."""
         out, now = [], self.live.now
-        if now is None or self.live.halt:
+        if self.saving or now is None and not self.live.halt:      # the cameras start again after every match
+            out.append(["Cameras", self.saving, "Back in a moment" if self.saving else "Starting. This takes a moment."])
+        elif self.live.halt:
             out.append(["Cameras", False, "No picture. Switch the camera off and on again." + (f" ({self.live.err})" if self.live.err else "")])
         else:
             for name, im in (("Left lens", now[1]), ("Right lens", now[2])):

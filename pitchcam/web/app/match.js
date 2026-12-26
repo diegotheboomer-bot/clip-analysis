@@ -7,7 +7,7 @@ const Match = (() => {
   let OPP = "#98989d", OPPc = [152, 152, 157];
   const INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=104").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=105").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
   const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
   // Who is who: a player id is the team and the shirt number, "A40". "A?3" is somebody of team A whose number is not known at this moment.
 
@@ -21,6 +21,7 @@ const Match = (() => {
             <div class="cams" id="cams" hidden>${[["tv", "Sideline"], ["above", "Above"], ["goal", "Goal"], ["eyes", "Player's view"]].map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === "tv"}">${n}</button>`).join("")}<button id="shapeB" aria-pressed="false">Team shape</button></div><p class="wait3" id="wait3" hidden>Loading 3D</p></div>
           <div class="mBar"><button class="pp" id="pp" aria-label="Play"></button><span id="tm">0:00</span><div class="line" id="trk"><canvas id="band"></canvas><i id="fill"></i><div id="mks"></div></div>
             <button class="tool" id="slow" aria-label="Playback speed">1×</button><button class="tool" id="ringB" aria-pressed="true">Rings</button><button class="tool" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+          <div class="mTabs" id="mTabs" role="group" aria-label="Parts of this match">${[["watch", "Watch"], ["team", "Team"], ["players", "Players"]].map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === "watch"}">${n}</button>`).join("")}</div>
           <div class="both" id="nums"></div></div>
         <aside class="side"><canvas id="lp" aria-label="The pitch from above, at this moment"></canvas><div class="in"><div id="side" aria-live="polite"></div></div></aside></section>
       <section class="ana" id="ana"><div class="anaBar"><div class="duo" id="mSide">${duo}</div><div id="nums2"></div></div>
@@ -31,7 +32,7 @@ const Match = (() => {
           <div class="cards"><figure><header><h3>Possession by third</h3><p id="p_zone"></p></header><canvas id="c_zone"></canvas><div class="facts" id="f_zone"></div></figure>
             <figure><header><h3>Longest spells</h3><p>Tap one to watch it</p></header><div class="spells" id="spells"></div><div class="facts" id="f_spell"></div></figure></div></section>
         <div id="tiles"></div>
-        <div class="cards">${CARDS.map(([k, n]) => `<figure><header><h3>${n}</h3><p id="p_${k}"></p></header><canvas id="c_${k}"></canvas><div class="facts" id="f_${k}"></div></figure>`).join("")}</div></div></section>
+        <div class="cards maps">${CARDS.map(([k, n]) => `<figure><header><h3>${n}</h3><p id="p_${k}"></p></header><canvas id="c_${k}"></canvas><div class="facts" id="f_${k}"></div></figure>`).join("")}</div></div></section>
       <section class="squadT"><div class="hd3"><h2>Players</h2><select id="statS" aria-label="Show"></select><div class="picks" id="stats"></div></div><div id="tab"></div></section>
       <footer>Demo. The video is a real match we filmed on 11 December with our first prototype. The numbers come from its automatic tracking, a test version: it misses many passes and puts a question mark on a player when it is not sure of the shirt number. In 3D the places and speeds are measured; how arms and legs move and how high the ball is are drawn, not measured. Shirt numbers are read from the video. Score, team names and player names are samples.</footer>`;
   }
@@ -76,12 +77,12 @@ const Match = (() => {
 
   async function open(T, m) {
     close(); const turn = turns; let bad = false; try { await load(); } catch { bad = true; } if (turn !== turns) return;   // the coach may have left while the numbers were loading
-    const v = $("gv"), cv = $("gm"), lp = $("lp"); if (!v || !cv) return;
+    const v = $("gv"), cv = $("gm"), lp = $("lp"), phone = matchMedia("(max-width:760px)"); if (!v || !cv) return; $("main").dataset.tab = "watch";
     if (bad) { $("side").innerHTML = '<p class="hint">This match could not be loaded. Check the internet and open the page again.</p>'; return; }
     OPPc = Rings.ink(D.kit?.B); OPP = `rgb(${OPPc})`; $("main").style.setProperty("--opp", OPP);
     const font = getComputedStyle(document.body).fontFamily, [L, W] = D.size, CV = "#c_";
     if (m.fix?.v !== 3) m.fix = { v:3, gone:[], who:{}, names:{}, seg:[] };   // seg: stretches where a person said who the question mark is
-    const fix = m.fix, S = X = { v, pick:null, team:"A", sort:"m", kind:"all", rings:true, reel:null, spots:[], open:null, edit:false, naming:false };
+    const fix = m.fix, S = X = { v, pick:null, team:"A", sort:"m", kind:"all", rings:true, reel:null, many:12, spots:[], open:null, edit:false, naming:false };
     const F = S.film = film(v, () => S.f?.paint(), (s, f) => fix.seg.find(q => q[0] === s && q[1] <= f && f <= q[2])?.[3]);
     const known = p => !p.includes("?"), no = p => p.startsWith("GK") ? "GK" : known(p) ? p.slice(1) : "?", ids = t => Object.keys(D.players).filter(p => team(p) === t).sort((a, b) => b.startsWith("GK") - a.startsWith("GK") || no(a) - no(b));
     const nick = p => R.fan || !known(p) ? "" : fix.names[p] || (mine(p) && T.squad?.find(s => String(s.no) === no(p))?.n) || "", name = p => nick(p) || (no(p) === "GK" ? "Goalkeeper" : known(p) ? "Number " + no(p) : "Number not read"), keep = () => HK.save();
@@ -97,7 +98,11 @@ const Match = (() => {
     trk.onpointerdown = e => { if (e.target.closest("button")) return; trk.setPointerCapture(e.pointerId); $("fill").style.width = (e.clientX - trk.getBoundingClientRect().left) / trk.clientWidth * 100 + "%"; }; trk.onpointerup = e => { if (!e.target.closest("button")) seek(e); };
     S.keys = e => { if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || document.querySelector(".modal:not([hidden])")) return; if (e.key === " ") { e.preventDefault(); $("pp").click(); } else if (e.key === "ArrowLeft") F.go(F.now() - 5); else if (e.key === "ArrowRight") F.go(F.now() + 5); };
     addEventListener("keydown", S.keys);
-    const show = () => { if ($("stage").getBoundingClientRect().top < -60 || innerWidth < 900) $("stage").scrollIntoView({ behavior:"smooth", block:"start" }); };
+    const show = () => { const p = cv.parentNode; if (phone.matches) { if (p.getBoundingClientRect().top < 0) p.scrollIntoView({ behavior:"smooth", block:"start" }); } else if (p.getBoundingClientRect().top < -60 || innerWidth < 900) p.scrollIntoView({ behavior:"smooth", block:"start" }); };
+    // on a phone the page is three short pages under the video: Watch, Team and Players
+    const toTab = k => { $("main").dataset.tab = k; for (const b of $("mTabs").children) b.setAttribute("aria-pressed", b.dataset.t === k); S.size(); bar($("nums"), ["A", "B"]); bar($("nums2"), [S.team]); };
+    const toAna = () => { if (!phone.matches) return $("ana").scrollIntoView({ behavior:"smooth", block:"start" }); toTab("team"); scrollBy(0, $("ana").getBoundingClientRect().top - 68); };
+    $("mTabs").onclick = e => { const k = e.target.dataset.t; if (!k) return; const stuck = $("mTabs").getBoundingClientRect().top < 10; toTab(k); if (stuck) scrollBy(0, k === "watch" ? document.querySelector(".mTop").getBoundingClientRect().bottom : document.querySelector(k === "team" ? ".ana" : ".squadT").getBoundingClientRect().top - 68); };
 
     // ---- what happened, with the coach's corrections: every number on this page is counted from this list
     const raw = D.events.map(([f, k, p, q, d, x, y, x2, y2], i) => ({ i, k, p, q, d, t:f / D.fps, a:k === "pass" ? [x, y] : null, at:k === "pass" ? [x2, y2] : [x, y], n:{ pass:"Pass", won:"Ball won", shot:"Shot" }[k] }));
@@ -110,7 +115,7 @@ const Match = (() => {
     const jump = i => { stopReel(); F.go(raw[i].t - 3, true); show(); };
 
     // ---- the number bar: every shirt that was read in this match, substitutes too
-    const bar = (el, l) => { el.innerHTML = l.map(t => `<div class="nums" style="--n:${ids(t).length}">` + ids(t).map(p => `<button data-p="${p}" class="${p === S.pick ? "on" : ""}" aria-pressed="${p === S.pick}" aria-label="${E(name(p))}">${chip(p)}</button>`).join("") + "</div>").join(""); };
+    const bar = (el, l) => { const was = [...el.children].map(n => n.scrollLeft); el.innerHTML = l.map(t => `<div class="nums" style="--n:${ids(t).length}">` + ids(t).map(p => `<button data-p="${p}" class="${p === S.pick ? "on" : ""}" aria-pressed="${p === S.pick}" aria-label="${E(name(p))}">${chip(p)}</button>`).join("") + "</div>").join(""); [...el.children].forEach((n, i) => { n.scrollLeft = was[i] || 0; const b = n.querySelector(".on"); if (b && (b.offsetLeft < n.scrollLeft + 16 || b.offsetLeft + 44 > n.scrollLeft + n.clientWidth - 16)) n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + 22; }); };   // on a phone the row can be swiped: it stays where it was, and the chosen player is in sight
     const pickOn = e => { const b = e.target.closest("[data-p]"); if (b) choose(b.dataset.p); }; $("nums").onclick = $("nums2").onclick = pickOn;
     function choose(p) { S.pick = S.pick === p ? null : p; S.naming = false; if (S.pick) { S.team = team(p); if (!known(p)) v.pause(); } all(); }
 
@@ -118,11 +123,12 @@ const Match = (() => {
     const KINDS = { all:"All moments", shot:"Shots", won:"Balls won", lost:"Balls lost", pass:"Passes" }, kind = e => e.k === "won" && !mine(e.p) ? "lost" : e.k, what = e => kind(e) === "lost" ? "Ball lost" : e.n;   // seen from the coach's team
     const moment = e => { const o = S.edit && S.open === e.i; const l = ids(team(e.p)); if (!l.includes(e.p)) l.unshift(e.p); return `<div class="mo" data-i="${e.i}"><button class="see" aria-label="${clock(e.t)} ${what(e)}"><time>${clock(e.t)}</time><b>${what(e)}</b>${chips(e)}</button>${o ? `<div class="corr"><select aria-label="Who was it?">${l.map(p => `<option value="${p}" ${p === e.p ? "selected" : ""}>${E(name(p))}</option>`).join("")}</select><button class="btn" data-del>Did not happen</button></div>` : ""}</div>`; };
     function side() {
-      const el = $("side"), P = S.pick; el.className = P ? known(P) ? "one" : "one naming" : S.edit ? "edit" : "";
+      const el = $("side"), P = S.pick; $("main").classList.toggle("picked", !!P); el.className = P ? known(P) ? "one" : "one naming" : S.edit ? "edit" : "";
       if (!P) {
         const l = events().filter(e => S.kind === "all" || kind(e) === S.kind);
-        el.innerHTML = `<div class="hd"><select id="kind" aria-label="Which moments">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === S.kind ? "selected" : ""}>${n}</option>`).join("")}</select>${R.fan ? "" : `<button class="btn sm" id="editB" aria-pressed="${S.edit}">${S.edit ? "Done" : "Edit"}</button>`}</div><div class="list">${l.map(moment).join("")}</div>`;
-        $("kind").onchange = e => { S.kind = e.target.value; side(); }; if ($("editB")) $("editB").onclick = () => { S.edit = !S.edit; S.open = null; side(); }; return;
+        el.innerHTML = `<div class="hd"><select id="kind" aria-label="Which moments">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === S.kind ? "selected" : ""}>${n}</option>`).join("")}</select>${R.fan ? "" : `<button class="btn sm" id="editB" aria-pressed="${S.edit}">${S.edit ? "Done" : "Edit"}</button>`}</div><div class="list">${(phone.matches ? l.slice(0, S.many) : l).map(moment).join("")}</div>${phone.matches && l.length > S.many ? `<button class="btn wide" id="moreB">Show more</button>` : ""}`;
+        if ($("moreB")) $("moreB").onclick = () => { S.many += 20; side(); };
+        $("kind").onchange = e => { S.kind = e.target.value; S.many = 12; side(); }; if ($("editB")) $("editB").onclick = () => { S.edit = !S.edit; S.open = null; side(); }; return;
       }
       const X = '<button class="round x" id="px" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
       if (!known(P)) {     // the camera did not read this shirt here: a person can say who it is, for this moment and 15 seconds around it: later the box may be on somebody else
@@ -133,7 +139,7 @@ const Match = (() => {
       const q = facts1(P), own = q.own, num = ([n, t, u = ""]) => `<div><b>${n}${u && `<small>${u}</small>`}</b><span>${t}</span></div>`;
       el.innerHTML = `<div class="who">${chip(P)}<div><b>${E(name(P))}</b><small>${E(mine(P) ? club().name : m.opp)}</small></div>${X}</div><div class="six">${[q.km, q.fast, q.ball, q.pass, q.won, q.lost].map(num).join("")}</div>
         <div class="list">${own.map(moment).join("") || '<p class="hint">No moments with the ball were found for this player.</p>'}</div><div class="duoB"><button class="btn main wide" id="toProf">Full profile</button>${own.length ? `<button class="btn wide" id="ownB">Watch ${own.length === 1 ? "the moment" : `all ${own.length}`}</button>` : ""}</div>`;
-      $("px").onclick = () => choose(P); $("toProf").onclick = () => $("ana").scrollIntoView({ behavior:"smooth", block:"start" }); if ($("ownB")) $("ownB").onclick = () => play(own, name(P));
+      $("px").onclick = () => choose(P); $("toProf").onclick = toAna; if ($("ownB")) $("ownB").onclick = () => play(own, name(P));
     }
     // the numbers of one player, each as [value, label, unit]. Counted over the time the shirt number was known
     function facts1(P) {
@@ -201,6 +207,7 @@ const Match = (() => {
     const spells = []; for (let i = 0; i < D.spells.length; i += 3) spells.push({ a:D.spells[i] / D.fps, s:(D.spells[i + 1] - D.spells[i]) / D.fps, t:D.spells[i + 2] });
     const watchAt = t => { stopReel(); F.go(Math.max(0, t - 1), true); show(); }, inkOf = t => t === "A" ? INK : OPP, share = t => Math.round((t === "A" ? 1 : -1) * D.share.A / (D.share.A + D.share.B) * 100 + (t === "A" ? 0 : 100));
     function flow() {
+      wave(); if ($("fl").clientWidth < 40) return;   // not on the screen now
       const c = $("fl"), rows = c.clientWidth < 620 ? 4 : 2; c.style.height = rows * 92 + "px"; const [x, w] = fit(c), H = 92, mid = 32, top = Math.max(12, [...spells].sort((a, b) => b.s - a.s)[3]?.s || 12); c.hits = [];
       const cut = D.halves.flatMap(([a, b]) => { const n = rows / 2, d = (b - a) / D.fps / n; return Array.from({ length:n }, (_, i) => [a / D.fps + i * d, d]); }); x.font = `500 13px ${font}`; x.textBaseline = "alphabetic";
       cut.forEach(([a, d], n) => {
@@ -209,7 +216,8 @@ const Match = (() => {
         x.fillStyle = "#98989d"; const half = D.halves[1][0] / D.fps, from = a >= half - .5 ? half : 0, every = 5 * 60; for (let m2 = Math.ceil((a - from - .5) / every) * every; m2 <= a - from + d; m2 += every) { const X = (m2 - (a - from)) * k; if (X > d * k - 26) break; x.textAlign = "left"; x.fillText(m2 ? m2 / 60 + "'" : from ? "Second half" : "First half", X, n * H + 82); }
       });
       c.onclick = e => { const r = c.getBoundingClientRect(), X = e.clientX - r.left, n = Math.min(rows - 1, Math.floor((e.clientY - r.top) / H)), q = c.hits.filter(q => q[2] === n).map(q => [Math.max(q[0] - X, X - q[1], 0), q[3]]).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 24) watchAt(q[1]); };
-      // the play bar: who had more of the ball in each small piece, and how much
+    }
+    function wave() {   // the play bar: who had more of the ball in each small piece, and how much
       const b = $("band"), [z, bw, bh] = fit(b), N = Math.max(20, Math.floor(bw / 5)), per = F.len / N, sum = Array.from({ length:N }, () => ({ A:0, B:0 })); for (const q of spells) for (let i = Math.floor(q.a / per); i <= Math.min(N - 1, Math.floor((q.a + q.s) / per)); i++) sum[i][q.t] += Math.max(0, Math.min(q.a + q.s, (i + 1) * per) - Math.max(q.a, i * per));
       sum.forEach((q, i) => { const m2 = Math.max(q.A, q.B), h = 3 + 13 * Math.min(1, m2 / per); z.fillStyle = m2 < .4 ? "#3a3a3f" : q.A >= q.B ? "#d9d9dc" : OPP; z.beginPath(); z.roundRect(i * bw / N, (bh - h) / 2, bw / N - 2, h, 1.5); z.fill(); });
     }
@@ -263,7 +271,7 @@ const Match = (() => {
       $("tab").innerHTML = rows.map(([p, n]) => `<button data-p="${p}" class="${(S.pick ? p === S.pick : n === top) ? "on" : ""}" style="--h:${n / top}" aria-label="${E(name(p))}, ${n} ${u}"><em><b>${n}${u && `<small>${u}</small>`}</b><i></i></em>${chip(p)}<span>${E(known(p) ? name(p) : "")}</span></button>`).join("");
     }
     $("statS").onchange = e => { S.sort = e.target.value; table(); }; $("stats").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { S.sort = b.dataset.s; table(); $("stats").querySelector("[aria-pressed=true]").focus({ preventScroll:true }); } };
-    $("tab").onclick = e => { const p = e.target.closest("[data-p]"); if (p) { choose(p.dataset.p); if (S.pick) $("ana").scrollIntoView({ behavior:"smooth", block:"start" }); } };
+    $("tab").onclick = e => { const p = e.target.closest("[data-p]"); if (p) { choose(p.dataset.p); if (S.pick) toAna(); } };
 
     // ---- rings on the video
     function marks(s) {
@@ -283,7 +291,7 @@ const Match = (() => {
     const seg = $("mode3").children, cams = $("cams"), mark3 = m => { for (const b of cams.querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === m); }, tell = () => S.d3?.shape($("shapeB").getAttribute("aria-pressed") === "true", S.team);
     const now = () => Math.round(F.now() * D.fps), man = p => p === "REF" ? p : F.whoIs(D.slots.indexOf(p), now());   // the 3D figures are tracking slots
     async function to3d(on) {
-      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=104"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
+      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=105"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
       S.d3 = m?.open(cv.parentNode, { size:D.size, slots:D.slots, near:1, ink:OPPc, font, at:(p, t) => { const q = F.where(D.slots.indexOf(p), t); return q && { ...q, y:-q.y, vy:-q.vy }; }, ball:t => { const b = F.ballAt(t); return b && [b[0], -b[1]]; }, time:F.now, playing:() => !v.paused, no:p => p === "REF" ? "" : no(man(p)), pick:() => S.pick && D.slots[F.slotOf(S.pick, now())], choose:p => choose(man(p)), view:mark3,
         tag:(x, q, p, r) => Rings.tag(x, q, { me:true, col:mine(p) ? null : OPPc, no:no(man(p)), known:known(man(p)), speed:F.snap(F.now())?.speed(man(p)), still:v.paused, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }) }) || null;
       if (!S.d3) { to3d(false); toast("This device cannot show 3D."); return; } mark3("tv"); tell();
