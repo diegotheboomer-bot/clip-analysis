@@ -56,5 +56,26 @@ training: 39 of 134 runs right at 1.2, 0.6. Only players taller than 85 px in th
 Whole match (24 Dec 2026): 184 runs read (118 and 66). Only 2 contradict each other (one number in two places at once), and in the pictures the
 reader is right both times: the tracking label had jumped to another player. **What it shows about the tracking: in 59 of 150 cases (39%) the next
 number read in the same slot is a different one, so a slot is not one person.** Read runs cover only 5% (first half) and 2.5% (second half) of the
-playing time of the outfield slots. So the numbers must first repair the slots (split where the number changes, join by number) before a
-player's distance or passes can carry a real number. Until then the numbers on the site stay marked as samples.
+playing time of the outfield slots. So the numbers must first repair the slots: that is `whoiswho.py`, below.
+
+## Who is who (`pitchcam/whoiswho.py`, 26 Dec 2026)
+
+Three clues together: numbers read (also the unsure ones), looks (learned from the match itself) and usual place. Test: the 393 runs with a number
+read by eye. 20 second blocks were hidden (one in five, in turns), with everything read in them; the program had to say who it was from the rest.
+The other eye readings were given as confirmed. The settings were chosen on this same test and match: expect a little worse on a new one.
+
+| Best guess, always, number hidden | First half | Second half |
+|---|---|---|
+| numbers only | 59% | 48% |
+| with place | 70% | 56% |
+| with place and looks | 88% | 74% |
+| with place and looks, other eye readings given | 89% | 78% |
+
+| Shown on the site above, kept above | Right, first half | Right, second half | Time with a number |
+|---|---|---|---|
+| 0.7, 0.5 | 138 of 142 | 156 of 174 | about 52% |
+| **0.85, 0.6 (used)** | **113 of 114** | **146 of 158** | **about 43%** |
+| 0.95, 0.7 | 103 of 104 | 118 of 123 | about 35% |
+
+With nothing hidden (the site) outfield players have a number about 45% of the time; the rest is a question mark. The wrong ones are mostly
+where tracking itself jumps to another player. Distance, heat map and the rest of a player are counted only while the number is known.
