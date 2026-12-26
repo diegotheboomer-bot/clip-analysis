@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import box
 import liveserver
+import remote
 import upload
 
 
@@ -194,6 +195,78 @@ class Store:
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.link = f"http://127.0.0.1:{self.srv.server_port}/#" + "c" * 24
+
+
+class Website(unittest.TestCase):
+    """Go live from the club website: the camera asks for orders (remote.py)."""
+
+    def setUp(self):
+        self.tmp, self.answer, self.sent = Path(tempfile.mkdtemp()), {}, []
+        m = self.m = FakeMatch()
+        m.box = SimpleNamespace(battery=80)
+        m.state = lambda: dict(seconds=5, space=100, stream="sending", trouble="", checks=[["Picture", True, ""], ["YouTube", False, "x"]])
+        m.up = SimpleNamespace(ask=self.ask)
+        self.r = remote.Remote(m, self.tmp / "remote.json")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def ask(self, method, path, body, timeout):
+        self.sent.append(json.loads(body))
+        return self.answer
+
+    def note(self):
+        return upload.read(self.tmp / "remote.json")
+
+    def test_start_and_stop_once(self):
+        self.answer = {"id": "a", "on": True, "key": "secret-key"}
+        self.r.step()
+        self.assertEqual((self.m.log, self.note()["key"]), (["start"], "secret-key"))
+        self.answer = {"id": "a", "on": True}
+        self.r.step()
+        self.r.step()
+        self.assertEqual(self.m.log, ["start"])
+        self.assertEqual((self.sent[-1]["id"], self.sent[-1]["done"], self.sent[-1]["recording"]), ("a", "", True))
+        self.assertNotIn("secret-key", json.dumps(self.sent))
+        self.answer = {"id": "a", "on": False}
+        self.r.step()
+        self.r.step()
+        self.assertEqual(self.m.log, ["start", "stop"])
+        self.assertEqual(self.sent[-1]["done"], "a")
+        self.assertNotIn("key", self.note(), "the key goes when the match is over")
+
+    def test_stopped_on_the_camera(self):
+        self.answer = {"id": "a", "on": True, "key": "k"}
+        self.r.step()
+        self.m.stop()
+        self.answer = {"id": "a", "on": True}
+        self.r.step()
+        self.assertEqual((self.m.log, self.sent[-1]["done"]), (["start", "stop"], "a"), "it must not start again by itself")
+
+    def test_after_a_power_cut(self):
+        self.answer = {"id": "a", "on": True, "key": "k"}
+        self.r.step()
+        again = remote.Remote(self.m, self.tmp / "remote.json")
+        self.answer = {"id": "a", "on": True}
+        again.step()
+        self.assertEqual((self.m.log, self.note()["key"]), (["start"], "k"))
+
+    def test_already_recording(self):
+        self.m.on = True
+        self.answer = {"id": "a", "on": True, "key": "k"}
+        self.r.step()
+        self.answer = {"id": "a", "on": False}
+        self.r.step()
+        self.assertEqual(self.m.log, [], "a match started on the camera is never stopped from the website")
+        self.assertIn("already recording", self.sent[-1]["problem"])
+        self.assertNotIn("key", self.note())
+
+    def test_camera_does_not_start(self):
+        self.m.start = lambda: (False, "Not enough space")
+        self.answer = {"id": "a", "on": True, "key": "k"}
+        self.r.step()
+        self.r.step()
+        self.assertEqual((self.sent[-1]["problem"], self.sent[-1]["done"]), ("Not enough space", "a"))
 
 
 class Upload(unittest.TestCase):

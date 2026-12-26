@@ -3,7 +3,7 @@
 //
 // Two codes, both kept as secrets, never in this file:
 //   CAMERA_CODE  the camera may add matches, nothing else
-//   CLUB_CODE    the website may list, watch and delete matches
+//   CLUB_CODE    the website may list, watch and delete matches, and go live (golive.js)
 // A video is opened by its own id, 32 random characters, because a video player cannot send a code.
 //
 // A club chooses where its matches stay: on the website, or on its own YouTube channel. With YouTube the camera does not send a match that was live
@@ -13,8 +13,10 @@
 // software. Nothing in this file can read from FULL: it is opened from our own Cloudflare account only. When the club deletes a match,
 // its full view goes too, and a mark stays behind so that a camera that was still sending does not bring it back.
 
+import { golive, hello, oauth } from "./golive.js";
+
 const PIECE = 16 << 20, MAX = 40e9;                       // piece size must be the same as in upload.py
-const HEAD = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Range, Content-Type", "Access-Control-Allow-Methods": "GET, HEAD, PUT, DELETE",
+const HEAD = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Range, Content-Type", "Access-Control-Allow-Methods": "GET, HEAD, PUT, POST, DELETE",
   "Access-Control-Expose-Headers": "Content-Range, Content-Length", "X-Content-Type-Options": "nosniff" };
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...HEAD, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const no = (status, error) => json({ error }, status);
@@ -61,6 +63,11 @@ async function channelOf(env, text) {                     // a channel link, its
   return page.match(/"externalId":"(UC[\w-]{22})"/)?.[1] || page.match(/channel_id=(UC[\w-]{22})/)?.[1] || "";
 }
 
+async function sameLive(env, start) {                    // started from the website: then we know which video it is, unlisted ones too
+  const now = await (await env.MATCHES.get("now.json"))?.json();
+  return now?.live && Math.abs(now.at - start) < 5 * 6e4 ? { yt: now.yt } : {};
+}
+
 async function findVideos(env, open) {                    // gives each match without a video the one that went on the channel at that time
   const { channel } = await settings(env);
   if (!open.length || !CHANNEL.test(channel)) return;
@@ -97,6 +104,7 @@ async function full(req, env, path) {
 
 async function camera(req, env, path) {
   if (!await allowed(req, env.CAMERA_CODE)) return no(401, "unknown camera");
+  if (req.method === "POST" && path[1] === "hello") return hello(req, env, json);
   if (req.method === "POST" && path[1] === "new") {
     const d = await req.json().catch(() => ({}));
     if (!NAME.test(d.name) || !(d.size > 0 && d.size < MAX) || !(d.seconds >= 0)) return no(400, "bad match");
@@ -108,7 +116,7 @@ async function camera(req, env, path) {
     const d = await req.json().catch(() => ({}));
     if (!NAME.test(d.name) || !(d.seconds >= 0) || !(d.start > 0)) return no(400, "bad match");
     if ((await settings(env)).keep !== "youtube") return json({ skip: false });
-    if (!await env.MATCHES.head("y/" + d.name)) await live(env, "y/" + d.name, { seconds: String(Math.round(d.seconds)), start: String(Math.round(d.start)), camera: CAM.test(d.camera) ? d.camera : "" });
+    if (!await env.MATCHES.head("y/" + d.name)) await live(env, "y/" + d.name, { seconds: String(Math.round(d.seconds)), start: String(Math.round(d.start)), camera: CAM.test(d.camera) ? d.camera : "", ...await sameLive(env, d.start * 1e3) });
     return json({ skip: true });
   }
   const [, id, upload, what] = path;
@@ -205,6 +213,8 @@ export default {
     if (path[0] === "full") return full(req, env, path);
     if (path[0] === "matches") return club(req, env, path);
     if (path[0] === "club") return choice(req, env);
+    if (path[0] === "live") return await allowed(req, env.CLUB_CODE) ? golive(req, env, path, json, no) : no(401, "wrong code");
+    if (path[0] === "oauth" && req.method === "GET") return oauth(req, env, settings);
     if (path[0] === "v" && (req.method === "GET" || req.method === "HEAD")) return video(req, env, path[1] || "");
     return no(404, "not found");
   },

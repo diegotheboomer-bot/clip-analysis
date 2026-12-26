@@ -3,7 +3,8 @@
     python3 liveserver.py --cal rig_new.json --left /dev/video11 --right /dev/video20 --ball ball.rknn --players player.rknn
     python3 liveserver.py --cal rig.json --files LEFT.mp4 RIGHT.mp4        test it anywhere with a recording
 
-Start always records. It also goes live when a YouTube key is saved and "Live" is on. Only Stop, the button on the camera, too much heat
+Start always records. It also goes live when a YouTube key is saved and "Live" is on. The club website can start and stop a live match too
+(remote.py). Apart from that only Stop, the button on the camera, too much heat
 or an empty battery end a recording. If the power fails or this program dies in the middle of a match, the same match goes on by itself.
 """
 import argparse
@@ -25,6 +26,7 @@ import numpy as np
 
 import livecam as lc
 from box import HOT, LOW, Box
+from remote import NOTE, Remote
 from server import make_handler
 from upload import Uploader, read
 
@@ -126,6 +128,9 @@ class Match:
                     wait = 1
 
     def _url(self):
+        site = read(NOTE).get("key")                     # started from the club website: that match has its own key
+        if site:
+            return self.a.test_url or YOUTUBE + site
         if not self.want_live:
             return None
         return self.a.test_url or (YOUTUBE + KEY.read_text().strip() if KEY.exists() else None)
@@ -225,7 +230,8 @@ class Match:
             net = self._internet()
             out.append(["Internet", net, "" if net else "Not connected. The match is recorded anyway."])
             if not KEY.exists() and not self.a.test_url:
-                out.append(["YouTube", False, "Add your stream key below."])
+                site = self.up.cloud.exists()
+                out.append(["YouTube", site, "Press Go live on your website" if site else "Add your stream key below."])
         return out
 
     def state(self):
@@ -367,6 +373,7 @@ def main():
     m = Match(a)
     m.box = Box.for_camera(m)
     m.box.start()
+    Remote(m).start()
     threading.Thread(target=heartbeat, args=(m,), daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), handler(m))
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

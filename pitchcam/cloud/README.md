@@ -15,12 +15,32 @@ Tested here with Cloudflare's local simulator, with the connection cut and the s
 6. Matches stay as long as the club is a member, and old ones are hardly watched. This moves them to storage at about half the price after 60 days:
    `npx wrangler r2 bucket lifecycle add hauk-matches old m/ --ia-transition-days 60`
 
+## Go live from the website (Connect YouTube)
+
+The club presses Connect YouTube once on the Go live page and signs in at Google. After that "Go live" makes the live video on the club's channel, the camera starts by itself
+(it asks for orders every 4 seconds, `../remote.py`), and "End live" stops both. Code: `golive.js`. Setup, once, about 15 minutes, for all clubs:
+
+1. [console.cloud.google.com](https://console.cloud.google.com): make a project, then APIs & Services, Library: switch on **YouTube Data API v3**.
+2. Google Auth Platform: fill in the app name and email, audience **External**, and add the Google account of the test channel under Test users. Data access: add the scope `https://www.googleapis.com/auth/youtube`.
+3. Clients, Create client, **Web application**. Authorised redirect URI: `https://ADDRESS/oauth` (the address `wrangler deploy` printed).
+4. `npx wrangler secret put GOOGLE_ID` and `npx wrangler secret put GOOGLE_SECRET`, and paste the two values Google shows. Never put them in a file here or in a chat.
+5. On YouTube, switch on live streaming for the channel (youtube.com/features). The first time can take 24 hours.
+
+- While the Google project is in "Testing", the permission runs out after 7 days: press Connect YouTube again ([Google](https://developers.google.com/identity/protocols/oauth2#expiration)).
+  Before real clubs use it, Google has to approve the app: own domain, privacy page, a short video of the sign-in. Start that some weeks before the first sale.
+- Google allows 10,000 units a day for all clubs together ([list](https://developers.google.com/youtube/v3/determine_quota_cost)). A match takes about 10 (each call is 1): enough for hundreds of matches a day.
+- The club's permission and the stream key stay in this server's private store. The website never gets them; the camera gets the key of one match.
+- Whoever has the club code can go live and end it. The link for parents does not have that code.
+- A camera without internet goes on recording. YouTube stays open for it; after 30 minutes without the camera the live video is closed.
+- A match that was started on the camera's own page cannot be stopped from the website.
+- Tested with a stand-in for Google and the real camera program on a recording (`node test_golive.mjs`, `python3 ../test_camera.py`). Not yet with the real YouTube.
+
 ## Matches on YouTube
 
 - The camera asks the website before it sends a match. If the club chose YouTube and the match was live from start to end (99 % of the pictures), only its time is kept.
   If the stream had a gap, the match goes to the website, so it is never lost.
 - The website finds the video by itself in the channel's public list (`youtube.com/feeds/videos.xml`, the last 15 videos), by the time it went live, 45 minutes either way.
-  An unlisted video is not in that list: paste its link on the match.
+  An unlisted video is not in that list: paste its link on the match. Matches started with Go live on the website need neither: that video is known.
 - "Keep it on YouTube instead" on a match deletes our copy, but only after YouTube says it has the video.
 - Read from the real list of a real channel; the choice and the button were tested with a stand-in for YouTube, not yet with a club's channel.
 
