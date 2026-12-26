@@ -1,25 +1,30 @@
-// Shop preview. All prices are here, in euros. Nothing is ordered, stored or sent.
-const PRICE = { cam:999, once:750, match:20, case:80, tripod:300 };
+// Shop preview. All prices are here, in euros. Nothing is ordered, stored or sent. Why these prices: docs/COSTS.md, "Plans".
+const PRICE = { cam:999, case:80, tripod:300 };
+const PLANS = [{ k:"starter", name:"Starter", games:5, month:29, year:290, who:"For one team", teams:"1 team", more:{ month:39, year:390, games:5 } },
+  { k:"team", name:"Team", games:10, month:49, year:490, who:"For a team that films every game", teams:"2 teams", more:{ month:79, year:790, games:10 } },
+  { k:"club", name:"Club", games:30, month:99, year:990, who:"One camera for the whole club", teams:"All your teams", more:{ month:79, year:790, games:10 } }];
 const $ = id => document.getElementById(id), eur = n => "€" + n.toLocaleString("en-GB");
 document.querySelectorAll("[data-price]").forEach(e => e.textContent = eur(PRICE[e.dataset.price]));
-$("games").oninput = () => {
-  const n = +$("games").value, even = PRICE.once / PRICE.match, mon = Math.ceil(even / n * 12); $("gamesN").textContent = n;
-  $("hint").textContent = `Per match that is ${eur(n * PRICE.match)} every year. One payment pays for itself after ${Math.floor(even) + 1} matches, about ${mon < 24 ? mon + " months" : (mon / 12).toFixed(1).replace(".0", "") + " years"}.`;
-};
-$("games").oninput();
 
-const cart = { plan:"once", case:false, tripod:false };
+const cart = { plan:"team", every:"year", case:false, tripod:false };
+$("plans").insertAdjacentHTML("beforeend", PLANS.map(p => `<label><input type="radio" name="plan" value="${p.k}"><span><b>${p.name}</b><em>${p.who}</em><strong></strong><small></small><i>${p.games} games a month</i><i>${p.teams}</i></span></label>`).join(""));
 function total() {
-  const once = cart.plan === "once";
-  $("what").textContent = ["Hauk Cam", once ? "analysis" : "", cart.case ? "case" : "", cart.tripod ? "tripod" : ""].filter(Boolean).join(" + ");
-  $("more").textContent = once ? "One payment" : `then ${eur(PRICE.match)} per analysed match`;
-  $("total").textContent = eur(PRICE.cam + (once ? PRICE.once : 0) + (cart.case ? PRICE.case : 0) + (cart.tripod ? PRICE.tripod : 0));
+  const p = PLANS.find(x => x.k === cart.plan), year = cart.every === "year";
+  document.querySelectorAll("[name=plan]").forEach((r, i) => { const q = PLANS[i], box = r.nextElementSibling; r.checked = q === p;
+    box.querySelector("strong").textContent = eur(q[cart.every]); box.querySelector("small").textContent = year ? `a year, ${eur(Math.round(q.year / q.games / 12 * 100) / 100)} a game` : `a month, ${eur(Math.round(q.month / q.games * 100) / 100)} a game`; });
+  document.querySelectorAll("[data-every]").forEach(b => b.setAttribute("aria-pressed", b.dataset.every === cart.every));
+  $("addOn").innerHTML = `+ ${eur(p.more[cart.every])} <small>a ${cart.every}, ${p.more.games} games a month</small>`;
+  $("what").textContent = ["Hauk Cam", p.name, cart.case ? "case" : "", cart.tripod ? "tripod" : ""].filter(Boolean).join(" + ");
+  $("more").textContent = `then ${eur(p[cart.every])} every ${cart.every}`;
+  $("total").textContent = eur(PRICE.cam + p[cart.every] + (cart.case ? PRICE.case : 0) + (cart.tripod ? PRICE.tripod : 0));
 }
-document.querySelectorAll("[name=plan]").forEach(r => { r.checked = r.value === cart.plan; r.onchange = () => { cart.plan = r.value; total(); }; });
+$("games").oninput = () => { const n = +$("games").value; $("gamesN").textContent = n; cart.plan = PLANS.find(p => p.games >= n).k; total(); };
+document.querySelectorAll("[name=plan]").forEach(r => r.onchange = () => { cart.plan = r.value; $("games").value = $("gamesN").textContent = PLANS.find(p => p.k === r.value).games; total(); });
+document.querySelectorAll("[data-every]").forEach(b => b.onclick = () => { cart.every = b.dataset.every; total(); });
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
   const k = b.dataset.add, on = cart[k] = !cart[k]; b.setAttribute("aria-pressed", on); b.textContent = on ? "Remove" : "Add"; total(); });
 $("order").onclick = () => { $("more").textContent = "Not on sale yet. Nothing was ordered."; };
-total();
+$("games").oninput();
 
 // ---- the camera: a row of pictures, opened by scrolling down and closed again further down
 const N = 71, CUT = [130, 160, 940, 672], cv = $("cam"), g = cv.getContext("2d"), pics = [], film = $("film"), stick = film.firstElementChild, says = [...document.querySelectorAll(".say")];
@@ -62,7 +67,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 
 // ---- the analysed clip: everything below is read from shop/demo.json, made from the real tracking of this clip
 (async () => {
-  const D = await fetch("shop/demo.json?v=106").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
+  const D = await fetch("shop/demo.json?v=107").then(r => r.ok ? r.json() : null).catch(() => null); if (!D) return;
   const v = $("clip"), mk = $("marks"), mp = $("map"), wipe = $("wipe"), css = getComputedStyle(document.body), OPPc = Rings.ink(D.kit?.B), OPP = `rgb(${OPPc})`, OUR = css.getPropertyValue("--a2").trim(), font = css.fontFamily, still = matchMedia("(prefers-reduced-motion:reduce)").matches; document.body.style.setProperty("--opp", OPP);
   const isA = p => p.includes("A"), col = p => isA(p) ? "#fff" : OPP, { no, known } = Shirts(D), LEN = D.frames.length * D.step / D.fps, byId = l => Object.fromEntries(l.map(r => [r[0], r])), mix = (a, b, u) => a + (b - a) * u;
   const set = (id, t) => { t = String(t); if ($(id).textContent !== t) $(id).textContent = t; }, fit = c => { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r); const x = c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h]; };
@@ -158,7 +163,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
 {
   const stage = $("spin"), box = $("part"); let C = null;
   const say = p => { box.classList.toggle("on", !!p); if (p) { box.children[0].textContent = p[0]; box.children[1].textContent = p[1]; } };
-  new IntersectionObserver((l, me) => { if (!l.some(e => e.isIntersecting)) return; me.disconnect(); import("./cam3d.js?v=106").then(m => m.start(stage, { say })).then(c => { C = c; if (!c) $("look").hidden = true; }).catch(() => $("look").hidden = true); }, { rootMargin:"900px" }).observe(stage);
+  new IntersectionObserver((l, me) => { if (!l.some(e => e.isIntersecting)) return; me.disconnect(); import("./cam3d.js?v=107").then(m => m.start(stage, { say })).then(c => { C = c; if (!c) $("look").hidden = true; }).catch(() => $("look").hidden = true); }, { rootMargin:"900px" }).observe(stage);
   document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => { C?.clear(); C?.go(b.dataset.side); }); $("open").oninput = e => C?.open(e.target.value / 100);
 }
 
@@ -167,7 +172,7 @@ addEventListener("scroll", tick, { passive:true }); addEventListener("resize", (
   const stage = $("walk"), cams = stage.querySelector(".cams"); let seen = false, t = 0, was = 0, who = null;
   new IntersectionObserver(l => seen = l.at(-1).isIntersecting).observe(stage);
   async function start() {
-    const [m, D] = await Promise.all([import("./replay3d.js?v=106"), fetch("shop/play3d.json?v=106").then(r => r.json())]), end = (D.n - 2) / D.hz, OPP = Rings.ink(D.kit), font = "Archivo, sans-serif", num = p => p === "REF" ? "" : p.startsWith("GK") ? "1" : String(+p.slice(1) + 1);
+    const [m, D] = await Promise.all([import("./replay3d.js?v=107"), fetch("shop/play3d.json?v=107").then(r => r.json())]), end = (D.n - 2) / D.hz, OPP = Rings.ink(D.kit), font = "Archivo, sans-serif", num = p => p === "REF" ? "" : p.startsWith("GK") ? "1" : String(+p.slice(1) + 1);
     const at = (l, w, t) => { const f = Math.min(D.n - 2, Math.max(0, t * D.hz)), i = Math.floor(f), u = f - i; return Array.from({ length:w }, (_, k) => (l[i * w + k] * (1 - u) + l[(i + 1) * w + k] * u) / 10); };
     const time = () => { const n = performance.now(); if (seen) t += Math.min(.1, (n - was) / 1000); was = n; if (t > end) t = 0; return t; };
     const E = m.open(stage, { page:true, size:D.size, slots:D.slots, near:1, ink:OPP, font, at:(p, t) => { const [x, y, vx, vy] = at(D.p[D.slots.indexOf(p)], 4, t); return { x, y, vx, vy }; }, ball:t => t < 0 ? null : at(D.b, 2, t), time, playing:() => seen, no:num, pick:() => who, choose:p => { who = who === p ? null : p; },
