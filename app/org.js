@@ -43,7 +43,7 @@ function orgPage() {
   return `<div class="teamHead orgHead">${HK.crest(club().name, club().kit, 64)}<h1 class="cut">${E(club().name)}</h1><div class="tools">${HK.demo ? "" : `<button class="btn" onclick="setupClub()">Club settings</button>`}<button class="btn main" onclick="openModal('teamDlg')">New team</button></div></div>
     <section class="sec"><h2>Teams</h2><div class="grid4">${teams.map(teamCard).join("")}</div></section>
     ${waiting(teams.flatMap(T => T.requests.map((p, i) => [T, p, i])), true)}
-    <section class="sec"><div class="hd2"><h2>Where the camera is needed</h2><a class="txt" href="#camera">Camera</a></div>
+    <section class="sec"><div class="hd2"><h2>Camera plan</h2><a class="txt" href="#camera">Camera</a></div>
       ${bad.length ? `<p class="warn2"><b>${E(bad[0].T.name)} and ${E(bad[0].clash.T.name)} play at the same time on ${HK.fmtDate(bad[0].m.at)}.</b> One camera can film only one of them.</p>` : ""}
       ${next.length ? `<div class="grid4">${next.slice(0, 4).map(({ T, m, clash }) => `<a class="nc ${clash ? "bad" : ""}" href="${recordingURL(m, T)}">${day(m.at)}<span class="vs"><span><b class="cut">${E(T.name)}</b><small class="cut">${HK.fmtTime(m.at)}, ${E(m.opp)}</small></span></span></a>`).join("")}</div>` : `<p class="mute">No matches planned yet.</p>`}</section>
     <section class="sec"><div class="hd2"><h2>People</h2><div class="filters"><label class="find">${icon("search")}<input type="search" id="pq" placeholder="Name or team" aria-label="Search people"></label><div class="chips" id="pk">${["All", "Staff", "Players", "Parents"].map((k, i) => `<button data-k="${i ? k : ""}" aria-pressed="${!i}">${k}</button>`).join("")}</div></div></div>
