@@ -7,7 +7,7 @@ const Match = (() => {
   let OPP = "#98989d", OPPc = [152, 152, 157];
   const INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=105").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=106").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
   const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
   // Who is who: a player id is the team and the shirt number, "A40". "A?3" is somebody of team A whose number is not known at this moment.
 
@@ -291,7 +291,7 @@ const Match = (() => {
     const seg = $("mode3").children, cams = $("cams"), mark3 = m => { for (const b of cams.querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === m); }, tell = () => S.d3?.shape($("shapeB").getAttribute("aria-pressed") === "true", S.team);
     const now = () => Math.round(F.now() * D.fps), man = p => p === "REF" ? p : F.whoIs(D.slots.indexOf(p), now());   // the 3D figures are tracking slots
     async function to3d(on) {
-      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=105"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
+      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=106"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
       S.d3 = m?.open(cv.parentNode, { size:D.size, slots:D.slots, near:1, ink:OPPc, font, at:(p, t) => { const q = F.where(D.slots.indexOf(p), t); return q && { ...q, y:-q.y, vy:-q.vy }; }, ball:t => { const b = F.ballAt(t); return b && [b[0], -b[1]]; }, time:F.now, playing:() => !v.paused, no:p => p === "REF" ? "" : no(man(p)), pick:() => S.pick && D.slots[F.slotOf(S.pick, now())], choose:p => choose(man(p)), view:mark3,
         tag:(x, q, p, r) => Rings.tag(x, q, { me:true, col:mine(p) ? null : OPPc, no:no(man(p)), known:known(man(p)), speed:F.snap(F.now())?.speed(man(p)), still:v.paused, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }) }) || null;
       if (!S.d3) { to3d(false); toast("This device cannot show 3D."); return; } mark3("tv"); tell();
