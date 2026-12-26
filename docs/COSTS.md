@@ -88,3 +88,5 @@ Without VAT, like Veo shows its prices. One camera. Matches stay as long as the 
 
 Sources: runpod.io/pricing, developers.cloudflare.com/r2/pricing, developers.cloudflare.com/stream/pricing, developers.cloudflare.com/workers/platform/pricing,
 stripe.com/en-pt/pricing, supabase.com/pricing, academyparent.com/us/cameras/veo-cost, tacticam.app/en/blog/camera-veo-prix-alternative
+
+Storage price change (Cloudflare price page, read 26 Dec 2026): R2 goes from $0.015 to $0.0185 per GB and month. New accounts pay it from 1 January 2027, existing ones from 15 March 2027. The storage rows above are about 23% higher from then on, still well under EUR 1 a match and year.
