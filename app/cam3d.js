@@ -23,7 +23,7 @@ const PARTS = [
 const VIEW = { home:[-.62, .42], front:[0, .16], back:[Math.PI - .5, .4], low:[-.5, -.62] }, OPEN = [-.6, .3], mix = (a, b, u) => a + (b - a) * u, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), round = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 export async function start(stage, o) {
-  const M = await (await fetch("shop/cam3d.json?v=103")).json(), cv = document.createElement("canvas"); let R; try { R = new T.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); } catch { return null; } stage.prepend(cv);
+  const M = await (await fetch("shop/cam3d.json?v=104")).json(), cv = document.createElement("canvas"); let R; try { R = new T.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); } catch { return null; } stage.prepend(cv);
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .93; const sc = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 10, 5000); cam.up.set(0, 0, 1);
   // a dark photo studio: big soft lamps above and to the sides
   const room = new T.Scene(), box = (x, y, z, a, b, c, i) => { const q = new T.Mesh(new T.BoxGeometry(a, b, c), new T.MeshBasicMaterial({ color:new T.Color(i, i, i), side:a > 15 ? T.BackSide : T.FrontSide })); q.position.set(x, y, z); room.add(q); }; box(0, 0, 0, 20, 20, 20, .035); box(-2.5, 3, 9, 5, 5, .2, 7); box(-9, -3, 3, .2, 9, 8, 5); box(9, 4, 2, .2, 8, 7, 2.2); box(0, -9, 1, 9, .2, 5, 2.4); box(0, 9, 3, 8, .2, 4, 3);
