@@ -65,7 +65,7 @@ and night matches have more noise. Check both on the first real recording (`WEB_
 streaming ([YouTube Help](https://support.google.com/youtube/answer/2853834?hl=en), read 24 Dec 2026). It does not say how it treats football matches. So a youth match must
 never depend on YouTube alone: for youth teams choose "On this website".
 
-## Plans (28 Dec 2026, as shown on the shop preview)
+## Plans (26 Dec 2026, as shown on the shop preview)
 
 The owner wants a fixed price for a number of games, like Veo, that always makes a profit. Without VAT, one camera, live included, yearly = 10 months. Games stay as long as the club pays.
 "Left" is a month for a club that uses every game and pays yearly: after storage (moved to the cheaper kind after 60 days), our full view for 90 days and card fees.
@@ -78,8 +78,8 @@ The owner wants a fixed price for a number of games, like Veo, that always makes
 
 - Analysis, later: + EUR 39 a month (390 a year) for 5 games on Starter, + EUR 79 (790 a year) for 10 games on Team and Club. Left when paid yearly: EUR 11.80 and 24.40 a month, and still EUR 0.80 and 2.40 if every game lasts 2.5 hours.
 - A game may last up to 2.5 hours (3.4 GB). After that number of games: going live still works, the recording waits on the camera until next month or a bigger plan. Nothing is charged by surprise. **Not built yet:** counting, sign-up, payment.
-- After year 5 a full Club plan needs cheaper storage: Hetzner is about EUR 6.50 per TB a month, Cloudflare EUR 9.40 for old games and 17.30 for new ones (27 Dec 2026).
-- Veo's own shop in Europe (owner's screenshots, 28 Dec 2026, a year): Starter EUR 579 (1 team, 10 hours a month, 15 users), Team EUR 929 (1 team, 20 hours, 30 users), Club EUR 1,159 (10 teams, 200 hours, 300 users),
+- After year 5 a full Club plan needs cheaper storage: Hetzner is about EUR 6.50 per TB a month, Cloudflare EUR 9.40 for old games and 17.30 for new ones (26 Dec 2026).
+- Veo's own shop in Europe (owner's screenshots, 26 Dec 2026, a year): Starter EUR 579 (1 team, 10 hours a month, 15 users), Team EUR 929 (1 team, 20 hours, 30 users), Club EUR 1,159 (10 teams, 200 hours, 300 users),
   Enterprise EUR 1,979 (20 teams, 600 hours, 600 users); + EUR 359 live, + EUR 799 analytics. The screenshots do not say whether VAT is in it.
 
 - Fixed costs of about EUR 30 a month are paid by two clubs. Not counted: support, returns, tax, our own time and the detector licence.
