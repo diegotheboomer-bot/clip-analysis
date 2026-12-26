@@ -94,6 +94,18 @@ third = np.zeros(3)
 for f, b in D["ball"].items():
     if not b[2]: third[min(2, max(0, int((b[0] * TURN[half(int(f))] / L + .5) * 3)))] += 1
 
+# ---- spells: one team keeps the ball. It ends when the other team has it, or after 3 s of nobody (touches under 0.3 s do not count)
+def join(l):
+    out = []
+    for a, b, t in l:
+        if out and out[-1][2] == t and a - out[-1][1] <= 3 * FPS and half(out[-1][1]) == half(a): out[-1][1] = b
+        else: out.append([a, b, t])
+    return out
+spells = join([s for s in join([f, f, own[f]] for f in sorted(own) if own[f] in "AB") if s[1] - s[0] >= .3 * FPS])
+zones = {t: [0, 0, 0] for t in "AB"}             # who has the ball in each third, team A attacking to the right
+for f, t in own.items():
+    if t in "AB" and str(f) in D["ball"]: zones[t][min(2, max(0, int((D["ball"][str(f)][0] * TURN[half(f)] / L + .5) * 3)))] += 1
+
 # ---- the clearest moments of every player: a big box, inside the follow picture, nobody else on top of it
 look = {p: [] for p in people}
 for h in (0, 1):
@@ -117,6 +129,6 @@ for p, l in look.items():
 slot = [pid(p) for p in S["slots"]]
 one = lambda p: {"sec": round(P0[p]["sec"]), "m": round(P0[p]["m"]), "ball": round(touch.get(p, 0), 1), "zone": P0[p]["zone"].round().astype(int).tolist(), "runs": sorted(P0[p]["runs"]), "part": P0[p]["part"].round().astype(int).tolist()}
 json.dump({"fps": FPS, "size": [L, Wd], "slots": slot, "who": [[v for a, b, n in WHO.get(p, []) for v in (a, b, team(p) + str(n))] for p in slot], "halves": HALF, "turn": TURN, "starts": M["starts"], "grid": [GX, GY], "strip": "".join(strip), "strip_s": SEG / 15 / FPS, "third": (third / third.sum()).round(3).tolist(),
-           "share": D["share"], "shape": shape, "events": ev, "views": views, "heat": {p: pack(h) for p, h in heat.items()}, "part_s": BIN / FPS, "players": {p: one(p) for p in people}, "rest": {t: one(t + "?") for t in "AB"}, "kit": json.load(open(sys.argv[4])).get("kit") if Path(sys.argv[4]).exists() else None}, open(sys.argv[4], "w"), separators=(",", ":"))
+           "share": D["share"], "spells": [v for s in spells for v in s], "zones": zones, "shape": shape, "events": ev, "views": views, "heat": {p: pack(h) for p, h in heat.items()}, "part_s": BIN / FPS, "players": {p: one(p) for p in people}, "rest": {t: one(t + "?") for t in "AB"}, "kit": json.load(open(sys.argv[4])).get("kit") if Path(sys.argv[4]).exists() else None}, open(sys.argv[4], "w"), separators=(",", ":"))
 print("events", len(ev), "thirds", third / third.sum(), "bytes", Path(sys.argv[4]).stat().st_size)
 for p in people: o = one(p); print(p, o["sec"] // 60, "min", o["m"], "m", round(o["m"] / max(1, o["sec"]) * 60), "m/min", "ball", o["ball"], "zones", o["zone"], "fast runs", len(o["runs"]), "top", max([r[5] for r in o["runs"]], default=0), "views", len(views[p]))

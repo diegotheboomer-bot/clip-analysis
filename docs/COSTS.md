@@ -65,22 +65,26 @@ and night matches have more noise. Check both on the first real recording (`WEB_
 streaming ([YouTube Help](https://support.google.com/youtube/answer/2853834?hl=en), read 24 Dec 2026). It does not say how it treats football matches. So a youth match must
 never depend on YouTube alone: for youth teams choose "On this website".
 
-## Plans that work with these costs (proposal, not decided)
+## Plans (proposal of 26 Dec 2026, not decided)
 
-Costs are for a customer who uses everything, with the film kept for the months shown.
+Without VAT, like Veo shows its prices. One camera. Matches stay as long as the club pays, moved to the cheaper storage after 60 days. "Left" is for a customer who uses everything, after storage, card fee and analysis.
 
-| Plan | Price a month | Analysed matches a month | Kept | Teams | Costs us | Left |
+| Plan | A month | A year | Matches a month | Analysed | Left, year 1 | Left, year 3 |
 |---|---|---|---|---|---|---|
-| Normal | EUR 19 | 0 (4 filmed) | 6 months | 1 | EUR 1.60 | EUR 17.40 |
-| Pro | EUR 49 | 4 | 12 months | 1 | EUR 19 | EUR 30 |
-| Team | EUR 79 | 8 | 12 months | 1 | EUR 38 | EUR 41 |
-| Club | EUR 199 | 20, shared | 12 months | 5 | EUR 94 | EUR 105 |
+| Team | EUR 19 | EUR 190 | 6, 1 team | 0 | EUR 16.50 | EUR 13.50 |
+| **Club** | EUR 39 | EUR 390 | 20, all teams | 0 | EUR 32 | EUR 21.50 |
+| Team + analysis (later) | EUR 59 | EUR 590 | 6 | 4 | EUR 39.50 | EUR 36.50 |
+| Club + analysis (later) | EUR 129 | EUR 1,290 | 20 | 12 | EUR 72 | EUR 61.50 |
 
-- Extra match EUR 20: about EUR 15 left.
+- Extra analysed match EUR 12: about EUR 7.50 left. Live streaming is in every plan: it goes to YouTube and costs us nothing.
+- The number of matches must be limited: 20 matches a month kept for 5 years cost EUR 27 a month to store. Matches kept on YouTube cost nothing and do not count.
+- Fixed costs of about EUR 30 a month are paid by two clubs. Not counted: support, returns, tax, our own time and the detector licence.
+- **The detector licence matters before the first sale, also without analysis:** the camera itself finds players and ball to follow the play. Train on a free detector (see AGENTS.md) or ask for a quote.
+- **The camera hardly earns anything:** EUR 999 with 23% VAT is EUR 812 for us, and the prototype parts cost about EUR 670 (with VAT, bought one by one). The plans earn the money.
 - **EUR 750 once for unlimited analysis loses money:** at 30 matches a year it is used up after about 4 years, at 60 a year after about 2.5.
-- The limit to sell is analysed matches. Storage is cheap; months kept is a second, softer limit.
-- Veo, to compare: EUR 45 to 165 a month in Europe, analytics extra (tacticam.app, 9 Oct 2026). US yearly prices: Starter $999 with 10 hours a month and
-  footage kept 6 months, live $240 and analytics $799 on top (academyparent.com, 27 Oct 2026).
+- Veo, to compare. Europe: camera EUR 999 without VAT, plans EUR 45 to 165 a month without VAT (tacticam.app, 9 Oct 2026, a competitor quoting Veo's shop). US, paid yearly:
+  Starter $999 (10 hours a month, kept 6 months), Team $1,399 (20 hours, 12 months), Club $1,699 (200 hours, 12 months); live $240 and analytics $799 on top of Starter
+  (academyparent.com, 27 Oct 2026). Veo's own price page showed no numbers on 26 Dec 2026.
 
 Sources: runpod.io/pricing, developers.cloudflare.com/r2/pricing, developers.cloudflare.com/stream/pricing, developers.cloudflare.com/workers/platform/pricing,
 stripe.com/en-pt/pricing, supabase.com/pricing, academyparent.com/us/cameras/veo-cost, tacticam.app/en/blog/camera-veo-prix-alternative

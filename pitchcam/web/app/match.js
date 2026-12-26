@@ -7,7 +7,7 @@ const Match = (() => {
   let OPP = "#98989d", OPPc = [152, 152, 157];
   const INK = "#f2f2f2", WATCH = "../watch/", mix = (a, b, u) => a + (b - a) * u, team = p => p.startsWith("GK") ? p[2] : p[0], mine = p => team(p) === "A";
   let D = null, X = null, turns = 0;
-  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=103").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
+  const load = () => D ? Promise.resolve(D) : fetch("shop/match11.json?v=104").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => D = j);
   const CARDS = [["heat", "Heat map"], ["pass", "Passes"], ["with", "Shape with the ball"], ["without", "Shape without the ball"], ["won", "Balls won"], ["lost", "Balls lost"]];
   // Who is who: a player id is the team and the shirt number, "A40". "A?3" is somebody of team A whose number is not known at this moment.
 
@@ -25,8 +25,12 @@ const Match = (() => {
         <aside class="side"><canvas id="lp" aria-label="The pitch from above, at this moment"></canvas><div class="in"><div id="side" aria-live="polite"></div></div></aside></section>
       <section class="ana" id="ana"><div class="anaBar"><div class="duo" id="mSide">${duo}</div><div id="nums2"></div></div>
         <div class="prof" id="prof" hidden></div>
-        <div id="tm2"><div id="tiles"></div>
-        <figure class="flow"><header><h3>Who had the ball</h3><p>Tap a bar to watch that part</p></header><canvas id="fl"></canvas></figure>
+        <div id="tm2">
+        <section class="poss"><header><h3>Possession</h3><p>One shape is one spell on the ball. Longer spell, bigger shape. Tap to watch</p></header>
+          <div class="split" id="split"></div><canvas id="fl" aria-label="Every spell on the ball, first half and second half"></canvas>
+          <div class="cards"><figure><header><h3>Possession by third</h3><p id="p_zone"></p></header><canvas id="c_zone"></canvas><div class="facts" id="f_zone"></div></figure>
+            <figure><header><h3>Longest spells</h3><p>Tap one to watch it</p></header><div class="spells" id="spells"></div><div class="facts" id="f_spell"></div></figure></div></section>
+        <div id="tiles"></div>
         <div class="cards">${CARDS.map(([k, n]) => `<figure><header><h3>${n}</h3><p id="p_${k}"></p></header><canvas id="c_${k}"></canvas><div class="facts" id="f_${k}"></div></figure>`).join("")}</div></div></section>
       <section class="squadT"><div class="hd3"><h2>Players</h2><select id="statS" aria-label="Show"></select><div class="picks" id="stats"></div></div><div id="tab"></div></section>
       <footer>Demo. The video is a real match we filmed on 11 December with our first prototype. The numbers come from its automatic tracking, a test version: it misses many passes and puts a question mark on a player when it is not sure of the shirt number. In 3D the places and speeds are measured; how arms and legs move and how high the ball is are drawn, not measured. Shirt numbers are read from the video. Score, team names and player names are samples.</footer>`;
@@ -157,8 +161,8 @@ const Match = (() => {
     const facts = (k, l) => { $("f_" + k).innerHTML = l.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join(""); }, pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%", ahead = (x, t) => t === "A" ? x : -x;
     function heatOn(canvas, t, o) {
       const top = [...o].sort((a, b) => b - a)[Math.round(o.length * .012)] || 1, C = t === "A" ? [255, 255, 255] : OPPc;
-      const c = document.createElement("canvas"); c.width = GX; c.height = GY; const q = c.getContext("2d"), I = q.createImageData(GX, GY); o.forEach((n, i) => { I.data.set([...C, 225 * Math.min(1, n / top) ** 1.15], (t === "A" ? i : o.length - 1 - i) * 4); }); q.putImageData(I, 0, 0);
-      return pitch(canvas, (x, A, B, k) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.filter = `blur(${k * 1.1}px)`; x.drawImage(c, A(-L / 2), B(-W / 2), L * k, W * k); x.filter = "none"; });
+      // one dot per 3 x 3 m: the bigger, the longer somebody was there
+      return pitch(canvas, (x, A, B, k) => { const cw = L / GX, ch = W / GY, r = Math.min(cw, ch) * k * .47; x.fillStyle = `rgb(${C})`; o.forEach((n, i) => { const q = t === "A" ? i : o.length - 1 - i, u = Math.min(1, n / top); if (u < .02) return; x.globalAlpha = .35 + .65 * u; x.beginPath(); x.arc(A(-L / 2 + (q % GX + .5) * cw), B(-W / 2 + (Math.floor(q / GX) + .5) * ch), Math.max(.8, r * Math.sqrt(u)), 0, 7); x.fill(); }); x.globalAlpha = 1; });
     }
     // the player as a picture for a group chat: 1080 x 1350, everything between the same two edges
     async function card(P, stats) {
@@ -193,19 +197,37 @@ const Match = (() => {
       for (const [p, full, act] of l) { const a = g.A(p[0] * s), b = g.B(p[1] * s); x.beginPath(); x.arc(a, b, r, 0, 7); x.lineWidth = 2; x.strokeStyle = C; x.fillStyle = full ? C : "#000"; x.fill(); if (!full) x.stroke(); c.hits.push([a, b, r + 9, act]); }
     }
     function balls(k, t) { const l = list(k, t); dots($("c_" + k), t, l.map(e => [e.at, k === "won", () => jump(e.i)])); const f = l.map(e => ahead(e.at[0], t)), own = f.filter(a => a < -L / 6).length, up = f.filter(a => a > L / 6).length; facts(k, [[own, "Own third"], [l.length - own - up, "Middle"], [up, "Attacking third"]]); }
+    // possession. A spell: one team keeps the ball, as the build script cut it
+    const spells = []; for (let i = 0; i < D.spells.length; i += 3) spells.push({ a:D.spells[i] / D.fps, s:(D.spells[i + 1] - D.spells[i]) / D.fps, t:D.spells[i + 2] });
+    const watchAt = t => { stopReel(); F.go(Math.max(0, t - 1), true); show(); }, inkOf = t => t === "A" ? INK : OPP, share = t => Math.round((t === "A" ? 1 : -1) * D.share.A / (D.share.A + D.share.B) * 100 + (t === "A" ? 0 : 100));
     function flow() {
-      const c = $("fl"), [x, w, h] = fit(c), N = D.strip.length, per = 30, n = Math.ceil(N / per), HT = D.halves[1][0] / D.halves[1][1] * n, bw = w / n, mid = h / 2; c.hits = [];
-      for (let i = 0; i < n; i++) { const s = D.strip.slice(i * per, i * per + per), a = s.split("A").length - 1, b = s.split("B").length - 1, u = a / (a + b || 1), g = Math.min(8, bw * .22); for (const [q, C, up] of [[u, INK, 1], [1 - u, OPP, 0]]) { const y = Math.max(2, q * (mid - 3)); x.fillStyle = C; x.beginPath(); x.roundRect(i * (w + g) / n, up ? mid - 1.5 - y : mid + 1.5, (w + g) / n - g, y, Math.min(5, y / 2)); x.fill(); } }
-      c.onclick = e => { stopReel(); F.go(Math.floor((e.clientX - c.getBoundingClientRect().left) / bw) / n * F.len, true); show(); };
-      const b = $("band"), [z, bw2, bh] = fit(b); z.save(); z.beginPath(); z.roundRect(0, bh / 2 - 3, bw2, 6, 3); z.clip(); z.fillStyle = "#3a3a3f"; z.fillRect(0, 0, bw2, bh); let last = "-"; for (let i = 0; i < N; i++) { if (D.strip[i] !== "-") last = D.strip[i]; z.fillStyle = last === "A" ? "#d9d9dc" : last === "B" ? OPP : "#3a3a3f"; z.fillRect(i / N * bw2, 0, bw2 / N + .6, bh); } z.restore();
+      const c = $("fl"), rows = c.clientWidth < 620 ? 4 : 2; c.style.height = rows * 92 + "px"; const [x, w] = fit(c), H = 92, mid = 32, top = Math.max(12, [...spells].sort((a, b) => b.s - a.s)[3]?.s || 12); c.hits = [];
+      const cut = D.halves.flatMap(([a, b]) => { const n = rows / 2, d = (b - a) / D.fps / n; return Array.from({ length:n }, (_, i) => [a / D.fps + i * d, d]); }); x.font = `500 13px ${font}`; x.textBaseline = "alphabetic";
+      cut.forEach(([a, d], n) => {
+        const y = n * H + mid, k = w / d; x.fillStyle = "#2c2c30"; x.beginPath(); x.roundRect(0, y - 1, d * k, 2, 1); x.fill();
+        for (const q of spells) { if (q.a < a || q.a >= a + d) continue; const X = (q.a - a) * k, W2 = Math.max(3, q.s * k - 1), h = 7 + 55 * Math.min(1, q.s / top); x.fillStyle = "#0c0c0d"; x.fillRect(X - 1, y - 1, W2 + 2, 2); x.fillStyle = inkOf(q.t); x.beginPath(); x.roundRect(X, y - h / 2, W2, h, Math.min(W2 / 2, 9)); x.fill(); c.hits.push([X, X + W2, n, q.a]); }
+        x.fillStyle = "#98989d"; const half = D.halves[1][0] / D.fps, from = a >= half - .5 ? half : 0, every = 5 * 60; for (let m2 = Math.ceil((a - from - .5) / every) * every; m2 <= a - from + d; m2 += every) { const X = (m2 - (a - from)) * k; if (X > d * k - 26) break; x.textAlign = "left"; x.fillText(m2 ? m2 / 60 + "'" : from ? "Second half" : "First half", X, n * H + 82); }
+      });
+      c.onclick = e => { const r = c.getBoundingClientRect(), X = e.clientX - r.left, n = Math.min(rows - 1, Math.floor((e.clientY - r.top) / H)), q = c.hits.filter(q => q[2] === n).map(q => [Math.max(q[0] - X, X - q[1], 0), q[3]]).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 24) watchAt(q[1]); };
+      // the play bar: who had more of the ball in each small piece, and how much
+      const b = $("band"), [z, bw, bh] = fit(b), N = Math.max(20, Math.floor(bw / 5)), per = F.len / N, sum = Array.from({ length:N }, () => ({ A:0, B:0 })); for (const q of spells) for (let i = Math.floor(q.a / per); i <= Math.min(N - 1, Math.floor((q.a + q.s) / per)); i++) sum[i][q.t] += Math.max(0, Math.min(q.a + q.s, (i + 1) * per) - Math.max(q.a, i * per));
+      sum.forEach((q, i) => { const m2 = Math.max(q.A, q.B), h = 3 + 13 * Math.min(1, m2 / per); z.fillStyle = m2 < .4 ? "#3a3a3f" : q.A >= q.B ? "#d9d9dc" : OPP; z.beginPath(); z.roundRect(i * bw / N, (bh - h) / 2, bw / N - 2, h, 1.5); z.fill(); });
+    }
+    function poss(t) {
+      const l = spells.filter(q => q.t === t), best = [...l].sort((a, b) => b.s - a.s).slice(0, 6), long = best[0]?.s || 1, o = t === "A" ? "B" : "A", C = inkOf(t), O = inkOf(o), z = [0, 1, 2].map(i => { const k = t === "A" ? i : 2 - i, a = D.zones[t][k], b = D.zones[o][k]; return a / (a + b || 1); });
+      $("split").innerHTML = `<b>${share("A")}<small>%</small></b><i style="flex:${share("A")}"></i><i class="b" style="flex:${share("B")}"></i><b class="b">${share("B")}<small>%</small></b>`;
+      const nx = 12, ny = 24; pitch($("c_zone"), (x, A, B, k) => { const cw = L / 3 / nx, ch = W / ny, r = Math.min(cw, ch) * k * .33; z.forEach((u, i) => { for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) { const n = b * nx + a; x.fillStyle = n < u * nx * ny ? C : O; x.globalAlpha = n < u * nx * ny ? 1 : .32; x.beginPath(); x.arc(A(-L / 2 + (i * nx + a + .5) * cw), B(W / 2 - (b + .5) * ch), r, 0, 7); x.fill(); } }); x.globalAlpha = 1; });
+      $("p_zone").textContent = "Share of the ball"; facts("zone", z.map((u, i) => [Math.round(u * 100) + "%", ["Own third", "Middle", "Attacking third"][i]]));
+      $("spells").className = "spells" + (t === "B" ? " b" : ""); $("spells").innerHTML = best.map(q => `<button data-t="${q.a}" aria-label="Watch ${Math.round(q.s)} seconds from ${clock(q.a)}"><time>${clock(q.a)}</time><em><i style="width:${q.s / long * 100}%"></i></em><b>${Math.round(q.s)}<small>s</small></b></button>`).join(""); $("spells").onclick = e => { const b = e.target.closest("button"); if (b) watchAt(+b.dataset.t); };
+      facts("spell", [[l.length, "Spells"], [Math.round(l.reduce((s, q) => s + q.s, 0) / (l.length || 1)) + " s", "Average"], [l.filter(q => q.s >= 10).length, "10 s or longer"]]);
     }
     function tiles() {
-      const sh = D.share.A / (D.share.A + D.share.B), km = t => (ids(t).reduce((s, p) => s + D.players[p].m, D.rest[t].m) / 1000).toFixed(0), n = (k, t) => list(k, t).length, th = D.third.map(q => Math.round(q * 100)), sa = n("shot", "A"), sb = n("shot", "B"), few = m.score && (sa < m.score[0] || sb < m.score[1]);   // fewer shots than goals: the tracking missed some, so do not show it
-      $("tiles").innerHTML = [["Ball possession", Math.round(sh * 100), Math.round(100 - sh * 100), "%"], ["Passes", n("pass", "A"), n("pass", "B")], ["Balls won", n("won", "A"), n("won", "B")], few ? ["Back line to own goal", D.shape.A1.back, D.shape.B1.back, "m"] : ["Shots", sa, sb], ["Ball in attacking third", th[2], th[0], "%"], ["Distance", km("A"), km("B"), "km"], ["Width with the ball", D.shape.A1.wid, D.shape.B1.wid, "m"], ["Length with the ball", D.shape.A1.len, D.shape.B1.len, "m"]].map(([t, a, b, u = ""]) => { const q = z => `${z}${u && `<small>${u}</small>`}`; return `<div><b>${q(a)}</b><span>${t}</span><b class="b">${q(b)}</b><em><i style="flex:${+a || .01}"></i><i class="b" style="flex:${+b || .01}"></i></em></div>`; }).join("");
+      const km = t => (ids(t).reduce((s, p) => s + D.players[p].m, D.rest[t].m) / 1000).toFixed(0), n = (k, t) => list(k, t).length, sa = n("shot", "A"), sb = n("shot", "B"), few = m.score && (sa < m.score[0] || sb < m.score[1]);   // fewer shots than goals: the tracking missed some, so do not show it
+      $("tiles").innerHTML = [["Passes", n("pass", "A"), n("pass", "B")], ["Balls won", n("won", "A"), n("won", "B")], few ? ["Back line to own goal", D.shape.A1.back, D.shape.B1.back, "m"] : ["Shots", sa, sb], ["Distance", km("A"), km("B"), "km"], ["Width with the ball", D.shape.A1.wid, D.shape.B1.wid, "m"], ["Length with the ball", D.shape.A1.len, D.shape.B1.len, "m"]].map(([t, a, b, u = ""]) => { const q = z => `${z}${u && `<small>${u}</small>`}`; return `<div><b>${q(a)}</b><span>${t}</span><b class="b">${q(b)}</b><em><i style="flex:${+a || .01}"></i><i class="b" style="flex:${+b || .01}"></i></em></div>`; }).join("");
     }
     function ana() {
       const t = S.team, P = S.pick && known(S.pick) ? S.pick : null; $("tm2").hidden = !!P; $("prof").hidden = !P; if (P) return profile(P); if ($("c_heat").clientWidth < 40) return;
-      heat(t); passes(t); shape("with", t); shape("without", t); balls("won", t); balls("lost", t); for (const k of ["heat", "pass", "won", "lost"]) $("p_" + k).textContent = "Whole team";
+      poss(t); heat(t); passes(t); shape("with", t); shape("without", t); balls("won", t); balls("lost", t); for (const k of ["heat", "pass", "won", "lost"]) $("p_" + k).textContent = "Whole team";
     }
 
     // ---- one player, everything in one place. All of it is counted while the number was known
@@ -261,7 +283,7 @@ const Match = (() => {
     const seg = $("mode3").children, cams = $("cams"), mark3 = m => { for (const b of cams.querySelectorAll("[data-c]")) b.setAttribute("aria-pressed", b.dataset.c === m); }, tell = () => S.d3?.shape($("shapeB").getAttribute("aria-pressed") === "true", S.team);
     const now = () => Math.round(F.now() * D.fps), man = p => p === "REF" ? p : F.whoIs(D.slots.indexOf(p), now());   // the 3D figures are tracking slots
     async function to3d(on) {
-      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=103"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
+      seg[0].setAttribute("aria-pressed", !on); seg[1].setAttribute("aria-pressed", on); $("stage").classList.toggle("on3", on); cams.hidden = !on; S.pen.wipe(); if (!on) { S.d3?.close(); S.d3 = null; S.f.paint(); return; } if (S.d3) return; $("wait3").hidden = false; let m = null; try { m = await import("./replay3d.js?v=104"); } catch {} if (turn !== turns || !$("wait3")) return; $("wait3").hidden = true; if (!$("stage").classList.contains("on3")) return;
       S.d3 = m?.open(cv.parentNode, { size:D.size, slots:D.slots, near:1, ink:OPPc, font, at:(p, t) => { const q = F.where(D.slots.indexOf(p), t); return q && { ...q, y:-q.y, vy:-q.vy }; }, ball:t => { const b = F.ballAt(t); return b && [b[0], -b[1]]; }, time:F.now, playing:() => !v.paused, no:p => p === "REF" ? "" : no(man(p)), pick:() => S.pick && D.slots[F.slotOf(S.pick, now())], choose:p => choose(man(p)), view:mark3,
         tag:(x, q, p, r) => Rings.tag(x, q, { me:true, col:mine(p) ? null : OPPc, no:no(man(p)), known:known(man(p)), speed:F.snap(F.now())?.speed(man(p)), still:v.paused, S:Math.max(.8, r.width / 1100), font, id:p, all:[], box:[0, r.width, r.height] }) }) || null;
       if (!S.d3) { to3d(false); toast("This device cannot show 3D."); return; } mark3("tv"); tell();
