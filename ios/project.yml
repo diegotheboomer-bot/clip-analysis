@@ -9,6 +9,7 @@ targets:
     sources:
       - path: App
       - path: Assets.xcassets
+      - { path: AppIcon.icon, buildPhase: resources }      # the glass icon, the phone lights it by itself
       # the same pictures and numbers as the web app, kept in one place
       - { path: ../pitchcam/web/app/shop/match11.json, buildPhase: resources }
       - { path: ../pitchcam/web/app/shop/last2.webp, buildPhase: resources }
