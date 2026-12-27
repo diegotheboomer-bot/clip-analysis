@@ -178,7 +178,8 @@ import VideoToolbox
                     try await Task.sleep(for: .seconds(1))
                     let ok = await c.connected, stuck = await pace.stuck
                     if !ok || stuck { Air.log("line gone, connected \(ok), stuck \(stuck)"); break }
-                    Air.log("rate \(await s.videoSettings.bitRate), waiting \(await pace.waiting), out \(await pace.out)")
+                    let rate = await s.videoSettings.bitRate, waiting = await pace.waiting, out = await pace.out
+                    Air.log("rate \(rate), waiting \(waiting), out \(out)")
                     net = await pace.weak ? .weak : .good
                 }
             } catch { Air.log("send: \(error)") }
