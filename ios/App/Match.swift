@@ -124,7 +124,7 @@ enum Sample {
         }
     }
     /// Straight to the camera. What is ticked there stays as it was the last time.
-    func film(_ g: Game?) {
+    @MainActor func film(_ g: Game?) {
         let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team
         let d = UserDefaults.standard
         Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, all: d.bool(forKey: "liveAll"), half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true)
