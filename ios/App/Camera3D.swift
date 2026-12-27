@@ -112,7 +112,7 @@ final class CameraStage: SCNView, UIGestureRecognizerDelegate {
         m.metalness.contents = kind == "metal" ? 0.9 : 0.0
         m.roughness.contents = kind == "metal" ? 0.28 : g == "front" || g == "lens" ? 0.07 : black ? 0.4 : 0.34
         if g == "front" || g == "lens" || hex == "#e25a1f" { m.clearCoat.contents = 1.0; m.clearCoatRoughness.contents = 0.08 }
-        if kind == "glass" { m.diffuse.contents = UIColor(white: 0.01, alpha: 1); m.roughness.contents = 0.02; m.transparency = 0.45; m.transparencyMode = .dualLayer; m.clearCoat.contents = 1.0; m.clearCoatRoughness.contents = 0.0; m.writesToDepthBuffer = false }
+        if kind == "glass" { m.diffuse.contents = UIColor(white: 0.01, alpha: 1); m.roughness.contents = 0.02; m.transparency = 0.28; m.transparencyMode = .dualLayer; m.clearCoat.contents = 1.0; m.clearCoatRoughness.contents = 0.0; m.writesToDepthBuffer = false }
         return m
     }
 }

@@ -19,16 +19,12 @@ final class Fingers: XCTestCase {
         app.buttons["Play Riverside Rovers, 1–1"].firstMatch.tap()
         let b = app.buttons["Back to matches"].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 10), "the match did not open")
-        RunLoop.current.run(until: .now + 0.7)
-        let v = app.buttons["Match video"].firstMatch.frame, place1 = CGVector(dx: v.minX + 47, dy: v.minY + 21)      // the arrow's circle is 44 wide and starts 12 from the side, 10 from the top
         let t = sec(place())
         waitFor("the match does not start by itself", 20) { sec(place()) > t }
-        let video = app.buttons["Match video"].firstMatch
-        for _ in 0..<4 where video.exists {      // the controls hide by themselves: then the first tap brings them back
-            app.coordinate(withNormalizedOffset: .zero).withOffset(place1).tap()
-            RunLoop.current.run(until: .now + 1)
-        }
-        waitFor("the arrow does not leave the match") { !video.exists }
+        RunLoop.current.run(until: .now + 2)              // the other controls have hidden by now
+        XCTAssertFalse(app.buttons["Full screen"].firstMatch.isHittable, "the controls do not hide")
+        b.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.25)).tap()
+        waitFor("the arrow does not leave the match") { !app.buttons["Match video"].firstMatch.exists }
     }
     func testFullScreenAndBack() {
         open(["-match", "0"])

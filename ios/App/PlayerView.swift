@@ -42,6 +42,7 @@ struct PlayerView: View {
                 controls(size).opacity(show && drag == nil ? 1 : 0).allowsHitTesting(show && drag == nil)
                 if !note.isEmpty { Text(note).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 34).glassEffect().frame(maxWidth: .infinity).padding(.top, 14).transition(.opacity) }
                 Line(film: film, big: big, show: show, drag: $drag, drop: drop)
+                if !big { arrow("Back to matches", back).foregroundStyle(.white).padding(.leading, 12).padding(.top, 10) }      // always there: one tap leaves the match, also while it plays
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading).clipped()
             .animation(.easeOut(duration: 0.2), value: show).animation(.easeOut(duration: 0.15), value: drag == nil)
@@ -108,7 +109,7 @@ struct PlayerView: View {
             }
             VStack {
                 HStack(spacing: 14) {
-                    Button(action: big ? turn : back) { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(big ? "Leave full screen" : "Back to matches")
+if big { arrow("Leave full screen", turn) } else { Color.clear.frame(width: 44, height: 44) }
                     if big { Text("\(Sample.opp)  \(Sample.score)").font(.headline) }
                     Spacer()
                     ShareNow(film: film).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share this moment")
@@ -126,6 +127,9 @@ struct PlayerView: View {
         }.foregroundStyle(.white).buttonStyle(Whole())
     }
 
+    private func arrow(_ t: String, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(t)
+    }
     private func hopView(_ s: CGSize) -> some View {
         Text("\(hop.n) s").font(.headline).foregroundStyle(.white).frame(width: s.width * 0.36, height: s.height)
             .background(RadialGradient(colors: [.white.opacity(0.26), .clear], center: hop.right ? .trailing : .leading, startRadius: 0, endRadius: s.width * 0.3))
