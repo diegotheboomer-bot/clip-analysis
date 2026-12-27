@@ -85,13 +85,12 @@ struct MatchData {
     }
 }
 
-struct Earlier: Identifiable, Decodable { let opp, score, day, img: String; var id: String { opp } }
 /// The texts on the pages, from content.json.
 struct Texts: Decodable {
-    let opp, score, day, next, nextTime, news, foot: String, earlier: [Earlier]
+    let opp, score, day, news, foot: String
     static func load() -> Texts {
         func read(_ u: URL?) -> Texts? { u.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Texts.self, from: $0) } }
-        return read(Online.file("content.json")) ?? read(Bundle.main.url(forResource: "content", withExtension: "json")) ?? Texts(opp: "", score: "", day: "", next: "", nextTime: "", news: "", foot: "", earlier: [])
+        return read(Online.file("content.json")) ?? read(Bundle.main.url(forResource: "content", withExtension: "json")) ?? Texts(opp: "", score: "", day: "", news: "", foot: "")
     }
 }
 enum Sample {
@@ -99,7 +98,6 @@ enum Sample {
     static var opp: String { t.opp }
     static var score: String { t.score }
     static var day: String { t.day }
-    static var next: String { t.next }
 }
 
 /// What the app remembers on this phone.
