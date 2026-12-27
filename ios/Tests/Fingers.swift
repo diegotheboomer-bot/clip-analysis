@@ -52,14 +52,35 @@ final class Fingers: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
     func testOnlyPlayers() {
-        open(["-tab", "1"])
-        let one = app.buttons["Only players"].firstMatch, both = app.buttons["Parents too"].firstMatch, parents = app.staticTexts["Parents"].firstMatch
-        XCTAssertTrue(both.waitForExistence(timeout: 10)); both.tap()
-        XCTAssertTrue(app.staticTexts["Maya Lindqvist wants to join"].waitForExistence(timeout: 5))
-        one.tap()
-        waitFor("a parent can still ask to join") { !app.staticTexts["Maya Lindqvist wants to join"].exists && !parents.exists }
-        both.tap()
-        waitFor("the parents do not come back") { app.staticTexts["Maya Lindqvist wants to join"].exists }
+        open(["-tab", "1", "-part", "1"])
+        let maya = app.buttons["Let in Maya Lindqvist"].firstMatch
+        XCTAssertTrue(maya.waitForExistence(timeout: 10))
+        app.buttons["Only players"].firstMatch.tap()
+        waitFor("a parent can still ask to join") { !maya.exists }
+        app.buttons["Parents too"].firstMatch.tap()
+        waitFor("the parents do not come back") { maya.exists }
+        maya.tap()
+        waitFor("nobody is let in") { !maya.exists }
+    }
+    func testNewTeamWithPlayerAndMatch() {
+        open(["-tab", "3"])
+        XCTAssertTrue(app.buttons["Add"].firstMatch.waitForExistence(timeout: 10)); app.buttons["Add"].firstMatch.tap()
+        type("For example U15 Girls", "U15 Girls")
+        app.buttons["Add player"].firstMatch.tap(); type("Name", "Iris Holm")
+        waitFor("the new player is not there") { app.staticTexts["Iris"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Iris Holm'")).count > 0 }
+        app.buttons["Matches"].firstMatch.tap(); app.buttons["Plan a match"].firstMatch.tap(); type("Opponent", "Lakeside Girls")
+        waitFor("the planned match is not there") { app.buttons["Next match, Lakeside Girls, change"].exists }
+    }
+    func testClubName() {
+        open(["-tab", "3"])
+        let b = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'change name and colour'")).firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 10)); b.tap()
+        type("Club name", " One")
+        waitFor("the club keeps its old name") { app.buttons.matching(NSPredicate(format: "label CONTAINS 'One, change name'")).count > 0 }
+    }
+    private func type(_ field: String, _ text: String) {
+        let f = app.textFields[field].firstMatch
+        XCTAssertTrue(f.waitForExistence(timeout: 8), "no field \(field)"); f.tap(); f.typeText(text); app.buttons["Save"].firstMatch.tap()
     }
     /// The workflow serves changed texts on this address: they must appear without a new version.
     func testNewContentArrives() {

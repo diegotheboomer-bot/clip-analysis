@@ -195,7 +195,7 @@ private struct Line: View {
             if let t = drag {
                 let m = d.moments.first { abs($0.t - t) < 9 }
                 VStack(spacing: 6) {
-                    d.preview(t).resizable().frame(width: 176, height: 99).clipShape(.rect(cornerRadius: 14)).overlay { RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.85), lineWidth: 1.5) }
+                    d.preview(t).resizable().frame(width: 176, height: 99).clipShape(.rect(cornerRadius: Brand.r2)).overlay { RoundedRectangle(cornerRadius: Brand.r2).stroke(.white.opacity(0.85), lineWidth: 1.5) }
                     Text(clock(t) + (m.map { $0.shot ? "  Shot" : "  Fast run" } ?? "")).font(.footnote.weight(.semibold)).monospacedDigit().shadow(radius: 4)
                 }.offset(x: min(max(10, edge + x - 88), s.width - 186), y: -(up + 18)).transition(.opacity)
             }

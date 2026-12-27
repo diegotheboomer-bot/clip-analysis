@@ -110,13 +110,15 @@ enum Sample {
         var named: [Named] = [], at = 0.0, close = true
     }
     var s = Saved() { didSet { if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "saved") } } }
-    /// Who may join the team. Kept apart, so that names already typed in stay when this grows.
-    struct Team: Codable {
-        struct Person: Codable { let name, no: String }
-        var parents = true, first = true, asks = true, people = [Person(name: "Peter Kerr", no: "12"), Person(name: "Ana Ramos", no: "28"), Person(name: "Grace Clarke", no: "37")]
+    /// The club with its teams. Kept apart, so that names already typed in stay when this grows.
+    var c = Club.sample(Saved().names) { didSet { if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: "club") } } }
+    var goingLive: String?
+    var liveGame: Game? { c.teams.flatMap(\.games).first { $0.id == goingLive } }
+    /// The match that was live moves to the results; the coach adds the score later.
+    func endLive() {
+        live = false
+        for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == goingLive { c.teams[t].games[g].done = true; c.teams[t].games[g].at = .now; c.cur = c.teams[t].id } }
     }
-    var t = Team() { didSet { if let d = try? JSONEncoder().encode(t) { UserDefaults.standard.set(d, forKey: "team") } } }
-    func letIn() { t.asks = false; t.people.append(.init(name: "Maya Lindqvist", no: "82")) }
     var toast = ""
     var sheet = false
     var live = false
@@ -125,7 +127,6 @@ enum Sample {
     var mic = true
     var upload = "On the club page"
     @ObservationIgnored private var n = 0
-    init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x }; if let d = UserDefaults.standard.data(forKey: "team"), let x = try? JSONDecoder().decode(Team.self, from: d) { t = x } }
+    init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x }; if let d = UserDefaults.standard.data(forKey: "club"), let x = try? JSONDecoder().decode(Club.self, from: d), !x.teams.isEmpty { c = x } else { c = Club.sample(s.names) }; c.keepUp() }
     func say(_ t: String) { n += 1; let my = n; toast = t; Task { @MainActor in try? await Task.sleep(for: .seconds(2)); if my == self.n { self.toast = "" } } }
-    func name(_ no: String) -> String { let n = s.names[no] ?? ""; return n.isEmpty ? "Number \(no)" : n }
 }

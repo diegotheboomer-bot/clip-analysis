@@ -31,6 +31,7 @@ struct Home: View {
             Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true } }
             Tab("Team", systemImage: "person.2", value: 1) { TeamPage() }
             Tab("Camera", systemImage: "video", value: 2) { CameraPage() }
+            Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 } }
         }
         .id(store.fresh)
         .task(id: phase) {        // every time the app is opened: something new on our site?

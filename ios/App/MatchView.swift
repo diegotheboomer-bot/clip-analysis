@@ -76,13 +76,12 @@ struct MatchView: View {
             Text(ask).small().padding(.top, 3)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                 ForEach(d.players, id: \.no) { p in
-                    Button { guard let q = quiz else { return }; store.s.named.append(.init(slot: q.s, a: q.a, b: q.b, id: "A" + p.no)); store.say("Saved as number \(p.no)"); next() } label: { Text(p.no).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 50).background(Brand.card2, in: .rect(cornerRadius: 16)) }.buttonStyle(Press()).accessibilityLabel("Number \(p.no)")
+                    Button { guard let q = quiz else { return }; store.s.named.append(.init(slot: q.s, a: q.a, b: q.b, id: "A" + p.no)); store.say("Saved as number \(p.no)"); next() } label: { Text(p.no).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 50).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(p.no)")
                 }
             }.padding(.vertical, 14)
             WideButton(title: "Skip this one") { next() }
         } else if let p = d.players.first(where: { $0.no == sel }) {
-            @Bindable var st = store
-            HStack { TextField("Add a name", text: Binding(get: { st.s.names[sel] ?? "" }, set: { st.s.names[sel] = $0 })).font(.title2.bold()).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
+            HStack { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.title2.bold()).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
             WideButton(title: "See in the video", icon: "play.fill", fill: .white, ink: .black) {
                 guard !p.views.isEmpty else { return }
                 let k = ((seenAt[sel] ?? -1) + 1) % p.views.count; seenAt[sel] = k; film.pick = "A" + sel; film.go(p.views[k] - 1); film.play(true)
@@ -124,10 +123,10 @@ struct Watch: View {
                 let on = Double(film.sec) >= m.t - 5 && Double(film.sec) < m.t + 9
                 Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
                     HStack(spacing: 14) {
-                        Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: 13))
+                        Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: Brand.r2))
                         VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
                         Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit()
-                    }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: 20))
+                    }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: Brand.r))
                 }.buttonStyle(Press())
             }
         }
@@ -188,7 +187,7 @@ struct Pitch: View {
             }
             c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.3 : 0.5)), lineWidth: 0.45)
             for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(.white)) }
-        }.aspectRatio(116 / 81, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: 22))
+        }.aspectRatio(116 / 81, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: Brand.r))
     }
 }
 
