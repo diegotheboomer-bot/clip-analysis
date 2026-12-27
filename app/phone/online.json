@@ -9,9 +9,21 @@
    "path": "shop/last2.webp",
    "sha": "59f47b97055a3d778dc5ac0a55a0a8723d5df591d68bcb640c7a63270260772f"
   },
+  "cam3d.json": {
+   "path": "shop/cam3d.json",
+   "sha": "f786736c7de9cf9a5d0225fdb8aeb598785e66f2db2f82203b26e4548eb2d141"
+  },
+  "g1.jpg": {
+   "path": "thumbs/g1.jpg",
+   "sha": "080db997ae8827ff2e8c0d5cc9308ad605ff50531c5e08f2e9a944d6edc81502"
+  },
   "g2.jpg": {
    "path": "thumbs/g2.jpg",
    "sha": "9fd103abcd75e516bb32fe90e7add36699a122ab0f4327c1847ed9f9e150d904"
+  },
+  "g3.jpg": {
+   "path": "thumbs/g3.jpg",
+   "sha": "37dda316375fe699957db2ed7ca2b1477803d2255b30065c61346b91c3d2d72b"
   },
   "g4.jpg": {
    "path": "thumbs/g4.jpg",
