@@ -34,7 +34,8 @@ jobs:
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/MatchCam.app; mkdir -p shots
           shot() { n=$1; s=$2; shift 2; xcrun simctl launch --terminate-running-process "$id" com.sidelinecam.club "$@"; sleep "$s"; xcrun simctl io "$id" screenshot --type=jpeg "shots/$n.jpg"; }
           t="$(dirname "$(dirname "$(xcode-select -p)")")/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"; "$t" AppIcon.icon --export-image --output-file shots/icon.png --platform iOS --rendition Default --width 512 --height 512 --scale 2 && sips -s format jpeg shots/icon.png --out shots/0-icon.jpg || echo "::warning::no picture of the icon"
-          shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 2-people 4 -tab 1 -part 1; shot 2-club 4 -tab 3; shot 1-low 4 -tab 0 -low 1; shot 2-low 4 -tab 1 -part 1 -low 1; shot 2-clublow 4 -tab 3 -low 1; shot 3-camera 7 -tab 2; shot 3-turned 14 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
+          python3 Tests/google.py 8124 & trap 'kill %1' EXIT
+          shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 2-people 4 -tab 1 -part 1; shot 2-club 4 -tab 3; shot 2-youtube 5 -tab 3 -youtube 1 -google http://localhost:8124; shot 2-connected 6 -tab 3 -youtube 2 -google http://localhost:8124; shot 1-low 4 -tab 0 -low 1; shot 2-low 4 -tab 1 -part 1 -low 1; shot 2-clublow 4 -tab 3 -low 1; shot 3-camera 7 -tab 2; shot 3-turned 14 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
           shot 6-open 20 -match 0; shot 7-watch 14 -match 0 -at 1147; shot 8-mteam 6 -match 1; shot 9-players 9 -match 2; shot 10-next 22 -match 0 -at 113
           ls ~/Library/Logs/DiagnosticReports/ | grep MatchCam | sed 's/^/::warning::crash /' || true
       - name: Fingers
@@ -46,7 +47,7 @@ jobs:
           p = sys.argv[1]; c = json.load(open(p + "/content.json")); c["opp"] = "Online United"; json.dump(c, open(p + "/content.json", "w"))
           o = json.load(open(p + "/online.json")); o["files"]["content.json"]["sha"] = hashlib.sha256(open(p + "/content.json", "rb").read()).hexdigest(); json.dump(o, open(p + "/online.json", "w"))
           P
-          (cd "$RUNNER_TEMP/site" && exec python3 -m http.server 8123 > /dev/null 2>&1) & web=$!; trap 'kill $web' EXIT
+          (cd "$RUNNER_TEMP/site" && exec python3 -m http.server 8123 > /dev/null 2>&1) & web=$!; python3 Tests/google.py 8124 & goo=$!; trap 'kill $web $goo' EXIT
           id=$(xcrun simctl list devices booted | grep -oE "[0-9A-F-]{36}" | head -1)
           xcodebuild test -project MatchCam.xcodeproj -scheme MatchCam -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- > test.log 2>&1 || {
             echo "::error::$(grep -E "error:|Test Case.*(passed|failed)" test.log | sort -u | head -30 | sed "s#$GITHUB_WORKSPACE/ios/##" | awk '{printf "%s%%0A", $0}')"; tail -5 test.log; exit 1; }

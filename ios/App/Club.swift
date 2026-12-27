@@ -60,7 +60,7 @@ struct Team: Codable, Identifiable, Equatable {
     var played: [Game] { games.filter(\.done).sorted { $0.at > $1.at } }
 }
 struct Club: Codable {
-    var name = "Northvale FC", colour = 0, me = "Alex Moreno", teams: [Team] = [], cur = "u13", youtube = false, games = 10
+    var name = "Northvale FC", colour = 0, me = "Alex Moreno", teams: [Team] = [], cur = "u13", games = 10
     var tellJoin = true, tellReady = true, tellCamera = true
     static let colours: [Color] = [.white, Color(red: 0.84, green: 0.15, blue: 0.24), Color(red: 0.12, green: 0.37, blue: 0.75), Color(red: 0.18, green: 0.62, blue: 0.36), Color(red: 0.95, green: 0.76, blue: 0.19), Color(red: 0.48, green: 0.25, blue: 0.63)]
 

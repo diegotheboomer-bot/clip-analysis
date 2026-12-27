@@ -56,19 +56,35 @@ final class Fingers: XCTestCase {
         XCTAssertTrue(app.buttons["U13 Boys"].firstMatch.waitForExistence(timeout: 10)); app.buttons["U13 Boys"].firstMatch.tap()      // another test may have left its own team open
         let maya = app.buttons["Let in Maya Lindqvist"].firstMatch
         XCTAssertTrue(maya.waitForExistence(timeout: 10))
-        app.buttons["Only players"].firstMatch.tap()
+        let sw = app.switches["Parents can join"].firstMatch
+        XCTAssertTrue(sw.waitForExistence(timeout: 5)); flip(sw)
         waitFor("a parent can still ask to join") { !maya.exists }
-        app.buttons["Parents too"].firstMatch.tap()
+        flip(sw)
         waitFor("the parents do not come back") { maya.exists }
         maya.tap()
         waitFor("nobody is let in") { !maya.exists }
     }
+    private func flip(_ s: XCUIElement) { s.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
+    /// The whole sign-in against a stand-in for Google (Tests/google.py): connect, still there after a restart, disconnect.
+    func testYouTube() {
+        let g = ["-tab", "3", "-google", "http://localhost:8124"]
+        open(g); app.buttons["YouTube"].firstMatch.tap(); tap("Connect YouTube")
+        waitFor("the channel does not appear") { app.staticTexts["Ready to go live."].exists && app.staticTexts["Northvale FC"].exists }
+        open(g); app.buttons["YouTube"].firstMatch.tap()
+        waitFor("the channel is forgotten after a restart") { app.staticTexts["Ready to go live."].exists }
+        tap("Disconnect")
+        waitFor("the channel does not go away") { app.buttons["Connect YouTube"].exists }
+        open(["-tab", "3", "-google", "http://localhost:8124/off"]); app.buttons["YouTube"].firstMatch.tap(); tap("Connect YouTube")
+        waitFor("it does not say that live is still off") { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Live is not switched on'")).count > 0 }
+        tap("Disconnect"); waitFor("the channel does not go away") { app.buttons["Connect YouTube"].exists }
+    }
+    private func tap(_ n: String) { let b = app.buttons[n].firstMatch; XCTAssertTrue(b.waitForExistence(timeout: 8), "no button \(n)"); b.tap() }
     func testNewTeamWithPlayerAndMatch() {
         open(["-tab", "3"])
         XCTAssertTrue(app.buttons["Add"].firstMatch.waitForExistence(timeout: 10)); app.buttons["Add"].firstMatch.tap()
         type("For example U15 Girls", "U15 Girls")
         app.buttons["Add player"].firstMatch.tap(); type("Name", "Iris Holm")
-        waitFor("the new player is not there") { app.staticTexts["Iris"].exists || app.buttons.matching(NSPredicate(format: "label CONTAINS 'Iris Holm'")).count > 0 }
+        waitFor("the new player is not there") { app.buttons.matching(NSPredicate(format: "label CONTAINS 'Iris Holm'")).count > 0 }
         app.buttons["Matches"].firstMatch.tap(); app.buttons["Plan a match"].firstMatch.tap(); type("Opponent", "Lakeside Girls")
         waitFor("the planned match is not there") { app.buttons["Next match, Lakeside Girls, change"].exists }
     }

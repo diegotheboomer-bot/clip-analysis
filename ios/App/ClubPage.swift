@@ -19,15 +19,15 @@ struct ClubPage: View {
     var body: some View {
         let asks = store.c.teams.flatMap { t in t.waiting.map { (team: t, person: $0) } }
         Page(title: "Club") {
-            Button { sheet = .account } label: { Face(name: store.c.me).scaleEffect(1.1) }.buttonStyle(Press()).frame(width: 44, height: 44).accessibilityLabel("Your account")
+            EmptyView()
         } content: {
             Button { sheet = .club } label: {
                 HStack(spacing: 16) {
-                    Crest()
+                    Crest(size: 56)
                     VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.title2.bold()).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
-                    Spacer(minLength: 4); Image(systemName: "pencil").font(.body.weight(.semibold)).frame(width: 44, height: 44).background(Brand.card2, in: .circle)
-                }.padding(16).card()
-            }.buttonStyle(Press()).accessibilityLabel("\(store.c.name), change name and colour")
+                    Spacer(minLength: 4); Image(systemName: "pencil").font(.body.weight(.semibold)).foregroundStyle(Brand.mute)
+                }.padding(.vertical, 8).contentShape(.rect)
+            }.buttonStyle(Whole()).accessibilityLabel("\(store.c.name), change name and colour")
             if !asks.isEmpty { Title("Wants to join"); Waiting(list: asks, showTeam: true) }
             Title("Teams", more: "Add") { sheet = .team }
             Rows(list: store.c.teams) { t in
@@ -37,12 +37,13 @@ struct ClubPage: View {
             VStack(spacing: 0) {
                 line("person.2.fill", "People", "\(store.people.count)", .people)
                 line("rectangle.stack.fill", "Plan and games", "\(store.usedGames) of \(store.c.games)", .plan)
-                line("dot.radiowaves.left.and.right", "YouTube", store.c.youtube ? "Connected" : "Not connected", .youtube)
-                line("person.crop.circle.fill", "Your account", "", .account, last: true)
-            }.card()
-            ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Share club page") }.font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 54).background(Brand.card2, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).padding(.top, 12)
+                line("dot.radiowaves.left.and.right", "YouTube", YouTube.shared.channel?.name ?? "Not connected", .youtube)
+                line("person.crop.circle.fill", "Your account", store.c.me, .account)
+            ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole())
+            }
             Text("Demo club. What you change stays on this phone until there are real logins.").small().padding(.top, 24)
         }
+        .onAppear { if UserDefaults.standard.integer(forKey: "youtube") > 0 { sheet = .youtube } }      // for the pictures of the build
         .sheet(item: $sheet) { s in
             switch s {
             case .club: ClubEdit(name: store.c.name, colour: store.c.colour)
@@ -54,9 +55,9 @@ struct ClubPage: View {
             }
         }
     }
-    @ViewBuilder private func line(_ i: String, _ t: String, _ v: String, _ w: Which, last: Bool = false) -> some View {
+    @ViewBuilder private func line(_ i: String, _ t: String, _ v: String, _ w: Which) -> some View {
         Button { sheet = w } label: { Row(icon: i, title: t, value: v) }.buttonStyle(Whole()).accessibilityLabel(t).accessibilityValue(v)
-        if !last { Divider().padding(.leading, 66) }
+        Line()
     }
 }
 
@@ -144,25 +145,11 @@ struct PlanSheet: View {
                 Text("Games this month").small()
                 HStack(alignment: .firstTextBaseline, spacing: 6) { Text("\(n)").font(.system(size: 44, weight: .bold)); Text("of \(all)").font(.title3).foregroundStyle(Brand.mute); Spacer() }
                 HStack(spacing: 5) { ForEach(0..<all, id: \.self) { i in Capsule().fill(i < n ? .white : Color(white: 0.24)).frame(height: 8) } }
-            }.padding(16).background(.black.opacity(0.25), in: .rect(cornerRadius: Brand.r)).padding(.top, 18)
+            }.padding(.top, 18)
             VStack(alignment: .leading, spacing: 12) { point("Live and recording count as one game"); point("Matches stay as long as the club has a plan"); point("All teams share the games") }.padding(.top, 22)
             Spacer(minLength: 16)
             Text("Sample plan. Nothing is on sale yet.").small()
         }.padding(22).presentationDetents([.height(400)])
     }
     private func point(_ t: String) -> some View { HStack(spacing: 12) { Image(systemName: "checkmark").font(.footnote.weight(.bold)).frame(width: 20); Text(t) } }
-}
-
-struct YouTubeSheet: View {
-    @Environment(Store.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("YouTube").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
-            Text(store.c.youtube ? "Your channel is connected. Go live sends the match there by itself." : "Connect the channel of your club once. After that, Go live is one tap and the match is on YouTube.").foregroundStyle(.secondary).padding(.top, 10)
-            Spacer(minLength: 16)
-            Text("Demo. No real channel is used.").small().padding(.bottom, 12)
-            WideButton(title: store.c.youtube ? "Disconnect" : "Connect YouTube", fill: store.c.youtube ? Brand.card2 : .white, ink: store.c.youtube ? .white : .black) { store.c.youtube.toggle() }
-        }.padding(22).presentationDetents([.height(290)])
-    }
 }

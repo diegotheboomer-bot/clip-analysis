@@ -11,7 +11,7 @@ struct Page<T: View, C: View>: View {
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "low") ? .bottom : nil)      // the build takes a picture of the lower half too
             .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .top) {
-                VStack(spacing: 8) {
+                VStack(spacing: 2) {
                     HStack(spacing: 10) { Text(title).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 48).padding(.horizontal, Brand.side)
                     if teams { TeamChips() }
                 }.padding(.bottom, 8)
@@ -26,11 +26,11 @@ struct TeamChips: View {
     @Environment(Store.self) private var store
     var body: some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: 24) {
                 ForEach(store.c.teams) { t in
                     let on = store.team.id == t.id
-                    Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { Text(t.name).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).frame(height: 40).foregroundStyle(on ? .black : .white).background(on ? .white : Brand.card2, in: .rect(cornerRadius: Brand.r2)) }
-                        .buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : [])
+                    Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { Text(t.name).font(.headline).foregroundStyle(on ? .white : Brand.mute).frame(height: 44).overlay(alignment: .bottom) { if on { Capsule().fill(.white).frame(height: 3).padding(.bottom, 4) } } }
+                        .buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
                 }
             }.padding(.horizontal, Brand.side)
         }.scrollIndicators(.hidden).sensoryFeedback(.selection, trigger: store.c.cur)
@@ -42,14 +42,15 @@ struct RoundButton: View {
     var body: some View { Button(action: act) { Image(systemName: icon).font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(name) }
 }
 
-/// The heading of a block, with one thing to do on the same line.
+/// The heading of a block, with one thing to do or to know on the same line.
 struct Title: View {
     let text: String
     var more = ""
+    var note = ""
     var act: () -> Void = {}
-    init(_ t: String, more: String = "", act: @escaping () -> Void = {}) { text = t; self.more = more; self.act = act }
+    init(_ t: String, more: String = "", note: String = "", act: @escaping () -> Void = {}) { text = t; self.more = more; self.note = note; self.act = act }
     var body: some View {
-        HStack { Text(text).font(.title3.bold()); Spacer(); if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.padding(.top, 28).padding(.bottom, 12)
+        HStack { Text(text).font(.title3.bold()); Spacer(); if !note.isEmpty { Text(note).small() }; if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.lineLimit(1).padding(.top, 32).padding(.bottom, 6)
     }
 }
 
@@ -58,14 +59,15 @@ struct Face: View {
     var body: some View { Text(name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()).font(.subheadline.bold()).frame(width: 40, height: 40).background(Brand.card2, in: .circle).accessibilityHidden(true) }
 }
 
-/// Lines under each other in one card, all with the same columns.
+/// Lines under each other, all with the same columns: a picture of 40, then the text. No box around them.
 struct Rows<D: Identifiable, V: View>: View {
     let list: [D]
     @ViewBuilder let row: (D) -> V
     var body: some View {
-        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Divider().padding(.leading, 66) }; row(x) } }.card()
+        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Line() }; row(x) } }
     }
 }
+struct Line: View { var body: some View { Divider().padding(.leading, 52) } }
 struct Row: View {
     var icon = ""
     var face = ""
@@ -75,12 +77,12 @@ struct Row: View {
     var arrow = true
     var body: some View {
         HStack(spacing: 12) {
-            if !face.isEmpty { Face(name: face) } else if !icon.isEmpty { Image(systemName: icon).font(.body.weight(.semibold)).frame(width: 40, height: 40).background(Brand.card2, in: .circle).accessibilityHidden(true) }
+            if !face.isEmpty { Face(name: face) } else if !icon.isEmpty { Image(systemName: icon).font(.body.weight(.semibold)).frame(width: 40, alignment: .leading).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 1) { Text(title).fontWeight(.semibold); if !note.isEmpty { Text(note).small() } }.lineLimit(1)
             Spacer(minLength: 8)
             if !value.isEmpty { Text(value).foregroundStyle(Brand.mute).lineLimit(1) }
             if arrow { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
-        }.padding(.horizontal, 14).frame(height: 64).contentShape(.rect)
+        }.frame(height: 62).contentShape(.rect)
     }
 }
 
@@ -91,16 +93,16 @@ struct Waiting: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(list.enumerated()), id: \.element.person.id) { i, x in
-                if i > 0 { Divider().padding(.leading, 66) }
+                if i > 0 { Line() }
                 HStack(spacing: 12) {
                     Face(name: x.person.name)
                     VStack(alignment: .leading, spacing: 1) { Text(x.person.name).fontWeight(.semibold); Text(showTeam ? "\(x.person.role.rawValue), \(x.team.name)" : x.person.detail).small() }.lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
-                    Button { withAnimation { store.answer(x.person, in: x.team.id, false) } } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Decline \(x.person.name)")
-                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.subheadline.weight(.bold)).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 44).background(.white, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
-                }.padding(.horizontal, 14).frame(height: 72)
+                    Button { withAnimation { store.answer(x.person, in: x.team.id, false) } } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Brand.mute).frame(width: 44, height: 44) }.buttonStyle(Whole()).accessibilityLabel("Decline \(x.person.name)")
+                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.subheadline.weight(.bold)).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 40).background(.white, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
+                }.frame(height: 66)
             }
-        }.card()
+        }
     }
 }
 

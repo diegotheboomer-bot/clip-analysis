@@ -35,6 +35,12 @@ The club presses Connect YouTube once on the Go live page and signs in at Google
 - A match that was started on the camera's own page cannot be stopped from the website.
 - Tested with a stand-in for Google and the real camera program on a recording (`node test_golive.mjs`, `python3 ../test_camera.py`). Not yet with the real YouTube.
 
+## Connect YouTube in the iPhone app
+
+The app signs in at Google by itself, without this server. Do steps 1 and 2 above, then: Clients, Create client, **iOS**, bundle ID `com.sidelinecam.club`.
+Google shows a client ID that ends in `.apps.googleusercontent.com`. It is public, not a secret. Put it in `pitchcam/web/app/phone/content.json` as `"google": "..."`, run `python3 ios/online.py`, publish `app/`: opened apps have it after the next start.
+The same 7 days and the same approval by Google count here. When the camera is there, go live needs the club's permission on this server as well: connect once more, on the website.
+
 ## Matches on YouTube
 
 - The camera asks the website before it sends a match. If the club chose YouTube and the match was live from start to end (99 % of the pictures), only its time is kept.

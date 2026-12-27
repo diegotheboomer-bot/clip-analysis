@@ -6,24 +6,17 @@ struct TeamPage: View {
     @State private var shirt: Shirt?
     @State private var person: Person?
     @State private var invite = false
-    private let two = [GridItem(.flexible(), spacing: 8), GridItem(.flexible())]
     var body: some View {
         let t = store.team
         Page(title: "Team", teams: true) {
             RoundButton(icon: "person.badge.plus", name: "Invite people") { invite = true }
         } content: {
-            HStack(spacing: 8) { tile("Squad", "\(t.squad.count) players", 0); tile("People", t.waiting.isEmpty ? "\(t.members.count) joined" : "\(t.waiting.count) waiting", 1) }
+            Picker("Show", selection: $part.animation(.snappy)) { Text("Squad").tag(0); Text(t.waiting.isEmpty ? "People" : "People, \(t.waiting.count) waiting").tag(1) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 4)
             if part == 0 { squad(t) } else { people(t) }
         }
         .sheet(item: $shirt) { ShirtEdit(x: $0) }
         .sheet(item: $person) { PersonEdit(p: $0, team: store.team.id) }
         .sheet(isPresented: $invite) { InviteSheet() }
-    }
-    private func tile(_ a: String, _ b: String, _ i: Int) -> some View {
-        let on = part == i
-        return Button { withAnimation(.snappy) { part = i } } label: {
-            VStack(alignment: .leading, spacing: 1) { Text(a).font(.headline); Text(b).font(.subheadline).opacity(0.65) }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).frame(height: 68).foregroundStyle(on ? .black : .white).background(on ? .white : Brand.card, in: .rect(cornerRadius: Brand.r))
-        }.buttonStyle(Press()).accessibilityLabel(a).accessibilityValue(b).accessibilityAddTraits(on ? .isSelected : [])
     }
 
     @ViewBuilder private func squad(_ t: Team) -> some View {
@@ -31,42 +24,32 @@ struct TeamPage: View {
             let l = t.squad.filter { $0.pos == p }
             if !l.isEmpty {
                 Title(p.isEmpty ? "No position yet" : l.count == 1 ? p : p + "s")
-                LazyVGrid(columns: two, spacing: 8) { ForEach(l) { x in Button { shirt = x } label: { card(x) }.buttonStyle(Press()).accessibilityLabel("Number \(x.no), \(x.name), change") } }
+                Rows(list: l) { x in Button { shirt = x } label: { line(x) }.buttonStyle(Whole()).accessibilityLabel("Number \(x.no), \(x.name), change") }
             }
         }
-        WideButton(title: "Add player", icon: "plus") { shirt = Shirt(no: "", name: "") }.padding(.top, 28)
+        WideButton(title: "Add player", icon: "plus") { shirt = Shirt(no: "", name: "") }.padding(.top, 24)
         Text("The numbers here are matched with the shirts in the video, so the analysis can show names.").small().padding(.top, 14)
     }
-    private func card(_ x: Shirt) -> some View {
-        let w = x.name.split(separator: " ", maxSplits: 1).map(String.init)
-        return HStack(spacing: 11) {
-            Text(x.no.isEmpty ? "?" : x.no).font(.headline).frame(width: 40, height: 40).background(Brand.card2, in: .circle)
-            VStack(alignment: .leading, spacing: 0) { Text(w.first ?? "Add a name").fontWeight(.semibold).foregroundStyle(w.isEmpty ? Brand.mute : .white); if w.count > 1 { Text(w[1]).small() } }.lineLimit(1)
+    private func line(_ x: Shirt) -> some View {
+        HStack(spacing: 12) {
+            Text(x.no.isEmpty ? "?" : x.no).font(.title3.bold()).monospacedDigit().frame(width: 40, alignment: .leading)
+            Text(x.name.isEmpty ? "Add a name" : x.name).foregroundStyle(x.name.isEmpty ? Brand.mute : .white).lineLimit(1)
             Spacer(minLength: 0)
-        }.padding(.horizontal, 12).frame(height: 64).card().foregroundStyle(.white)
+        }.frame(height: 50).contentShape(.rect)
     }
 
     @ViewBuilder private func people(_ t: Team) -> some View {
         @Bindable var st = store
         if !t.waiting.isEmpty { Title("Wants to join"); Waiting(list: t.waiting.map { (team: t, person: $0) }, showTeam: false) }
         Title("Who can join")
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) { choice("Only players", "person.fill", false); choice("Parents too", "person.2.fill", true) }
-            Text(t.parents ? "Players and their parents can watch." : "Parents can’t join or see the matches.").small().padding(.vertical, 14)
-            Divider()
-            Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).tint(.green).frame(height: 56)
-        }.padding(.horizontal, 12).padding(.top, 12).card()
+        VStack(spacing: 0) {
+            Toggle("Parents can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
+            Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).frame(height: 54)
+        }.tint(.green)
         ForEach(["Coaches", "Players", "Parents"], id: \.self) { g in
             let l = t.members.filter { g == "Coaches" ? $0.role.staff : g == "Players" ? $0.role == .player : $0.role == .parent }
             if !l.isEmpty { Title(g); Rows(list: l) { p in Button { person = p } label: { Row(face: p.name, title: p.name + (p.me ? " (you)" : ""), note: p.detail) }.buttonStyle(Whole()) } }
         }
-        WideButton(title: "Invite people", icon: "person.badge.plus", fill: .white, ink: .black) { invite = true }.padding(.top, 28)
-    }
-    private func choice(_ t: String, _ i: String, _ v: Bool) -> some View {
-        let on = store.team.parents == v
-        return Button { withAnimation(.snappy) { store.team.parents = v } } label: {
-            HStack(spacing: 8) { Image(systemName: i).accessibilityHidden(true); Text(t).fontWeight(.semibold) }.frame(maxWidth: .infinity).frame(height: 52).foregroundStyle(on ? .black : .white).background(on ? .white : Brand.card2, in: .rect(cornerRadius: Brand.r2))
-        }.buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
