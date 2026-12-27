@@ -10,7 +10,7 @@ permissions:
 jobs:
   look:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45      # one Mac for everything: a second one means waiting in line again
     permissions:
       contents: write
     steps:
@@ -52,25 +52,15 @@ jobs:
           git config user.name "iPhone app build"; git config user.email "noreply@github.com"; mkdir -p "$RUNNER_TEMP/p"; cp ios/shots/*.jpg "$RUNNER_TEMP/p/"
           if git fetch origin claude/ios-pictures; then git checkout -f -B claude/ios-pictures FETCH_HEAD; else git checkout -f --orphan claude/ios-pictures; fi
           git rm -rfq . || true; cp "$RUNNER_TEMP"/p/*.jpg .; git add ./*.jpg; git commit -qm "Pictures of the iPhone app, build ${{ github.run_number }}" && git push origin claude/ios-pictures
-  testflight:
-    needs: look
-    runs-on: macos-26
-    timeout-minutes: 40
-    env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-    steps:
-      - id: have
-        run: if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then echo ok=1 >> "$GITHUB_OUTPUT"; else echo "::warning::The Apple secrets are not in GitHub yet, so nothing was sent to TestFlight"; fi
-      - uses: actions/checkout@v4
-        if: steps.have.outputs.ok
-      - name: Sign and send
-        if: steps.have.outputs.ok
-        working-directory: ios
+      - name: Sign and send to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          which xcodegen || brew install xcodegen; xcodegen generate
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ] || [ -z "$APPLE_TEAM_ID" ]; then echo "::warning::The Apple secrets are not in GitHub, so nothing was sent to TestFlight"; exit 0; fi
+          git checkout -f "$GITHUB_SHA"; cd ios; xcodegen generate       # the step before left the pictures branch checked out
           k="$RUNNER_TEMP/key.p8"; (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$k"); trap 'rm -f "$k"' EXIT
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$k" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           fail() { grep -E "error:|error =|Error Domain" "$1" | sort -u | head -8 | sed 's/^/::error::/'; exit 1; }
