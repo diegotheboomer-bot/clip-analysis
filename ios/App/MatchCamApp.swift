@@ -24,6 +24,7 @@ struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")          // the build checks open a page with "-tab 1", "-match 2", "-at 1149"
     @State private var match = UserDefaults.standard.object(forKey: "match") != nil
+    private let checking = UserDefaults.standard.object(forKey: "match") != nil
     var body: some View {
         @Bindable var st = store
         TabView(selection: $tab) {
@@ -44,7 +45,7 @@ struct Home: View {
         }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 130) }
         .sheet(isPresented: $st.sheet) { GoLiveSheet() }
-        .fullScreenCover(isPresented: $match) { MatchView(store, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), leave: { match = false }) }
+        .fullScreenCover(isPresented: $match) { MatchView(store, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
         .fullScreenCover(isPresented: $st.live) { LivePage() }
         .onAppear { if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
     }

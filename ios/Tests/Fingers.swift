@@ -6,6 +6,7 @@ final class Fingers: XCTestCase {
     override func setUp() { continueAfterFailure = false }
     private func open(_ a: [String]) { app.launchArguments = a; app.launch() }
     private func place() -> String { app.descendants(matching: .any)["Position in the match"].firstMatch.value as? String ?? "" }
+    private func sec(_ s: String) -> Int { s.split(separator: ":").compactMap { Int($0) }.reduce(0) { $0 * 60 + $1 } }
     private func waitFor(_ what: String, _ s: Double = 8, _ ok: () -> Bool) {
         let end = Date.now + s
         while Date.now < end { if ok() { return }; RunLoop.current.run(until: .now + 0.3) }
@@ -18,7 +19,14 @@ final class Fingers: XCTestCase {
         app.buttons["Play Riverside Rovers, 1–1"].firstMatch.tap()
         let b = app.buttons["Back to matches"].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 10), "the match did not open")
-        b.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.25)).tap()
+        RunLoop.current.run(until: .now + 0.7)
+        let place1 = CGVector(dx: b.frame.minX + b.frame.width * 0.8, dy: b.frame.minY + b.frame.height * 0.25)
+        let t = sec(place())
+        waitFor("the match does not start by itself", 20) { sec(place()) > t }
+        for _ in 0..<4 where !app.staticTexts["Matches"].firstMatch.isHittable {      // the controls hide by themselves: then the first tap brings them back
+            app.coordinate(withNormalizedOffset: .zero).withOffset(place1).tap()
+            RunLoop.current.run(until: .now + 1)
+        }
         waitFor("the arrow does not leave the match") { !b.exists && app.staticTexts["Matches"].firstMatch.isHittable }
     }
     func testFullScreenAndBack() {

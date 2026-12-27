@@ -12,11 +12,11 @@ struct MatchView: View {
     @State private var left: [(s: Int, a: Int, b: Int)]?
     @State private var ask = "Finding a player without a number."
     @State private var asked = 0
-    let start: Double?
+    let start: Double?, plays: Bool
     let leave: () -> Void
     private var d: MatchData { film.d }
 
-    init(_ s: Store, tab: Int = 0, start: Double? = nil, leave: @escaping () -> Void) { _film = State(initialValue: Film(s)); _tab = State(initialValue: tab); self.start = start; self.leave = leave }
+    init(_ s: Store, tab: Int = 0, start: Double? = nil, plays: Bool, leave: @escaping () -> Void) { _film = State(initialValue: Film(s)); _tab = State(initialValue: tab); self.start = start; self.plays = plays; self.leave = leave }
 
     var body: some View {
         let big = tall == .compact
@@ -35,7 +35,7 @@ struct MatchView: View {
             }
         }
         .background(Brand.back.ignoresSafeArea()).statusBarHidden(big).persistentSystemOverlays(big ? .hidden : .automatic)
-        .onAppear { Turn.mask = .allButUpsideDown; film.open(at: start); if start != nil { film.play(true) } }
+        .onAppear { Turn.mask = .allButUpsideDown; film.open(at: start); if plays { film.play(true) } }
         .onDisappear { film.close(); Turn.to(.portrait) }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in      // after the full screen button, turning the phone works again
             let o = UIDevice.current.orientation
