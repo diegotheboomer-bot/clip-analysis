@@ -15,15 +15,31 @@ enum Role: String, Codable, CaseIterable, Identifiable {
     var staff: Bool { self == .admin || self == .coach }
 }
 struct Person: Codable, Identifiable, Equatable {
-    var id = UUID().uuidString, name: String, role: Role, no = "", me = false
+    var id = UUID().uuidString
+    var name: String
+    var role: Role
+    var no = ""
+    var me = false
     var detail: String { no.isEmpty ? role.rawValue : role == .parent ? "Parent of number \(no)" : "\(role.rawValue), number \(no)" }
 }
 struct Shirt: Codable, Identifiable, Equatable {
-    var id = UUID().uuidString, no: String, name: String, pos = ""
+    var id = UUID().uuidString
+    var no: String
+    var name: String
+    var pos = ""
     static let places = ["Goalkeeper", "Defender", "Midfielder", "Forward"]
 }
 struct Game: Codable, Identifiable, Equatable {
-    var id = UUID().uuidString, opp: String, at: Date, home = true, comp = "League", us: Int?, them: Int?, done = false, img: String?, real = false
+    var id = UUID().uuidString
+    var opp: String
+    var at: Date
+    var home = true
+    var comp = "League"
+    var us: Int?
+    var them: Int?
+    var done = false
+    var img: String?
+    var real = false
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }
@@ -31,7 +47,12 @@ struct Game: Codable, Identifiable, Equatable {
     var time: String { at.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Game.uk)) }
 }
 struct Team: Codable, Identifiable, Equatable {
-    var id = UUID().uuidString, name: String, squad: [Shirt] = [], people: [Person] = [], asks: [Person] = [], games: [Game] = []
+    var id = UUID().uuidString
+    var name: String
+    var squad: [Shirt] = []
+    var people: [Person] = []
+    var asks: [Person] = []
+    var games: [Game] = []
     var parents = true, first = true
     var waiting: [Person] { asks.filter { parents || $0.role != .parent } }
     var members: [Person] { people.filter { parents || $0.role != .parent } }
