@@ -38,12 +38,7 @@ struct Home: View {
             Pic.forget(); Heat.forget(); Sample.t = Texts.load(); MatchData.shared = MatchData(); store.fresh += 1
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory {
-            Button { store.sheet = true } label: {
-                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 0) { Text(Sample.next).font(.subheadline.weight(.semibold)); Text(Sample.t.nextTime).font(.caption).foregroundStyle(.secondary) }.lineLimit(1); Spacer(); Text("Go live").font(.subheadline.weight(.bold)).padding(.horizontal, 16).frame(height: 34).background(Brand.orange, in: .capsule) }.padding(.leading, 18).padding(.trailing, 7).contentShape(.rect)
-            }.buttonStyle(Whole())
-        }
-        .overlay(alignment: .bottom) { ToastView().padding(.bottom, 130) }
+        .overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
         .sheet(isPresented: $st.sheet) { GoLiveSheet() }
         .fullScreenCover(isPresented: $match) { MatchView(store, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
         .fullScreenCover(isPresented: $st.live) { LivePage() }

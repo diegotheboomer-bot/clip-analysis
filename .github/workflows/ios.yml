@@ -29,7 +29,7 @@ jobs:
           xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/MatchCam.app; mkdir -p shots
           shot() { n=$1; s=$2; shift 2; xcrun simctl launch --terminate-running-process "$id" com.sidelinecam.club "$@"; sleep "$s"; xcrun simctl io "$id" screenshot --type=jpeg "shots/$n.jpg"; }
-          shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 3-camera 4 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
+          shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 3-camera 7 -tab 2; shot 3-turned 14 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
           shot 6-open 20 -match 0; shot 7-watch 14 -match 0 -at 1147; shot 8-mteam 6 -match 1; shot 9-players 6 -match 2; shot 10-next 22 -match 0 -at 113
           ls ~/Library/Logs/DiagnosticReports/ | grep MatchCam | sed 's/^/::warning::crash /' || true
       - name: Fingers

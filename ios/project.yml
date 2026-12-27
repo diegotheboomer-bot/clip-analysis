@@ -12,6 +12,7 @@ targets:
       # the same pictures and numbers as the web app, kept in one place
       - { path: ../pitchcam/web/app/shop/match11.json, buildPhase: resources }
       - { path: ../pitchcam/web/app/shop/last2.webp, buildPhase: resources }
+      - { path: ../pitchcam/web/app/shop/cam3d.json, buildPhase: resources }
       - { path: ../pitchcam/web/app/phone, buildPhase: resources, excludes: ["*.webmanifest", icon.png] }
       - { path: ../pitchcam/web/app/thumbs/g2.jpg, buildPhase: resources }
       - { path: ../pitchcam/web/app/thumbs/g4.jpg, buildPhase: resources }

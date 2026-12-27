@@ -20,7 +20,7 @@ final class Fingers: XCTestCase {
         let b = app.buttons["Back to matches"].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 10), "the match did not open")
         RunLoop.current.run(until: .now + 0.7)
-        let place1 = CGVector(dx: b.frame.minX + b.frame.width * 0.8, dy: b.frame.minY + b.frame.height * 0.25)
+        let v = app.buttons["Match video"].firstMatch.frame, place1 = CGVector(dx: v.minX + 47, dy: v.minY + 21)      // the arrow's circle is 44 wide and starts 12 from the side, 10 from the top
         let t = sec(place())
         waitFor("the match does not start by itself", 20) { sec(place()) > t }
         for _ in 0..<4 where !app.staticTexts["Matches"].firstMatch.isHittable {      // the controls hide by themselves: then the first tap brings them back
@@ -53,6 +53,16 @@ final class Fingers: XCTestCase {
         waitFor("double tap does not jump, still at \(s)") { place() != s }
         v.pinch(withScale: 2, velocity: 2)
         XCTAssertEqual(app.state, .runningForeground)
+    }
+    func testOnlyPlayers() {
+        open(["-tab", "1"])
+        let one = app.buttons["Only players"].firstMatch, both = app.buttons["Parents too"].firstMatch, parents = app.staticTexts["Parents"].firstMatch
+        XCTAssertTrue(both.waitForExistence(timeout: 10)); both.tap()
+        XCTAssertTrue(app.staticTexts["Maya Lindqvist wants to join"].waitForExistence(timeout: 5))
+        one.tap()
+        waitFor("a parent can still ask to join") { !app.staticTexts["Maya Lindqvist wants to join"].exists && !parents.exists }
+        both.tap()
+        waitFor("the parents do not come back") { app.staticTexts["Maya Lindqvist wants to join"].exists }
     }
     /// The workflow serves changed texts on this address: they must appear without a new version.
     func testNewContentArrives() {

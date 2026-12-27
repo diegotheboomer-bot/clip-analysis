@@ -161,15 +161,27 @@ struct Pitch: View {
     var heat: CGImage?
     var body: some View {
         Canvas { c, s in
-            if let heat { c.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(origin: .zero, size: s)) }
-            c.scaleBy(x: s.width / 107, y: s.height / 72)
-            var p = Path(CGRect(x: 0.5, y: 0.5, width: 106, height: 71))
-            for (a, b) in [((53.5, 0.5), (53.5, 71.5))] { p.move(to: CGPoint(x: a.0, y: a.1)); p.addLine(to: CGPoint(x: b.0, y: b.1)) }
-            for r in [CGRect(x: 0.5, y: 16, width: 16.5, height: 40), CGRect(x: 90, y: 16, width: 16.5, height: 40), CGRect(x: 0.5, y: 27, width: 5.5, height: 18), CGRect(x: 101, y: 27, width: 5.5, height: 18)] { p.addRect(r) }
-            p.addEllipse(in: CGRect(x: 44.4, y: 26.9, width: 18.2, height: 18.2))
-            c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.26 : 0.5)), lineWidth: 0.45)
+            let edge = 4.5, k = s.width / (107 + edge * 2)           // grass around the lines, so all four corners show
+            c.scaleBy(x: k, y: k); c.translateBy(x: edge, y: edge)
+            if let heat { c.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(x: 0, y: 0, width: 107, height: 72)) }
+            var p = Path(CGRect(x: 0, y: 0, width: 107, height: 72))
+            p.move(to: CGPoint(x: 53.5, y: 0)); p.addLine(to: CGPoint(x: 53.5, y: 72))
+            p.addEllipse(in: CGRect(x: 44.35, y: 26.85, width: 18.3, height: 18.3))
+            for (x, r) in [(0.0, 1.0), (107.0, -1.0)] {
+                for (w, h) in [(16.5, 40.3), (5.5, 18.3)] { p.addRect(CGRect(x: r > 0 ? x : x - w, y: 36 - h / 2, width: w, height: h)) }
+                p.addRect(CGRect(x: r > 0 ? -2 : 107, y: 32.3, width: 2, height: 7.4))
+                let sx: Double = x + r * 11, a: Double = 53.05, mid: Double = r > 0 ? 0 : 180, ax: Double = sx + r * 5.5, ay: Double = r > 0 ? 28.69 : 43.31
+                p.move(to: CGPoint(x: ax, y: ay))
+                p.addArc(center: CGPoint(x: sx, y: 36), radius: 9.15, startAngle: .degrees(mid - a), endAngle: .degrees(mid + a), clockwise: false)
+                for y in [0.0, 72.0] {
+                    let from: Double = y == 0 ? (r > 0 ? 0 : 90) : (r > 0 ? 270 : 180), fx: Double = x + 2 * cos(from * .pi / 180), fy: Double = y + 2 * sin(from * .pi / 180)
+                    p.move(to: CGPoint(x: fx, y: fy))
+                    p.addArc(center: CGPoint(x: x, y: y), radius: 2, startAngle: .degrees(from), endAngle: .degrees(from + 90), clockwise: false)
+                }
+            }
+            c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.3 : 0.5)), lineWidth: 0.45)
             for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(.white)) }
-        }.aspectRatio(107 / 72, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: 22))
+        }.aspectRatio(116 / 81, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: 22))
     }
 }
 

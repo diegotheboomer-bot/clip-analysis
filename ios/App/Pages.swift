@@ -1,66 +1,127 @@
 import AVKit
 import SwiftUI
 
+/// The top of a page: title and button on one line, the page scrolls away softly under it.
+struct Head<T: View>: View {
+    let title: String
+    @ViewBuilder let side: T
+    var body: some View { HStack { Text(title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 52).padding(.horizontal, Brand.side).padding(.bottom, 6) }
+}
+
+struct Page<T: View, C: View>: View {
+    let title: String
+    @ViewBuilder let side: T
+    @ViewBuilder let content: C
+    var body: some View {
+        ScrollView { VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Brand.side).padding(.top, 6).padding(.bottom, 24) }
+            .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
+            .safeAreaBar(edge: .top) { Head(title: title) { side } }
+            .background(Brand.back.ignoresSafeArea())
+    }
+}
+
+/// The next match with its orange button.
+struct NextMatch: View {
+    @Environment(Store.self) private var store
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) { Text(Sample.next).font(.headline); Text(Sample.t.nextTime).small() }.lineLimit(1)
+            Spacer()
+            Button { store.sheet = true } label: { Text("Go live").fontWeight(.bold).padding(.horizontal, 20).frame(height: 46).background(Brand.orange, in: .capsule) }.buttonStyle(Press())
+        }.padding(.leading, 18).padding(.trailing, 12).frame(height: 70).card(35)
+    }
+}
+
 struct MatchesPage: View {
     @Environment(Store.self) private var store
     let open: () -> Void
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if !Sample.t.news.isEmpty { Text(Sample.t.news).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading).padding(16).card().padding(.bottom, 14) }
-                    Button(action: open) {
-                        Pic(name: "last2.webp").frame(height: 290).overlay(alignment: .bottom) {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading) { Text(Sample.opp).font(.headline); Text(Sample.day).font(.subheadline).foregroundStyle(.white.opacity(0.85)) }
-                                Spacer(); Text(Sample.score).font(.title2.bold()); Image(systemName: "play.fill").font(.title3).foregroundStyle(.black).frame(width: 50, height: 50).background(.white, in: .circle)
-                            }.padding(.leading, 18).padding(.trailing, 10).frame(height: 70).glassEffect(in: .capsule).padding(10)
-                        }.clipShape(.rect(cornerRadius: 30))
-                    }.buttonStyle(Press()).accessibilityLabel("Play \(Sample.opp), \(Sample.score)")
-                    Text("Earlier").font(.title3.bold()).padding(.top, 28).padding(.bottom, 12)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 18) {
-                        ForEach(Sample.t.earlier) { m in
-                            Button { store.say("Sample, only the top match has video") } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Pic(name: m.img).frame(height: 108).clipShape(.rect(cornerRadius: 18)).padding(.bottom, 6)
-                                    HStack { Text(m.opp).lineLimit(1); Spacer(); Text(m.score) }.fontWeight(.semibold)
-                                    Text(m.day).small()
-                                }
-                            }.buttonStyle(Press())
+        Page(title: "Matches") { EmptyView() } content: {
+            if !Sample.t.news.isEmpty { Text(Sample.t.news).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading).padding(16).card().padding(.bottom, 12) }
+            NextMatch()
+            Button(action: open) {
+                Pic(name: "last2.webp").frame(height: 290).overlay(alignment: .bottom) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading) { Text(Sample.opp).font(.headline); Text(Sample.day).font(.subheadline).foregroundStyle(.white.opacity(0.85)) }
+                        Spacer(); Text(Sample.score).font(.title2.bold()); Image(systemName: "play.fill").font(.title3).foregroundStyle(.black).frame(width: 50, height: 50).background(.white, in: .circle)
+                    }.padding(.leading, 18).padding(.trailing, 10).frame(height: 70).glassEffect(in: .capsule).padding(10)
+                }.clipShape(.rect(cornerRadius: 35))
+            }.buttonStyle(Press()).padding(.top, 12).accessibilityLabel("Play \(Sample.opp), \(Sample.score)")
+            Text("Earlier").font(.title3.bold()).padding(.top, 28).padding(.bottom, 12)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 18) {
+                ForEach(Sample.t.earlier) { m in
+                    Button { store.say("Sample, only the top match has video") } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Pic(name: m.img).frame(height: 108).clipShape(.rect(cornerRadius: 18)).padding(.bottom, 6)
+                            HStack { Text(m.opp).lineLimit(1); Spacer(); Text(m.score) }.fontWeight(.semibold)
+                            Text(m.day).small()
                         }
-                    }
-                    Text(Sample.t.foot).small().padding(.top, 28)
-                }.padding(.horizontal, Brand.side).padding(.bottom, 24)
-            }.scrollIndicators(.hidden).background(Brand.back).navigationTitle("Matches")
+                    }.buttonStyle(Press())
+                }
+            }
+            Text(Sample.t.foot).small().padding(.top, 28)
         }
     }
 }
 
 struct TeamPage: View {
     @Environment(Store.self) private var store
+    @State private var edit: String?
+    @State private var text = ""
+    private var order: [String] { store.s.names.keys.sorted { $0 == "GK" || ($1 != "GK" && Int($0) ?? 0 < Int($1) ?? 0) } }
     var body: some View {
         @Bindable var st = store
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if store.s.ask {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Maya Lindqvist wants to join").fontWeight(.semibold); Text("Parent of number 82").small()
-                            HStack(spacing: 8) { WideButton(title: "Not now") { withAnimation { store.s.ask = false } }; WideButton(title: "Let in", fill: .white, ink: .black) { withAnimation { store.s.ask = false }; store.say("Maya can watch now") } }.padding(.top, 14)
-                        }.padding(16).card().padding(.bottom, 26)
+        Page(title: "Team") {
+            ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!) { Text("Invite").fontWeight(.semibold).padding(.horizontal, 18).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive())
+        } content: {
+            if store.t.asks, store.t.parents {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Maya Lindqvist wants to join").fontWeight(.semibold); Text("Parent of number 82").small()
+                    HStack(spacing: 8) { WideButton(title: "Not now") { withAnimation { store.t.asks = false } }; WideButton(title: "Let in", fill: .white, ink: .black) { withAnimation { store.letIn() }; store.say("Maya can watch now") } }.padding(.top, 14)
+                }.padding(16).card().padding(.bottom, 26)
+            }
+            Text("Who can join").font(.title3.bold()).padding(.bottom, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) { choice("Only players", "person.fill", false); choice("Parents too", "person.2.fill", true) }
+                Text(store.t.parents ? "Players and their parents can watch the matches." : "Only players can watch. Parents can’t join or see the matches.").small().padding(.vertical, 14)
+                Divider()
+                Toggle("Ask me first", isOn: Binding(get: { st.t.first }, set: { v in withAnimation { st.t.first = v; if !v, st.t.asks, st.t.parents { st.letIn() } } })).tint(.green).frame(height: 56)
+            }.padding(.horizontal, 12).padding(.top, 12).card()
+            Text("Squad").font(.title3.bold()).padding(.top, 28).padding(.bottom, 12)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
+                ForEach(order, id: \.self) { n in
+                    Button { text = store.s.names[n] ?? ""; edit = n } label: { person(n, store.s.names[n] ?? "") }.buttonStyle(Press()).accessibilityLabel("Number \(n), \(store.s.names[n] ?? ""), change name")
+                }
+            }
+            if store.t.parents {
+                Text("Parents").font(.title3.bold()).padding(.top, 28).padding(.bottom, 12)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
+                    ForEach(store.t.people, id: \.name) { p in
+                        Menu { Button("Remove \(p.name)", systemImage: "person.badge.minus", role: .destructive) { withAnimation { store.t.people.removeAll { $0.name == p.name } } } } label: { person(p.no, p.name) }.buttonStyle(Press())
                     }
-                    Text("Squad").font(.title3.bold()).padding(.bottom, 6)
-                    ForEach(st.s.names.keys.sorted { $0 == "GK" || ($1 != "GK" && Int($0) ?? 0 < Int($1) ?? 0) }, id: \.self) { n in
-                        HStack(spacing: 14) {
-                            Text(n).font(.body.bold()).frame(width: 44, height: 44).background(Brand.card2, in: .circle)
-                            TextField("Add a name", text: Binding(get: { st.s.names[n] ?? "" }, set: { st.s.names[n] = $0 })).submitLabel(.done).autocorrectionDisabled().accessibilityLabel("Name of number \(n)")
-                            Image(systemName: "pencil").foregroundStyle(Brand.mute).accessibilityHidden(true)
-                        }.frame(height: 62)
-                    }
-                }.padding(.horizontal, Brand.side).padding(.bottom, 24)
-            }.scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively).background(Brand.back).navigationTitle("Team")
-                .toolbar { ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!) { Text("Invite").fontWeight(.semibold) } }
+                }
+            }
+            Text("Demo. Names and people are samples and stay on this phone.").small().padding(.top, 28)
         }
+        .alert("Number \(edit ?? "")", isPresented: Binding(get: { edit != nil }, set: { if !$0 { edit = nil } })) {
+            TextField("Name", text: $text).autocorrectionDisabled()
+            Button("Save") { if let n = edit { store.s.names[n] = text.trimmingCharacters(in: .whitespaces) }; edit = nil }
+            Button("Cancel", role: .cancel) { edit = nil }
+        }
+    }
+    private func choice(_ t: String, _ i: String, _ v: Bool) -> some View {
+        let on = store.t.parents == v
+        return Button { withAnimation(.snappy) { store.t.parents = v } } label: {
+            VStack(spacing: 8) { Image(systemName: i).font(.title2).accessibilityHidden(true); Text(t).fontWeight(.semibold) }.frame(maxWidth: .infinity).frame(height: 84).foregroundStyle(on ? .black : .white).background(on ? .white : Brand.card2, in: .rect(cornerRadius: 16))
+        }.buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+    private func person(_ n: String, _ name: String) -> some View {
+        let w = name.split(separator: " ", maxSplits: 1).map(String.init)
+        return HStack(spacing: 11) {
+            Text(n).font(.subheadline.bold()).frame(width: 40, height: 40).background(Brand.card2, in: .circle)
+            VStack(alignment: .leading, spacing: 0) { Text(w.first ?? "Add a name").fontWeight(.semibold).foregroundStyle(w.isEmpty ? Brand.mute : .white); if w.count > 1 { Text(w[1]).small() } }.lineLimit(1)
+            Spacer(minLength: 0)
+        }.padding(.horizontal, 12).frame(height: 64).card(20).foregroundStyle(.white)
     }
 }
 
@@ -68,20 +129,25 @@ struct CameraPage: View {
     @Environment(Store.self) private var store
     @State private var peek = false
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    ZStack(alignment: .bottomTrailing) {
-                        if peek { Loop() } else { Color.black.overlay(alignment: .top) { Image(uiImage: Pic.load("cam.webp")).resizable().scaledToFit() }.accessibilityLabel("The camera") }
-                        if !store.off { Button { withAnimation { peek.toggle() } } label: { Text(peek ? "Show camera" : "Check picture").fontWeight(.semibold).padding(.horizontal, 18).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).padding(10) }
-                    }.frame(height: 214).clipShape(.rect(cornerRadius: 28))
-                    HStack(spacing: 12) { gauge("Battery", "82%", 0.82); gauge("Room to record", "2 h 40", 0.88) }
-                    VStack(spacing: 0) { row("Internet", "Phone hotspot"); Divider(); row("Heat", "Normal"); Divider(); row("Last match", store.upload) }.padding(.horizontal, 16).card()
-                    WideButton(title: store.off ? "Switch on again" : "Save and switch off") { withAnimation { store.off.toggle(); peek = false }; store.say(store.off ? "Now press the button out" : "Camera is ready") }
-                    Text("Demo. No camera is connected yet, so these numbers are samples.").small().frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
-                }.padding(.horizontal, Brand.side).padding(.bottom, 24)
-            }.scrollIndicators(.hidden).background(Brand.back).navigationTitle("Camera")
-                .toolbar { ToolbarItem { HStack(spacing: 8) { Circle().fill(store.off ? .gray : .green).frame(width: 9, height: 9); Text(store.off ? "Off" : "Ready").fontWeight(.semibold) }.padding(.horizontal, 6) } }
+        Page(title: "Camera") {
+            HStack(spacing: 8) { Circle().fill(store.off ? .gray : .green).frame(width: 9, height: 9); Text(store.off ? "Off" : "Ready").fontWeight(.semibold) }.padding(.horizontal, 16).frame(height: 44).background(Brand.card, in: .capsule)
+        } content: {
+            ZStack {
+                Camera3D().opacity(peek ? 0 : store.off ? 0.35 : 1)
+                    .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.1), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
+                    .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.05), .init(color: .black, location: 0.95), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
+                if peek { Loop().aspectRatio(16 / 9, contentMode: .fit).clipShape(.rect(cornerRadius: 22)).padding(.horizontal, Brand.side) }
+            }.frame(height: 300).padding(.horizontal, -Brand.side)
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    WideButton(title: peek ? "Show camera" : "Check picture") { if store.off { store.say("Switch the camera on first") } else { withAnimation { peek.toggle() } } }
+                    WideButton(title: "Go live", fill: Brand.orange) { store.sheet = true }
+                }
+                HStack(spacing: 12) { gauge("Battery", "82%", 0.82); gauge("Room to record", "2 h 40", 0.88) }
+                VStack(spacing: 0) { row("Internet", "Phone hotspot"); Divider(); row("Heat", "Normal"); Divider(); row("Last match", store.upload) }.padding(.horizontal, 16).card()
+                WideButton(title: store.off ? "Switch on again" : "Save and switch off") { withAnimation { store.off.toggle(); peek = false }; store.say(store.off ? "Now press the button out" : "Camera is ready") }
+            }
+            Text("Demo. No camera is connected yet, so these numbers are samples. The 3D model is our final design.").small().padding(.top, 24)
         }
     }
     private func gauge(_ t: String, _ v: String, _ p: Double) -> some View { VStack(alignment: .leading, spacing: 4) { Text(t).small(); Text(v).font(.title.bold()); GeometryReader { g in Capsule().fill(Color(white: 0.18)).overlay(alignment: .leading) { Capsule().fill(.white).frame(width: g.size.width * p) } }.frame(height: 6).padding(.top, 6) }.frame(maxWidth: .infinity, alignment: .leading).padding(16).card() }

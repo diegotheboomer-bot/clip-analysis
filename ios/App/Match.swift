@@ -107,9 +107,16 @@ enum Sample {
     struct Named: Codable { let slot, a, b: Int; let id: String }
     struct Saved: Codable {
         var names = ["GK": "Theo Brandt", "12": "Adam Kerr", "20": "Kai Jensen", "28": "Luis Ramos", "35": "Rohan Nair", "36": "Finn Becker", "37": "Ben Clarke", "40": "Daniel Osei", "43": "Mateo Cruz", "65": "Eli Novak", "82": "Nils Lindqvist", "84": "Jonas Weber"]
-        var named: [Named] = [], at = 0.0, ask = true, close = true
+        var named: [Named] = [], at = 0.0, close = true
     }
     var s = Saved() { didSet { if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "saved") } } }
+    /// Who may join the team. Kept apart, so that names already typed in stay when this grows.
+    struct Team: Codable {
+        struct Person: Codable { let name, no: String }
+        var parents = true, first = true, asks = true, people = [Person(name: "Peter Kerr", no: "12"), Person(name: "Ana Ramos", no: "28"), Person(name: "Grace Clarke", no: "37")]
+    }
+    var t = Team() { didSet { if let d = try? JSONEncoder().encode(t) { UserDefaults.standard.set(d, forKey: "team") } } }
+    func letIn() { t.asks = false; t.people.append(.init(name: "Maya Lindqvist", no: "82")) }
     var toast = ""
     var sheet = false
     var live = false
@@ -118,7 +125,7 @@ enum Sample {
     var mic = true
     var upload = "On the club page"
     @ObservationIgnored private var n = 0
-    init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x } }
+    init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x }; if let d = UserDefaults.standard.data(forKey: "team"), let x = try? JSONDecoder().decode(Team.self, from: d) { t = x } }
     func say(_ t: String) { n += 1; let my = n; toast = t; Task { @MainActor in try? await Task.sleep(for: .seconds(2)); if my == self.n { self.toast = "" } } }
     func name(_ no: String) -> String { let n = s.names[no] ?? ""; return n.isEmpty ? "Number \(no)" : n }
 }

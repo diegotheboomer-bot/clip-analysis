@@ -8,7 +8,7 @@ enum Brand {
     static let card = Color(red: 0.075, green: 0.078, blue: 0.094)
     static let card2 = Color(red: 0.114, green: 0.122, blue: 0.141)
     static let mute = Color(red: 0.64, green: 0.66, blue: 0.69)
-    static let side: CGFloat = 16
+    static let side: CGFloat = 21      // the same line as Apple's bar at the bottom
     static let videos = URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/watch/")!
 }
 
