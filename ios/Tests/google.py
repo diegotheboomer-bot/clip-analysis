@@ -1,5 +1,5 @@
 # A stand-in for Google and YouTube, for the checks: python3 google.py PORT [plain] [FOLDER]. "off" in the path of the address: that channel may not go live yet.
-# With a FOLDER it also receives the live picture like YouTube does (needs ffmpeg, port PORT + 1) and keeps it there as 1.flv, 2.flv, ... GET /seen tells the checks what arrived, GET /kick cuts the line.
+# With a FOLDER it also receives the live picture like YouTube does (needs ffmpeg, port PORT + 1) and keeps it there as 1.flv, 2.flv, ... GET /seen tells the checks what arrived, GET /kick cuts the line for 6 seconds.
 import base64, hashlib, json, subprocess, sys, threading, time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -7,14 +7,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 port, plain = int(sys.argv[1]), "plain" in sys.argv
 box = Path(sys.argv[-1]) if len(sys.argv) > 2 and sys.argv[-1] != "plain" else None
-seen, gone, doors, shows, wire = {}, set(), [], {}, {"n": 0, "p": None}
+seen, gone, doors, shows, wire = {}, set(), [], {}, {"n": 0, "p": None, "hold": .3}
 def receive():
     box.mkdir(parents=True, exist_ok=True)
     for f in box.glob("*.flv"): f.unlink()
     while True:
         wire["n"] += 1
         wire["p"] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-listen", "1", "-timeout", "86400", "-i", f"rtmp://127.0.0.1:{port + 1}/live2/k1", "-c", "copy", "-flush_packets", "1", str(box / f"{wire['n']}.flv")], stdin=subprocess.DEVNULL)
-        wire["p"].wait(); time.sleep(.3)
+        wire["p"].wait(); time.sleep(wire["hold"]); wire["hold"] = .3
 def size(n): f = box / f"{n}.flv" if box else None; return f.stat().st_size if f and f.exists() else 0
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -30,7 +30,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         path, q = self.parts()
         if path == "/seen": return self.out({"parts": [size(n) for n in range(1, wire["n"] + 1) if size(n)], "shows": list(shows.values())})
-        if path == "/kick": wire["p"].kill(); return self.out({})
+        if path == "/kick": wire["hold"] = 6; wire["p"].kill(); return self.out({})
         if path.endswith("/auth"):
             assert q["scope"].endswith("/auth/youtube") and q["code_challenge_method"] == "S256" and q["redirect_uri"].startswith("com.googleusercontent.apps.1-test:/")
             if path.startswith("/no/"): return self.out(q["redirect_uri"] + "?" + urlencode({"error": "access_denied", "state": q["state"]}))

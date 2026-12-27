@@ -90,7 +90,9 @@ final class Fingers: XCTestCase {
         waitFor("the camera does not start", 20) { app.buttons["Go live"].firstMatch.isEnabled }
         RunLoop.current.run(until: .now + 3); keep("5-before"); tap("Go live")
         waitFor("it does not go live", 60) { says("Live ") }
-        tap("Kick off"); tap("Goal Northvale FC"); RunLoop.current.run(until: .now + 1); keep("5-goal"); tap("Number 20 scored")
+        tap("Kick off")
+        let ours = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Goal Northvale FC'")).firstMatch        // testClubName may have given the club a longer name
+        XCTAssertTrue(ours.waitForExistence(timeout: 8), "no goal button for the club"); ours.tap(); RunLoop.current.run(until: .now + 1); keep("5-goal"); tap("Number 20 scored")
         RunLoop.current.run(until: .now + 4); keep("5-live")
         _ = ask("kick")                                    // the line breaks
         waitFor("it does not see that the line is gone", 30) { says("Waiting") }; keep("5-lost")
@@ -101,7 +103,7 @@ final class Fingers: XCTestCase {
         XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 40), "it does not end"); keep("5-over")
         let s = ask("seen"), show = (s["shows"] as? [[String: Any]])?.last, words = show?["words"] as? String ?? ""
         XCTAssertEqual((show?["status"] as? [String: Any])?["lifeCycleStatus"] as? String, "complete"); XCTAssertEqual((show?["status"] as? [String: Any])?["privacyStatus"] as? String, "unlisted")
-        XCTAssertTrue(words.contains("Goal Northvale FC 1–0, number 20") && words.contains("Goal Westgate Colts 1–1") && words.contains("Half-time"), "wrong words: \(words)")
+        XCTAssertTrue(words.range(of: "Goal Northvale FC[^\n]* 1–0, number 20", options: .regularExpression) != nil && words.contains("Goal Westgate Colts 1–1") && words.contains("Half-time"), "wrong words: \(words)")
         XCTAssertGreaterThanOrEqual((s["parts"] as? [Int] ?? []).filter { $0 > 100_000 }.count, 2, "no picture after the cut: \(s["parts"] ?? "")")
         tap("Done")
         waitFor("the match is not in the results") { app.buttons["Play Westgate Colts, 1–1"].exists }
