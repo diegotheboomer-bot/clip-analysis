@@ -43,10 +43,25 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
     let d = MatchData.shared
     @ObservationIgnored let player = AVQueuePlayer()
     @ObservationIgnored let store: Store
-    var now = 0.0, playing = false, busy = false, zoom = 1.6, z = 1.6, focus = CGPoint(x: 0.5, y: 0.5), seen: [Seen] = [], pick: String?
+    var now = 0.0
+    var playing = false
+    var busy = false
+    var zoom = 1.6
+    var z = 1.6
+    var focus = CGPoint(x: 0.5, y: 0.5)
+    var seen: [Seen] = []
+    var pick: String?
     var byHand = false
     @ObservationIgnored var rate: Float = 1
-    @ObservationIgnored private var aim: Double?, sent = false, token = 0, link: CADisplayLink?, partOf: [ObjectIdentifier: Int] = [:], pieces: [Int: Piece] = [:], loading: [Int: Task<Piece?, Never>] = [:], tries = 0, waited = 0
+    @ObservationIgnored private var aim: Double?
+    @ObservationIgnored private var sent = false
+    @ObservationIgnored private var token = 0
+    @ObservationIgnored private var link: CADisplayLink?
+    @ObservationIgnored private var partOf: [ObjectIdentifier: Int] = [:]
+    @ObservationIgnored private var pieces: [Int: Piece] = [:]
+    @ObservationIgnored private var loading: [Int: Task<Piece?, Never>] = [:]
+    @ObservationIgnored private var tries = 0
+    @ObservationIgnored private var waited = 0
 
     init(_ s: Store) { store = s; super.init(); player.isMuted = true; zoom = s.s.close ? 1.6 : 1; z = zoom }
 

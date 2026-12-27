@@ -99,8 +99,13 @@ enum Sample {
         var named: [Named] = [], at = 0.0, ask = true, close = true
     }
     var s = Saved() { didSet { if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "saved") } } }
-    var toast = "", sheet = false, live = false, off = false, mic = true, upload = "On the club page"
-    private var n = 0
+    var toast = ""
+    var sheet = false
+    var live = false
+    var off = false
+    var mic = true
+    var upload = "On the club page"
+    @ObservationIgnored private var n = 0
     init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x } }
     func say(_ t: String) { n += 1; let my = n; toast = t; Task { @MainActor in try? await Task.sleep(for: .seconds(2)); if my == self.n { self.toast = "" } } }
     func name(_ no: String) -> String { let n = s.names[no] ?? ""; return n.isEmpty ? "Number \(no)" : n }

@@ -21,7 +21,7 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project MatchCam.xcodeproj -scheme MatchCam -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || {
-            grep -E "error:" build.log | sort -u | head -9 | sed "s#$GITHUB_WORKSPACE/ios/##; s/^/::error::/"; tail -5 build.log; exit 1; }
+            echo "::error::$(grep -E "error:" build.log | sort -u | head -40 | sed "s#$GITHUB_WORKSPACE/ios/##" | awk '{printf "%s%%0A", $0}')"; tail -5 build.log; exit 1; }
       - name: Pictures
         working-directory: ios
         run: |
