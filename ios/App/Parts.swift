@@ -8,6 +8,7 @@ struct Page<T: View, C: View>: View {
     @ViewBuilder let content: C
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Brand.side).padding(.top, 6).padding(.bottom, 24) }
+            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "low") ? .bottom : nil)      // the build takes a picture of the lower half too
             .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .top) {
                 VStack(spacing: 8) {

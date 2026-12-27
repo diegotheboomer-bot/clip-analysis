@@ -25,7 +25,7 @@ struct ClubPage: View {
                 HStack(spacing: 16) {
                     Crest()
                     VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.title2.bold()).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
-                    Spacer(minLength: 4); Text("Change").font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 40).background(Brand.card2, in: .rect(cornerRadius: Brand.r2))
+                    Spacer(minLength: 4); Image(systemName: "pencil").font(.body.weight(.semibold)).frame(width: 44, height: 44).background(Brand.card2, in: .circle)
                 }.padding(16).card()
             }.buttonStyle(Press()).accessibilityLabel("\(store.c.name), change name and colour")
             if !asks.isEmpty { Title("Wants to join"); Waiting(list: asks, showTeam: true) }

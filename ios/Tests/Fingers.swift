@@ -53,6 +53,7 @@ final class Fingers: XCTestCase {
     }
     func testOnlyPlayers() {
         open(["-tab", "1", "-part", "1"])
+        XCTAssertTrue(app.buttons["U13 Boys"].firstMatch.waitForExistence(timeout: 10)); app.buttons["U13 Boys"].firstMatch.tap()      // another test may have left its own team open
         let maya = app.buttons["Let in Maya Lindqvist"].firstMatch
         XCTAssertTrue(maya.waitForExistence(timeout: 10))
         app.buttons["Only players"].firstMatch.tap()
