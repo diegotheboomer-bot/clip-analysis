@@ -15,6 +15,7 @@ struct Page<T: View, C: View>: View {
                     HStack(spacing: 10) { Text(title).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 48).padding(.horizontal, Brand.side)
                     if teams { TeamChips() }
                 }.padding(.bottom, 8)
+                .background { VStack(spacing: 0) { Brand.back; LinearGradient(colors: [Brand.back, Brand.back.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14) }.padding(.bottom, -14).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
             }
             .background(Brand.back.ignoresSafeArea())
     }
