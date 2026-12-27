@@ -7,6 +7,8 @@ on:
     paths: ["ios/**", ".github/workflows/ios.yml"]
 permissions:
   contents: read
+concurrency: { group: ios, cancel-in-progress: true }      # a newer push replaces an older build
+
 jobs:
   look:
     runs-on: macos-26

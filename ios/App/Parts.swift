@@ -43,7 +43,8 @@ struct RoundButton: View {
 /// The heading of a block, with one thing to do on the same line.
 struct Title: View {
     let text: String
-    var more = "", act: () -> Void = {}
+    var more = ""
+    var act: () -> Void = {}
     init(_ t: String, more: String = "", act: @escaping () -> Void = {}) { text = t; self.more = more; self.act = act }
     var body: some View {
         HStack { Text(text).font(.title3.bold()); Spacer(); if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.padding(.top, 28).padding(.bottom, 12)
@@ -64,7 +65,12 @@ struct Rows<D: Identifiable, V: View>: View {
     }
 }
 struct Row: View {
-    var icon = "", face = "", title: String, note = "", value = "", arrow = true
+    var icon = ""
+    var face = ""
+    let title: String
+    var note = ""
+    var value = ""
+    var arrow = true
     var body: some View {
         HStack(spacing: 12) {
             if !face.isEmpty { Face(name: face) } else if !icon.isEmpty { Image(systemName: icon).font(.body.weight(.semibold)).frame(width: 40, height: 40).background(Brand.card2, in: .circle).accessibilityHidden(true) }
@@ -100,7 +106,8 @@ struct Waiting: View {
 struct Edit<C: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
-    var ok = true, save: () -> Void
+    var ok = true
+    let save: () -> Void
     @ViewBuilder let content: C
     var body: some View {
         NavigationStack {
