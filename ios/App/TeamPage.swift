@@ -45,9 +45,9 @@ struct TeamPage: View {
         VStack(spacing: 0) {
             Toggle("Parents can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
             Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).frame(height: 54)
-        }.tint(.green)
-        ForEach(["Coaches", "Players", "Parents"], id: \.self) { g in
-            let l = t.members.filter { g == "Coaches" ? $0.role.staff : g == "Players" ? $0.role == .player : $0.role == .parent }
+        }.tint(.green).group()
+        ForEach(["Admins", "Coaches", "Players", "Parents"], id: \.self) { g in
+            let l = t.members.filter { g == "Admins" ? $0.role == .admin : g == "Coaches" ? $0.role == .coach : g == "Players" ? $0.role == .player : $0.role == .parent }
             if !l.isEmpty { Title(g); Rows(list: l) { p in Button { person = p } label: { Row(face: p.name, title: p.name + (p.me ? " (you)" : ""), note: p.detail) }.buttonStyle(Whole()) } }
         }
     }

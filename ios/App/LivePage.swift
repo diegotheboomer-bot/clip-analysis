@@ -1,39 +1,22 @@
 import SwiftUI
 
-/// Before the match: which one, who can watch, how long. Then the camera opens.
+/// From the camera page: one of the planned matches, or a new one.
 struct GoLiveSheet: View {
     @Environment(Store.self) private var store
-    @AppStorage("liveAll") private var all = false             // with the link only, until the club chooses otherwise: these are often children
-    @AppStorage("liveHalf") private var half = 30
-    @State private var tube = false
+    @State private var new = false
     private var games: [(team: Team, game: Game)] { store.c.teams.flatMap { t in t.planned.map { (team: t, game: $0) } }.sorted { $0.game.at < $1.game.at } }
-    private var chosen: (team: Team, game: Game)? { games.first { $0.game.id == store.goingLive } }
     var body: some View {
-        let yt = YouTube.shared
-        VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("Go live").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { store.sheet = false } }
-            VStack(spacing: 0) {
-                Menu { ForEach(games, id: \.game.id) { x in Button("\(x.game.opp), \(x.team.name)") { store.goingLive = x.game.id } }; Button("Training, \(store.team.name)") { store.goingLive = nil } } label: { pick("Match", chosen?.game.opp ?? "Training") }.buttonStyle(Whole()).accessibilityLabel("Match, \(chosen?.game.opp ?? "Training")")
-                Divider(); row("Team", chosen?.team.name ?? store.team.name); Divider(); row("Camera", "This iPhone"); Divider()
-                Button { tube = true } label: { HStack { Text("YouTube").foregroundStyle(.secondary); Spacer(); Text(yt.channel?.name ?? "Connect").fontWeight(.semibold).lineLimit(1); Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary) }.frame(height: 52).contentShape(.rect) }.buttonStyle(Whole()).accessibilityLabel("YouTube channel").accessibilityValue(yt.channel?.name ?? "Not connected")
-                if chosen != nil { Divider(); Menu { ForEach([20, 25, 30, 35, 40, 45], id: \.self) { n in Button("2 × \(n) minutes") { half = n } } } label: { pick("Length", "2 × \(half) minutes") }.buttonStyle(Whole()) }
-            }.padding(.top, 8).sheet(isPresented: $tube) { YouTubeSheet() }
-            Text("Who can watch").fontWeight(.semibold).padding(.top, 18).padding(.bottom, 10)
-            Picker("Who can watch", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) }.pickerStyle(.segmented).controlSize(.large)
-            Text("Players under 16? YouTube wants an adult to be seen in the video too.").font(.subheadline).foregroundStyle(.secondary).padding(.top, 10).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 16)
-            WideButton(title: yt.channel == nil ? "Connect YouTube" : "Open the camera", icon: yt.channel == nil ? "play.rectangle.fill" : "video.fill", fill: yt.channel == nil ? .white : Brand.orange, ink: yt.channel == nil ? .black : .white) { if yt.channel == nil || yt.live == false { tube = true } else { go() } }
-        }.padding(22).presentationDetents([.height(chosen == nil ? 545 : 598)]).presentationDragIndicator(.hidden)
-            .task { if store.goingLive != nil, store.liveGame == nil { store.goingLive = nil }; await yt.check() }
+        if new { GameEdit(g: Game(opp: "", at: .now), now: true) } else {
+            NavigationStack {
+                List {
+                    Section { Button { new = true } label: { Label("New match or training", systemImage: "plus").fontWeight(.semibold).frame(minHeight: 40) }.buttonStyle(Whole()) }
+                    if !games.isEmpty { Section("Planned") { ForEach(games, id: \.game.id) { x in
+                        Button { store.sheet = false; Task { try? await Task.sleep(for: .milliseconds(450)); store.film(x.game) } } label: { HStack { VStack(alignment: .leading, spacing: 1) { Text(x.game.opp).fontWeight(.semibold); Text("\(x.team.name), \(x.game.day) \(x.game.time)").small() }; Spacer(); Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute) }.frame(minHeight: 44).contentShape(.rect) }.buttonStyle(Whole())
+                    } } }
+                }.navigationTitle("Film a match").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { store.sheet = false } } }
+            }.presentationDetents([.medium, .large])
+        }
     }
-    private func go() {
-        let x = chosen, a = Air.shared
-        a.m = Air.Match(game: x?.game.id, team: x?.team.name ?? store.team.name, us: store.c.name, them: x?.game.opp ?? "", home: x?.game.home ?? true, all: all, half: half)
-        store.sheet = false
-        Task { try? await Task.sleep(for: .milliseconds(450)); store.live = true }
-    }
-    private func row(_ a: String, _ b: String) -> some View { HStack { Text(a).foregroundStyle(.secondary); Spacer(); Text(b).fontWeight(.semibold) }.frame(height: 52) }
-    private func pick(_ a: String, _ b: String) -> some View { HStack { Text(a).foregroundStyle(.secondary); Spacer(); Text(b).fontWeight(.semibold).lineLimit(1); Image(systemName: "chevron.up.chevron.down").font(.footnote).foregroundStyle(.secondary) }.frame(height: 52).contentShape(.rect) }
 }
 
 /// The camera, turned on its side. What you see is what everyone sees: the score is already in the picture.
@@ -45,6 +28,11 @@ struct LivePage: View {
     @State private var end = false
     @State private var pinch: Double?
     @State private var marked = false
+    @State private var places = false
+    @AppStorage("toYouTube") private var tube = true
+    @AppStorage("liveAll") private var all = false
+    @AppStorage("liveHalf") private var half = 30
+    private var toTube: Bool { air.m.show != nil || tube && YouTube.shared.channel != nil }
     private var match: Bool { !air.m.them.isEmpty }
     var body: some View {
         ZStack {
@@ -61,17 +49,21 @@ struct LivePage: View {
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in Task { try? await Task.sleep(for: .milliseconds(400)); await air.turn(side) } }
         .onChange(of: phase) { _, p in if p != .inactive { Task { await air.hidden(p == .background) } } }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; UIDevice.current.endGeneratingDeviceOrientationNotifications() }
-        .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text("The live video on YouTube stops.") }
+        .sheet(isPresented: $places) { NavigationStack { Form { Places() }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { places = false } } }.navigationTitle("Video").navigationBarTitleDisplayMode(.inline) } }
+        .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text(air.m.tube ? "The live video on YouTube stops." : "The recording stops.") }
     }
     private var side: UIInterfaceOrientation { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.effectiveGeometry.interfaceOrientation ?? .landscapeRight }
+
+    private func go() { if air.m.show == nil { air.m.tube = toTube; air.m.all = all }; air.m.half = half; Task { await air.start() } }
 
     private var controls: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Spacer()
                 if !air.trouble.isEmpty { Text(air.trouble).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 10).glassEffect(in: .rect(cornerRadius: Brand.r2)).frame(maxWidth: 330, alignment: .trailing) } else if let w = warning { pill(w) }
-                if air.step != .ready { state; if let u = air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
+                if air.step != .ready { state; if air.m.tube, let u = air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
                 RoundButton(icon: air.mic ? "mic.fill" : "mic.slash.fill", name: air.mic ? "Sound is on" : "Sound is off") { air.sound(!air.mic) }
+                if air.step == .ready, air.m.show == nil { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: toTube ? "play.rectangle.fill" : "iphone"); Text(toTube ? "YouTube and this iPhone" : "Only this iPhone"); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
                 if air.step == .ready { RoundButton(icon: "xmark", name: "Close the camera") { leave() } }
             }
             Spacer()
@@ -86,7 +78,7 @@ struct LivePage: View {
                     Button { end = true } label: { wide("End").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
                 } else {
                     Spacer(minLength: 0)
-                    Button { Task { await air.start() } } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(air.step == .starting ? "Starting" : air.step == .ending ? "Saving" : air.m.show == nil ? "Go live" : "Go on live") }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
+                    Button { go() } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
                 }
             }
         }.padding(.vertical, 14).animation(.snappy, value: ask)
@@ -103,10 +95,23 @@ struct LivePage: View {
         if air.step == .on, air.net == .weak { return "Weak internet" }
         return nil
     }
+    private var stateText: String {
+        let t = clock(air.now.timeIntervalSince(air.began))
+        if !air.m.tube { return air.step == .on ? "Recording \(t)" : "Starting" }
+        if air.net == .lost { return "Waiting" }
+        return air.step == .starting || !air.onYouTube ? "Starting" : "Live \(t)"
+    }
+    private var goText: String {
+        switch air.step {
+        case .starting: "Starting"
+        case .ending: "Saving"
+        default: air.m.show != nil ? "Go on live" : toTube ? "Go live" : "Record"
+        }
+    }
     private var state: some View {
         HStack(spacing: 9) {
-            Circle().fill(air.net == .lost || !air.onYouTube ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10)
-            Text(air.step == .starting || !air.onYouTube && air.net != .lost ? "Starting" : air.net == .lost ? "Waiting" : "Live \(clock(air.now.timeIntervalSince(air.began)))").monospacedDigit()
+            Circle().fill(air.m.tube && (air.net == .lost || !air.onYouTube) ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10)
+            Text(stateText).monospacedDigit()
             if let w = air.watching, air.onYouTube { Image(systemName: "eye.fill").font(.footnote); Text("\(w)").monospacedDigit() }
         }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44).glassEffect().accessibilityElement(children: .combine)
     }
@@ -128,7 +133,7 @@ struct LivePage: View {
     private var over: some View {
         VStack(spacing: 6) {
             Text(match ? "\(air.m.home ? air.m.us : air.m.them) \(air.m.count(air.m.home))–\(air.m.count(!air.m.home)) \(air.m.home ? air.m.them : air.m.us)" : "Training is over").font(.title.bold()).multilineTextAlignment(.center)
-            Text([air.isVideo ? "The video is on your YouTube channel." : "The live video never started on YouTube.", air.saved].joined(separator: " ")).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
+            Text([air.isVideo ? "The video is on your YouTube channel." : air.m.tube ? "The live video never started on YouTube." : "", air.saved].filter { !$0.isEmpty }.joined(separator: " ")).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 if air.isVideo, let u = air.watch { Link(destination: u) { wide("Watch on YouTube") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
                 if let f = air.film { ShareLink(item: f) { wide("Save recording") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }

@@ -48,7 +48,7 @@ struct Home: View {
             Button("Go on live") { if let m = Air.left() { Air.shared.takeUp(m); store.goingLive = m.game; store.live = true } }
             Button("End it", role: .destructive) { if let m = Air.left() { finish(m) } }
         } message: { Text("The live video is still open on YouTube.") }
-        .onAppear { if let m = Air.left() { if m.over { finish(m) } else { cut = true } } }
+        .onAppear { if let m = Air.left() { if m.over || !m.tube { finish(m) } else { cut = true } } }
         .onAppear { if checking { Task { try? await Task.sleep(for: .milliseconds(400)); match = true } }; if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
     }
     /// Ends a live video that is still open on YouTube.

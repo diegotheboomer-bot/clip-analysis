@@ -50,13 +50,14 @@ struct MatchView: View {
     @ViewBuilder private var team: some View {
         let us = Int((d.share * 100).rounded())
         VStack(spacing: 14) {
-            HStack(alignment: .firstTextBaseline) { Text("\(us)%").font(.system(size: 44, weight: .bold)); Spacer(); Text("Ball").foregroundStyle(Brand.mute); Spacer(); Text("\(100 - us)%").font(.system(size: 44, weight: .bold)).foregroundStyle(d.them) }
+            HStack(alignment: .firstTextBaseline) { Text("\(us)%").font(.system(size: 44, weight: .bold)); Spacer(); Text("Possession").foregroundStyle(Brand.mute); Spacer(); Text("\(100 - us)%").font(.system(size: 44, weight: .bold)).foregroundStyle(d.them) }
             GeometryReader { g in HStack(spacing: 4) { Capsule().fill(.white).frame(width: (g.size.width - 4) * d.share); Capsule().fill(d.them) } }.frame(height: 10).padding(.bottom, 4)
             ForEach([("Passes found", "pass"), ("Balls won", "won"), ("Shots found", "shot")], id: \.1) { t, k in
                 HStack { Text("\(d.count[k + "A"] ?? 0)").frame(width: 60, alignment: .leading); Spacer(); Text(t).fontWeight(.regular).foregroundStyle(Brand.mute); Spacer(); Text("\(d.count[k + "B"] ?? 0)").foregroundStyle(d.them).frame(width: 60, alignment: .trailing) }.fontWeight(.semibold)
             }
         }.padding(16).card().padding(.top, 18)
-        Text("How we stood").font(.title3.bold()).padding(.top, 24)
+        Text("Possession counts only the time when one team had the ball.").small().padding(.top, 10)
+        Title("How we stood")
         Pitch(dots: d.shape.map { ($0, 1.9) }).padding(.top, 12).accessibilityLabel("Average places of our outfield players in the first half")
         Text("First half, average places. We attack to the right.").small().padding(.top, 10)
     }
@@ -115,9 +116,13 @@ struct Watch: View {
     private var d: MatchData { film.d }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-        HStack { Text("Who had the ball").font(.title3.bold()); Spacer(); key("Us", .white); key("Them", d.them) }.padding(.top, 22)
-        Wave(film: film, drag: $drag).frame(height: 84).padding(.top, 8)
-        Text("Moments").font(.title3.bold()).padding(.top, 22).padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 12) {
+            let o = d.owner(at: Double(film.sec))
+            HStack { Text("Possession").font(.title3.bold()); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.subheadline.weight(.semibold)) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
+            Owners(film: film, drag: $drag).frame(height: 44)
+            HStack(spacing: 16) { key("Us", .white); key("Them", d.them); key("Disputed", Owners.grey); Spacer() }
+        }.padding(16).card().padding(.top, 22)
+        Title("Moments")
         VStack(spacing: 8) {
             ForEach(d.moments) { m in
                 let on = Double(film.sec) >= m.t - 5 && Double(film.sec) < m.t + 9
@@ -132,31 +137,36 @@ struct Watch: View {
         }
         }
     }
-    private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small().padding(.leading, 8) }
+    private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small() }
 }
 
-struct Wave: View {
+/// The match from left to right. Every piece belongs to one team, or to nobody: the ball was disputed, loose or out.
+struct Owners: View {
+    static let grey = Color(white: 0.34)
+    static func colour(_ o: MatchData.Owner, _ them: Color) -> Color { o == .us ? .white : o == .them ? them : grey }
     let film: Film
     @Binding var drag: Double?
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, len = film.d.length, x = (drag ?? film.now) / len * w
             ZStack(alignment: .leading) {
-                bars.opacity(0.32)
-                bars.mask(alignment: .leading) { Rectangle().frame(width: x) }
-                Capsule().fill(.white).frame(width: 2).offset(x: x - 1)
+                strip.opacity(0.4)
+                strip.mask(alignment: .leading) { Rectangle().frame(width: x) }
+                Capsule().fill(.white).frame(width: 3).padding(.vertical, -5).offset(x: x - 1.5)
             }.contentShape(.rect)
                 .gesture(DragGesture(minimumDistance: 8).onChanged { e in if drag != nil || abs(e.translation.width) > abs(e.translation.height) { drag = min(max(0, e.location.x / w), 1) * (len - 0.5) } }.onEnded { _ in if let t = drag { drag = nil; film.go(t) } })
                 .simultaneousGesture(SpatialTapGesture().onEnded { film.go($0.location.x / w * len) })
-        }.accessibilityElement().accessibilityLabel("Our spells on the ball point up, theirs point down")
+        }.accessibilityElement().accessibilityLabel("Who had the ball over the whole match")
     }
-    private var bars: some View {
+    private var strip: some View {
         Canvas { c, s in
-            let v = film.d.wave, step = s.width / CGFloat(v.count), y = s.height / 2, st = StrokeStyle(lineWidth: 3.4, lineCap: .round)
-            for (up, color) in [(true, Color.white), (false, film.d.them)] {
-                var p = Path()
-                for (k, q) in v.enumerated() { let x = (CGFloat(k) + 0.5) * step; p.move(to: CGPoint(x: x, y: y)); p.addLine(to: CGPoint(x: x, y: y + (up ? -1 : 1) * (3 + min(1, up ? q.us : q.them) * (y - 6)))) }
-                c.stroke(p, with: .color(color), style: st)
+            let v = film.d.owners, step = s.width / CGFloat(max(1, v.count))
+            var a = 0
+            while a < v.count {
+                var b = a; while b < v.count, v[b] == v[a] { b += 1 }
+                let h = v[a] == .nobody ? 8 : s.height, r = CGRect(x: CGFloat(a) * step + 0.75, y: (s.height - h) / 2, width: CGFloat(b - a) * step - 1.5, height: h)
+                c.fill(Path(roundedRect: r, cornerRadius: min(4, r.width / 2)), with: .color(Owners.colour(v[a], film.d.them)))
+                a = b
             }
         }
     }

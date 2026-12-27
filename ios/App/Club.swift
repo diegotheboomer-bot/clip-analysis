@@ -20,7 +20,8 @@ struct Person: Codable, Identifiable, Equatable {
     var role: Role
     var no = ""
     var me = false
-    var detail: String { no.isEmpty ? role.rawValue : role == .parent ? "Parent of number \(no)" : "\(role.rawValue), number \(no)" }
+    var mail: String?
+    var detail: String { if let mail, !me { return mail }; return no.isEmpty ? role.rawValue : role == .parent ? "Parent of number \(no)" : "\(role.rawValue), number \(no)" }
 }
 struct Shirt: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -41,6 +42,7 @@ struct Game: Codable, Identifiable, Equatable {
     var img: String?
     var real = false
     var yt: String?               // the video on YouTube, when the match was live
+    var films: [String]?          // recordings that are only on this phone
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }
@@ -93,6 +95,10 @@ struct Club: Codable {
 }
 
 extension Store {
+    /// Admins count for the whole club, so they stand in every team.
+    var admins: [Person] { people.filter { $0.role == .admin } }
+    func addAdmin(_ p: Person) { for t in c.teams.indices { c.teams[t].people.append(p) }; say("\(p.name) is an admin now") }
+    func removeAdmin(_ p: Person) { for t in c.teams.indices { c.teams[t].people.removeAll { $0.id == p.id || $0.role == .admin && $0.name == p.name && !$0.me } } }
     var at: Int { c.teams.firstIndex { $0.id == c.cur } ?? 0 }
     var team: Team { get { c.teams[at] } set { c.teams[at] = newValue } }
     var people: [Person] { var seen = Set<String>(); return c.teams.flatMap(\.members).filter { seen.insert($0.name).inserted } }

@@ -8,7 +8,9 @@ struct MatchData {
     struct Stretch { let a, b: Int; let id: String }
 
     var fps = 30.0, parts: [Part] = [], slots: [String] = [], who: [[Stretch]] = [], players: [Player] = [], moments: [Moment] = []
-    var wave: [(us: Double, them: Double)] = [], share = 0.5, count: [String: Int] = [:], shape: [CGPoint] = [], them = Color.gray
+    /// Who has the ball: one team or nobody, never both. "owners" is the whole match in 90 pieces, "spells" is exact.
+    enum Owner { case us, them, nobody }
+    var owners: [Owner] = [], spells: [(a: Double, b: Double, us: Bool)] = [], share = 0.5, count: [String: Int] = [:], shape: [CGPoint] = [], them = Color.gray
     var step = 15.0, cols = 14
     var length: Double { parts.last?.b ?? 1 }
 
@@ -46,16 +48,12 @@ struct MatchData {
         }
         if let s = p["step"] { step = num(s) }
         if let c = p["cols"] { cols = Int(num(c)) }
-        let n = 60, spells = d["spells"] as? [Any] ?? [], l = length * fps / Double(n)
-        wave = Array(repeating: (0, 0), count: n)
-        for i in stride(from: 0, to: spells.count - 2, by: 3) {
-            let a = num(spells[i]), b = num(spells[i + 1]), us = spells[i + 2] as? String == "A"
-            var k = Int(a / l)
-            while k < n, Double(k) * l <= b {
-                let q = max(0, min(b, Double(k + 1) * l) - max(a, Double(k) * l)) / l
-                if us { wave[k].us += q } else { wave[k].them += q }
-                k += 1
-            }
+        let raw = d["spells"] as? [Any] ?? [], n = 90, l = length / Double(n)
+        spells = stride(from: 0, to: raw.count - 2, by: 3).map { (num(raw[$0]) / fps, num(raw[$0 + 1]) / fps, raw[$0 + 2] as? String == "A") }
+        owners = (0..<n).map { k in
+            var us = 0.0, them = 0.0
+            for s in spells { let q = max(0, min(s.b, Double(k + 1) * l) - max(s.a, Double(k) * l)) / l; if s.us { us += q } else { them += q } }
+            return max(us, them) < 0.25 || abs(us - them) < 0.1 ? .nobody : us > them ? .us : .them
         }
         let s = d["share"] as? [String: Any] ?? [:]
         share = num(s["A"]) / max(1, num(s["A"]) + num(s["B"]))
@@ -74,6 +72,7 @@ struct MatchData {
         return s < 0.3 || off < 22 ? grey : Color(hue: h, saturation: 0.7, brightness: 0.86)
     }
 
+    func owner(at t: Double) -> Owner { spells.last { $0.a <= t && t <= $0.b }.map { $0.us ? .us : .them } ?? .nobody }
     func part(at t: Double) -> Int { max(0, parts.lastIndex { t >= $0.a } ?? 0) }
 
     /// One small preview picture from the strip.
@@ -115,13 +114,21 @@ enum Sample {
     var liveGame: Game? { c.teams.flatMap(\.games).first { $0.id == goingLive } }
     /// The match that was live moves to the results, with its score and its video.
     func endLive(_ m: Air.Match, video: String?) {
+        let films = m.films
         for t in c.teams.indices {
             for g in c.teams[t].games.indices where c.teams[t].games[g].id == m.game {
-                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.cur = c.teams[t].id
+                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.teams[t].games[g].films = films.isEmpty ? nil : films; c.cur = c.teams[t].id
                 if !m.turns.isEmpty || !m.goals.isEmpty { c.teams[t].games[g].us = m.count(true); c.teams[t].games[g].them = m.count(false) }
             }
-            if m.game == nil, let video, c.teams[t].name == m.team, !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video)); c.cur = c.teams[t].id }
+            if m.game == nil, video != nil || !films.isEmpty, c.teams[t].name == m.team, video == nil || !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video, films: films.isEmpty ? nil : films)); c.cur = c.teams[t].id }
         }
+    }
+    /// Straight to the camera. What is ticked there stays as it was the last time.
+    func film(_ g: Game?) {
+        let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team
+        let d = UserDefaults.standard
+        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, all: d.bool(forKey: "liveAll"), half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true)
+        live = true
     }
     var toast = ""
     var sheet = false

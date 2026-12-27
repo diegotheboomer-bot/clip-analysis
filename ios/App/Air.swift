@@ -15,9 +15,10 @@ import VideoToolbox
     struct Goal: Codable, Identifiable { var id = UUID(); let ours: Bool; var no = ""; let at: Date; let clock: String }
     /// Everything about the match that is being filmed. Kept on the phone, so that it goes on after the app was closed.
     struct Match: Codable {
-        var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30
+        var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true      // tube: also live on YouTube, otherwise only recorded
         var show: Google.Show?
         var goals: [Goal] = [], marks: [Date] = [], turns: [Date] = []       // turns: kick-off, half-time, second half, full time
+        var films: [String] = []           // the recordings, when they are only on this phone
         var over = false
         var title: String { them.isEmpty ? "\(us), training" : home ? "\(us) – \(them)" : "\(them) – \(us)" }
         func count(_ ours: Bool) -> Int { goals.filter { $0.ours == ours }.count }
@@ -147,16 +148,17 @@ import VideoToolbox
         guard step == .ready, ready else { return }
         step = .starting; trouble = ""
         do {
-            let (g, p) = try await YouTube.shared.pass()
-            if m.show == nil {
+            if m.tube, m.show == nil {
+                let (g, p) = try await YouTube.shared.pass()
                 let door = UserDefaults.standard.string(forKey: "door") ?? "Hauk Cam iPhone \(Google.random().prefix(4))"
                 UserDefaults.standard.set(door, forKey: "door")
                 m.show = try await g.open(m.title, about: m.team, all: m.all, door: door, p)
             }
         } catch { Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; step = .ready; return }
-        Air.log("show \(m.show?.to ?? "-")"); began = .now; beat = 0; onYouTube = false; step = .on
+        Air.log("show \(m.show?.to ?? "-")"); began = .now; beat = 0; onYouTube = false; m.films = []; step = .on
         await record()
-        line = Task { await send() }
+        if !m.tube, tape == nil { step = .ready; trouble = saved.isEmpty ? "The recording did not start. Try again." : saved; saved = ""; return }
+        if m.tube { line = Task { await send() } }
     }
     /// Keeps a line open to YouTube for as long as the match lasts. A line that broke is thrown away and a new one made.
     private func send() async {
@@ -250,6 +252,7 @@ import VideoToolbox
         if m.turns.count == 1 || m.turns.count == 3 { m.turns.append(.now) }
         await line?.value; line = nil; net = .none
         await stopTape(); await keepFilms()
+        if !m.tube { saved = "The video is on this iPhone, under Matches." }
         isVideo = await Air.finish(m) { words(m, from: $0) }
         step = .over
     }
@@ -272,27 +275,28 @@ import VideoToolbox
     }
     /// A match that was cut off: the app was closed in the middle, or there was no internet at the end.
     static func left() -> Match? { (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Match.self, from: $0) } }
-    private func keep() { if m.show != nil, step != .over { Air.note(m) } }
+    private func keep() { if m.show != nil || step == .on, step != .over { Air.note(m) } }
 
     // MARK: The recording on the phone
 
-    private static let folder = URL.applicationSupportDirectory.appending(path: "films")
+    static let folder = URL.applicationSupportDirectory.appending(path: "films")
     private func record() async {
         try? FileManager.default.createDirectory(at: Air.folder, withIntermediateDirectories: true)
-        for f in (try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: nil)) ?? [] where (Double(f.deletingPathExtension().lastPathComponent) ?? 0) < Date.now.timeIntervalSince1970 - 14 * 86400 { try? FileManager.default.removeItem(at: f) }
+        for f in (try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: nil)) ?? [] where !f.lastPathComponent.hasPrefix("only-") && (Double(f.deletingPathExtension().lastPathComponent) ?? 0) < Date.now.timeIntervalSince1970 - 14 * 86400 { try? FileManager.default.removeItem(at: f) }
         let free = (try? URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
-        guard free > 4_000_000_000 else { saved = "The phone was too full to record. The video is on YouTube."; return }
+        guard free > 4_000_000_000 else { saved = m.tube ? "The phone was too full to record. The video is on YouTube." : "This phone is too full to record. Make 4 GB free first."; return }
         let t = StreamRecorder(), size: [String: Int] = [AVVideoAverageBitRateKey: 8_000_000]
         await t.setMovieFragmentInterval(10)                  // what is filmed stays, also when the app is closed
         await mixer.addOutput(t)
         let sound: [String: any Sendable] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 0, AVNumberOfChannelsKey: 0]
         let picture: [String: any Sendable] = [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoHeightKey: 0, AVVideoWidthKey: 0, AVVideoCompressionPropertiesKey: size]
-        do { try await t.startRecording(Air.folder.appending(path: "\(Int(Date.now.timeIntervalSince1970)).mp4"), settings: [.audio: sound, .video: picture]); tape = t } catch { Air.log("tape: \(error)"); await mixer.removeOutput(t) }
+        let name = (m.tube ? "" : "only-") + "\(Int(Date.now.timeIntervalSince1970)).mp4"        // "only": the one copy, so it stays in the app until somebody deletes it
+        do { try await t.startRecording(Air.folder.appending(path: name), settings: [.audio: sound, .video: picture]); tape = t; if !m.tube { m.films.append(name) } } catch { Air.log("tape: \(error)"); await mixer.removeOutput(t) }
     }
     private func stopTape() async { guard let t = tape else { return }; tape = nil; await mixer.removeOutput(t); do { let u = try await t.stopRecording(); Air.log("tape \((try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)") } catch { Air.log("tape end: \(error)") } }
     /// Puts the recording in Photos. Not allowed: it stays here, with a button to save it somewhere.
     func keepFilms() async {
-        let all = ((try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).sorted { $0.path < $1.path }
+        let all = ((try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).filter { !$0.lastPathComponent.hasPrefix("only-") }.sorted { $0.path < $1.path }
         guard !all.isEmpty else { return }
         var ok = false
         #if !targetEnvironment(simulator)

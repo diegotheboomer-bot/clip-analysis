@@ -43,9 +43,9 @@ jobs:
           printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string><key>signingStyle</key><string>automatic</string></dict></plist>' "$APPLE_TEAM_ID" > export.plist
           xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${auth[@]}" > export.log 2>&1 || fail export.log
           echo "::notice::Build ${{ github.run_number }} is on its way to TestFlight"
-      # The owner tries new versions on the phone (27 Dec): sent first, and the slow checks run only with [test] in the commit message
+      # The owner tries new versions on the phone (27 Dec): sent first, and the slow checks run only with [test] in the commit message, pictures of every page with [pictures]
       - name: Pictures
-        if: ${{ contains(github.event.head_commit.message, '[test]') }}
+        if: ${{ contains(github.event.head_commit.message, '[test]') || contains(github.event.head_commit.message, '[pictures]') }}
         working-directory: ios
         run: |
           id=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
@@ -79,7 +79,7 @@ jobs:
           pics
           echo "::notice::$(grep -cE "Test Case.*passed" test.log) finger tests passed"
       - name: Keep the pictures
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[test]') }}
+        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '[test]') || contains(github.event.head_commit.message, '[pictures]')) }}
         run: |
           git config user.name "iPhone app build"; git config user.email "noreply@github.com"; mkdir -p "$RUNNER_TEMP/p"; cp ios/shots/*.jpg "$RUNNER_TEMP/p/"
           if git fetch origin claude/ios-pictures; then git checkout -f -B claude/ios-pictures FETCH_HEAD; else git checkout -f --orphan claude/ios-pictures; fi

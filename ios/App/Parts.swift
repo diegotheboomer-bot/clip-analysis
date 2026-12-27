@@ -50,8 +50,13 @@ struct Title: View {
     var act: () -> Void = {}
     init(_ t: String, more: String = "", note: String = "", act: @escaping () -> Void = {}) { text = t; self.more = more; self.note = note; self.act = act }
     var body: some View {
-        HStack { Text(text).font(.title3.bold()); Spacer(); if !note.isEmpty { Text(note).small() }; if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.lineLimit(1).padding(.top, 32).padding(.bottom, 6)
+        HStack { Text(text).font(.title3.bold()); Spacer(); if !note.isEmpty { Text(note).small() }; if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.lineLimit(1).padding(.top, 34).padding(.bottom, 12)
     }
+}
+
+extension View {
+    /// What belongs together lies on one ground. One per group, never one inside another.
+    func group() -> some View { padding(.horizontal, 16).card() }
 }
 
 struct Face: View {
@@ -64,7 +69,7 @@ struct Rows<D: Identifiable, V: View>: View {
     let list: [D]
     @ViewBuilder let row: (D) -> V
     var body: some View {
-        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Thin() }; row(x) } }
+        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Thin() }; row(x) } }.group()
     }
 }
 struct Thin: View { var body: some View { Divider().padding(.leading, 52) } }
@@ -102,7 +107,7 @@ struct Waiting: View {
                     Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.subheadline.weight(.bold)).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 40).background(.white, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
                 }.frame(height: 66)
             }
-        }
+        }.group()
     }
 }
 

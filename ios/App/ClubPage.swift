@@ -15,7 +15,7 @@ struct ClubPage: View {
     @Environment(Store.self) private var store
     let show: (Int) -> Void
     @State private var sheet: Which?
-    enum Which: String, Identifiable { case club, account, people, team, plan, youtube; var id: String { rawValue } }
+    enum Which: String, Identifiable { case club, account, people, team, plan, youtube, admin; var id: String { rawValue } }
     var body: some View {
         let asks = store.c.teams.flatMap { t in t.waiting.map { (team: t, person: $0) } }
         Page(title: "Club") {
@@ -33,14 +33,20 @@ struct ClubPage: View {
             Rows(list: store.c.teams) { t in
                 Button { store.c.cur = t.id; show(1) } label: { Row(icon: "tshirt.fill", title: t.name, note: "\(t.squad.count) players", value: t.planned.first.map { "Plays \($0.day)" } ?? "") }.buttonStyle(Whole()).accessibilityLabel("Open team \(t.name)")
             }
-            Title("Your club")
+            Title("Admins", more: "Add") { sheet = .admin }
+            Rows(list: store.admins) { p in Row(face: p.name, title: p.name + (p.me ? " (you)" : ""), note: p.mail ?? "Runs the whole club", arrow: false).contextMenu { if !p.me { Button("Remove as admin", systemImage: "person.badge.minus", role: .destructive) { withAnimation { store.removeAdmin(p) } } } } }
+            Title("People and sharing")
             VStack(spacing: 0) {
-                line("person.2.fill", "People", "\(store.people.count)", .people)
+                line("person.2.fill", "Everybody", "\(store.people.count)", .people); Thin()
+                ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole())
+            }.group()
+            Title("Video and plan")
+            VStack(spacing: 0) {
+                line("play.rectangle.fill", "YouTube", YouTube.shared.channel?.name ?? "Not connected", .youtube); Thin()
                 line("rectangle.stack.fill", "Plan and games", "\(store.usedGames) of \(store.c.games)", .plan)
-                line("dot.radiowaves.left.and.right", "YouTube", YouTube.shared.channel?.name ?? "Not connected", .youtube)
-                line("person.crop.circle.fill", "Your account", store.c.me, .account)
-            ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole())
-            }
+            }.group()
+            Title("You")
+            line("person.crop.circle.fill", "Your account", store.c.me, .account).group()
             Text("Demo club. What you change stays on this phone until there are real logins.").small().padding(.top, 24)
         }
         .onAppear { if UserDefaults.standard.integer(forKey: "youtube") > 0 { sheet = .youtube } }      // for the pictures of the build
@@ -52,12 +58,12 @@ struct ClubPage: View {
             case .team: TeamEdit(show: show)
             case .plan: PlanSheet()
             case .youtube: YouTubeSheet()
+            case .admin: AdminSheet()
             }
         }
     }
     @ViewBuilder private func line(_ i: String, _ t: String, _ v: String, _ w: Which) -> some View {
         Button { sheet = w } label: { Row(icon: i, title: t, value: v) }.buttonStyle(Whole()).accessibilityLabel(t).accessibilityValue(v)
-        Thin()
     }
 }
 
@@ -73,6 +79,18 @@ struct ClubEdit: View {
                     Button { colour = i } label: { Circle().fill(Club.colours[i]).frame(width: 34, height: 34).overlay { if i == colour { Image(systemName: "checkmark").font(.footnote.weight(.black)).foregroundStyle(i == 0 || i == 4 ? .black : .white) } }.frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(Whole()).accessibilityLabel("Colour \(i + 1)").accessibilityAddTraits(i == colour ? .isSelected : [])
                 } }
             }
+        }.presentationDetents([.medium])
+    }
+}
+
+/// Somebody else who may do everything.
+struct AdminSheet: View {
+    @Environment(Store.self) private var store
+    @State private var p = Person(name: "", role: .admin)
+    @State private var mail = ""
+    var body: some View {
+        Edit(title: "New admin", ok: !p.name.trimmingCharacters(in: .whitespaces).isEmpty && mail.contains("@"), save: { p.mail = mail.trimmingCharacters(in: .whitespaces); withAnimation { store.addAdmin(p) } }) {
+            Section { TextField("Name", text: $p.name).textContentType(.name).autocorrectionDisabled(); TextField("Email", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled() } footer: { Text("An admin can film, go live, change every team, add admins and see the plan. No email is sent yet: that starts with the club accounts.") }
         }.presentationDetents([.medium])
     }
 }
