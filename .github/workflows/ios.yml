@@ -15,7 +15,9 @@ jobs:
     timeout-minutes: 45      # one Mac for everything: a second one means waiting in line again
     permissions:
       contents: write
-    steps:
+    outputs: { started: "${{ steps.go.outputs.started }}" }
+    steps: &steps
+      - { id: go, run: 'echo started=yes >> "$GITHUB_OUTPUT"' }
       - uses: actions/checkout@v4
       - run: which xcodegen || brew install xcodegen
       - name: Build
@@ -72,3 +74,25 @@ jobs:
           printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string><key>signingStyle</key><string>automatic</string></dict></plist>' "$APPLE_TEAM_ID" > export.plist
           xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${auth[@]}" > export.log 2>&1 || fail export.log
           echo "::notice::Build ${{ github.run_number }} is on its way to TestFlight"
+
+  look2:      # GitHub had no free Mac: stand in line again. Not after a test that failed.
+    needs: look
+    if: ${{ !cancelled() && needs.look.result != 'skipped' && needs.look.outputs.started != 'yes' }}
+    runs-on: macos-26
+    permissions:
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs: { started: "${{ steps.go.outputs.started }}" }
+    steps: *steps
+
+  look3:      # GitHub had no free Mac: stand in line again. Not after a test that failed.
+    needs: look2
+    if: ${{ !cancelled() && needs.look2.result != 'skipped' && needs.look2.outputs.started != 'yes' }}
+    runs-on: macos-26
+    permissions:
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs: { started: "${{ steps.go.outputs.started }}" }
+    steps: *steps
