@@ -64,10 +64,10 @@ struct Rows<D: Identifiable, V: View>: View {
     let list: [D]
     @ViewBuilder let row: (D) -> V
     var body: some View {
-        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Line() }; row(x) } }
+        VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Thin() }; row(x) } }
     }
 }
-struct Line: View { var body: some View { Divider().padding(.leading, 52) } }
+struct Thin: View { var body: some View { Divider().padding(.leading, 52) } }
 struct Row: View {
     var icon = ""
     var face = ""
@@ -93,7 +93,7 @@ struct Waiting: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(list.enumerated()), id: \.element.person.id) { i, x in
-                if i > 0 { Line() }
+                if i > 0 { Thin() }
                 HStack(spacing: 12) {
                     Face(name: x.person.name)
                     VStack(alignment: .leading, spacing: 1) { Text(x.person.name).fontWeight(.semibold); Text(showTeam ? "\(x.person.role.rawValue), \(x.team.name)" : x.person.detail).small() }.lineLimit(1).minimumScaleFactor(0.85)

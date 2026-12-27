@@ -57,7 +57,7 @@ struct ClubPage: View {
     }
     @ViewBuilder private func line(_ i: String, _ t: String, _ v: String, _ w: Which) -> some View {
         Button { sheet = w } label: { Row(icon: i, title: t, value: v) }.buttonStyle(Whole()).accessibilityLabel(t).accessibilityValue(v)
-        Line()
+        Thin()
     }
 }
 
