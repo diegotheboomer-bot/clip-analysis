@@ -1,0 +1,17 @@
+name: iPhone app
+on:
+  push:
+    branches: [claude/ball-boxes-bench]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: What is on this Mac
+        run: |
+          x=$(xcodebuild -version | tr '\n' ' '); s=$(xcrun simctl list devices available | grep iPhone | head -4 | tr '\n' ' ')
+          echo "::notice::$x | $s | xcodegen $(which xcodegen || echo none)"
