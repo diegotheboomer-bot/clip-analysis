@@ -30,9 +30,24 @@ jobs:
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/MatchCam.app; mkdir -p shots
           shot() { n=$1; s=$2; shift 2; xcrun simctl launch --terminate-running-process "$id" com.sidelinecam.club "$@"; sleep "$s"; xcrun simctl io "$id" screenshot --type=jpeg "shots/$n.jpg"; }
           shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 3-camera 4 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
-          shot 6-open 10 -match 0; shot 7-watch 14 -match 0 -at 1147; shot 8-mteam 6 -match 1; shot 9-players 6 -match 2; shot 10-next 22 -match 0 -at 113
+          shot 6-open 20 -match 0; shot 7-watch 14 -match 0 -at 1147; shot 8-mteam 6 -match 1; shot 9-players 6 -match 2; shot 10-next 22 -match 0 -at 113
           ls ~/Library/Logs/DiagnosticReports/ | grep MatchCam | sed 's/^/::warning::crash /' || true
+      - name: Fingers
+        working-directory: ios
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"; cp -R ../pitchcam/web/app/phone ../pitchcam/web/app/shop ../pitchcam/web/app/thumbs "$RUNNER_TEMP/site/"
+          python3 - "$RUNNER_TEMP/site/phone" <<'P'
+          import hashlib, json, sys
+          p = sys.argv[1]; c = json.load(open(p + "/content.json")); c["opp"] = "Online United"; json.dump(c, open(p + "/content.json", "w"))
+          o = json.load(open(p + "/online.json")); o["files"]["content.json"]["sha"] = hashlib.sha256(open(p + "/content.json", "rb").read()).hexdigest(); json.dump(o, open(p + "/online.json", "w"))
+          P
+          (cd "$RUNNER_TEMP/site" && exec python3 -m http.server 8123 > /dev/null 2>&1) & web=$!; trap 'kill $web' EXIT
+          id=$(xcrun simctl list devices booted | grep -oE "[0-9A-F-]{36}" | head -1)
+          xcodebuild test -project MatchCam.xcodeproj -scheme MatchCam -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- > test.log 2>&1 || {
+            echo "::error::$(grep -E "error:|Test Case.*(passed|failed)" test.log | sort -u | head -30 | sed "s#$GITHUB_WORKSPACE/ios/##" | awk '{printf "%s%%0A", $0}')"; tail -5 test.log; exit 1; }
+          echo "::notice::$(grep -cE "Test Case.*passed" test.log) finger tests passed"
       - name: Keep the pictures
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "iPhone app build"; git config user.email "noreply@github.com"; mkdir -p "$RUNNER_TEMP/p"; cp ios/shots/*.jpg "$RUNNER_TEMP/p/"
           if git fetch origin claude/ios-pictures; then git checkout -f -B claude/ios-pictures FETCH_HEAD; else git checkout -f --orphan claude/ios-pictures; fi

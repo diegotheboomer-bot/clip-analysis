@@ -1,0 +1,77 @@
+{
+ "format": 1,
+ "files": {
+  "match11.json": {
+   "path": "shop/match11.json",
+   "sha": "72ed55fbeb5e33edf9c939736655fac358ac9028dbffb3971b2db65efe19b819"
+  },
+  "last2.webp": {
+   "path": "shop/last2.webp",
+   "sha": "59f47b97055a3d778dc5ac0a55a0a8723d5df591d68bcb640c7a63270260772f"
+  },
+  "g2.jpg": {
+   "path": "thumbs/g2.jpg",
+   "sha": "9fd103abcd75e516bb32fe90e7add36699a122ab0f4327c1847ed9f9e150d904"
+  },
+  "g4.jpg": {
+   "path": "thumbs/g4.jpg",
+   "sha": "6787d49d054fa838ca13d33fefc1c4566ddfeeeb41947dae36e6a2bcfa712d89"
+  },
+  "g5.jpg": {
+   "path": "thumbs/g5.jpg",
+   "sha": "346c65fb63fed535e443dd721a7a057961622f7e0fc71c421ec534d94b30f0a5"
+  },
+  "g6.jpg": {
+   "path": "thumbs/g6.jpg",
+   "sha": "82f7b28d29580d03bddce30197a1be4eed1c54beb21e5c50d5240d0876b4f025"
+  },
+  "cam.webp": {
+   "path": "phone/cam.webp",
+   "sha": "6f3f089ec9e9d551450f1a6dcebfe07d9e8b6c306c834275f63b514b1b9846a3"
+  },
+  "content.json": {
+   "path": "phone/content.json",
+   "sha": "81d4da80d30663957f51852ddf6db00360c45f2f9f5933383c94aeb72b4c0f39"
+  },
+  "m0.webp": {
+   "path": "phone/m0.webp",
+   "sha": "023c7df4ba810337e55dfa3a608de9ded28d228117aaf645c99a623058d512e5"
+  },
+  "m1.webp": {
+   "path": "phone/m1.webp",
+   "sha": "29b4155f43f17dda66caf5190bad10c34c04dedf65b39bb34d2b76ae331731bf"
+  },
+  "m2.webp": {
+   "path": "phone/m2.webp",
+   "sha": "816122c00123def8b1e9540a0aaf9180696dc08f3632e9becfe7e2c2f94fed83"
+  },
+  "m3.webp": {
+   "path": "phone/m3.webp",
+   "sha": "dec031cdb99f1671c7aa9b1cf12bb50bec96f095e122b8287e6a447ab8a66ddb"
+  },
+  "m4.webp": {
+   "path": "phone/m4.webp",
+   "sha": "1927b69c43af19cb61b338204321b33b47db3532ac2e6445f2309514f980d294"
+  },
+  "m5.webp": {
+   "path": "phone/m5.webp",
+   "sha": "5a59f9a1473b83e09470e34faa7a550255041761183545080f487904bc3ce06a"
+  },
+  "m6.webp": {
+   "path": "phone/m6.webp",
+   "sha": "4a20f209eb71ea23e7bcb1e775bf108abce4212374cef36ecb39735bd3394859"
+  },
+  "m7.webp": {
+   "path": "phone/m7.webp",
+   "sha": "fd8c825b86a66928c170d46501669731f4e1618e3034d481bdb842abaf4bf56c"
+  },
+  "phone.json": {
+   "path": "phone/phone.json",
+   "sha": "6a8f0fcf82ce48d0aadaa975358cc4c9b7a2b3b952b2dbc3d4978412e673517a"
+  },
+  "strip.webp": {
+   "path": "phone/strip.webp",
+   "sha": "eda6579c92038aeb38905755214bec95db058a304526f54fac2c01ffa49c97e9"
+  }
+ }
+}

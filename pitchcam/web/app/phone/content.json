@@ -1,0 +1,15 @@
+{
+  "opp": "Riverside Rovers",
+  "score": "1–1",
+  "day": "Thursday 17 December",
+  "next": "Westgate Colts",
+  "nextTime": "Thursday, 11:00",
+  "earlier": [
+    {"opp": "Brookfield", "score": "2–1", "day": "10 Dec", "img": "g2.jpg"},
+    {"opp": "St. Aldric", "score": "3–0", "day": "3 Dec", "img": "g4.jpg"},
+    {"opp": "Harbour Town", "score": "0–2", "day": "26 Nov", "img": "g6.jpg"},
+    {"opp": "Elm Park", "score": "4–2", "day": "19 Nov", "img": "g5.jpg"}
+  ],
+  "news": "",
+  "foot": "Demo. The match on top is real, filmed on 11 December with our first camera. Names, dates and scores are samples."
+}

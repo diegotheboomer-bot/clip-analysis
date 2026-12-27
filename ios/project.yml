@@ -5,6 +5,7 @@ targets:
   MatchCam:
     type: application
     platform: iOS
+    scheme: { testTargets: [MatchCamUITests] }
     sources:
       - path: App
       - path: Assets.xcassets
@@ -25,6 +26,7 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }     # the camera on the phone's own hotspot, later
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.sidelinecam.club
@@ -33,3 +35,9 @@ targets:
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       CODE_SIGN_STYLE: Automatic
       CURRENT_PROJECT_VERSION: "1"
+  MatchCamUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: MatchCam }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: com.sidelinecam.club.tests, SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: YES }

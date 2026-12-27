@@ -69,13 +69,13 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
         if link == nil { let l = CADisplayLink(target: self, selector: #selector(tick)); l.add(to: .main, forMode: .common); link = l }
         go(t ?? (store.s.at > d.length - 20 ? 0 : store.s.at))
     }
-    func close() { play(false); store.s.at = now; link?.invalidate(); link = nil }
+    func close() { play(false); store.s.at = now; link?.invalidate(); link = nil; token += 1; player.removeAllItems() }
 
     private func item(_ n: Int) -> AVPlayerItem { let i = AVPlayerItem(url: d.parts[n].video); partOf[ObjectIdentifier(i)] = n; return i }
     private var current: Int? { player.currentItem.flatMap { partOf[ObjectIdentifier($0)] } }
 
     func go(_ t: Double) {
-        let t = min(max(0, t), d.length - 0.3), n = d.part(at: t)
+        let t = min(max(0.05, t), d.length - 0.3), n = d.part(at: t)
         token += 1; aim = t; sent = false; now = t; waited = 0
         if current != n || player.currentItem?.status == .failed {
             player.pause(); player.removeAllItems(); partOf = [:]
@@ -99,7 +99,8 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
             return
         }
         if let t = aim {
-            waited += 1; busy = waited > 20
+            waited += 1
+            if busy != (waited > 20) { busy = waited > 20 }
             if i.status == .readyToPlay, !sent {
                 sent = true; let my = token
                 player.seek(to: CMTime(seconds: t - d.parts[n].a, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
@@ -112,8 +113,9 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
                 }
             }
         } else {
-            busy = playing && player.timeControlStatus == .waitingToPlayAtSpecifiedRate
-            now = min(d.length, d.parts[n].a + player.currentTime().seconds)
+            let wait = playing && player.timeControlStatus == .waitingToPlayAtSpecifiedRate, t = min(d.length, d.parts[n].a + player.currentTime().seconds)
+            if busy != wait { busy = wait }
+            if now != t { now = t }        // only a change redraws the page
             if player.items().count == 1, n + 1 < d.parts.count, d.parts[n].b - now < 30 { player.insert(item(n + 1), after: i); Task { _ = await piece(n + 1) } }
             if playing, n + 1 == d.parts.count, now > d.length - 0.4 { play(false) }
             if playing { look(jump: false) }

@@ -12,11 +12,11 @@ struct MatchData {
     var step = 15.0, cols = 14
     var length: Double { parts.last?.b ?? 1 }
 
-    static let shared = MatchData()
+    static var shared = MatchData()
 
     init() {
         func read(_ n: String) -> [String: Any] {
-            guard let u = Bundle.main.url(forResource: n, withExtension: "json"), let d = try? Data(contentsOf: u) else { return [:] }
+            guard let u = Online.file(n + ".json"), let d = try? Data(contentsOf: u) else { return [:] }
             return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
         }
         func num(_ x: Any?) -> Double { (x as? NSNumber)?.doubleValue ?? 0 }
@@ -85,10 +85,21 @@ struct MatchData {
     }
 }
 
-struct Earlier: Identifiable { let opp, score, day, img: String; var id: String { opp } }
+struct Earlier: Identifiable, Decodable { let opp, score, day, img: String; var id: String { opp } }
+/// The texts on the pages, from content.json.
+struct Texts: Decodable {
+    let opp, score, day, next, nextTime, news, foot: String, earlier: [Earlier]
+    static func load() -> Texts {
+        func read(_ u: URL?) -> Texts? { u.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Texts.self, from: $0) } }
+        return read(Online.file("content.json")) ?? read(Bundle.main.url(forResource: "content", withExtension: "json")) ?? Texts(opp: "", score: "", day: "", next: "", nextTime: "", news: "", foot: "", earlier: [])
+    }
+}
 enum Sample {
-    static let opp = "Riverside Rovers", score = "1–1", day = "Thursday 17 December", next = "Westgate Colts"
-    static let earlier = [Earlier(opp: "Brookfield", score: "2–1", day: "10 Dec", img: "g2.jpg"), Earlier(opp: "St. Aldric", score: "3–0", day: "3 Dec", img: "g4.jpg"), Earlier(opp: "Harbour Town", score: "0–2", day: "26 Nov", img: "g6.jpg"), Earlier(opp: "Elm Park", score: "4–2", day: "19 Nov", img: "g5.jpg")]
+    static var t = Texts.load()
+    static var opp: String { t.opp }
+    static var score: String { t.score }
+    static var day: String { t.day }
+    static var next: String { t.next }
 }
 
 /// What the app remembers on this phone.
@@ -102,6 +113,7 @@ enum Sample {
     var toast = ""
     var sheet = false
     var live = false
+    var fresh = 0
     var off = false
     var mic = true
     var upload = "On the club page"

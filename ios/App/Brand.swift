@@ -18,9 +18,10 @@ func clock(_ s: Double) -> String { String(format: "%d:%02d", Int(max(0, s)) / 6
 struct Pic: View {
     let name: String
     private static var kept: [String: UIImage] = [:]
+    static func forget() { kept = [:] }
     static func load(_ n: String) -> UIImage {
         if let i = kept[n] { return i }
-        let i = Bundle.main.url(forResource: n, withExtension: nil).flatMap { UIImage(contentsOfFile: $0.path) } ?? UIImage()
+        let i = Online.file(n).flatMap { UIImage(contentsOfFile: $0.path) } ?? UIImage()
         kept[n] = i
         return i
     }
@@ -44,6 +45,11 @@ struct WideButton: View {
                 .font(.body.weight(.semibold)).foregroundStyle(ink).frame(maxWidth: .infinity).frame(height: 54).background(fill, in: .capsule)
         }.buttonStyle(Press())
     }
+}
+
+/// The whole frame of the button reacts, not only the thin lines of its symbol.
+struct Whole: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View { c.label.contentShape(.rect).opacity(c.isPressed ? 0.6 : 1) }
 }
 
 struct Press: ButtonStyle {

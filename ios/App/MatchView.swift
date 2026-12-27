@@ -2,7 +2,6 @@ import SwiftUI
 
 struct MatchView: View {
     @Environment(Store.self) private var store
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var tall
     @State private var film: Film
     @State private var tab: Int
@@ -14,14 +13,15 @@ struct MatchView: View {
     @State private var ask = "Finding a player without a number."
     @State private var asked = 0
     let start: Double?
+    let leave: () -> Void
     private var d: MatchData { film.d }
 
-    init(_ s: Store, tab: Int = 0, start: Double? = nil) { _film = State(initialValue: Film(s)); _tab = State(initialValue: tab); self.start = start }
+    init(_ s: Store, tab: Int = 0, start: Double? = nil, leave: @escaping () -> Void) { _film = State(initialValue: Film(s)); _tab = State(initialValue: tab); self.start = start; self.leave = leave }
 
     var body: some View {
         let big = tall == .compact
         VStack(spacing: 0) {
-            PlayerView(film: film, big: big, back: { dismiss() }, turn: { Turn.to(big ? .portrait : .landscapeRight) }, drag: $drag)
+            PlayerView(film: film, big: big, back: leave, turn: { Turn.to(big ? .portrait : .landscapeRight) }, drag: $drag)
                 .aspectRatio(big ? nil : 16 / 9, contentMode: .fit).ignoresSafeArea(edges: big ? .all : [])
             if !big {
                 ScrollView {
@@ -107,20 +107,12 @@ struct MatchView: View {
                 guard !p.views.isEmpty else { return }
                 let k = ((seenAt[sel] ?? -1) + 1) % p.views.count; seenAt[sel] = k; film.pick = "A" + sel; film.go(p.views[k] - 1); film.play(true)
             }
-            Pitch(dots: heat(p.heat)).padding(.top, 8).accessibilityLabel("Where this player was, bigger dots mean more time")
+            Pitch(heat: Heat.of(p)).padding(.top, 8).accessibilityLabel("Heat map of number \(p.no)")
+            HStack(spacing: 10) { Text("Less time"); Capsule().fill(LinearGradient(colors: Heat.colours, startPoint: .leading, endPoint: .trailing)).frame(height: 6); Text("More time") }.small().padding(.vertical, 6).accessibilityHidden(true)
             HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") }.padding(.top, 8)
         }
     }
     private func fact(_ v: String, _ t: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(v).font(.title.bold()); Text(t).small().lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(14).card() }
-    private func heat(_ v: [Int]) -> [(CGPoint, CGFloat)] {
-        guard v.count >= 864 else { return [] }
-        let m = Double(max(1, v.sorted(by: >)[11])); var o: [(CGPoint, CGFloat)] = []
-        for y in stride(from: 0, to: 24, by: 2) { for x in stride(from: 0, to: 36, by: 2) {
-            let q = Double(v[y * 36 + x] + v[y * 36 + x + 1] + v[y * 36 + 36 + x] + v[y * 36 + 37 + x]), r = pow(min(1, q / (m * 3.2)), 0.8) * 2.5
-            if r > 0.3 { o.append((CGPoint(x: x * 3 + 3, y: y * 3 + 3), r)) }
-        } }
-        return o
-    }
     /// Shows the next player whose shirt could not be read.
     private func next() {
         asked += 1; let my = asked; quiz = nil; film.pick = nil; ask = "Finding a player without a number."
@@ -165,15 +157,17 @@ struct Wave: View {
 }
 
 struct Pitch: View {
-    let dots: [(CGPoint, CGFloat)]
+    var dots: [(CGPoint, CGFloat)] = []
+    var heat: CGImage?
     var body: some View {
         Canvas { c, s in
+            if let heat { c.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(origin: .zero, size: s)) }
             c.scaleBy(x: s.width / 107, y: s.height / 72)
             var p = Path(CGRect(x: 0.5, y: 0.5, width: 106, height: 71))
             for (a, b) in [((53.5, 0.5), (53.5, 71.5))] { p.move(to: CGPoint(x: a.0, y: a.1)); p.addLine(to: CGPoint(x: b.0, y: b.1)) }
             for r in [CGRect(x: 0.5, y: 16, width: 16.5, height: 40), CGRect(x: 90, y: 16, width: 16.5, height: 40), CGRect(x: 0.5, y: 27, width: 5.5, height: 18), CGRect(x: 101, y: 27, width: 5.5, height: 18)] { p.addRect(r) }
             p.addEllipse(in: CGRect(x: 44.4, y: 26.9, width: 18.2, height: 18.2))
-            c.stroke(p, with: .color(.white.opacity(0.26)), lineWidth: 0.45)
+            c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.26 : 0.5)), lineWidth: 0.45)
             for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(.white)) }
         }.aspectRatio(107 / 72, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: 22))
     }
@@ -184,8 +178,45 @@ struct Bar: View {
     let names: [String]
     @Binding var at: Int
     var body: some View {
-        HStack(spacing: 0) { ForEach(names.indices, id: \.self) { i in Button { withAnimation(.spring(duration: 0.4, bounce: 0.25)) { at = i } } label: { Text(names[i]).fontWeight(.semibold).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(at == i ? .isSelected : []) } }
+        HStack(spacing: 0) { ForEach(names.indices, id: \.self) { i in Button { withAnimation(.spring(duration: 0.4, bounce: 0.25)) { at = i } } label: { Text(names[i]).fontWeight(.semibold).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect) }.buttonStyle(Whole()).accessibilityAddTraits(at == i ? .isSelected : []) } }
             .background { GeometryReader { g in Capsule().fill(.white.opacity(0.17)).frame(width: g.size.width / CGFloat(names.count)).offset(x: g.size.width / CGFloat(names.count) * CGFloat(at)) } }
             .padding(5).frame(height: 60).glassEffect(.regular.interactive()).sensoryFeedback(.selection, trigger: at)
+    }
+}
+
+/// A colour picture of where a player spent the time: blue is little, red is most.
+@MainActor enum Heat {
+    private static let steps: [(Double, [Double])] = [(0, [24, 40, 150]), (0.25, [0, 120, 230]), (0.45, [20, 195, 120]), (0.65, [245, 225, 50]), (0.83, [250, 125, 20]), (1, [225, 25, 30])]
+    static let colours = steps.map { Color(red: $0.1[0] / 255, green: $0.1[1] / 255, blue: $0.1[2] / 255) }
+    private static var kept: [String: CGImage] = [:]
+    static func forget() { kept = [:] }
+    static func of(_ p: MatchData.Player) -> CGImage? {
+        if let i = kept[p.no] { return i }
+        let i = draw(p.heat); kept[p.no] = i
+        return i
+    }
+    private static func draw(_ v: [Int]) -> CGImage? {
+        let w = 36, h = 24, k = 8
+        guard v.count >= w * h else { return nil }
+        var g = (-4...4).map { exp(-Double($0 * $0) / 3.645) }
+        let sum = g.reduce(0, +); g = g.map { $0 / sum }
+        func soft(_ v: [Double], _ dx: Int, _ dy: Int) -> [Double] {
+            var o = [Double](repeating: 0, count: w * h)
+            for y in 0..<h { for x in 0..<w { for i in -4...4 { let a = x + i * dx, b = y + i * dy; if a >= 0, a < w, b >= 0, b < h { o[y * w + x] += g[i + 4] * v[b * w + a] } } } }
+            return o
+        }
+        let b = soft(soft(v.prefix(w * h).map(Double.init), 1, 0), 0, 1), top = max(0.0001, b.sorted()[Int(Double(b.count) * 0.985)])
+        var px = [UInt8](repeating: 0, count: w * k * h * k * 4)
+        for y in 0..<h * k { for x in 0..<w * k {
+            let fx = min(max((Double(x) + 0.5) / Double(k) - 0.5, 0), Double(w) - 1.001), fy = min(max((Double(y) + 0.5) / Double(k) - 0.5, 0), Double(h) - 1.001)
+            let i = Int(fx), j = Int(fy), a = fx - Double(i), c = fy - Double(j), n = j * w + i
+            let up = b[n] * (1 - a) + b[n + 1] * a, down = b[n + w] * (1 - a) + b[n + w + 1] * a
+            let t = pow(min(1, (up * (1 - c) + down * c) / top), 0.75), q = steps.firstIndex { t <= $0.0 } ?? 5, r = max(1, q)
+            let u = (t - steps[r - 1].0) / (steps[r].0 - steps[r - 1].0), s = min(max((t - 0.06) / 0.34, 0), 1), alpha = 0.92 * s * s * (3 - 2 * s), o = (y * w * k + x) * 4
+            for z in 0..<3 { px[o + z] = UInt8((steps[r - 1].1[z] + (steps[r].1[z] - steps[r - 1].1[z]) * u) * alpha) }
+            px[o + 3] = UInt8(255 * alpha)
+        } }
+        guard let d = CGDataProvider(data: Data(px) as CFData) else { return nil }
+        return CGImage(width: w * k, height: h * k, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * k * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 }

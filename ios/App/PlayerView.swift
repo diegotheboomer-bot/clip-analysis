@@ -134,7 +134,7 @@ struct PlayerView: View {
                     Button(action: turn) { Image(systemName: big ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right").frame(width: 44, height: 44) }.accessibilityLabel(big ? "Leave full screen" : "Full screen")
                 }.padding(.leading, edge).padding(.trailing, edge - 10).padding(.bottom, big ? 34 : 14)
             }
-        }.foregroundStyle(.white).buttonStyle(.plain)
+        }.foregroundStyle(.white).buttonStyle(Whole())
     }
 
     private func hopView(_ s: CGSize) -> some View {

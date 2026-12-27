@@ -8,6 +8,7 @@ struct MatchesPage: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if !Sample.t.news.isEmpty { Text(Sample.t.news).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading).padding(16).card().padding(.bottom, 14) }
                     Button(action: open) {
                         Pic(name: "last2.webp").frame(height: 290).overlay(alignment: .bottom) {
                             HStack(spacing: 12) {
@@ -18,7 +19,7 @@ struct MatchesPage: View {
                     }.buttonStyle(Press()).accessibilityLabel("Play \(Sample.opp), \(Sample.score)")
                     Text("Earlier").font(.title3.bold()).padding(.top, 28).padding(.bottom, 12)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 18) {
-                        ForEach(Sample.earlier) { m in
+                        ForEach(Sample.t.earlier) { m in
                             Button { store.say("Sample, only the top match has video") } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Pic(name: m.img).frame(height: 108).clipShape(.rect(cornerRadius: 18)).padding(.bottom, 6)
@@ -28,7 +29,7 @@ struct MatchesPage: View {
                             }.buttonStyle(Press())
                         }
                     }
-                    Text("Demo. The match on top is real, filmed on 11 December with our first camera. Names, dates and scores are samples.").small().padding(.top, 28)
+                    Text(Sample.t.foot).small().padding(.top, 28)
                 }.padding(.horizontal, Brand.side).padding(.bottom, 24)
             }.scrollIndicators(.hidden).background(Brand.back).navigationTitle("Matches")
         }
@@ -72,7 +73,7 @@ struct CameraPage: View {
                 VStack(spacing: 12) {
                     ZStack(alignment: .bottomTrailing) {
                         if peek { Loop() } else { Color.black.overlay(alignment: .top) { Image(uiImage: Pic.load("cam.webp")).resizable().scaledToFit() }.accessibilityLabel("The camera") }
-                        if !store.off { Button { withAnimation { peek.toggle() } } label: { Text(peek ? "Show camera" : "Check picture").fontWeight(.semibold).padding(.horizontal, 18).frame(height: 44) }.buttonStyle(.plain).glassEffect(.regular.interactive()).padding(10) }
+                        if !store.off { Button { withAnimation { peek.toggle() } } label: { Text(peek ? "Show camera" : "Check picture").fontWeight(.semibold).padding(.horizontal, 18).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).padding(10) }
                     }.frame(height: 214).clipShape(.rect(cornerRadius: 28))
                     HStack(spacing: 12) { gauge("Battery", "82%", 0.82); gauge("Room to record", "2 h 40", 0.88) }
                     VStack(spacing: 0) { row("Internet", "Phone hotspot"); Divider(); row("Heat", "Normal"); Divider(); row("Last match", store.upload) }.padding(.horizontal, 16).card()
@@ -99,7 +100,7 @@ struct GoLiveSheet: View {
     @State private var who = 0
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("Go live").font(.title.bold()); Spacer(); Button { store.sheet = false } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Close") }
+            HStack { Text("Go live").font(.title.bold()); Spacer(); Button { store.sheet = false } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Close") }
             VStack(spacing: 0) { row("Match", Sample.next); Divider(); row("Camera", store.off ? "Off" : "Ready, 82%") }.padding(.horizontal, 16).background(.black.opacity(0.25), in: .rect(cornerRadius: 22)).padding(.top, 14)
             Text("Who can watch").fontWeight(.semibold).padding(.top, 22).padding(.bottom, 10)
             Picker("Who can watch", selection: $who) { Text("Everyone").tag(0); Text("With the link").tag(1) }.pickerStyle(.segmented).controlSize(.large)
@@ -123,7 +124,7 @@ struct LivePage: View {
                 HStack {
                     TimelineView(.periodic(from: since, by: 1)) { t in HStack(spacing: 9) { Circle().fill(Brand.orange).frame(width: 10, height: 10); Text("Live \(clock(t.date.timeIntervalSince(since)))").monospacedDigit().fontWeight(.semibold) }.padding(.horizontal, 18).frame(height: 44).glassEffect() }
                     Spacer()
-                    ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link")
+                    ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link")
                 }.padding(.horizontal, Brand.side)
                 Spacer()
                 Text("Northvale\n\(Sample.next)").font(.title.bold()).multilineTextAlignment(.center).padding(.bottom, 24)
@@ -142,7 +143,7 @@ struct LivePage: View {
     private func fact(_ v: String, _ t: String) -> some View { VStack { Text(v).font(.headline); Text(t).font(.subheadline).foregroundStyle(.white.opacity(0.8)) }.frame(maxWidth: .infinity) }
     @ViewBuilder private func big(_ t: String, _ i: String?, _ white: Bool, _ act: @escaping () -> Void) -> some View {
         let l = HStack(spacing: 8) { if let i { Image(systemName: i) }; Text(t) }.font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 60)
-        if white { Button { withAnimation(.snappy) { act() } } label: { l.foregroundStyle(.black).background(.white, in: .capsule) }.buttonStyle(Press()) } else { Button { withAnimation(.snappy) { act() } } label: { l }.buttonStyle(.plain).glassEffect(.regular.interactive()) }
+        if white { Button { withAnimation(.snappy) { act() } } label: { l.foregroundStyle(.black).background(.white, in: .capsule) }.buttonStyle(Press()) } else { Button { withAnimation(.snappy) { act() } } label: { l }.buttonStyle(Whole()).glassEffect(.regular.interactive()) }
     }
 }
 
