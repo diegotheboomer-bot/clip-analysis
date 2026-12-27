@@ -1,6 +1,9 @@
 # The iPhone app. "xcodegen generate" makes the Xcode project from this file; .github/workflows/ios.yml builds it.
 name: MatchCam
 options: { bundleIdPrefix: com.sidelinecam, deploymentTarget: { iOS: "26.0" } }
+packages:
+  # sends the picture to YouTube; BSD-3-Clause, the text is in App/licences.txt. One exact version, so that nothing changes by itself
+  HaishinKit: { url: "https://github.com/HaishinKit/HaishinKit.swift", exactVersion: 2.3.3 }
 targets:
   MatchCam:
     type: application
@@ -21,6 +24,7 @@ targets:
       - { path: ../pitchcam/web/app/thumbs/g4.jpg, buildPhase: resources }
       - { path: ../pitchcam/web/app/thumbs/g5.jpg, buildPhase: resources }
       - { path: ../pitchcam/web/app/thumbs/g6.jpg, buildPhase: resources }
+    dependencies: [{ package: HaishinKit, product: HaishinKit }, { package: HaishinKit, product: RTMPHaishinKit }]
     info:
       path: Info.plist
       properties:
@@ -31,6 +35,9 @@ targets:
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true }     # the camera on the phone's own hotspot, later
+        NSCameraUsageDescription: To film your match and send it live.
+        NSMicrophoneUsageDescription: So that people hear the match.
+        NSPhotoLibraryAddUsageDescription: To keep the recording of your match in Photos.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.sidelinecam.club

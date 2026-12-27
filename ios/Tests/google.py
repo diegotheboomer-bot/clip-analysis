@@ -1,28 +1,79 @@
-# A stand-in for Google and YouTube, for the checks: python3 google.py PORT. "live" in the path of the address: that channel may not go live yet.
-import base64, hashlib, json, sys
+# A stand-in for Google and YouTube, for the checks: python3 google.py PORT [plain] [FOLDER]. "off" in the path of the address: that channel may not go live yet.
+# With a FOLDER it also receives the live picture like YouTube does (needs ffmpeg, port PORT + 1) and keeps it there as 1.flv, 2.flv, ... GET /seen tells the checks what arrived, GET /kick cuts the line.
+import base64, hashlib, json, subprocess, sys, threading, time
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
-seen, gone, plain = {}, set(), "plain" in sys.argv
+port, plain = int(sys.argv[1]), "plain" in sys.argv
+box = Path(sys.argv[-1]) if len(sys.argv) > 2 and sys.argv[-1] != "plain" else None
+seen, gone, doors, shows, wire = {}, set(), [], {}, {"n": 0, "p": None}
+def receive():
+    box.mkdir(parents=True, exist_ok=True)
+    for f in box.glob("*.flv"): f.unlink()
+    while True:
+        wire["n"] += 1
+        wire["p"] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-listen", "1", "-timeout", "86400", "-i", f"rtmp://127.0.0.1:{port + 1}/live2/k1", "-c", "copy", "-flush_packets", "1", str(box / f"{wire['n']}.flv")], stdin=subprocess.DEVNULL)
+        wire["p"].wait(); time.sleep(.3)
+def size(n): f = box / f"{n}.flv" if box else None; return f.stat().st_size if f and f.exists() else 0
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, d, s=200):
-        b = d.encode() if isinstance(d, str) else json.dumps(d).encode()
+        b = d.encode() if isinstance(d, str) else json.dumps(d).encode() if d is not None else b""
         self.send_response(s); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def bad(self, why, s=403): self.out({"error": {"errors": [{"reason": why}]}}, s)
+    def parts(self): u = urlparse(self.path); return u.path, {k: v[0] for k, v in parse_qs(u.query).items()}
+    def body(self): return self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+    def me(self):
+        if self.headers.get("Authorization") == "Bearer a1": return True
+        self.bad("authError", 401)
     def do_GET(self):
-        u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
-        if u.path.endswith("/auth"):
+        path, q = self.parts()
+        if path == "/seen": return self.out({"parts": [size(n) for n in range(1, wire["n"] + 1) if size(n)], "shows": list(shows.values())})
+        if path == "/kick": wire["p"].kill(); return self.out({})
+        if path.endswith("/auth"):
             assert q["scope"].endswith("/auth/youtube") and q["code_challenge_method"] == "S256" and q["redirect_uri"].startswith("com.googleusercontent.apps.1-test:/")
-            if u.path.startswith("/no/"): return self.out(q["redirect_uri"] + "?" + urlencode({"error": "access_denied", "state": q["state"]}))
+            if path.startswith("/no/"): return self.out(q["redirect_uri"] + "?" + urlencode({"error": "access_denied", "state": q["state"]}))
             seen["c1"] = q; return self.out(q["redirect_uri"] + "?" + urlencode({"code": "c1", "state": q["state"]}))
-        if self.headers.get("Authorization") != "Bearer a1": return self.out({"error": {"errors": [{"reason": "authError"}]}}, 401)
-        if u.path.endswith("/yt/channels"): return self.out({"items": [] if u.path.startswith("/none/") else [{"id": "UCtest", "snippet": {"title": "Northvale FC", "thumbnails": {}}}]})
-        if u.path.endswith("/yt/liveBroadcasts"): return self.out({"error": {"errors": [{"reason": "liveStreamingNotEnabled"}]}}, 403) if u.path.startswith("/off/") else self.out({"items": []})
+        if not self.me(): return
+        if path.endswith("/yt/channels"): return self.out({"items": [] if path.startswith("/none/") else [{"id": "UCtest", "snippet": {"title": "Northvale FC", "thumbnails": {}}}]})
+        if path.endswith("/yt/liveStreams"): return self.out({"items": doors})
+        s = shows.get(q.get("id"))
+        if path.endswith("/yt/liveBroadcasts"):
+            if path.startswith("/off/"): return self.bad("liveStreamingNotEnabled")
+            if s and s["status"]["lifeCycleStatus"] == "ready" and s.get("bound") and size(wire["n"]) > 50000:
+                s["status"]["lifeCycleStatus"] = "live"; s["snippet"]["actualStartTime"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            return self.out({"items": [s] if s else []})
+        if path.endswith("/yt/videos"): return self.out({"items": [{"id": s["id"], "snippet": {"title": s["snippet"]["title"], "categoryId": "20"}, "liveStreamingDetails": {"concurrentViewers": "4"}}] if s else []})
         self.out({}, 404)
     def do_POST(self):
-        f = {k: v[0] for k, v in parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode()).items()}
-        if self.path.endswith("/revoke"): gone.add(f["token"]); return self.out({})
-        if f["grant_type"] == "refresh_token": return self.out({"error": "invalid_grant"}, 400) if f["refresh_token"] in gone else self.out({"access_token": "a1"})
-        q = seen.pop(f["code"], None); h = f["code_verifier"] if plain else base64.urlsafe_b64encode(hashlib.sha256(f["code_verifier"].encode()).digest()).decode().rstrip("=")
-        if not q or q["code_challenge"] != h or q["redirect_uri"] != f["redirect_uri"]: return self.out({"error": "invalid_grant"}, 400)
-        gone.discard("r1"); self.out({"access_token": "a1", "refresh_token": "r1", "scope": "openid" if self.path.startswith("/untick/") else q["scope"]})
-ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+        path, q = self.parts(); text = self.body()
+        if "/yt/" not in path:
+            f = {k: v[0] for k, v in parse_qs(text).items()}
+            if path.endswith("/revoke"): gone.add(f["token"]); return self.out({})
+            if f["grant_type"] == "refresh_token": return self.out({"error": "invalid_grant"}, 400) if f["refresh_token"] in gone else self.out({"access_token": "a1"})
+            c = seen.pop(f["code"], None); h = f["code_verifier"] if plain else base64.urlsafe_b64encode(hashlib.sha256(f["code_verifier"].encode()).digest()).decode().rstrip("=")
+            if not c or c["code_challenge"] != h or c["redirect_uri"] != f["redirect_uri"]: return self.out({"error": "invalid_grant"}, 400)
+            gone.discard("r1"); return self.out({"access_token": "a1", "refresh_token": "r1", "scope": "openid" if path.startswith("/untick/") else c["scope"]})
+        if not self.me(): return
+        if path.startswith("/off/"): return self.bad("liveStreamingNotEnabled")
+        if path.endswith("/liveStreams"):
+            d = json.loads(text); assert d["cdn"] == {"ingestionType": "rtmp", "frameRate": "variable", "resolution": "variable"}
+            d |= {"id": "s1", "cdn": {"ingestionInfo": {"streamName": "k1", "rtmpsIngestionAddress": f"rtmp://127.0.0.1:{port + 1}/live2"}}}; doors.append(d); return self.out(d)
+        if path.endswith("/liveBroadcasts"):
+            d = json.loads(text); assert d["snippet"]["scheduledStartTime"].endswith("Z") and d["contentDetails"]["enableAutoStop"] is False
+            d["id"] = f"v{len(shows) + 1}"; d["status"]["lifeCycleStatus"] = "created"; shows[d["id"]] = d; return self.out(d)
+        s = shows.get(q.get("id"))
+        if not s: return self.bad("liveBroadcastNotFound", 404)
+        if path.endswith("/bind"): assert q["streamId"] == "s1"; s["bound"] = True; s["status"]["lifeCycleStatus"] = "ready"; return self.out(s)
+        if path.endswith("/transition"):
+            if q["broadcastStatus"] == "complete" and s["status"]["lifeCycleStatus"] != "live": return self.bad("invalidTransition")
+            s["status"]["lifeCycleStatus"] = q["broadcastStatus"]; return self.out(s)
+        self.out({}, 404)
+    def do_PUT(self):
+        d = json.loads(self.body())
+        if self.me(): assert d["snippet"]["title"] and d["snippet"]["categoryId"]; shows[d["id"]]["words"] = d["snippet"]["description"]; self.out(d)
+    def do_DELETE(self):
+        if self.me(): shows.pop(self.parts()[1]["id"], None); self.out(None, 204)
+if box: threading.Thread(target=receive, daemon=True).start()
+ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

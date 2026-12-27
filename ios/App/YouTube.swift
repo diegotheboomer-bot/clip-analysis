@@ -26,7 +26,7 @@ import SwiftUI
             guard let code = try g.code(await open(g.page(state: state, proof: proof), g.scheme), state: state) else { return }
             let p = try await g.pass(code: code, proof: proof)
             let c = try await g.channel(p)
-            Key.save(p.refresh); keep(c)
+            Key.save(p.refresh); keep(c); kept = nil
             live = try? await g.mayGoLive(p)
         } catch let e as Google.Trouble { trouble = e.words
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin { return
@@ -38,8 +38,15 @@ import SwiftUI
         guard let r = Key.read() else { keep(nil); return }
         do { let p = try await g.pass(refresh: r); keep(try await g.channel(p)); live = try? await g.mayGoLive(p); trouble = "" } catch let e as Google.Trouble { if e == .again { Key.save(nil); keep(nil) }; trouble = e.words } catch {}
     }
+    /// A fresh pass for asking YouTube something. It lasts an hour, a match can take longer.
+    @ObservationIgnored private var kept: (pass: Google.Pass, until: Date)?
+    func pass() async throws -> (Google, Google.Pass) {
+        guard let g = google, let r = Key.read() else { throw Google.Trouble.again }
+        if let k = kept, k.until > .now { return (g, k.pass) }
+        do { let p = try await g.pass(refresh: r); kept = (p, .now + 2700); return (g, p) } catch Google.Trouble.again { Key.save(nil); keep(nil); throw Google.Trouble.again }
+    }
     func leave() async {
-        busy = true; defer { busy = false }
+        busy = true; kept = nil; defer { busy = false }
         if let g = google, let r = Key.read() { await g.forget(r) }
         Key.save(nil); keep(nil); live = nil; trouble = ""
     }

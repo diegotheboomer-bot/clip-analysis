@@ -113,17 +113,21 @@ enum Sample {
     var c = Club.sample(Saved().names) { didSet { if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: "club") } } }
     var goingLive: String?
     var liveGame: Game? { c.teams.flatMap(\.games).first { $0.id == goingLive } }
-    /// The match that was live moves to the results; the coach adds the score later.
-    func endLive() {
-        live = false
-        for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == goingLive { c.teams[t].games[g].done = true; c.teams[t].games[g].at = .now; c.cur = c.teams[t].id } }
+    /// The match that was live moves to the results, with its score and its video.
+    func endLive(_ m: Air.Match, video: String?) {
+        for t in c.teams.indices {
+            for g in c.teams[t].games.indices where c.teams[t].games[g].id == m.game {
+                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.cur = c.teams[t].id
+                if !m.turns.isEmpty || !m.goals.isEmpty { c.teams[t].games[g].us = m.count(true); c.teams[t].games[g].them = m.count(false) }
+            }
+            if m.game == nil, let video, c.teams[t].name == m.team, !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video)); c.cur = c.teams[t].id }
+        }
     }
     var toast = ""
     var sheet = false
     var live = false
     var fresh = 0
     var off = false
-    var mic = true
     var upload = "On the club page"
     @ObservationIgnored private var n = 0
     init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x }; if let d = UserDefaults.standard.data(forKey: "club"), let x = try? JSONDecoder().decode(Club.self, from: d), !x.teams.isEmpty { c = x } else { c = Club.sample(s.names) }; c.keepUp() }

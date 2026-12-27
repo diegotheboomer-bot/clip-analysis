@@ -24,6 +24,7 @@ struct Home: View {
     @Environment(\.scenePhase) private var phase
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")          // the build checks open a page with "-tab 1", "-match 2", "-at 1149"
     @State private var match = false
+    @State private var cut = false
     private let checking = UserDefaults.standard.object(forKey: "match") != nil
     var body: some View {
         @Bindable var st = store
@@ -43,6 +44,13 @@ struct Home: View {
         .sheet(isPresented: $st.sheet) { GoLiveSheet() }
         .fullScreenCover(isPresented: $match) { MatchView(store, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
         .fullScreenCover(isPresented: $st.live) { LivePage() }
+        .alert("Your match was cut off", isPresented: $cut) {
+            Button("Go on live") { if let m = Air.left() { Air.shared.takeUp(m); store.goingLive = m.game; store.live = true } }
+            Button("End it", role: .destructive) { if let m = Air.left() { finish(m) } }
+        } message: { Text("The live video is still open on YouTube.") }
+        .onAppear { if let m = Air.left() { if m.over { finish(m) } else { cut = true } } }
         .onAppear { if checking { Task { try? await Task.sleep(for: .milliseconds(400)); match = true } }; if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
     }
+    /// Ends a live video that is still open on YouTube.
+    private func finish(_ m: Air.Match) { Task { let a = Air.shared; await a.keepFilms(); let v = await Air.finish(m) { a.words(m, from: $0) }; store.endLive(m, video: v ? m.show?.id : nil) } }
 }

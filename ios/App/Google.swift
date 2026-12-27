@@ -19,6 +19,9 @@ struct Google {
             case .noTick: "Tick the box for YouTube on Google’s page, then it works."
             case .noChannel: "This Google account has no YouTube channel yet. Make one on youtube.com, then connect again."
             case .offline: "No answer from YouTube. Check the internet and try again."
+            case .other("liveStreamingNotEnabled"): "Live is not switched on for this channel yet. Do that once on YouTube, it can take 24 hours."
+            case .other("quotaExceeded"): "YouTube’s free daily limit for our app is used up. It starts again tomorrow."
+            case .other("userRequestsExceedRateLimit"), .other("rateLimitExceeded"): "Too many live videos in a short time. Wait a few minutes and try again."
             case .other(let s): "YouTube says: \(s)"
             }
         }
@@ -83,6 +86,51 @@ struct Google {
         do { _ = try await ask("liveBroadcasts", ["part": "id", "mine": "true", "maxResults": "1"], p); return true } catch Trouble.other("liveStreamingNotEnabled") { return false }
     }
 
+    // Going live. Each step asks YouTube directly, there is no server of ours in between.
+    struct Show: Codable, Equatable { let id, to, key: String }
+    /// Makes the live video on the channel. It opens by itself when the picture arrives, and never closes by itself: YouTube would end the match after a minute without internet.
+    /// "door" is the way in for this one phone, so two teams can film at the same time.
+    func open(_ title: String, about: String, all: Bool, door: String, _ p: Pass) async throws -> Show {
+        let list = try await ask("liveStreams", ["part": "id,snippet,cdn", "mine": "true", "maxResults": "50"], p)
+        func named(_ d: [String: Any]) -> Bool { (d["snippet"] as? [String: Any])?["title"] as? String == door }
+        var way = (list["items"] as? [[String: Any]])?.first(where: named)
+        if way == nil { way = try await ask("liveStreams", ["part": "id,snippet,cdn,contentDetails"], p, "POST", ["snippet": ["title": door], "cdn": ["ingestionType": "rtmp", "frameRate": "variable", "resolution": "variable"], "contentDetails": ["isReusable": true]]) }
+        guard let w = way?["id"] as? String, let i = (way?["cdn"] as? [String: Any])?["ingestionInfo"] as? [String: Any], let key = i["streamName"] as? String else { throw Trouble.other("no way in for the video") }
+        let b = try await ask("liveBroadcasts", ["part": "id,snippet,status,contentDetails"], p, "POST", [
+            "snippet": ["title": String(title.filter { $0 != "<" && $0 != ">" }.prefix(100)), "description": about, "scheduledStartTime": ISO8601DateFormatter().string(from: .now + 30)],
+            "status": ["privacyStatus": all ? "public" : "unlisted", "selfDeclaredMadeForKids": false],
+            "contentDetails": ["enableAutoStart": true, "enableAutoStop": false, "latencyPreference": "low", "monitorStream": ["enableMonitorStream": false]]])
+        guard let id = b["id"] as? String else { throw Trouble.other("no live video") }
+        do { _ = try await ask("liveBroadcasts/bind", ["id": id, "streamId": w, "part": "id"], p, "POST") } catch { _ = try? await ask("liveBroadcasts", ["id": id], p, "DELETE"); throw error }
+        return Show(id: id, to: i["rtmpsIngestionAddress"] as? String ?? "rtmps://a.rtmps.youtube.com/live2", key: key)
+    }
+    /// How the live video is doing: "ready", "live", "complete", or nothing when it is gone. And when it really began.
+    func look(_ id: String, _ p: Pass) async throws -> (how: String, began: Date?) {
+        let b = (try await ask("liveBroadcasts", ["id": id, "part": "status,snippet"], p)["items"] as? [[String: Any]])?.first
+        return ((b?["status"] as? [String: Any])?["lifeCycleStatus"] as? String ?? "", ((b?["snippet"] as? [String: Any])?["actualStartTime"] as? String).flatMap { t in ISO8601DateFormatter().date(from: t.replacingOccurrences(of: #"\.\d+"#, with: "", options: .regularExpression)) })
+    }
+    func push(_ id: String, _ p: Pass) async throws { _ = try await ask("liveBroadcasts/transition", ["id": id, "broadcastStatus": "live", "part": "id"], p, "POST") }
+    func watching(_ id: String, _ p: Pass) async throws -> Int? {
+        let v = (try await ask("videos", ["id": id, "part": "liveStreamingDetails"], p)["items"] as? [[String: Any]])?.first
+        return ((v?["liveStreamingDetails"] as? [String: Any])?["concurrentViewers"] as? String).flatMap { Int($0) }
+    }
+    /// Closes the live video. True: there is a video to watch. When it never went live, the empty page is taken away again.
+    func close(_ id: String, _ p: Pass) async throws -> Bool {
+        switch try await look(id, p).how {
+        case "": return false
+        case "complete": return true
+        case "created", "ready": _ = try await ask("liveBroadcasts", ["id": id], p, "DELETE"); return false
+        default: _ = try await ask("liveBroadcasts/transition", ["id": id, "broadcastStatus": "complete", "part": "id"], p, "POST"); return true
+        }
+    }
+    /// The goals under the video, with times to press.
+    func write(_ id: String, _ text: String, _ p: Pass) async throws {
+        guard let v = (try await ask("videos", ["id": id, "part": "snippet"], p)["items"] as? [[String: Any]])?.first?["snippet"] as? [String: Any] else { return }
+        var s: [String: Any] = ["title": v["title"] ?? "Match", "categoryId": v["categoryId"] ?? "17", "description": text]
+        for k in ["tags", "defaultLanguage", "defaultAudioLanguage"] { if let x = v[k] { s[k] = x } }
+        _ = try await ask("videos", ["part": "snippet"], p, "PUT", ["id": id, "snippet": s])
+    }
+
     private func form(_ u: String, _ f: [String: String]) async throws -> [String: Any] {
         var ok = CharacterSet.alphanumerics; ok.insert(charactersIn: "-._~")
         var q = URLRequest(url: URL(string: u)!, timeoutInterval: 20); q.httpMethod = "POST"
@@ -92,11 +140,13 @@ struct Google {
         if s == 200 { return d }
         throw d["error"] as? String == "invalid_grant" ? Trouble.again : Trouble.other(d["error_description"] as? String ?? d["error"] as? String ?? "error \(s)")
     }
-    private func ask(_ path: String, _ f: [String: String], _ p: Pass) async throws -> [String: Any] {
+    private func ask(_ path: String, _ f: [String: String], _ p: Pass, _ how: String = "GET", _ body: [String: Any]? = nil) async throws -> [String: Any] {
         var u = URLComponents(string: api + "/" + path)!; u.queryItems = f.map { URLQueryItem(name: $0.key, value: $0.value) }
         var q = URLRequest(url: u.url!, timeoutInterval: 20); q.setValue("Bearer " + p.access, forHTTPHeaderField: "Authorization")
+        q.httpMethod = how
+        if let body { q.setValue("application/json", forHTTPHeaderField: "Content-Type"); q.httpBody = try JSONSerialization.data(withJSONObject: body) }
         let (d, s) = try await send(q)
-        if s == 200 { return d }
+        if (200..<300).contains(s) { return d }
         if s == 401 { throw Trouble.again }
         let e = d["error"] as? [String: Any]
         throw Trouble.other(((e?["errors"] as? [[String: Any]])?.first?["reason"] as? String) ?? "error \(s)")

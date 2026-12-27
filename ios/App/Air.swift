@@ -1,0 +1,416 @@
+import AVFoundation
+import CoreImage
+import HaishinKit
+import Photos
+import RTMPHaishinKit
+import SwiftUI
+import VideoToolbox
+
+/// A real live match: this iPhone films, the score is drawn into the picture, and the picture goes to the club's YouTube channel.
+/// It is also recorded on the phone. When the internet drops, the recording goes on and the sending comes back by itself.
+@MainActor @Observable final class Air {
+    static let shared = Air()
+    enum Step { case ready, starting, on, ending, over }
+    enum Net { case none, good, weak, lost }
+    struct Goal: Codable, Identifiable { var id = UUID(); let ours: Bool; var no = ""; let at: Date; let clock: String }
+    /// Everything about the match that is being filmed. Kept on the phone, so that it goes on after the app was closed.
+    struct Match: Codable {
+        var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30
+        var show: Google.Show?
+        var goals: [Goal] = [], marks: [Date] = [], turns: [Date] = []       // turns: kick-off, half-time, second half, full time
+        var over = false
+        var title: String { them.isEmpty ? "\(us), training" : home ? "\(us) – \(them)" : "\(them) – \(us)" }
+        func count(_ ours: Bool) -> Int { goals.filter { $0.ours == ours }.count }
+        func clock(_ now: Date) -> String {
+            switch turns.count {
+            case 0: ""
+            case 1: Hauk.clock(now.timeIntervalSince(turns[0]))
+            case 2: "Half-time"
+            case 3: Hauk.clock(Double(half * 60) + now.timeIntervalSince(turns[2]))
+            default: "Full time"
+            }
+        }
+    }
+    var m = Match() { didSet { keep(); draw() } }
+    var step = Step.ready
+    var net = Net.none
+    var onYouTube = false
+    var watching: Int?
+    var trouble = ""
+    var began = Date.now
+    var now = Date.now
+    var mic = true
+    var zooms: [Double] = []
+    var zoom = 1.0
+    var hot = false
+    var battery = 100
+    var saved = ""                     // what happened to the recording, in words
+    var film: URL?                     // the recording, when it could not go to Photos
+    var isVideo = false                // there is a video on YouTube
+    var ready = false                  // the camera gives a picture
+    var denied = false
+    var watch: URL? { m.show.flatMap { URL(string: "https://youtu.be/" + $0.id) } }
+
+    @ObservationIgnored private(set) var mixer = MediaMixer()
+    @ObservationIgnored private var lens: AVCaptureDevice?
+    @ObservationIgnored private var tape: StreamRecorder?
+    @ObservationIgnored private var line: Task<Void, Never>?
+    @ObservationIgnored private var ticks: Task<Void, Never>?
+    @ObservationIgnored private var again = false
+    @ObservationIgnored private var drawn = ""
+    @ObservationIgnored private var beat = 0
+    @ObservationIgnored private var sent = 0
+    @ObservationIgnored private var away = false
+    #if targetEnvironment(simulator)
+    @ObservationIgnored private let pretend = PretendCamera()
+    #endif
+
+    // MARK: The camera
+
+    func open(_ side: UIInterfaceOrientation) async {
+        guard !ready else { return }
+        denied = false
+        #if !targetEnvironment(simulator)
+        guard await AVCaptureDevice.requestAccess(for: .video) else { denied = true; return }
+        let sound = await AVCaptureDevice.requestAccess(for: .audio)
+        try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .videoRecording, options: [.defaultToSpeaker])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
+        mixer = MediaMixer()
+        var v = await mixer.videoMixerSettings; v.mode = .offscreen
+        await mixer.setVideoMixerSettings(v)
+        try? await mixer.setFrameRate(30)
+        await Board.shared.put(on: mixer)
+        #if targetEnvironment(simulator)
+        await mixer.startRunning()
+        pretend.start(mixer)
+        #else
+        await mixer.setSessionPreset(.hd1920x1080)
+        lens = [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera].lazy.compactMap { AVCaptureDevice.default($0, for: .video, position: .back) }.first
+        do { try await mixer.attachVideo(lens, track: 0) { u in u.preferredVideoStabilizationMode = .standard; try? u.setFrameRate(30) } } catch { trouble = "The camera does not open. Close other camera apps and try again."; return }
+        if sound { try? await mixer.attachAudio(AVCaptureDevice.default(for: .audio)) }
+        await turn(side)
+        await mixer.startRunning()
+        if let l = lens, (try? l.lockForConfiguration()) != nil {
+            if l.isAutoFocusRangeRestrictionSupported { l.autoFocusRangeRestriction = .far }        // the pitch, not the fence in front of it
+            l.unlockForConfiguration()
+            zooms = [0.5, 1, 2].filter { reach.contains($0) }
+        }
+        look(1, smooth: false)
+        #endif
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        ready = true; draw(always: true)
+        ticks = Task { while !Task.isCancelled { await tick(); try? await Task.sleep(for: .seconds(1)) } }
+    }
+    func turn(_ side: UIInterfaceOrientation) async { await mixer.setVideoOrientation(side == .landscapeLeft ? .landscapeLeft : .landscapeRight) }
+    /// 0.5 to about 5, in the numbers of Apple's own camera app.
+    var reach: ClosedRange<Double> {
+        guard let l = lens else { return 1...1 }
+        let k = Double(l.displayVideoZoomFactorMultiplier), a = Double(l.minAvailableVideoZoomFactor) * k
+        return a...max(a, min(Double(l.maxAvailableVideoZoomFactor) * k, 6))
+    }
+    func look(_ z: Double, smooth: Bool = true) {
+        guard let l = lens, (try? l.lockForConfiguration()) != nil else { return }
+        zoom = min(max(z, reach.lowerBound), reach.upperBound)
+        let f = CGFloat(zoom) / l.displayVideoZoomFactorMultiplier
+        if smooth { l.ramp(toVideoZoomFactor: f, withRate: 6) } else { l.cancelVideoZoomRamp(); l.videoZoomFactor = f }
+        l.unlockForConfiguration()
+    }
+    func sound(_ on: Bool) { mic = on; Task { var a = await mixer.audioMixerSettings; a.isMuted = !on; await mixer.setAudioMixerSettings(a) } }
+    func close() async {
+        ticks?.cancel(); ticks = nil; ready = false
+        #if targetEnvironment(simulator)
+        pretend.stop()
+        #endif
+        await mixer.stopRunning()
+        try? await mixer.attachVideo(nil, track: 0); try? await mixer.attachAudio(nil)
+        lens = nil; zooms = []; step = .ready; trouble = ""; net = .none; saved = ""; film = nil; onYouTube = false; watching = nil; isVideo = false; m = Match(); keep()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // MARK: Going live
+
+    func start() async {
+        guard step == .ready, ready else { return }
+        step = .starting; trouble = ""
+        do {
+            let (g, p) = try await YouTube.shared.pass()
+            if m.show == nil {
+                let door = UserDefaults.standard.string(forKey: "door") ?? "Hauk Cam iPhone \(Google.random().prefix(4))"
+                UserDefaults.standard.set(door, forKey: "door")
+                m.show = try await g.open(m.title, about: m.team, all: m.all, door: door, p)
+            }
+        } catch { trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; step = .ready; return }
+        began = .now; beat = 0; onYouTube = false; step = .on
+        await record()
+        line = Task { await send() }
+    }
+    /// Keeps a line open to YouTube for as long as the match lasts. A line that broke is thrown away and a new one made.
+    private func send() async {
+        guard let show = m.show else { return }
+        var wait = 1.0
+        while step == .on, !Task.isCancelled {
+            if away { try? await Task.sleep(for: .seconds(0.5)); continue }
+            again = false
+            let c = RTMPConnection(fourCcList: nil, videoFourCcInfoMap: nil, audioFourCcInfoMap: nil, requestTimeout: 10000), s = RTMPStream(connection: c), pace = Pace()
+            do {
+                try await s.setVideoSettings(VideoCodecSettings(videoSize: CGSize(width: 1920, height: 1080), bitRate: Pace.start, profileLevel: kVTProfileLevel_H264_High_AutoLevel as String, maxKeyFrameIntervalDuration: 2, allowFrameReordering: false, expectedFrameRate: 30))
+                try await s.setAudioSettings(AudioCodecSettings(bitRate: 128_000))
+                await s.setBitRateStrategy(pace)
+                await mixer.addOutput(s)
+                _ = try await c.connect(show.to)
+                _ = try await s.publish(show.key)
+                net = .good; wait = 1; sent += 1
+                while step == .on, !again, !away, !Task.isCancelled {
+                    try await Task.sleep(for: .seconds(1))
+                    let ok = await c.connected, stuck = await pace.stuck
+                    if !ok || stuck { break }
+                    net = await pace.weak ? .weak : .good
+                }
+            } catch {}
+            await mixer.removeOutput(s)
+            if step == .on { net = .lost }
+            let end = Task { try? await c.close() }
+            if step != .on { await end.value; return }
+            try? await Task.sleep(for: .seconds(wait)); wait = min(wait * 2, 8)
+        }
+    }
+    /// Once a second: the clock in the picture, and now and then a look at the phone and at YouTube.
+    private func tick() async {
+        now = .now; draw()
+        battery = max(0, Int(UIDevice.current.batteryLevel * 100)); hot = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        #if targetEnvironment(simulator)
+        battery = 82
+        #endif
+        guard step == .on, net == .good || net == .weak, let id = m.show?.id else { return }
+        beat += 1
+        guard onYouTube ? beat % 60 == 0 : beat % 4 == 0 else { return }
+        guard let (g, p) = try? await YouTube.shared.pass() else { return }
+        if !onYouTube {
+            guard let how = try? await g.look(id, p).how else { return }
+            if how == "live" { onYouTube = true; watching = try? await g.watching(id, p) } else if beat % 24 == 0 { try? await g.push(id, p) }      // it did not open by itself
+        } else { watching = try? await g.watching(id, p) }
+    }
+
+    // MARK: The match
+
+    var period: String { ["Kick off", "Half-time", "Second half", "Full time"][min(m.turns.count, 3)] }
+    func turnOver() { if m.turns.count < 4 { m.turns.append(.now) } }
+    func turnBack() { if !m.turns.isEmpty { m.turns.removeLast() } }
+    func goal(_ ours: Bool) { m.goals.append(Goal(ours: ours, at: .now, clock: m.clock(.now))); flash = .now + 7 }
+    func scorer(_ no: String) { if !m.goals.isEmpty { m.goals[m.goals.count - 1].no = no; flash = .now + 7; draw(always: true) } }
+    func undo() { if !m.goals.isEmpty { m.goals.removeLast(); flash = .distantPast; draw(always: true) } }
+    func mark() { m.marks.append(.now) }
+    @ObservationIgnored private var flash = Date.distantPast
+
+    private func draw(always: Bool = false) {
+        guard ready, !m.them.isEmpty else { if !drawn.isEmpty { drawn = ""; Task { await Board.shared.show(nil) } }; return }
+        let g = flash > .now ? m.goals.last : nil, c = m.clock(.now)
+        let left = m.home ? (m.us, m.count(true)) : (m.them, m.count(false)), right = m.home ? (m.them, m.count(false)) : (m.us, m.count(true))
+        let goal = g.map { x in "Goal \(x.ours ? m.us : m.them)" + (x.no.isEmpty ? "" : ", number \(x.no)") } ?? ""
+        let all = "\(left)\(right)\(c)\(goal)"
+        guard always || all != drawn else { return }
+        drawn = all
+        let i = Board.picture(left, right, c, goal)
+        Task { await Board.shared.show(i) }
+    }
+    /// The words under the video on YouTube. Shirt numbers only, never names: these are often children.
+    func words(_ m: Match, from start: Date) -> String {
+        var l: [(Date, String)] = [(start, "Start")]
+        for (i, t) in m.turns.enumerated() { l.append((t, ["Kick-off", "Half-time", "Second half", "Full time"][i])) }
+        var a = 0, b = 0
+        for g in m.goals {
+            if g.ours { a += 1 } else { b += 1 }
+            l.append((g.at.addingTimeInterval(-15), "Goal \(g.ours ? m.us : m.them) \(m.home ? "\(a)–\(b)" : "\(b)–\(a)")" + (g.no.isEmpty ? "" : ", number \(g.no)")))
+        }
+        for t in m.marks { l.append((t.addingTimeInterval(-15), "Moment")) }
+        return m.team + "\n\n" + l.sorted { $0.0 < $1.0 }.map { t, w in let s = Int(max(0, t.timeIntervalSince(start))); return (s >= 3600 ? "\(s / 3600):" + String(format: "%02d:%02d", s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)) + " " + w }.joined(separator: "\n")
+    }
+
+    // MARK: The end
+
+    func end() async {
+        guard step == .on else { return }
+        step = .ending; m.over = true
+        if m.turns.count == 1 || m.turns.count == 3 { m.turns.append(.now) }
+        await line?.value; line = nil; net = .none
+        await stopTape(); await keepFilms()
+        isVideo = await Air.finish(m) { words(m, from: $0) }
+        step = .over
+    }
+    /// Closes the video on YouTube and writes the goals under it. Without internet it is tried again when the app is opened the next time.
+    static func finish(_ m: Match, words: (Date) -> String) async -> Bool {
+        guard let id = m.show?.id else { note(nil); return false }
+        for i in 0..<4 {
+            if i > 0 { try? await Task.sleep(for: .seconds(3)) }
+            guard let (g, p) = try? await YouTube.shared.pass() else { continue }
+            guard let there = try? await g.close(id, p) else { continue }
+            if there, let b = try? await g.look(id, p).began { try? await g.write(id, words(b), p) }
+            note(nil); return there
+        }
+        return true
+    }
+    private static let file = URL.applicationSupportDirectory.appending(path: "live.json")
+    static func note(_ m: Match?) {
+        guard let m, let d = try? JSONEncoder().encode(m) else { try? FileManager.default.removeItem(at: file); return }
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true); try? d.write(to: file, options: .atomic)
+    }
+    /// A match that was cut off: the app was closed in the middle, or there was no internet at the end.
+    static func left() -> Match? { (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Match.self, from: $0) } }
+    private func keep() { if m.show != nil, step != .over { Air.note(m) } }
+
+    // MARK: The recording on the phone
+
+    private static let folder = URL.applicationSupportDirectory.appending(path: "films")
+    private func record() async {
+        try? FileManager.default.createDirectory(at: Air.folder, withIntermediateDirectories: true)
+        for f in (try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: nil)) ?? [] where (Double(f.deletingPathExtension().lastPathComponent) ?? 0) < Date.now.timeIntervalSince1970 - 14 * 86400 { try? FileManager.default.removeItem(at: f) }
+        let free = (try? URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
+        guard free > 4_000_000_000 else { saved = "The phone was too full to record. The video is on YouTube."; return }
+        let t = StreamRecorder(), size: [String: Int] = [AVVideoAverageBitRateKey: 8_000_000]
+        await t.setMovieFragmentInterval(10)                  // what is filmed stays, also when the app is closed
+        await mixer.addOutput(t)
+        let sound: [String: any Sendable] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 0, AVNumberOfChannelsKey: 0]
+        let picture: [String: any Sendable] = [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoHeightKey: 0, AVVideoWidthKey: 0, AVVideoCompressionPropertiesKey: size]
+        do { try await t.startRecording(Air.folder.appending(path: "\(Int(Date.now.timeIntervalSince1970)).mp4"), settings: [.audio: sound, .video: picture]); tape = t } catch { await mixer.removeOutput(t) }
+    }
+    private func stopTape() async { guard let t = tape else { return }; tape = nil; await mixer.removeOutput(t); _ = try? await t.stopRecording() }
+    /// Puts the recording in Photos. Not allowed: it stays here, with a button to save it somewhere.
+    func keepFilms() async {
+        let all = ((try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).sorted { $0.path < $1.path }
+        guard !all.isEmpty else { return }
+        var ok = false
+        #if !targetEnvironment(simulator)
+        ok = await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized
+        #endif
+        for f in all where ok { do { try await PHPhotoLibrary.shared().performChanges { PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: f, options: nil) }; try? FileManager.default.removeItem(at: f) } catch { ok = false } }
+        saved = ok ? "The recording is in Photos." : "The recording is kept in this app for 14 days."
+        film = ok ? nil : all.last
+    }
+    /// The app went out of sight: the iPhone switches the camera off then. Finish this piece, and start a new one when the app is back.
+    func hidden(_ gone: Bool) async {
+        guard step == .on, gone != away else { return }
+        if gone {
+            away = true
+            let t = UIApplication.shared.beginBackgroundTask()
+            await stopTape()
+            UIApplication.shared.endBackgroundTask(t)
+        } else { away = false; await record() }
+    }
+    func takeUp(_ old: Match) { m = old }
+}
+
+private enum Hauk { static func clock(_ s: Double) -> String { String(format: "%02d:%02d", Int(max(0, s)) / 60, Int(max(0, s)) % 60) } }
+
+/// Sends as much picture as the internet carries. The library has something like it, but its version measures without changing anything (2.3.3).
+actor Pace: StreamBitRateStrategy {
+    static let start = 5_000_000, low = 600_000
+    let mamimumVideoBitRate = 7_000_000
+    let mamimumAudioBitRate = 128_000
+    private(set) var stuck = false
+    private(set) var weak = false
+    private var calm = 0, pause = 0, dead = 0
+    func adjustBitrate(_ event: NetworkMonitorEvent, stream: some StreamConvertible) async {
+        let r: NetworkMonitorReport
+        switch event {
+        case .status(let x): r = x
+        case .publishInsufficientBWOccured(let x): r = x
+        case .reset: return
+        }
+        var v = await stream.videoSettings
+        let late = Double(r.currentQueueBytesOut * 8) / Double(max(v.bitRate, 1))      // seconds of picture that are waiting
+        dead = r.currentBytesOutPerSecond <= 0 && r.currentQueueBytesOut > 0 ? dead + 1 : 0
+        if dead >= 8 || late > 15 { stuck = true; return }
+        weak = late > 2 || v.bitRate < 1_500_000
+        pause -= 1
+        if late > 1, pause <= 0 {
+            v.bitRate = max(Pace.low, min(v.bitRate, max(r.currentBytesOutPerSecond * 8, Pace.low)) * 7 / 10); calm = 0; pause = 4
+            try? await stream.setVideoSettings(v)
+        } else if late < 0.4 {
+            calm += 1
+            if calm >= 15, v.bitRate < mamimumVideoBitRate { v.bitRate = min(mamimumVideoBitRate, v.bitRate * 6 / 5); calm = 0; try? await stream.setVideoSettings(v) }
+        } else { calm = 0 }
+    }
+}
+
+/// The score at the top left of the picture. Everyone who watches sees it, also later on YouTube.
+@ScreenActor final class Board {
+    static let shared = Board()
+    private var layer: ImageScreenObject?
+    nonisolated init() {}
+    func put(on mixer: MediaMixer) async {
+        let s = await mixer.screen, l = ImageScreenObject()
+        s.size = CGSize(width: 1920, height: 1080)
+        l.layoutMargin = UIEdgeInsets(top: 44, left: 48, bottom: 0, right: 0)
+        l.isVisible = false
+        try? s.addChild(l); layer = l
+    }
+    func show(_ i: CIImage?) { layer?.ciImage = i; layer?.isVisible = i != nil }
+
+    nonisolated static func picture(_ a: (String, Int), _ b: (String, Int), _ clock: String, _ goal: String) -> CIImage? {
+        let f = UIFont.systemFont(ofSize: 38, weight: .semibold), n = UIFont.monospacedDigitSystemFont(ofSize: 42, weight: .bold), t = UIFont.monospacedDigitSystemFont(ofSize: 36, weight: .semibold)
+        func short(_ s: String) -> String { s.count > 18 ? s.prefix(17).trimmingCharacters(in: .whitespaces) + "…" : s }
+        func wide(_ s: String, _ f: UIFont) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: f]).width) }
+        let score = "\(a.1)–\(b.1)", pad: CGFloat = 26, h: CGFloat = 76
+        let w = [wide(short(a.0), f) + pad * 2, wide(score, n) + pad * 2, wide(short(b.0), f) + pad * 2, clock.isEmpty ? 0 : max(wide(clock, t), wide("00:00", t)) + pad * 2]
+        let line = w.reduce(0, +), gw = goal.isEmpty ? 0 : wide(goal, f) + pad * 2, size = CGSize(width: max(line, gw), height: goal.isEmpty ? h : h * 2 + 10)
+        let form = UIGraphicsImageRendererFormat(); form.scale = 1; form.opaque = false; form.preferredRange = .standard
+        let im = UIGraphicsImageRenderer(size: size, format: form).image { c in
+            let g = c.cgContext, black = UIColor(white: 0.03, alpha: 0.88)
+            func text(_ s: String, _ f: UIFont, _ ink: UIColor, _ r: CGRect) { (s as NSString).draw(at: CGPoint(x: r.midX - wide(s, f) / 2, y: r.midY - f.lineHeight / 2), withAttributes: [.font: f, .foregroundColor: ink]) }
+            g.saveGState(); UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: line, height: h), cornerRadius: 16).addClip()
+            black.setFill(); g.fill(CGRect(x: 0, y: 0, width: line, height: h))
+            UIColor.white.setFill(); g.fill(CGRect(x: w[0], y: 0, width: w[1], height: h))
+            text(short(a.0), f, .white, CGRect(x: 0, y: 0, width: w[0], height: h)); text(score, n, .black, CGRect(x: w[0], y: 0, width: w[1], height: h))
+            text(short(b.0), f, .white, CGRect(x: w[0] + w[1], y: 0, width: w[2], height: h)); text(clock, t, .white, CGRect(x: line - w[3], y: 0, width: w[3], height: h)); g.restoreGState()
+            if !goal.isEmpty { let r = CGRect(x: 0, y: h + 10, width: gw, height: h); UIColor.white.setFill(); UIBezierPath(roundedRect: r, cornerRadius: 16).fill(); text(goal, f, .black, r) }
+        }
+        return CIImage(image: im)
+    }
+}
+
+/// What the camera sees, with the score in it.
+struct Finder: UIViewRepresentable {
+    let mixer: MediaMixer
+    func makeUIView(context: Context) -> MTHKView { let v = MTHKView(frame: .zero); v.videoGravity = .resizeAspect; v.backgroundColor = .black; v.isUserInteractionEnabled = false; Task { await mixer.addOutput(v) }; return v }
+    func updateUIView(_ v: MTHKView, context: Context) {}
+    static func dismantleUIView(_ v: MTHKView, coordinator: ()) { v.isPaused = true }
+}
+
+#if targetEnvironment(simulator)
+/// A simulated iPhone has no camera: a real match picture that slides from side to side, and a soft tone.
+@MainActor final class PretendCamera {
+    private var run: Task<Void, Never>?
+    func stop() { run?.cancel(); run = nil }
+    func start(_ mixer: MediaMixer) {
+        stop()
+        guard let im = Pic.load("last2.webp").cgImage, let form = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1) else { return }
+        let t0 = CMClockGetTime(CMClockGetHostTimeClock()), w = 1280, h = 720
+        run = Task {
+            var n: Int64 = 0, desc: CMVideoFormatDescription?
+            while !Task.isCancelled {
+                let t = t0 + CMTime(value: n, timescale: 30), x = CGFloat(sin(Double(n) / 60) * 60 - 60)
+                var pb: CVPixelBuffer?
+                CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey: [:], kCVPixelBufferCGBitmapContextCompatibilityKey: true] as CFDictionary, &pb)
+                if let pb {
+                    CVPixelBufferLockBaseAddress(pb, [])
+                    CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)?.draw(im, in: CGRect(x: x, y: -34, width: 1400, height: 788))
+                    CVPixelBufferUnlockBaseAddress(pb, [])
+                    if desc == nil { CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pb, formatDescriptionOut: &desc) }
+                    var s: CMSampleBuffer?, time = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: 30), presentationTimeStamp: t, decodeTimeStamp: .invalid)
+                    if let desc { CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pb, formatDescription: desc, sampleTiming: &time, sampleBufferOut: &s) }
+                    if let s { await mixer.append(s) }
+                }
+                if let b = AVAudioPCMBuffer(pcmFormat: form, frameCapacity: 1600), let c = b.floatChannelData {
+                    b.frameLength = 1600
+                    for i in 0..<1600 { c[0][i] = Float(sin(2 * .pi * 440 * Double(n * 1600 + Int64(i)) / 48000) * 0.05) }
+                    await mixer.append(b, when: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: t.seconds), sampleTime: n * 1600, atRate: 48000))
+                }
+                n += 1
+                let ahead = (t0 + CMTime(value: n, timescale: 30) - CMClockGetTime(CMClockGetHostTimeClock())).seconds
+                if ahead > 0 { try? await Task.sleep(for: .seconds(ahead)) } else { await Task.yield() }
+            }
+        }
+    }
+}
+#endif

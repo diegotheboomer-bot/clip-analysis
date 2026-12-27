@@ -40,6 +40,7 @@ struct Game: Codable, Identifiable, Equatable {
     var done = false
     var img: String?
     var real = false
+    var yt: String?               // the video on YouTube, when the match was live
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }
