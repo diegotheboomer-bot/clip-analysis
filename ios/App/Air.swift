@@ -65,6 +65,14 @@ import VideoToolbox
     @ObservationIgnored private let pretend = PretendCamera()
     #endif
 
+    /// For the checks on a simulated phone only: a line for every step.
+    nonisolated static func log(_ t: @autoclosure () -> String) {
+        #if targetEnvironment(simulator)
+        let u = URL(fileURLWithPath: "/tmp/hauk-shots/air.log"), l = Data("\(String(format: "%.1f", Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))) \(t())\n".utf8)
+        if let h = try? FileHandle(forWritingTo: u) { h.seekToEndOfFile(); h.write(l); try? h.close() } else { try? l.write(to: u) }
+        #endif
+    }
+
     // MARK: The camera
 
     func open(_ side: UIInterfaceOrientation) async {
@@ -76,14 +84,19 @@ import VideoToolbox
         try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .videoRecording, options: [.defaultToSpeaker])
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
+        #if targetEnvironment(simulator)
+        mixer = MediaMixer(captureSessionMode: .manual)       // a simulated phone has no camera to wait for
+        #else
         mixer = MediaMixer()
+        #endif
+        Air.log("mixer")
         var v = await mixer.videoMixerSettings; v.mode = .offscreen
         await mixer.setVideoMixerSettings(v)
         try? await mixer.setFrameRate(30)
-        await Board.shared.put(on: mixer)
+        await Board.shared.put(on: mixer); Air.log("board")
         #if targetEnvironment(simulator)
         await mixer.startRunning()
-        pretend.start(mixer)
+        Air.log("running"); pretend.start(mixer)
         #else
         await mixer.setSessionPreset(.hd1920x1080)
         lens = [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera].lazy.compactMap { AVCaptureDevice.default($0, for: .video, position: .back) }.first
@@ -99,7 +112,7 @@ import VideoToolbox
         look(1, smooth: false)
         #endif
         UIDevice.current.isBatteryMonitoringEnabled = true
-        ready = true; draw(always: true)
+        ready = true; draw(always: true); Air.log("ready")
         ticks = Task { while !Task.isCancelled { await tick(); try? await Task.sleep(for: .seconds(1)) } }
     }
     func turn(_ side: UIInterfaceOrientation) async { await mixer.setVideoOrientation(side == .landscapeLeft ? .landscapeLeft : .landscapeRight) }
@@ -140,8 +153,8 @@ import VideoToolbox
                 UserDefaults.standard.set(door, forKey: "door")
                 m.show = try await g.open(m.title, about: m.team, all: m.all, door: door, p)
             }
-        } catch { trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; step = .ready; return }
-        began = .now; beat = 0; onYouTube = false; step = .on
+        } catch { Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; step = .ready; return }
+        Air.log("show \(m.show?.to ?? "-")"); began = .now; beat = 0; onYouTube = false; step = .on
         await record()
         line = Task { await send() }
     }
@@ -158,16 +171,17 @@ import VideoToolbox
                 try await s.setAudioSettings(AudioCodecSettings(bitRate: 128_000))
                 await s.setBitRateStrategy(pace)
                 await mixer.addOutput(s)
-                _ = try await c.connect(show.to)
-                _ = try await s.publish(show.key)
+                _ = try await c.connect(show.to); Air.log("connected")
+                _ = try await s.publish(show.key); Air.log("publishing")
                 net = .good; wait = 1; sent += 1
                 while step == .on, !again, !away, !Task.isCancelled {
                     try await Task.sleep(for: .seconds(1))
                     let ok = await c.connected, stuck = await pace.stuck
-                    if !ok || stuck { break }
+                    if !ok || stuck { Air.log("line gone, connected \(ok), stuck \(stuck)"); break }
+                    Air.log("rate \(await s.videoSettings.bitRate), waiting \(await pace.waiting), out \(await pace.out)")
                     net = await pace.weak ? .weak : .good
                 }
-            } catch {}
+            } catch { Air.log("send: \(error)") }
             await mixer.removeOutput(s)
             if step == .on { net = .lost }
             let end = Task { try? await c.close() }
@@ -272,9 +286,9 @@ import VideoToolbox
         await mixer.addOutput(t)
         let sound: [String: any Sendable] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 0, AVNumberOfChannelsKey: 0]
         let picture: [String: any Sendable] = [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoHeightKey: 0, AVVideoWidthKey: 0, AVVideoCompressionPropertiesKey: size]
-        do { try await t.startRecording(Air.folder.appending(path: "\(Int(Date.now.timeIntervalSince1970)).mp4"), settings: [.audio: sound, .video: picture]); tape = t } catch { await mixer.removeOutput(t) }
+        do { try await t.startRecording(Air.folder.appending(path: "\(Int(Date.now.timeIntervalSince1970)).mp4"), settings: [.audio: sound, .video: picture]); tape = t } catch { Air.log("tape: \(error)"); await mixer.removeOutput(t) }
     }
-    private func stopTape() async { guard let t = tape else { return }; tape = nil; await mixer.removeOutput(t); _ = try? await t.stopRecording() }
+    private func stopTape() async { guard let t = tape else { return }; tape = nil; await mixer.removeOutput(t); do { let u = try await t.stopRecording(); Air.log("tape \((try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)") } catch { Air.log("tape end: \(error)") } }
     /// Puts the recording in Photos. Not allowed: it stays here, with a button to save it somewhere.
     func keepFilms() async {
         let all = ((try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).sorted { $0.path < $1.path }
@@ -309,6 +323,8 @@ actor Pace: StreamBitRateStrategy {
     let mamimumAudioBitRate = 128_000
     private(set) var stuck = false
     private(set) var weak = false
+    private(set) var waiting = 0
+    private(set) var out = 0
     private var calm = 0, pause = 0, dead = 0
     func adjustBitrate(_ event: NetworkMonitorEvent, stream: some StreamConvertible) async {
         let r: NetworkMonitorReport
@@ -317,6 +333,7 @@ actor Pace: StreamBitRateStrategy {
         case .publishInsufficientBWOccured(let x): r = x
         case .reset: return
         }
+        waiting = r.currentQueueBytesOut; out = r.currentBytesOutPerSecond
         var v = await stream.videoSettings
         let late = Double(r.currentQueueBytesOut * 8) / Double(max(v.bitRate, 1))      // seconds of picture that are waiting
         dead = r.currentBytesOutPerSecond <= 0 && r.currentQueueBytesOut > 0 ? dead + 1 : 0
@@ -384,31 +401,37 @@ struct Finder: UIViewRepresentable {
     func stop() { run?.cancel(); run = nil }
     func start(_ mixer: MediaMixer) {
         stop()
-        guard let im = Pic.load("last2.webp").cgImage, let form = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1) else { return }
-        let t0 = CMClockGetTime(CMClockGetHostTimeClock()), w = 1280, h = 720
-        run = Task {
-            var n: Int64 = 0, desc: CMVideoFormatDescription?
+        guard let im = Pic.load("last2.webp").cgImage, let form = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1) else { Air.log("no pretend picture"); return }
+        let w = 1280, h = 720
+        let all: [CVPixelBuffer] = (0..<16).compactMap { k in           // drawn once, then shown in turn: drawing them all the time is too slow for the build machine
+            var pb: CVPixelBuffer?
+            CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey: [:], kCVPixelBufferCGBitmapContextCompatibilityKey: true] as CFDictionary, &pb)
+            guard let pb else { return nil }
+            CVPixelBufferLockBaseAddress(pb, []); defer { CVPixelBufferUnlockBaseAddress(pb, []) }
+            CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)?.draw(im, in: CGRect(x: CGFloat(-k * 7), y: -34, width: 1400, height: 788))
+            return pb
+        }
+        guard let first = all.first else { Air.log("no pretend frames"); return }
+        var desc: CMVideoFormatDescription?
+        CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: first, formatDescriptionOut: &desc)
+        guard let desc else { return }
+        let t0 = CMClockGetTime(CMClockGetHostTimeClock())
+        run = Task.detached {
+            var n: Int64 = 0
             while !Task.isCancelled {
-                let t = t0 + CMTime(value: n, timescale: 30), x = CGFloat(sin(Double(n) / 60) * 60 - 60)
-                var pb: CVPixelBuffer?
-                CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey: [:], kCVPixelBufferCGBitmapContextCompatibilityKey: true] as CFDictionary, &pb)
-                if let pb {
-                    CVPixelBufferLockBaseAddress(pb, [])
-                    CGContext(data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)?.draw(im, in: CGRect(x: x, y: -34, width: 1400, height: 788))
-                    CVPixelBufferUnlockBaseAddress(pb, [])
-                    if desc == nil { CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pb, formatDescriptionOut: &desc) }
-                    var s: CMSampleBuffer?, time = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: 30), presentationTimeStamp: t, decodeTimeStamp: .invalid)
-                    if let desc { CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pb, formatDescription: desc, sampleTiming: &time, sampleBufferOut: &s) }
-                    if let s { await mixer.append(s) }
-                }
+                let t = t0 + CMTime(value: n, timescale: 30), k = Int(n / 4) % 30
+                var s: CMSampleBuffer?, time = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: 30), presentationTimeStamp: t, decodeTimeStamp: .invalid)
+                CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: all[min(k < 15 ? k : 30 - k, all.count - 1)], formatDescription: desc, sampleTiming: &time, sampleBufferOut: &s)
+                if let s { await mixer.append(s) }
                 if let b = AVAudioPCMBuffer(pcmFormat: form, frameCapacity: 1600), let c = b.floatChannelData {
                     b.frameLength = 1600
                     for i in 0..<1600 { c[0][i] = Float(sin(2 * .pi * 440 * Double(n * 1600 + Int64(i)) / 48000) * 0.05) }
                     await mixer.append(b, when: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: t.seconds), sampleTime: n * 1600, atRate: 48000))
                 }
                 n += 1
+                if n % 90 == 0 { Air.log("pretend \(n)") }
                 let ahead = (t0 + CMTime(value: n, timescale: 30) - CMClockGetTime(CMClockGetHostTimeClock())).seconds
-                if ahead > 0 { try? await Task.sleep(for: .seconds(ahead)) } else { await Task.yield() }
+                if ahead > 0 { try? await Task.sleep(for: .seconds(ahead)) }
             }
         }
     }

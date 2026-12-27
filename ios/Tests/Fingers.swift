@@ -10,7 +10,7 @@ final class Fingers: XCTestCase {
     private func waitFor(_ what: String, _ s: Double = 8, _ ok: () -> Bool) {
         let end = Date.now + s
         while Date.now < end { if ok() { return }; RunLoop.current.run(until: .now + 0.3) }
-        XCTFail(what)
+        keep("9-failed"); XCTFail(what)
     }
 
     /// Next to the arrow but inside its circle: the place that did nothing before.
@@ -68,7 +68,9 @@ final class Fingers: XCTestCase {
     /// The whole sign-in against a stand-in for Google (Tests/google.py): connect, still there after a restart, disconnect.
     func testYouTube() {
         let g = ["-tab", "3", "-google", "http://localhost:8124"]
-        open(g); app.buttons["YouTube"].firstMatch.tap(); tap("Connect YouTube")
+        open(g); app.buttons["YouTube"].firstMatch.tap()
+        if app.buttons["Disconnect"].firstMatch.waitForExistence(timeout: 4) { tap("Disconnect") }        // left by the live match
+        tap("Connect YouTube")
         waitFor("the channel does not appear") { app.staticTexts["Ready to go live."].exists && app.staticTexts["Northvale FC"].exists }
         open(g); app.buttons["YouTube"].firstMatch.tap()
         waitFor("the channel is forgotten after a restart") { app.staticTexts["Ready to go live."].exists }
@@ -85,6 +87,7 @@ final class Fingers: XCTestCase {
         waitFor("the channel does not appear") { app.staticTexts["Ready to go live."].exists }
         tap("Close"); tap("Matches"); tap("U13 Boys"); tap("Go live"); tap("Open the camera")
         XCTAssertTrue(app.buttons["Close the camera"].firstMatch.waitForExistence(timeout: 10), "the camera page does not open")
+        waitFor("the camera does not start", 20) { app.buttons["Go live"].firstMatch.isEnabled }
         RunLoop.current.run(until: .now + 3); keep("5-before"); tap("Go live")
         waitFor("it does not go live", 60) { says("Live ") }
         tap("Kick off"); tap("Goal Northvale FC"); RunLoop.current.run(until: .now + 1); keep("5-goal"); tap("Number 20 scored")

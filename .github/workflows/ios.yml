@@ -48,10 +48,10 @@ jobs:
           o = json.load(open(p + "/online.json")); o["files"]["content.json"]["sha"] = hashlib.sha256(open(p + "/content.json", "rb").read()).hexdigest(); json.dump(o, open(p + "/online.json", "w"))
           P
           (cd "$RUNNER_TEMP/site" && exec python3 -m http.server 8123 > /dev/null 2>&1) & web=$!; which ffmpeg > /dev/null || brew install --quiet ffmpeg > brew.log 2>&1 || { echo "::error::ffmpeg did not install"; exit 1; }
-          mkdir -p /tmp/hauk-shots; python3 Tests/google.py 8124 "$RUNNER_TEMP/rx" & goo=$!; trap 'kill $web $goo; pkill ffmpeg || true' EXIT
+          mkdir -p /tmp/hauk-shots; rm -f /tmp/hauk-shots/*; python3 Tests/google.py 8124 "$RUNNER_TEMP/rx" & goo=$!; trap 'kill $web $goo; pkill ffmpeg || true' EXIT
           id=$(xcrun simctl list devices booted | grep -oE "[0-9A-F-]{36}" | head -1)
           pics() {        # what the phone showed, and what arrived at the other end of the line
-            cp /tmp/hauk-shots/*.jpg shots/ || true
+            cp /tmp/hauk-shots/*.jpg shots/ || true; echo "--- the live match, step by step"; cat /tmp/hauk-shots/air.log || true; echo "---"
             for f in "$RUNNER_TEMP"/rx/*.flv; do [ -s "$f" ] || continue; b=$(basename "$f" .flv); echo "::notice::arrived $b: $(ffprobe -v error -count_packets -show_entries stream=codec_name,profile,width,height,nb_read_packets -show_entries format=duration -of csv=p=0 "$f" | tr '\n' ' ')"; ffmpeg -y -loglevel error -sseof -4 -i "$f" -frames:v 1 "shots/6-arrived-$b.jpg" || true; done; }
           xcodebuild test -project MatchCam.xcodeproj -scheme MatchCam -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- > test.log 2>&1 || {
             pics
