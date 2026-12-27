@@ -57,7 +57,7 @@ struct MatchView: View {
                 Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
                     HStack(spacing: 14) {
                         Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: 13))
-                        VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1) }
+                        VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
                         Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit()
                     }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: 20))
                 }.buttonStyle(Press())

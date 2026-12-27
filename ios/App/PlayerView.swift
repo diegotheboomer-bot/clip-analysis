@@ -33,9 +33,9 @@ struct PlayerView: View {
         GeometryReader { g in
             let size = g.size, r = rect(size)
             ZStack(alignment: .topLeading) {
-                Color.black
-                d.preview(film.now).resizable().frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-                VideoLayer(player: film.player).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+                Color.black.overlay(alignment: .topLeading) {        // an overlay: the picture may be larger than the player without pushing the controls away
+                    ZStack { d.preview(film.now).resizable(); VideoLayer(player: film.player) }.frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+                }
                 Canvas { c, s in ring(&c, s, r) }.allowsHitTesting(false)
                 Color.clear.contentShape(.rect)
                     .gesture(tap(size)).simultaneousGesture(slide(size)).simultaneousGesture(zoom(size))
@@ -46,7 +46,7 @@ struct PlayerView: View {
                 if !note.isEmpty { Text(note).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 34).glassEffect().frame(maxWidth: .infinity).padding(.top, 14).transition(.opacity) }
                 line(size)
             }
-            .frame(width: size.width, height: size.height).clipped()
+            .frame(width: size.width, height: size.height, alignment: .topLeading).clipped()
             .animation(.easeOut(duration: 0.2), value: show).animation(.easeOut(duration: 0.15), value: drag == nil)
         }
         .onReceive(PlayerView.beat) { t in

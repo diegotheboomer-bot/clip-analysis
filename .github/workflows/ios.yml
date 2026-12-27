@@ -59,7 +59,8 @@ jobs:
           k="$RUNNER_TEMP/key.p8"; (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$k"); trap 'rm -f "$k"' EXIT
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$k" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           fail() { grep -E "error:|error =|Error Domain" "$1" | sort -u | head -8 | sed 's/^/::error::/'; exit 1; }
-          xcodebuild -project MatchCam.xcodeproj -scheme MatchCam -destination 'generic/platform=iOS' -archivePath build/app.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${auth[@]}" archive > archive.log 2>&1 || fail archive.log
+          xcodebuild -project MatchCam.xcodeproj -scheme MatchCam -destination 'generic/platform=iOS' -archivePath build/app.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} archive > archive.log 2>&1 || fail archive.log
+          # signed only here, for the App Store: signing the archive as well would ask for a registered phone
           printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string><key>signingStyle</key><string>automatic</string></dict></plist>' "$APPLE_TEAM_ID" > export.plist
           xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${auth[@]}" > export.log 2>&1 || fail export.log
           echo "::notice::Build ${{ github.run_number }} is on its way to TestFlight"
