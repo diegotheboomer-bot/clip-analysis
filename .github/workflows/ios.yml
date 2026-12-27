@@ -1,3 +1,5 @@
+# Builds the iPhone app on a Mac of GitHub, opens it on a simulated iPhone and keeps pictures of every page on the branch claude/ios-pictures.
+# With the four Apple secrets in place it also signs the app and sends it to TestFlight.
 name: iPhone app
 on:
   push:
@@ -6,12 +8,58 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  look:
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: What is on this Mac
+      - run: which xcodegen || brew install xcodegen
+      - name: Build
+        working-directory: ios
         run: |
-          x=$(xcodebuild -version | tr '\n' ' '); s=$(xcrun simctl list devices available | grep iPhone | head -4 | tr '\n' ' ')
-          echo "::notice::$x | $s | xcodegen $(which xcodegen || echo none)"
+          xcodegen generate
+          xcodebuild -project MatchCam.xcodeproj -scheme MatchCam -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || {
+            grep -E "error:" build.log | sort -u | head -9 | sed "s#$GITHUB_WORKSPACE/ios/##; s/^/::error::/"; tail -5 build.log; exit 1; }
+      - name: Pictures
+        working-directory: ios
+        run: |
+          id=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/MatchCam.app; mkdir -p shots
+          shot() { n=$1; s=$2; shift 2; xcrun simctl launch --terminate-running-process "$id" com.sidelinecam.club "$@"; sleep "$s"; xcrun simctl io "$id" screenshot --type=jpeg "shots/$n.jpg"; }
+          shot warm 8 -tab 0; shot 1-matches 4 -tab 0; shot 2-team 4 -tab 1; shot 3-camera 4 -tab 2; shot 4-golive 4 -tab 0 -sheet YES; shot 5-live 8 -tab 0 -live YES
+          shot 6-open 10 -match 0; shot 7-watch 14 -match 0 -at 1147; shot 8-mteam 6 -match 1; shot 9-players 6 -match 2; shot 10-next 22 -match 0 -at 113
+          ls ~/Library/Logs/DiagnosticReports/ | grep MatchCam | sed 's/^/::warning::crash /' || true
+      - name: Keep the pictures
+        run: |
+          git config user.name "iPhone app build"; git config user.email "noreply@github.com"; mkdir -p "$RUNNER_TEMP/p"; cp ios/shots/*.jpg "$RUNNER_TEMP/p/"
+          if git fetch origin claude/ios-pictures; then git checkout -f -B claude/ios-pictures FETCH_HEAD; else git checkout -f --orphan claude/ios-pictures; fi
+          git rm -rfq . || true; cp "$RUNNER_TEMP"/p/*.jpg .; git add ./*.jpg; git commit -qm "Pictures of the iPhone app, build ${{ github.run_number }}" && git push origin claude/ios-pictures
+  testflight:
+    needs: look
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - id: have
+        run: if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then echo ok=1 >> "$GITHUB_OUTPUT"; else echo "::warning::The Apple secrets are not in GitHub yet, so nothing was sent to TestFlight"; fi
+      - uses: actions/checkout@v4
+        if: steps.have.outputs.ok
+      - name: Sign and send
+        if: steps.have.outputs.ok
+        working-directory: ios
+        run: |
+          which xcodegen || brew install xcodegen; xcodegen generate
+          k="$RUNNER_TEMP/key.p8"; (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$k"); trap 'rm -f "$k"' EXIT
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$k" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          fail() { grep -E "error:|error =|Error Domain" "$1" | sort -u | head -8 | sed 's/^/::error::/'; exit 1; }
+          xcodebuild -project MatchCam.xcodeproj -scheme MatchCam -destination 'generic/platform=iOS' -archivePath build/app.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${auth[@]}" archive > archive.log 2>&1 || fail archive.log
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string><key>signingStyle</key><string>automatic</string></dict></plist>' "$APPLE_TEAM_ID" > export.plist
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${auth[@]}" > export.log 2>&1 || fail export.log
+          echo "::notice::Build ${{ github.run_number }} is on its way to TestFlight"

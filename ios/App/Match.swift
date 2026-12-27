@@ -1,0 +1,107 @@
+import SwiftUI
+
+/// The real match of 11 December: what the tracking found. Names, date and score are samples.
+struct MatchData {
+    struct Player { let no: String; let km, top: Double; let minutes: Int; let heat: [Int]; let views: [Double] }
+    struct Moment: Identifiable { let id: Int; let t: Double; let shot, us: Bool; let player: String?; let speed: Int; let img: String }
+    struct Part { let a, b: Double; let video, data: URL }
+    struct Stretch { let a, b: Int; let id: String }
+
+    var fps = 30.0, parts: [Part] = [], slots: [String] = [], who: [[Stretch]] = [], players: [Player] = [], moments: [Moment] = []
+    var wave: [(us: Double, them: Double)] = [], share = 0.5, count: [String: Int] = [:], shape: [CGPoint] = [], them = Color.gray
+    var step = 15.0, cols = 14
+    var length: Double { parts.last?.b ?? 1 }
+
+    static let shared = MatchData()
+
+    init() {
+        func read(_ n: String) -> [String: Any] {
+            guard let u = Bundle.main.url(forResource: n, withExtension: "json"), let d = try? Data(contentsOf: u) else { return [:] }
+            return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
+        }
+        func num(_ x: Any?) -> Double { (x as? NSNumber)?.doubleValue ?? 0 }
+        let d = read("match11"), p = read("phone")
+        fps = num(d["fps"])
+        let halves = d["halves"] as? [[Int]] ?? [], starts = d["starts"] as? [String: [Int]] ?? [:]
+        for (h, r) in halves.enumerated() {
+            let s = starts["h\(h + 1)"] ?? []
+            for (k, x) in s.enumerated() {
+                let n = String(format: "%03d", k), end = k + 1 < s.count ? r[0] + s[k + 1] : r[1]
+                parts.append(Part(a: Double(r[0] + x) / fps, b: Double(end) / fps, video: Brand.videos.appending(path: "v\(h + 1)/follow_\(n).mp4"), data: Brand.videos.appending(path: "c/h\(h + 1)_\(n).json")))
+            }
+        }
+        slots = d["slots"] as? [String] ?? []
+        for row in d["who"] as? [[Any]] ?? [] {
+            who.append(stride(from: 0, to: row.count - 2, by: 3).map { Stretch(a: Int(num(row[$0])), b: Int(num(row[$0 + 1])), id: row[$0 + 2] as? String ?? "") })
+        }
+        let heat = d["heat"] as? [String: String] ?? [:], views = d["views"] as? [String: [Int]] ?? [:]
+        for (id, v) in d["players"] as? [String: [String: Any]] ?? [:] where id.hasPrefix("A") {
+            let c = Array(heat[id] ?? ""), runs = v["runs"] as? [[Any]] ?? []
+            let cells = stride(from: 0, to: c.count - 1, by: 2).map { Int(String(c[$0...$0 + 1]), radix: 36) ?? 0 }
+            players.append(Player(no: String(id.dropFirst()), km: num(v["m"]) / 1000, top: runs.map { num($0.last) }.max() ?? 0, minutes: Int((num(v["sec"]) / 60).rounded()), heat: cells, views: (views[id] ?? []).map { Double($0) / fps }))
+        }
+        players.sort { Int($0.no) ?? 0 < Int($1.no) ?? 0 }
+        for (i, m) in (p["moments"] as? [[String: Any]] ?? []).enumerated() {
+            moments.append(Moment(id: i, t: num(m["t"]), shot: m["k"] as? String == "shot", us: m["us"] as? Bool ?? true, player: m["p"] as? String, speed: Int(num(m["v"])), img: m["img"] as? String ?? ""))
+        }
+        if let s = p["step"] { step = num(s) }
+        if let c = p["cols"] { cols = Int(num(c)) }
+        let n = 60, spells = d["spells"] as? [Any] ?? [], l = length * fps / Double(n)
+        wave = Array(repeating: (0, 0), count: n)
+        for i in stride(from: 0, to: spells.count - 2, by: 3) {
+            let a = num(spells[i]), b = num(spells[i + 1]), us = spells[i + 2] as? String == "A"
+            var k = Int(a / l)
+            while k < n, Double(k) * l <= b {
+                let q = max(0, min(b, Double(k + 1) * l) - max(a, Double(k) * l)) / l
+                if us { wave[k].us += q } else { wave[k].them += q }
+                k += 1
+            }
+        }
+        let s = d["share"] as? [String: Any] ?? [:]
+        share = num(s["A"]) / max(1, num(s["A"]) + num(s["B"]))
+        for e in d["events"] as? [[Any]] ?? [] where e.count > 2 { count[(e[1] as? String ?? "") + String((e[2] as? String ?? " ").prefix(1)), default: 0] += 1 }
+        let a1 = (d["shape"] as? [String: Any])?["A1"] as? [String: Any]
+        shape = (a1?["pos"] as? [[Any]] ?? []).map { CGPoint(x: 53.5 + num($0[0]), y: 36 + num($0[1])) }
+        them = MatchData.shirt((d["kit"] as? [String: String])?["B"] ?? "#808080")
+    }
+
+    /// The other team in its own measured shirt colour, lighter for the dark page; grey when it would look like our white or orange.
+    static func shirt(_ hex: String) -> Color {
+        let v = Int(hex.dropFirst(), radix: 16) ?? 0
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        let grey = Color(white: 0.6), off = abs((h * 360 - 17 + 540).truncatingRemainder(dividingBy: 360) - 180)
+        return s < 0.3 || off < 22 ? grey : Color(hue: h, saturation: 0.7, brightness: 0.86)
+    }
+
+    func part(at t: Double) -> Int { max(0, parts.lastIndex { t >= $0.a } ?? 0) }
+
+    /// One small preview picture from the strip.
+    func preview(_ t: Double) -> Image {
+        guard let c = Pic.load("strip.webp").cgImage else { return Image(systemName: "photo") }
+        let k = Int((min(max(0, t), length) / step).rounded()), w = c.width / cols, h = w * 9 / 16
+        guard let x = c.cropping(to: CGRect(x: k % cols * w, y: k / cols * h, width: w, height: h)) else { return Image(systemName: "photo") }
+        return Image(decorative: x, scale: 1)
+    }
+}
+
+struct Earlier: Identifiable { let opp, score, day, img: String; var id: String { opp } }
+enum Sample {
+    static let opp = "Riverside Rovers", score = "1–1", day = "Thursday 17 December", next = "Westgate Colts"
+    static let earlier = [Earlier(opp: "Brookfield", score: "2–1", day: "10 Dec", img: "g2.jpg"), Earlier(opp: "St. Aldric", score: "3–0", day: "3 Dec", img: "g4.jpg"), Earlier(opp: "Harbour Town", score: "0–2", day: "26 Nov", img: "g6.jpg"), Earlier(opp: "Elm Park", score: "4–2", day: "19 Nov", img: "g5.jpg")]
+}
+
+/// What the app remembers on this phone.
+@Observable final class Store {
+    struct Named: Codable { let slot, a, b: Int; let id: String }
+    struct Saved: Codable {
+        var names = ["GK": "Theo Brandt", "12": "Adam Kerr", "20": "Kai Jensen", "28": "Luis Ramos", "35": "Rohan Nair", "36": "Finn Becker", "37": "Ben Clarke", "40": "Daniel Osei", "43": "Mateo Cruz", "65": "Eli Novak", "82": "Nils Lindqvist", "84": "Jonas Weber"]
+        var named: [Named] = [], at = 0.0, ask = true, close = true
+    }
+    var s = Saved() { didSet { if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "saved") } } }
+    var toast = "", sheet = false, live = false, off = false, mic = true, upload = "On the club page"
+    private var n = 0
+    init() { if let d = UserDefaults.standard.data(forKey: "saved"), let x = try? JSONDecoder().decode(Saved.self, from: d) { s = x } }
+    func say(_ t: String) { n += 1; let my = n; toast = t; Task { @MainActor in try? await Task.sleep(for: .seconds(2)); if my == self.n { self.toast = "" } } }
+    func name(_ no: String) -> String { let n = s.names[no] ?? ""; return n.isEmpty ? "Number \(no)" : n }
+}
