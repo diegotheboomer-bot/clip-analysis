@@ -79,7 +79,6 @@ jobs:
     needs: look
     if: ${{ !cancelled() && needs.look.result != 'skipped' && needs.look.outputs.started != 'yes' }}
     runs-on: macos-26
-    permissions:
     timeout-minutes: 45
     permissions:
       contents: write
@@ -90,7 +89,6 @@ jobs:
     needs: look2
     if: ${{ !cancelled() && needs.look2.result != 'skipped' && needs.look2.outputs.started != 'yes' }}
     runs-on: macos-26
-    permissions:
     timeout-minutes: 45
     permissions:
       contents: write
