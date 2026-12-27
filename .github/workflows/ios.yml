@@ -11,8 +11,8 @@ concurrency: { group: ios, cancel-in-progress: true }      # a newer push replac
 
 jobs:
   look:
-    runs-on: macos-26
-    timeout-minutes: 45      # one Mac for everything: a second one means waiting in line again
+    runs-on: macos-26-intel      # two kinds of Mac with the same Xcode take turns, each has its own waiting line
+    timeout-minutes: 80      # one Mac for everything: a second one means waiting in line again
     permissions:
       contents: write
     outputs: { started: "${{ steps.go.outputs.started }}" }
@@ -76,21 +76,31 @@ jobs:
           xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${auth[@]}" > export.log 2>&1 || fail export.log
           echo "::notice::Build ${{ github.run_number }} is on its way to TestFlight"
 
-  look2:      # GitHub had no free Mac: stand in line again. Not after a test that failed.
+  look2:      # GitHub had no free Mac: stand in the other line. Not after a test that failed.
     needs: look
     if: ${{ !cancelled() && needs.look.result != 'skipped' && needs.look.outputs.started != 'yes' }}
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 80
     permissions:
       contents: write
     outputs: { started: "${{ steps.go.outputs.started }}" }
     steps: *steps
 
-  look3:      # GitHub had no free Mac: stand in line again. Not after a test that failed.
+  look3:      # GitHub had no free Mac: stand in the other line. Not after a test that failed.
     needs: look2
     if: ${{ !cancelled() && needs.look2.result != 'skipped' && needs.look2.outputs.started != 'yes' }}
+    runs-on: macos-26-intel
+    timeout-minutes: 80
+    permissions:
+      contents: write
+    outputs: { started: "${{ steps.go.outputs.started }}" }
+    steps: *steps
+
+  look4:      # GitHub had no free Mac: stand in the other line. Not after a test that failed.
+    needs: look3
+    if: ${{ !cancelled() && needs.look3.result != 'skipped' && needs.look3.outputs.started != 'yes' }}
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 80
     permissions:
       contents: write
     outputs: { started: "${{ steps.go.outputs.started }}" }
