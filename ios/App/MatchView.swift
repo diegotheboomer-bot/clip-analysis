@@ -37,6 +37,10 @@ struct MatchView: View {
         .background(Brand.back.ignoresSafeArea()).statusBarHidden(big).persistentSystemOverlays(big ? .hidden : .automatic)
         .onAppear { Turn.mask = .allButUpsideDown; film.open(at: start); if start != nil { film.play(true) } }
         .onDisappear { film.close(); Turn.to(.portrait) }
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in      // after the full screen button, turning the phone works again
+            let o = UIDevice.current.orientation
+            if big ? o.isLandscape : o == .portrait { Turn.mask = .allButUpsideDown }
+        }
         .onChange(of: tab) { if tab != 2, sel == "?" { sel = "20"; film.pick = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in film.play(false) }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }

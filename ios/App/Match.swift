@@ -77,7 +77,7 @@ struct MatchData {
     func part(at t: Double) -> Int { max(0, parts.lastIndex { t >= $0.a } ?? 0) }
 
     /// One small preview picture from the strip.
-    func preview(_ t: Double) -> Image {
+    @MainActor func preview(_ t: Double) -> Image {
         guard let c = Pic.load("strip.webp").cgImage else { return Image(systemName: "photo") }
         let k = Int((min(max(0, t), length) / step).rounded()), w = c.width / cols, h = w * 9 / 16
         guard let x = c.cropping(to: CGRect(x: k % cols * w, y: k / cols * h, width: w, height: h)) else { return Image(systemName: "photo") }

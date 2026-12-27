@@ -15,6 +15,7 @@ struct PlayerView: View {
     let back: () -> Void
     let turn: () -> Void
     @Binding var drag: Double?
+    private static let beat = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()     // one for good: the page is redrawn with every picture
     @State private var show = true
     @State private var hideAt = Date.distantFuture
     @State private var note = ""
@@ -48,7 +49,7 @@ struct PlayerView: View {
             .frame(width: size.width, height: size.height).clipped()
             .animation(.easeOut(duration: 0.2), value: show).animation(.easeOut(duration: 0.15), value: drag == nil)
         }
-        .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { t in
+        .onReceive(PlayerView.beat) { t in
             if film.playing, !film.busy, show, t > hideAt { show = false }
             if hop.n > 0, t.timeIntervalSince(hop.at) > 0.7 { withAnimation { hop.n = 0 } }
         }
