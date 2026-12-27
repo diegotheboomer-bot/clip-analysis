@@ -31,12 +31,9 @@ struct PlayerView: View {
 
     var body: some View {
         GeometryReader { g in
-            let size = g.size, r = rect(size)
+            let size = g.size
             ZStack(alignment: .topLeading) {
-                Color.black.overlay(alignment: .topLeading) {        // an overlay: the picture may be larger than the player without pushing the controls away
-                    ZStack { d.preview(film.now).resizable(); VideoLayer(player: film.player) }.frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-                }
-                Canvas { c, s in ring(&c, s, r) }.allowsHitTesting(false)
+                Picture(film: film)
                 Color.clear.contentShape(.rect)
                     .gesture(tap(size)).simultaneousGesture(slide(size)).simultaneousGesture(zoom(size))
                     .onLongPressGesture(minimumDuration: 0.42, maximumDistance: 9, perform: { if film.playing { fast = true; film.speed(2); note = "2× speed"; show = false } }, onPressingChanged: { if !$0, fast { fast = false; film.speed(rates[ri].0); note = "" } })
@@ -44,7 +41,7 @@ struct PlayerView: View {
                 if hop.n > 0 { hopView(size) }
                 controls(size).opacity(show && drag == nil ? 1 : 0).allowsHitTesting(show && drag == nil)
                 if !note.isEmpty { Text(note).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 34).glassEffect().frame(maxWidth: .infinity).padding(.top, 14).transition(.opacity) }
-                line(size)
+                Line(film: film, big: big, show: show, drag: $drag, drop: drop)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading).clipped()
             .animation(.easeOut(duration: 0.2), value: show).animation(.easeOut(duration: 0.15), value: drag == nil)
@@ -62,14 +59,6 @@ struct PlayerView: View {
     private func stay(_ s: Double) { show = true; hideAt = .now + s }
     private func jump(_ by: Double) { film.go(film.now + by) }
 
-    /// Where the 16:9 picture lies, zoomed around the focus and never past its own edge.
-    private func rect(_ s: CGSize) -> CGRect {
-        let w0 = min(s.width, s.height * 16 / 9), w = w0 * film.z, h = w * 9 / 16
-        let x = w > s.width ? min(0, max(s.width - w, s.width / 2 - film.focus.x * w)) : (s.width - w) / 2
-        let y = h > s.height ? min(0, max(s.height - h, s.height / 2 - film.focus.y * h)) : (s.height - h) / 2
-        return CGRect(x: x, y: y, width: w, height: h)
-    }
-
     // MARK: fingers
     private func tap(_ s: CGSize) -> some Gesture {
         SpatialTapGesture().onEnded { e in
@@ -83,7 +72,7 @@ struct PlayerView: View {
             guard !fast, pinch == nil else { return }
             if film.byHand, film.z > 1.05 {
                 let p = pan ?? film.focus; pan = p
-                let r = rect(s); film.focus = clamp(CGPoint(x: p.x - e.translation.width / r.width, y: p.y - e.translation.height / r.height), s)
+                let r = film.rect(s); film.focus = clamp(CGPoint(x: p.x - e.translation.width / r.width, y: p.y - e.translation.height / r.height), s)
             } else if from != nil || abs(e.translation.width) > abs(e.translation.height) * 1.3 {
                 let t = from ?? film.now; from = t
                 drag = min(max(0, t + e.translation.width / s.width * 180), d.length - 0.5)
@@ -92,16 +81,16 @@ struct PlayerView: View {
     }
     private func zoom(_ s: CGSize) -> some Gesture {
         MagnifyGesture().onChanged { e in
-            if pinch == nil { let r = rect(s); pinch = (film.z, CGPoint(x: (e.startLocation.x - r.minX) / r.width, y: (e.startLocation.y - r.minY) / r.height)); film.byHand = true; drag = nil; from = nil }
+            if pinch == nil { let r = film.rect(s); pinch = (film.z, CGPoint(x: (e.startLocation.x - r.minX) / r.width, y: (e.startLocation.y - r.minY) / r.height)); film.byHand = true; drag = nil; from = nil }
             guard let p = pinch else { return }
             film.z = min(max(1, p.z * e.magnification), 4); film.zoom = film.z
-            let r = rect(s); film.focus = CGPoint(x: p.at.x + (s.width / 2 - e.startLocation.x) / r.width, y: p.at.y + (s.height / 2 - e.startLocation.y) / r.height)
+            let r = film.rect(s); film.focus = CGPoint(x: p.at.x + (s.width / 2 - e.startLocation.x) / r.width, y: p.at.y + (s.height / 2 - e.startLocation.y) / r.height)
         }.onEnded { _ in
             pinch = nil; film.focus = clamp(film.focus, s)
             if film.zoom < 1.08 { film.zoom = 1; film.byHand = false; film.focus.x = 0.5; film.look(jump: true) }
         }
     }
-    private func clamp(_ p: CGPoint, _ s: CGSize) -> CGPoint { let r = rect(s), a = min(0.5, s.width / 2 / r.width), b = min(0.5, s.height / 2 / r.height); return CGPoint(x: min(max(a, p.x), 1 - a), y: min(max(b, p.y), 1 - b)) }
+    private func clamp(_ p: CGPoint, _ s: CGSize) -> CGPoint { let r = film.rect(s), a = min(0.5, s.width / 2 / r.width), b = min(0.5, s.height / 2 / r.height); return CGPoint(x: min(max(a, p.x), 1 - a), y: min(max(b, p.y), 1 - b)) }
     private func drop() { guard let t = drag else { return }; drag = nil; film.go(t); stay(2.6) }
 
     // MARK: what lies on the picture
@@ -122,11 +111,11 @@ struct PlayerView: View {
                     Button(action: big ? turn : back) { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(big ? "Leave full screen" : "Back to matches")
                     if big { Text("\(Sample.opp)  \(Sample.score)").font(.headline) }
                     Spacer()
-                    ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/phone.html#match/\(Int(film.now))")!) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share this moment")
+                    ShareNow(film: film).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share this moment")
                 }.padding(.horizontal, big ? 22 : 12).padding(.top, big ? 18 : 10)
                 Spacer()
                 HStack(spacing: 0) {
-                    (Text(clock(film.now)).fontWeight(.semibold) + Text(" / \(clock(d.length))").foregroundStyle(.white.opacity(0.75))).font(big ? .callout : .footnote).monospacedDigit()
+                    TimeNow(film: film).font(big ? .callout : .footnote).monospacedDigit()
                     Spacer()
                     if let p = film.pick { Button { film.pick = nil } label: { HStack(spacing: 5) { Text(p.contains("?") ? "?" : String(p.dropFirst())); Image(systemName: "xmark").font(.caption2.weight(.bold)) }.font(.footnote.weight(.semibold)).padding(.horizontal, 12).frame(height: 34) }.glassEffect(.regular.interactive()).accessibilityLabel("Take the ring off") }
                     Button { ri = (ri + 1) % rates.count; film.speed(rates[ri].0); stay(2.6) } label: { Text(rates[ri].1).font(.footnote.weight(.bold)).frame(width: 44, height: 44) }.accessibilityLabel("Speed \(rates[ri].1)")
@@ -143,6 +132,58 @@ struct PlayerView: View {
             .offset(x: hop.right ? s.width * 0.64 : 0).allowsHitTesting(false).transition(.opacity)
     }
 
+}
+
+// The parts that change with every picture are views of their own. The buttons are not redrawn with them, so no tap gets lost.
+
+private struct Picture: View {
+    let film: Film
+    var body: some View {
+        GeometryReader { g in
+            let r = film.rect(g.size)
+            Color.black.overlay(alignment: .topLeading) {        // an overlay: the picture may be larger than the player without pushing the controls away
+                ZStack { film.d.preview(film.now).resizable(); VideoLayer(player: film.player) }.frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+            }
+            Canvas { c, s in ring(&c, s, r) }
+        }.allowsHitTesting(false)
+    }
+    /// A ring on the grass around the chosen player, with number and speed.
+    private func ring(_ c: inout GraphicsContext, _ s: CGSize, _ r: CGRect) {
+        guard let p = film.pick, let q = film.seen.first(where: { $0.id == p }) else { return }
+        let b = CGRect(x: r.minX + q.box.minX * r.width, y: r.minY + q.box.minY * r.height, width: q.box.width * r.width, height: q.box.height * r.height), rx = max(8, b.height * 0.4), ry = rx * 0.3
+        let e = CGRect(x: b.midX - rx, y: b.maxY - ry, width: rx * 2, height: ry * 2)
+        c.stroke(Path(ellipseIn: e.offsetBy(dx: 0, dy: 1)), with: .color(.black.opacity(0.3)), lineWidth: 3)
+        c.stroke(Path(ellipseIn: e), with: .linearGradient(Gradient(colors: [.white.opacity(0.05), .white]), startPoint: CGPoint(x: e.midX, y: e.minY), endPoint: CGPoint(x: e.midX, y: e.maxY)), lineWidth: 2.4)
+        let known = !p.contains("?"), n = c.resolve(Text(known ? String(p.dropFirst()) : "?").font(.system(size: 10, weight: .bold)).foregroundStyle(known ? .black : .white)), v = q.speed.map { c.resolve(Text("\(Int($0.rounded())) km/h").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)) }
+        let vw = v?.measure(in: s).width ?? 0, w = 20 + (v == nil ? 0 : vw + 12), x = min(max(4, b.midX - w / 2), s.width - w - 4), y = b.minY - 26 > 4 ? b.minY - 26 : min(s.height - 24, e.maxY + 6)
+        c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: 20), cornerRadius: 10), with: .color(.black.opacity(0.72)))
+        let k = Path(ellipseIn: CGRect(x: x, y: y, width: 20, height: 20).insetBy(dx: known ? 0 : 1, dy: known ? 0 : 1))
+        if known { c.fill(k, with: .color(.white)) } else { c.stroke(k, with: .color(.white), lineWidth: 1.4) }
+        c.draw(n, at: CGPoint(x: x + 10, y: y + 10))
+        if let v { c.draw(v, at: CGPoint(x: x + 25 + vw / 2, y: y + 10)) }
+    }
+}
+
+private struct TimeNow: View {
+    let film: Film
+    var body: some View { Text("\(Text(clock(film.now)).fontWeight(.semibold)) \(Text("/ " + clock(film.d.length)).foregroundStyle(.white.opacity(0.75)))") }
+}
+
+private struct ShareNow: View {
+    let film: Film
+    var body: some View { Link(sec: film.sec).equatable() }
+    struct Link: View, Equatable {
+        let sec: Int
+        var body: some View { ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/phone.html#match/\(sec)")!) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) } }
+    }
+}
+
+private struct Line: View {
+    let film: Film, big: Bool, show: Bool
+    @Binding var drag: Double?
+    let drop: () -> Void
+    private var d: MatchData { film.d }
+    var body: some View { GeometryReader { g in line(g.size) } }
     /// The line at the bottom: thin while watching, thicker under the finger, with a preview above it.
     private func line(_ s: CGSize) -> some View {
         let on = show || drag != nil, edge: CGFloat = on ? (big ? 28 : 14) : 0, w = s.width - edge * 2, t = drag ?? film.now, x = t / d.length * w, h: CGFloat = drag != nil ? 8 : on ? 4 : 3, up: CGFloat = on ? (big ? 26 : 9) : 0
@@ -162,23 +203,7 @@ struct PlayerView: View {
             }.frame(width: w, height: h).padding(.vertical, 14).contentShape(.rect)
                 .gesture(DragGesture(minimumDistance: 0).onChanged { e in drag = min(max(0, e.location.x / w), 1) * (d.length - 0.5) }.onEnded { _ in drop() }, isEnabled: on)
                 .offset(x: edge, y: 14 - up)
-                .accessibilityElement().accessibilityLabel("Position in the match").accessibilityValue(clock(film.now)).accessibilityAdjustableAction { jump($0 == .increment ? 10 : -10) }
+                .accessibilityElement().accessibilityLabel("Position in the match").accessibilityValue(clock(film.now)).accessibilityAdjustableAction { film.go(film.now + ($0 == .increment ? 10 : -10)) }
         }.frame(width: s.width, height: s.height, alignment: .bottomLeading)
-    }
-
-    /// A ring on the grass around the chosen player, with number and speed.
-    private func ring(_ c: inout GraphicsContext, _ s: CGSize, _ r: CGRect) {
-        guard let p = film.pick, let q = film.seen.first(where: { $0.id == p }) else { return }
-        let b = CGRect(x: r.minX + q.box.minX * r.width, y: r.minY + q.box.minY * r.height, width: q.box.width * r.width, height: q.box.height * r.height), rx = max(8, b.height * 0.4), ry = rx * 0.3
-        let e = CGRect(x: b.midX - rx, y: b.maxY - ry, width: rx * 2, height: ry * 2)
-        c.stroke(Path(ellipseIn: e.offsetBy(dx: 0, dy: 1)), with: .color(.black.opacity(0.3)), lineWidth: 3)
-        c.stroke(Path(ellipseIn: e), with: .linearGradient(Gradient(colors: [.white.opacity(0.05), .white]), startPoint: CGPoint(x: e.midX, y: e.minY), endPoint: CGPoint(x: e.midX, y: e.maxY)), lineWidth: 2.4)
-        let known = !p.contains("?"), n = c.resolve(Text(known ? String(p.dropFirst()) : "?").font(.system(size: 10, weight: .bold)).foregroundStyle(known ? .black : .white)), v = q.speed.map { c.resolve(Text("\(Int($0.rounded())) km/h").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)) }
-        let vw = v?.measure(in: s).width ?? 0, w = 20 + (v == nil ? 0 : vw + 12), x = min(max(4, b.midX - w / 2), s.width - w - 4), y = b.minY - 26 > 4 ? b.minY - 26 : min(s.height - 24, e.maxY + 6)
-        c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: 20), cornerRadius: 10), with: .color(.black.opacity(0.72)))
-        let k = Path(ellipseIn: CGRect(x: x, y: y, width: 20, height: 20).insetBy(dx: known ? 0 : 1, dy: known ? 0 : 1))
-        if known { c.fill(k, with: .color(.white)) } else { c.stroke(k, with: .color(.white), lineWidth: 1.4) }
-        c.draw(n, at: CGPoint(x: x + 10, y: y + 10))
-        if let v { c.draw(v, at: CGPoint(x: x + 25 + vw / 2, y: y + 10)) }
     }
 }

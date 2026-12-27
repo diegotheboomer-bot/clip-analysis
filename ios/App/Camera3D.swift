@@ -10,8 +10,8 @@ struct Camera3D: UIViewRepresentable {
 final class CameraStage: SCNView, UIGestureRecognizerDelegate {
     private let turn = SCNNode(), arm = SCNNode(), eye = SCNNode()
     private var link: CADisplayLink?
-    private var yaw = -1.5, speed = 0.0, tilt = 0.2, far = 520.0, held = false, rest = 0.0, coming = true
-    private static let home = -0.52
+    private var yaw = -1.5, speed = 0.0, tilt = 0.24, far = 500.0, held = false, rest = 0.0, coming = true
+    private static let home = -0.2
     private static var model: SCNNode?
 
     init() {
@@ -19,9 +19,9 @@ final class CameraStage: SCNView, UIGestureRecognizerDelegate {
         let s = SCNScene()
         scene = s; backgroundColor = .black; antialiasingMode = .multisampling4X; isJitteringEnabled = false; rendersContinuously = false
         s.background.contents = UIColor.black
-        s.lightingEnvironment.contents = Self.studio(); s.lightingEnvironment.intensity = 1.7
+        s.lightingEnvironment.contents = Self.studio(); s.lightingEnvironment.intensity = 2.1
         turn.eulerAngles.y = Float(yaw); s.rootNode.addChildNode(turn)
-        let key = SCNNode(); key.light = SCNLight(); key.light?.type = .directional; key.light?.intensity = 420; key.eulerAngles = SCNVector3(-0.9, -0.6, 0); s.rootNode.addChildNode(key)
+        let key = SCNNode(); key.light = SCNLight(); key.light?.type = .directional; key.light?.intensity = 300; key.eulerAngles = SCNVector3(-0.9, -0.6, 0); s.rootNode.addChildNode(key)
         let c = SCNCamera(); c.fieldOfView = 26; c.zNear = 10; c.zFar = 4000; c.wantsHDR = true; c.wantsExposureAdaptation = false; c.bloomIntensity = 0.25; c.bloomThreshold = 0.9; c.bloomBlurRadius = 8
         eye.camera = c; arm.position = SCNVector3(0, 24, 0); arm.addChildNode(eye); s.rootNode.addChildNode(arm); pointOfView = eye
         let f = SCNFloor(); f.reflectivity = 0.32; f.reflectionFalloffEnd = 75; f.reflectionResolutionScaleFactor = 0.75
@@ -83,7 +83,7 @@ final class CameraStage: SCNView, UIGestureRecognizerDelegate {
             func lamp(_ q: CGRect, _ g: CGFloat, _ soft: CGFloat) { c.setShadow(offset: .zero, blur: soft, color: UIColor(white: g, alpha: 1).cgColor); c.setFillColor(gray: g, alpha: 1); c.addPath(CGPath(roundedRect: q, cornerWidth: 14, cornerHeight: 14, transform: nil)); c.fillPath() }
             lamp(CGRect(x: 0, y: 0, width: 1024, height: 58), 0.75, 60)
             for x in [120.0, 632] { lamp(CGRect(x: x, y: 92, width: 250, height: 62), 1, 34) }
-            for x in [40.0, 452, 540, 960] { lamp(CGRect(x: x, y: 150, width: 26, height: 170), 0.9, 22) }
+            for x in stride(from: 24.0, to: 1024, by: 128) { lamp(CGRect(x: x, y: 170, width: 30, height: 120), 0.85, 16) }      // stripes that run over the glossy front while it turns
         }
     }
 
@@ -110,7 +110,7 @@ final class CameraStage: SCNView, UIGestureRecognizerDelegate {
         m.lightingModel = .physicallyBased; m.isDoubleSided = true
         m.diffuse.contents = UIColor(red: CGFloat(x >> 16 & 255) / 255, green: CGFloat(x >> 8 & 255) / 255, blue: CGFloat(x & 255) / 255, alpha: 1)
         m.metalness.contents = kind == "metal" ? 0.9 : 0.0
-        m.roughness.contents = kind == "metal" ? 0.28 : g == "front" || g == "lens" ? 0.16 : black ? 0.4 : 0.34
+        m.roughness.contents = kind == "metal" ? 0.28 : g == "front" || g == "lens" ? 0.07 : black ? 0.4 : 0.34
         if g == "front" || g == "lens" || hex == "#e25a1f" { m.clearCoat.contents = 1.0; m.clearCoatRoughness.contents = 0.08 }
         if kind == "glass" { m.diffuse.contents = UIColor(white: 0.01, alpha: 1); m.roughness.contents = 0.02; m.transparency = 0.45; m.transparencyMode = .dualLayer; m.clearCoat.contents = 1.0; m.clearCoatRoughness.contents = 0.0; m.writesToDepthBuffer = false }
         return m

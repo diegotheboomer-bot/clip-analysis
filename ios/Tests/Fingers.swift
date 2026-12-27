@@ -23,11 +23,12 @@ final class Fingers: XCTestCase {
         let v = app.buttons["Match video"].firstMatch.frame, place1 = CGVector(dx: v.minX + 47, dy: v.minY + 21)      // the arrow's circle is 44 wide and starts 12 from the side, 10 from the top
         let t = sec(place())
         waitFor("the match does not start by itself", 20) { sec(place()) > t }
-        for _ in 0..<4 where !app.staticTexts["Matches"].firstMatch.isHittable {      // the controls hide by themselves: then the first tap brings them back
+        let video = app.buttons["Match video"].firstMatch
+        for _ in 0..<4 where video.exists {      // the controls hide by themselves: then the first tap brings them back
             app.coordinate(withNormalizedOffset: .zero).withOffset(place1).tap()
             RunLoop.current.run(until: .now + 1)
         }
-        waitFor("the arrow does not leave the match") { !b.exists && app.staticTexts["Matches"].firstMatch.isHittable }
+        waitFor("the arrow does not leave the match") { !video.exists }
     }
     func testFullScreenAndBack() {
         open(["-match", "0"])

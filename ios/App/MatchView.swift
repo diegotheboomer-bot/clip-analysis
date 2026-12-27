@@ -28,7 +28,7 @@ struct MatchView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack { Text(Sample.opp); Spacer(); Text(Sample.score) }.font(.title2.bold())
                         Text(Sample.day).small().padding(.top, 2)
-                        switch tab { case 0: watch; case 1: team; default: people }
+                        switch tab { case 0: Watch(film: film, drag: $drag); case 1: team; default: people }
                     }.padding(Brand.side).padding(.top, 2)
                 }.scrollIndicators(.hidden)
                 .safeAreaInset(edge: .bottom) { Bar(names: ["Watch", "Team", "Players"], at: $tab).padding(.horizontal, Brand.side).padding(.bottom, 4) }
@@ -45,26 +45,6 @@ struct MatchView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in film.play(false) }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }
     }
-
-    // MARK: Watch
-    @ViewBuilder private var watch: some View {
-        HStack { Text("Who had the ball").font(.title3.bold()); Spacer(); key("Us", .white); key("Them", d.them) }.padding(.top, 22)
-        Wave(film: film, drag: $drag).frame(height: 84).padding(.top, 8)
-        Text("Moments").font(.title3.bold()).padding(.top, 22).padding(.bottom, 12)
-        VStack(spacing: 8) {
-            ForEach(d.moments) { m in
-                let on = film.now >= m.t - 5 && film.now < m.t + 9
-                Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
-                    HStack(spacing: 14) {
-                        Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: 13))
-                        VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
-                        Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit()
-                    }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: 20))
-                }.buttonStyle(Press())
-            }
-        }
-    }
-    private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small().padding(.leading, 8) }
 
     // MARK: Team
     @ViewBuilder private var team: some View {
@@ -127,6 +107,33 @@ struct MatchView: View {
             ask = "Nobody left to name here."
         }
     }
+}
+
+struct Watch: View {
+    @Environment(Store.self) private var store
+    let film: Film
+    @Binding var drag: Double?
+    private var d: MatchData { film.d }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+        HStack { Text("Who had the ball").font(.title3.bold()); Spacer(); key("Us", .white); key("Them", d.them) }.padding(.top, 22)
+        Wave(film: film, drag: $drag).frame(height: 84).padding(.top, 8)
+        Text("Moments").font(.title3.bold()).padding(.top, 22).padding(.bottom, 12)
+        VStack(spacing: 8) {
+            ForEach(d.moments) { m in
+                let on = Double(film.sec) >= m.t - 5 && Double(film.sec) < m.t + 9
+                Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
+                    HStack(spacing: 14) {
+                        Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: 13))
+                        VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
+                        Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit()
+                    }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: 20))
+                }.buttonStyle(Press())
+            }
+        }
+        }
+    }
+    private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small().padding(.leading, 8) }
 }
 
 struct Wave: View {

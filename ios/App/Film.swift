@@ -43,7 +43,8 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
     let d = MatchData.shared
     @ObservationIgnored let player = AVQueuePlayer()
     @ObservationIgnored let store: Store
-    var now = 0.0
+    var now = 0.0 { didSet { let s = Int(now); if s != sec { sec = s } } }
+    var sec = 0        // whole seconds, for what need not change with every picture
     var playing = false
     var busy = false
     var zoom = 1.6
@@ -68,6 +69,13 @@ struct Seen { let id: String; let slot: Int; let box: CGRect; let speed: Double?
     func open(at t: Double?) {
         if link == nil { let l = CADisplayLink(target: self, selector: #selector(tick)); l.add(to: .main, forMode: .common); link = l }
         go(t ?? (store.s.at > d.length - 20 ? 0 : store.s.at))
+    }
+    /// Where the 16:9 picture lies, zoomed around the focus and never past its own edge.
+    func rect(_ s: CGSize) -> CGRect {
+        let w0 = min(s.width, s.height * 16 / 9), w = w0 * z, h = w * 9 / 16
+        let x = w > s.width ? min(0, max(s.width - w, s.width / 2 - focus.x * w)) : (s.width - w) / 2
+        let y = h > s.height ? min(0, max(s.height - h, s.height / 2 - focus.y * h)) : (s.height - h) / 2
+        return CGRect(x: x, y: y, width: w, height: h)
     }
     func close() { play(false); store.s.at = now; link?.invalidate(); link = nil; token += 1; player.removeAllItems() }
 
