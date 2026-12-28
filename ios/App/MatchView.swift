@@ -119,8 +119,8 @@ struct Watch: View {
         VStack(alignment: .leading, spacing: 12) {
             let o = d.owner(at: Double(film.sec))
             HStack { Text("Possession").font(.title3.bold()); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.subheadline.weight(.semibold)) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
-            Owners(film: film, drag: $drag).frame(height: 44)
-            HStack(spacing: 16) { key("Us", .white); key("Them", d.them); key("Disputed", Owners.grey); Spacer() }
+            Owners(film: film, drag: $drag).frame(height: 150)
+            HStack(spacing: 16) { key("Us", .white); key("Them", d.them); Spacer(); Text("Flat: disputed").small() }
         }.padding(16).card().padding(.top, 22)
         Title("Moments")
         VStack(spacing: 8) {
@@ -140,7 +140,7 @@ struct Watch: View {
     private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small() }
 }
 
-/// The match from left to right. Every piece belongs to one team, or to nobody: the ball was disputed, loose or out.
+/// The match from left to right as hills: up is ours, down is theirs, flat is disputed. Never both at the same moment.
 struct Owners: View {
     static let grey = Color(white: 0.34)
     static func colour(_ o: MatchData.Owner, _ them: Color) -> Color { o == .us ? .white : o == .them ? them : grey }
@@ -160,14 +160,18 @@ struct Owners: View {
     }
     private var strip: some View {
         Canvas { c, s in
-            let v = film.d.owners, step = s.width / CGFloat(max(1, v.count))
-            var a = 0
-            while a < v.count {
-                var b = a; while b < v.count, v[b] == v[a] { b += 1 }
-                let h = v[a] == .nobody ? 8 : s.height, r = CGRect(x: CGFloat(a) * step + 0.75, y: (s.height - h) / 2, width: CGFloat(b - a) * step - 1.5, height: h)
-                c.fill(Path(roundedRect: r, cornerRadius: min(4, r.width / 2)), with: .color(Owners.colour(v[a], film.d.them)))
-                a = b
+            let v = film.d.hills, y = s.height / 2, step = s.width / CGFloat(max(1, v.count))
+            for (up, colour) in [(true, Color.white), (false, film.d.them)] {
+                var line = Path(); line.move(to: CGPoint(x: 0, y: y))
+                for (k, q) in v.enumerated() { line.addLine(to: CGPoint(x: (CGFloat(k) + 0.5) * step, y: y - CGFloat(up ? max(0, q) : min(0, q)) * (y - 3))) }
+                line.addLine(to: CGPoint(x: s.width, y: y))
+                c.fill(line, with: .color(colour.opacity(0.7)))
+                c.stroke(line, with: .color(colour), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             }
+            var half = Path(); let x = film.d.pause / film.d.length * s.width        // half-time
+            half.move(to: CGPoint(x: x, y: 2)); half.addLine(to: CGPoint(x: x, y: s.height - 2))
+            c.stroke(half, with: .color(.white.opacity(0.35)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 12]))
+            c.fill(Path(CGRect(x: 0, y: y - 0.5, width: s.width, height: 1)), with: .color(Owners.grey))
         }
     }
 }

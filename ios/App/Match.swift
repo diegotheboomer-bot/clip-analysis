@@ -8,9 +8,9 @@ struct MatchData {
     struct Stretch { let a, b: Int; let id: String }
 
     var fps = 30.0, parts: [Part] = [], slots: [String] = [], who: [[Stretch]] = [], players: [Player] = [], moments: [Moment] = []
-    /// Who has the ball: one team or nobody, never both. "owners" is the whole match in 90 pieces, "spells" is exact.
+    /// Who has the ball: one team or nobody, never both. "spells" is exact. "hills" is the whole match, smoothed: above 0 we had it more, below 0 they did, 0 is disputed.
     enum Owner { case us, them, nobody }
-    var owners: [Owner] = [], spells: [(a: Double, b: Double, us: Bool)] = [], share = 0.5, count: [String: Int] = [:], shape: [CGPoint] = [], them = Color.gray
+    var hills: [Double] = [], pause = 0.0, spells: [(a: Double, b: Double, us: Bool)] = [], share = 0.5, count: [String: Int] = [:], shape: [CGPoint] = [], them = Color.gray
     var step = 15.0, cols = 14
     var length: Double { parts.last?.b ?? 1 }
 
@@ -48,13 +48,14 @@ struct MatchData {
         }
         if let s = p["step"] { step = num(s) }
         if let c = p["cols"] { cols = Int(num(c)) }
-        let raw = d["spells"] as? [Any] ?? [], n = 90, l = length / Double(n)
+        let raw = d["spells"] as? [Any] ?? [], n = 240, l = length / Double(n)
         spells = stride(from: 0, to: raw.count - 2, by: 3).map { (num(raw[$0]) / fps, num(raw[$0 + 1]) / fps, raw[$0 + 2] as? String == "A") }
-        owners = (0..<n).map { k in
-            var us = 0.0, them = 0.0
-            for s in spells { let q = max(0, min(s.b, Double(k + 1) * l) - max(s.a, Double(k) * l)) / l; if s.us { us += q } else { them += q } }
-            return max(us, them) < 0.25 || abs(us - them) < 0.1 ? .nobody : us > them ? .us : .them
-        }
+        var raws = [Double](repeating: 0, count: n)
+        for s in spells { for k in max(0, Int(s.a / l))...max(0, min(n - 1, Int(s.b / l))) where k < n { raws[k] += (s.us ? 1 : -1) * max(0, min(s.b, Double(k + 1) * l) - max(s.a, Double(k) * l)) / l } }
+        let soft = 22 / l, far = Int(3 * soft) + 1, bell = (-far...far).map { exp(-Double($0 * $0) / (2 * soft * soft)) }
+        let net = (0..<n).map { k in (-far...far).reduce(0.0) { $0 + (raws.indices.contains(k + $1) ? raws[k + $1] * bell[$1 + far] : 0) } }, most = max(0.001, net.map(abs).max() ?? 1)
+        hills = net.map { v in let x = max(0, abs(v) / most - 0.05) / 0.95; return (v < 0 ? -1 : 1) * pow(x, 0.8) }
+        pause = halves.count > 1 ? num(halves[1][0]) / fps : 0
         let s = d["share"] as? [String: Any] ?? [:]
         share = num(s["A"]) / max(1, num(s["A"]) + num(s["B"]))
         for e in d["events"] as? [[Any]] ?? [] where e.count > 2 { count[(e[1] as? String ?? "") + String((e[2] as? String ?? " ").prefix(1)), default: 0] += 1 }
