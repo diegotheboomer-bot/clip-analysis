@@ -102,3 +102,6 @@ b { font-weight:650 }
 #live .b { position:absolute; left:16px; right:16px; bottom:var(--bot); display:grid; gap:12px } #live .st { height:76px; border-radius:26px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; text-align:center } #live .st b, #live .st small { display:block; color:#dfe2e6 } #live .st b { font-size:19px; color:#fff } #live .duo { margin:0; gap:12px } #live .btn { height:62px; border-radius:31px; font-size:17px; font-weight:650 }
 .toast { position:absolute; left:50%; bottom:calc(var(--bot) + 82px); transform:translateX(-50%); z-index:70; height:46px; padding:0 20px; border-radius:23px; display:flex; align-items:center; white-space:nowrap; font-weight:600; animation:fade .2s }
 @media (prefers-reduced-motion:reduce) { *, ::before, ::after { animation-duration:.01s !important; transition-duration:.01s !important } }
+/* our name on the video: above the buttons when they show */
+.wm {position:absolute;right:2.5%;bottom:4%;width:17%;height:auto;opacity:.6;filter:brightness(0) invert(1) drop-shadow(0 1px 3px rgba(0,0,0,.55));transition:bottom .2s,opacity .2s;pointer-events:none;z-index:2}
+.stage.show .wm { bottom:27% } .stage.drag .wm { opacity:0 } .big .wm { width:11% } .big.show .wm { bottom:22% }
