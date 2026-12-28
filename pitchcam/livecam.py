@@ -37,6 +37,30 @@ FOV_MIN, FOV_MAX = np.radians(28), np.radians(60)   # closest and widest follow 
 rad = np.radians
 
 
+# ---------------------------------------------------------------- our name in the picture
+class Mark:
+    """The Hauk name, half see-through, bottom right in every follow picture: in the recording and in the live video."""
+
+    def __init__(self, right=34, bottom=30):
+        im = cv2.imread(str(Path(__file__).with_name("brand") / "hauk-mark.png"), cv2.IMREAD_UNCHANGED)
+        self.on = im is not None                    # a missing picture must never stop a match
+        if not self.on:
+            return
+        self.h, self.w = im.shape[:2]
+        self.x, self.y = OW - right - self.w, OH - bottom - self.h
+        a = im[..., 3].astype(np.float32) / 255
+        self.keep, self.add = 1 - a, a * (16 + im[..., 0] * (219 / 255)) + .5
+        self.keep2 = 1 - cv2.resize(a, (self.w // 2, self.h // 2), interpolation=cv2.INTER_AREA)[..., None]
+
+    def put(self, im):
+        if not self.on:
+            return
+        y = im[self.y:self.y + self.h, self.x:self.x + self.w]
+        y[:] = y * self.keep + self.add
+        c = im[OH + self.y // 2:OH + (self.y + self.h) // 2].reshape(self.h // 2, OW // 2, 2)[:, self.x // 2:(self.x + self.w) // 2]
+        c[:] = (c - 128.0) * self.keep2 + 128.5
+
+
 # ---------------------------------------------------------------- the two cameras as one
 _rigs = {}
 
@@ -595,6 +619,7 @@ class Live(threading.Thread):
         self.paint, self.eyes, self.follow = Painter(self.rig), Painter(self.rig), Follow(self.rig)
         self.out, self.finder, self.looks, self.paced = Sender(file, url, mbit, mic) if file else None, finder, looks, paced
         self.buf, self.last, self.n, self.t0, self.err, self.halt = deque(), None, 0, time.time(), "", False
+        self.mark = Mark()
         self.ms, self.look_ms, self.now, self.first, self.sent = 0.0, 0.0, None, None, 0
 
     def _eyes(self):
@@ -624,7 +649,9 @@ class Live(threading.Thread):
         if self.n % 15 == 0 or self.paint.gain is None:
             self.paint.match(L, R)
         v = self.follow.view(t)
-        self.last = self.paint.draw(L, R, *v)
+        im = self.paint.draw(L, R, *v)
+        self.mark.put(im)
+        self.last = im
         self.view = v
         self.ms = self.ms * .95 + (time.time() - a) * 50
         if self.out:                                # a picture lost by a camera is shown twice, so sound and clock stay right

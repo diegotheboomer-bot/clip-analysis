@@ -34,6 +34,8 @@ struct PlayerView: View {
             let size = g.size
             ZStack(alignment: .topLeading) {
                 Picture(film: film)
+                Image("hauk-mark").resizable().scaledToFit().frame(width: big ? 104 : 68).padding(.trailing, big ? 22 : 7).padding(.bottom, show ? (big ? 84 : 58) : big ? 14 : 6)       // our name, always there: above the buttons when they show
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).opacity(drag == nil ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
                 Color.clear.contentShape(.rect)
                     .gesture(tap(size)).simultaneousGesture(slide(size)).simultaneousGesture(zoom(size))
                     .onLongPressGesture(minimumDuration: 0.42, maximumDistance: 9, perform: { if film.playing { fast = true; film.speed(2); note = "2× speed"; show = false } }, onPressingChanged: { if !$0, fast { fast = false; film.speed(rates[ri].0); note = "" } })

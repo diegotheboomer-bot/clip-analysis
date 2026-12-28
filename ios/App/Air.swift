@@ -382,6 +382,12 @@ actor Pace: StreamBitRateStrategy {
         l.layoutMargin = UIEdgeInsets(top: 44, left: 48, bottom: 0, right: 0)
         l.isVisible = false
         try? s.addChild(l); layer = l
+        // our name, bottom right and half see-through, in everything that is filmed
+        let m = ImageScreenObject()
+        m.horizontalAlignment = .right; m.verticalAlignment = .bottom
+        m.layoutMargin = UIEdgeInsets(top: 0, left: 0, bottom: 30, right: 34)
+        m.ciImage = Bundle.main.url(forResource: "hauk-mark", withExtension: "png").flatMap { CIImage(contentsOf: $0) }
+        try? s.addChild(m)
     }
     func show(_ i: CIImage?) { layer?.ciImage = i; layer?.isVisible = i != nil }
 
