@@ -51,7 +51,7 @@ struct MatchData {
         let raw = d["spells"] as? [Any] ?? [], n = 240, l = length / Double(n)
         spells = stride(from: 0, to: raw.count - 2, by: 3).map { (num(raw[$0]) / fps, num(raw[$0 + 1]) / fps, raw[$0 + 2] as? String == "A") }
         var raws = [Double](repeating: 0, count: n)
-        for s in spells { for k in max(0, Int(s.a / l))...max(0, min(n - 1, Int(s.b / l))) where k < n { raws[k] += (s.us ? 1 : -1) * max(0, min(s.b, Double(k + 1) * l) - max(s.a, Double(k) * l)) / l } }
+        for s in spells { for k in 0..<n where Double(k + 1) * l > s.a && Double(k) * l < s.b { raws[k] += (s.us ? 1 : -1) * max(0, min(s.b, Double(k + 1) * l) - max(s.a, Double(k) * l)) / l } }
         let soft = 22 / l, far = Int(3 * soft) + 1, bell = (-far...far).map { exp(-Double($0 * $0) / (2 * soft * soft)) }
         let net = (0..<n).map { k in (-far...far).reduce(0.0) { $0 + (raws.indices.contains(k + $1) ? raws[k + $1] * bell[$1 + far] : 0) } }, most = max(0.001, net.map(abs).max() ?? 1)
         hills = net.map { v in let x = max(0, abs(v) / most - 0.05) / 0.95; return (v < 0 ? -1 : 1) * pow(x, 0.8) }
