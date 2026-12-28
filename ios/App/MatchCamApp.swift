@@ -25,6 +25,13 @@ struct Home: View {
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")          // the build checks open a page with "-tab 1", "-match 2", "-at 1149"
     @State private var match = false
     @State private var cut = false
+    /// For our checks: "-knock YES" knocks on YouTube's real address, "-air YES" opens the camera page.
+    private func probe() {
+        #if targetEnvironment(simulator)
+        if UserDefaults.standard.bool(forKey: "knock") { Task { await Air.door() } }
+        if UserDefaults.standard.bool(forKey: "air") { Task { try? await Task.sleep(for: .milliseconds(400)); store.film(store.c.teams[0].planned.first) } }
+        #endif
+    }
     private let checking = UserDefaults.standard.object(forKey: "match") != nil
     var body: some View {
         @Bindable var st = store
@@ -49,7 +56,7 @@ struct Home: View {
             Button("End it", role: .destructive) { if let m = Air.left() { finish(m) } }
         } message: { Text("The live video is still open on YouTube.") }
         .onAppear { if let m = Air.left() { if m.over || !m.tube { finish(m) } else { cut = true } } }
-        .onAppear { if checking { Task { try? await Task.sleep(for: .milliseconds(400)); match = true } }; if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
+        .onAppear { if checking { Task { try? await Task.sleep(for: .milliseconds(400)); match = true } }; if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; probe(); if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
     }
     /// Ends a live video that is still open on YouTube.
     private func finish(_ m: Air.Match) { Task { let a = Air.shared; await a.keepFilms(); let v = await Air.finish(m) { a.words(m, from: $0) }; store.endLive(m, video: v ? m.show?.id : nil) } }

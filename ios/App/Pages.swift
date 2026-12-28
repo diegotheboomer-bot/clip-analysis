@@ -146,7 +146,7 @@ struct Places: View {
             tick("play.rectangle.fill", "YouTube, live", c?.name ?? "Connect your channel once", tube && c != nil) { if c == nil { sheet = true } else { tube.toggle() } }
             tick("globe", "Club website, live", "Comes with the club accounts", false) {}.disabled(true).opacity(0.45)
             tick("iphone", "This iPhone", "Always recorded, also without internet", true) {}.allowsHitTesting(false)
-        } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : "Only recorded. You find the video under Matches.") }
+        } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
         .sheet(isPresented: $sheet) { YouTubeSheet() }
         Section {
             if tube && c != nil { Picker("Who can watch", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) } }

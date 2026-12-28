@@ -32,7 +32,8 @@ struct LivePage: View {
     @AppStorage("toYouTube") private var tube = true
     @AppStorage("liveAll") private var all = false
     @AppStorage("liveHalf") private var half = 30
-    private var toTube: Bool { air.m.show != nil || tube && YouTube.shared.channel != nil }
+    @State private var connect = false         // YouTube still needs something from the person
+    private let yt = YouTube.shared
     private var match: Bool { !air.m.them.isEmpty }
     var body: some View {
         ZStack {
@@ -50,11 +51,22 @@ struct LivePage: View {
         .onChange(of: phase) { _, p in if p != .inactive { Task { await air.hidden(p == .background) } } }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; UIDevice.current.endGeneratingDeviceOrientationNotifications() }
         .sheet(isPresented: $places) { NavigationStack { Form { Places() }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { places = false } } }.navigationTitle("Video").navigationBarTitleDisplayMode(.inline) } }
+        .sheet(isPresented: $connect) { YouTubeSheet() }
+        .task { await yt.check() }
         .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text(air.m.tube ? "The live video on YouTube stops." : "The recording stops.") }
     }
     private var side: UIInterfaceOrientation { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.effectiveGeometry.interfaceOrientation ?? .landscapeRight }
 
-    private func go() { if air.m.show == nil { air.m.tube = toTube; air.m.all = all }; air.m.half = half; Task { await air.start() } }
+    /// Live never turns into only recording by itself: when YouTube is not ready, its page opens and says what is missing.
+    private func go(live: Bool) {
+        if air.m.show == nil {
+            if live, yt.channel == nil || yt.live == false { connect = true; return }
+            if live { tube = true }
+            air.m.tube = live; air.m.all = all
+        }
+        air.m.half = half
+        Task { await air.start(); if live, air.step == .ready, yt.channel == nil || yt.live == false { connect = true } }
+    }
 
     private var controls: some View {
         VStack(spacing: 10) {
@@ -63,7 +75,7 @@ struct LivePage: View {
                 if !air.trouble.isEmpty { Text(air.trouble).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 10).glassEffect(in: .rect(cornerRadius: Brand.r2)).frame(maxWidth: 330, alignment: .trailing) } else if let w = warning { pill(w) }
                 if air.step != .ready { state; if air.m.tube, let u = air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
                 RoundButton(icon: air.mic ? "mic.fill" : "mic.slash.fill", name: air.mic ? "Sound is on" : "Sound is off") { air.sound(!air.mic) }
-                if air.step == .ready, air.m.show == nil { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: toTube ? "play.rectangle.fill" : "iphone"); Text(toTube ? "YouTube and this iPhone" : "Only this iPhone"); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
+                if air.step == .ready, air.m.show == nil { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: "play.rectangle.fill"); Text(yt.channel?.name ?? "YouTube not connected").lineLimit(1).frame(maxWidth: 260).fixedSize(); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
                 if air.step == .ready { RoundButton(icon: "xmark", name: "Close the camera") { leave() } }
             }
             Spacer()
@@ -78,7 +90,8 @@ struct LivePage: View {
                     Button { end = true } label: { wide("End").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
                 } else {
                     Spacer(minLength: 0)
-                    Button { go() } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
+                    if air.step == .ready, air.m.show == nil { Button { go(live: false) } label: { wide("Only record") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
+                    Button { go(live: true) } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
                 }
             }
         }.padding(.vertical, 14).animation(.snappy, value: ask)
@@ -89,7 +102,7 @@ struct LivePage: View {
     private func pill(_ t: String) -> some View { Text(t).font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 44).glassEffect() }
     /// Only one warning at a time, the worst first.
     private var warning: String? {
-        if air.step == .on, air.net == .lost { return "No internet, still recording" }
+        if air.step == .on, air.net == .lost { return "No line to YouTube, still recording" }
         if air.hot { return "Phone is hot, keep the sun off it" }
         if air.battery > 0, air.battery <= 20 { return "Battery \(air.battery)%" }
         if air.step == .on, air.net == .weak { return "Weak internet" }
@@ -98,14 +111,14 @@ struct LivePage: View {
     private var stateText: String {
         let t = clock(air.now.timeIntervalSince(air.began))
         if !air.m.tube { return air.step == .on ? "Recording \(t)" : "Starting" }
-        if air.net == .lost { return "Waiting" }
-        return air.step == .starting || !air.onYouTube ? "Starting" : "Live \(t)"
+        if air.net == .lost { return "Not live yet" }
+        return air.step == .starting || !air.onYouTube ? "Connecting to YouTube" : "Live \(t)"
     }
     private var goText: String {
         switch air.step {
-        case .starting: "Starting"
+        case .starting: air.m.tube ? "Asking YouTube" : "Starting"
         case .ending: "Saving"
-        default: air.m.show != nil ? "Go on live" : toTube ? "Go live" : "Record"
+        default: air.m.show != nil ? "Go on live" : "Go live"
         }
     }
     private var state: some View {

@@ -70,15 +70,19 @@ struct YouTubeSheet: View {
     @Environment(\.webAuthenticationSession) private var web
     private let yt = YouTube.shared
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("YouTube").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
-            if let c = yt.channel { connected(c) } else { empty }
-        }.padding(22).presentationDetents([.height(400)]).task {
+        ViewThatFits(in: .vertical) { all; ScrollView { all } }        // on its side the phone is low
+        .presentationDetents([.height(400)]).task {
             await yt.check()
             #if DEBUG
             if UserDefaults.standard.integer(forKey: "youtube") == 2 { await yt.connect(page) }
             #endif
         }
+    }
+    private var all: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack { Text("YouTube").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
+            if let c = yt.channel { connected(c) } else { empty }
+        }.padding(22)
     }
     @ViewBuilder private var empty: some View {
         Text("Connect your club’s channel once. After that every live match goes there.").padding(.top, 12)

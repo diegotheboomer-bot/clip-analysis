@@ -154,7 +154,7 @@ import VideoToolbox
                 UserDefaults.standard.set(door, forKey: "door")
                 m.show = try await g.open(m.title, about: m.team, all: m.all, door: door, p)
             }
-        } catch { Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; step = .ready; return }
+        } catch { Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; if case .other("liveStreamingNotEnabled")? = error as? Google.Trouble { YouTube.shared.live = false }; step = .ready; return }
         Air.log("show \(m.show?.to ?? "-")"); began = .now; beat = 0; onYouTube = false; m.films = []; step = .on
         await record()
         if !m.tube, tape == nil { step = .ready; trouble = saved.isEmpty ? "The recording did not start. Try again." : saved; saved = ""; return }
@@ -175,7 +175,7 @@ import VideoToolbox
                 await mixer.addOutput(s)
                 _ = try await c.connect(show.to); Air.log("connected")
                 _ = try await s.publish(show.key); Air.log("publishing")
-                net = .good; wait = 1; sent += 1
+                net = .good; wait = 1; sent += 1; trouble = ""
                 while step == .on, !again, !away, !Task.isCancelled {
                     try await Task.sleep(for: .seconds(1))
                     let ok = await c.connected, stuck = await pace.stuck
@@ -184,7 +184,7 @@ import VideoToolbox
                     Air.log("rate \(rate), waiting \(waiting), out \(out)")
                     net = await pace.weak ? .weak : .good
                 }
-            } catch { Air.log("send: \(error)") }
+            } catch { Air.log("send: \(error)"); trouble = "YouTube does not take the video: \(String(describing: error).prefix(90))" }
             await mixer.removeOutput(s)
             if step == .on { net = .lost }
             let end = Task { try? await c.close() }
@@ -204,8 +204,16 @@ import VideoToolbox
         guard onYouTube ? beat % 60 == 0 : beat % 4 == 0 else { return }
         guard let (g, p) = try? await YouTube.shared.pass() else { return }
         if !onYouTube {
-            guard let how = try? await g.look(id, p).how else { return }
-            if how == "live" { onYouTube = true; watching = try? await g.watching(id, p) } else if beat % 24 == 0 { try? await g.push(id, p) }      // it did not open by itself
+            do {
+                let how = try await g.look(id, p).how
+                if how == "live" { onYouTube = true; trouble = ""; watching = try? await g.watching(id, p) } else if beat % 16 == 0 { try await g.push(id, p) }      // it did not open by itself
+            } catch let e as Google.Trouble {
+                switch e {
+                case .other("redundantTransition"), .other("invalidTransition"): break        // it is opening already
+                case .other("errorStreamInactive"): trouble = "YouTube is waiting for the picture. The upload may be too slow here."
+                default: trouble = e.words
+                }
+            } catch {}
         } else { watching = try? await g.watching(id, p) }
     }
 
@@ -317,6 +325,14 @@ import VideoToolbox
         } else { away = false; await record() }
     }
     func takeUp(_ old: Match) { m = old }
+    #if targetEnvironment(simulator)
+    /// For our checks: does YouTube's real, secure address let the app in? With a made-up key, so nothing is ever shown.
+    static func door() async {
+        let c = RTMPConnection(fourCcList: nil, videoFourCcInfoMap: nil, audioFourCcInfoMap: nil, requestTimeout: 10000), s = RTMPStream(connection: c)
+        do { _ = try await c.connect("rtmps://a.rtmps.youtube.com/live2"); log("door: connected"); _ = try await s.publish("aaaa-bbbb-cccc-dddd-eeee"); log("door: publishing") } catch { log("door: \(error)") }
+        try? await c.close()
+    }
+    #endif
 }
 
 private enum Hauk { static func clock(_ s: Double) -> String { String(format: "%02d:%02d", Int(max(0, s)) / 60, Int(max(0, s)) % 60) } }
