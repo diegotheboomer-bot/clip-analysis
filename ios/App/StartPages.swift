@@ -12,18 +12,26 @@ struct StartPage: View {
     @State private var step: Int            // 0 watch or run, 1 how to sign in, 2 email, 3 code
     @FocusState private var typing: Bool
     init(want: Binding<String>) { _want = want; _step = State(initialValue: Account.shared.base != nil && (Account.shared.invite != nil || ["run", "in"].contains(want.wrappedValue)) ? 1 : 0) }
-    private var head: String { step == 0 ? "What do you\nwant to do?" : step == 1 ? a.invite != nil ? "You are invited" : want == "run" ? "Your team on Hauk" : "Sign in" : step == 2 ? "Your email" : "Your code" }
+    private var head: String { step == 0 ? "What do you want to do?" : step == 1 ? a.invite != nil ? "You are invited" : want == "run" ? "Your team on Hauk" : "Sign in" : step == 2 ? "Your email" : "Your code" }
     private var line: String { step == 0 ? "" : step == 1 ? want == "run" && a.invite == nil ? "Sign in first. Then you give your team a name, and you are done." : "Sign in, and you are in your team." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer() }.frame(height: 48)
-            Spacer()
-            Text(head).font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
+            // our own ground: the orange, the name and the camera; smaller as soon as somebody types
+            Color.clear.frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity)
+                .overlay(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48)
+                        if step == 0 { Word(width: nil).padding(.top, 8).transition(.opacity) }
+                    }.padding(.horizontal, Brand.side)
+                }
+                .overlay(alignment: .bottom) { if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 44).offset(y: 26).transition(.opacity) } }
+                .background { Brand.orange.ignoresSafeArea(edges: .top) }.zIndex(1)
+            VStack(alignment: .leading, spacing: 0) {
+            Text(head).font(.system(size: step == 0 ? 32 : 34, weight: .bold)).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
             if step == 2 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
             if step == 3 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
             Text(a.trouble).font(.subheadline.weight(.semibold)).frame(minHeight: step == 0 ? 0 : 44, alignment: .leading)
-            Spacer()
             VStack(spacing: 12) {
                 if step == 0 {
                     big("play.fill", "Watch games", "No account needed", .white, .black) { if a.base == nil { Fan.on(true) }; want = "watch" }
@@ -36,8 +44,9 @@ struct StartPage: View {
                 } else {
                     WideButton(title: a.busy ? "One moment" : step == 2 ? "Send code" : "Sign in", fill: .white, ink: .black) { Task { if step == 2 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 3 } } else { await a.email(mail, code) } } }.disabled(step == 2 ? !mail.contains("@") : code.count < 6)
                 }
-            }.disabled(a.busy)
-        }.padding(.horizontal, Brand.side).padding(.bottom, 12).background(Brand.back.ignoresSafeArea()).animation(.snappy, value: step)
+            }.disabled(a.busy).padding(.top, 20)
+            }.padding(.horizontal, Brand.side).padding(.bottom, 12)
+        }.background(Brand.back.ignoresSafeArea()).animation(.snappy, value: step)
             .onChange(of: a.invite) { if a.invite != nil, step == 0 { step = 1 } }
     }
     private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ act: @escaping () -> Void) -> some View {
@@ -47,6 +56,13 @@ struct StartPage: View {
     }
     private func field(_ f: some View) -> some View { f.font(.title3).autocorrectionDisabled().focused($typing).padding(.horizontal, 16).frame(height: 56).card().padding(.top, 20).onAppear { typing = true } }
 }
+
+/// The name as a picture, in our own letters. Without a width it goes from side to side.
+struct Word: View {
+    let width: CGFloat?
+    var body: some View { Image(uiImage: Pic.load("word.webp")).resizable().scaledToFit().frame(maxWidth: width ?? .infinity).accessibilityElement().accessibilityLabel(Brand.name).accessibilityAddTraits(.isHeader) }
+}
+struct FrontCam: View { var body: some View { Image(uiImage: Pic.load("front.webp")).resizable().scaledToFit().accessibilityHidden(true) } }
 
 /// Signed in to run a team: two names, one choice, done.
 struct NewPage: View {
@@ -79,7 +95,7 @@ struct GuestHome: View {
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage {} }
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(run: { want = "run" }, open: {}) }
             Tab("You", systemImage: "person.crop.circle", value: 3) { GuestPage(want: $want) }
         }.tabBarMinimizeBehavior(.onScrollDown).overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
     }

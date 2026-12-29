@@ -62,7 +62,7 @@ struct Home: View {
         @Bindable var st = store
         ZStack { if viewer {
         TabView(selection: $tab) {
-            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage { match = true } }
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(open: { match = true }) }
             Tab("Team", systemImage: "shield", value: 1) { MatchesPage(viewer: true) { match = true } }
             Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() }
         }.onAppear { if tab == 2 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }

@@ -4,6 +4,7 @@ import SwiftUI
 /// Other clubs are here only when they switched on "Everyone can watch our games".
 struct WatchPage: View {
     @Environment(Store.self) private var store
+    var run: (() -> Void)?      // only for who has no team yet
     let open: () -> Void
     private let a = Account.shared
     @State private var side: Server.Side?
@@ -12,12 +13,21 @@ struct WatchPage: View {
     @State private var found: [Server.Side]?
     var body: some View {
         let l = a.feed, live = l.filter(\.live), old = l.filter { !$0.live }
-        Page(title: "Watch") { EmptyView() } content: {
+        Page(title: "Watch") { Word(width: 88) } content: {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Brand.mute).accessibilityHidden(true)
                 TextField("Find a team or club", text: $word).autocorrectionDisabled().submitLabel(.search)
                 if !word.isEmpty { Button { word = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Brand.mute).frame(width: 44, height: 54) }.accessibilityLabel("Clear") }
             }.frame(height: 54).padding(.leading, 16).padding(.trailing, word.isEmpty ? 16 : 0).card().padding(.top, 4)
+            if let run, word.isEmpty {
+                Button(action: run) {
+                    HStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 3) { Text("Film your own team").font(.title3.bold()); Text("Start with your iPhone").font(.subheadline) }.multilineTextAlignment(.leading).fixedSize()
+                        Spacer(minLength: 0)
+                    }.foregroundStyle(.white).padding(.leading, 18).frame(height: 116)
+                        .background(alignment: .trailing) { FrontCam().frame(width: 200).offset(x: 62) }.background(Brand.orange).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
+                }.buttonStyle(Press()).accessibilityElement(children: .combine).padding(.top, 14)
+            }
             if word.count > 1 {
                 if let found { if found.isEmpty { empty("No team with that name", "Only teams that show their games to everyone are here.") } else { Title("Teams"); Rows(list: found) { t in Button { side = t } label: { SideRow(t: t) }.buttonStyle(Whole()) } } }
             } else {
