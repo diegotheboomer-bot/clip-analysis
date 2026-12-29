@@ -5,7 +5,7 @@ const $ = i => document.getElementById(i), E = s => String(s ?? "").replace(/[&<
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 const WORDS = { "wrong code": "That code is not right, or it is too old.", "bad email": "That is not an email address.", "too often": "Too many tries. Wait an hour.", invite: "This invitation does not work any more. Ask for a new one.", "other email": "This invitation is for another email address. Sign out and use that one.", "no parents": "This team is for players only.", email: "The email could not be sent. Try again." };
 const PLANS = [["starter", "Starter", 5, 29, 290], ["team", "Team", 10, 49, 490], ["club", "Club", 30, 99, 990]];
-let base = "", token = get("haukMe"), code = q.get("code") || get("haukInvite") || "", me, feed = [], teams = [], run = false, follows = (get("haukFollows") || "").split(",").filter(Boolean);
+let base = "", mails = true, token = get("haukMe"), code = q.get("code") || get("haukInvite") || "", me, feed = [], teams = [], run = false, follows = (get("haukFollows") || "").split(",").filter(Boolean);
 if (!/^[0-9a-f]{20,32}$/.test(code)) code = "";
 set("haukInvite", code);
 const say = t => { $("say").textContent = t; };
@@ -20,9 +20,13 @@ async function ask(how, path, body) {
 }
 // one thing at a time: the button waits for its answer, and what goes wrong stands under it
 const on = (b, f) => b && (b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { say(e.message); } b.disabled = false; });
-const draw = h => { $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && !!$("go"); };
+const draw = h => { $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && (!mails || !!$("go")); };
 
 function enter(email) {
+  if (!mails) {          // no codes by email yet: signing in is only in the app
+    draw(`<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : "Your team on Hauk"}</h1><p>${code ? "Open this link on your iPhone, with the Hauk app." : "Start your team in the Hauk app on an iPhone. It takes a minute."}</p>${code ? `<a class="b w" style="margin-top:28px" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`);
+    return on($("home"), async () => { run = false; code = ""; set("haukInvite"); history.replaceState(null, "", location.pathname); await load(); });
+  }
   draw(email ? `<h1>Your code</h1><p>We sent it to ${E(email)}. It works for 10 minutes.</p><label for="c">6 numbers</label><input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="w gap" id="go">Sign in</button><button class="t" id="back">Another email</button>`
     : `<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : run ? "Your team on Hauk" : "Sign in"}</h1><p>${code ? "Sign in to join." : run ? "Sign in first. Then you give your team a name, and you are done." : ""} We send you a code by email, there is no password.</p><label for="m">Email</label><input id="m" type="email" autocomplete="email" placeholder="name@example.com"><button class="w gap" id="go">Send code</button>${code ? `<a class="b gap" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`);
   on($("go"), async () => {
@@ -126,7 +130,7 @@ on($("out"), async () => { if (!token) return enter(); try { await ask("POST", "
 addEventListener("popstate", () => { const t = new URLSearchParams(location.search).get("team"); t ? q.set("team", t) : q.delete("team"); load().catch(e => say(e.message)); });
 (async () => {
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-  try { base = local && q.get("server") || (await (await fetch("phone/content.json", { cache: "no-cache" })).json()).server || ""; } catch {}
+  try { const c = await (await fetch("phone/content.json", { cache: "no-cache" })).json(), own = local && q.get("server"); base = own || c.server || ""; mails = !!own && !q.has("nomail") || c.email !== false; } catch {}
   if (!base) return draw(`<h1>Club accounts are not open yet</h1><p>This page starts to work when our accounts server is switched on. Until then you can look around in the <a href="phone.html" style="color:#fff">sample club</a>.</p>`);
   try { await load(); } catch (e) { say(e.message); }
 })();
