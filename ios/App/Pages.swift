@@ -3,21 +3,27 @@ import SwiftUI
 
 struct MatchesPage: View {
     @Environment(Store.self) private var store
+    var fan = false          // only watches: nothing to film or change
     let open: () -> Void
     @State private var edit: Game?
     @State private var own: Game?
     var body: some View {
-        let t = store.team, big = t.played.first { $0.img != nil || $0.yt != nil || $0.films != nil }, rest = t.played.filter { $0.id != big?.id }
-        Page(title: "Matches", teams: true) {
-            RoundButton(icon: "plus", name: "New match") { edit = Game(opp: "", at: Calendar.current.date(bySettingHour: 11, minute: 0, second: 0, of: .now.addingTimeInterval(7 * 86400)) ?? .now) }
+        let t = store.team, seen = t.played.filter { !fan || $0.films == nil || $0.yt != nil }, big = seen.first { $0.img != nil || $0.yt != nil || $0.films != nil }, rest = seen.filter { $0.id != big?.id }
+        Page(title: fan ? t.name : "Matches", teams: !fan) {
+            if fan { Crest(size: 40) } else { RoundButton(icon: "plus", name: "New match") { edit = Game(opp: "", at: Calendar.current.date(bySettingHour: 11, minute: 0, second: 0, of: .now.addingTimeInterval(7 * 86400)) ?? .now) } }
         } content: {
             if !Sample.t.news.isEmpty { Text(Sample.t.news).fontWeight(.semibold).padding(.vertical, 12) }
-            if let g = t.planned.first { Title("Next match"); next(g) }
-            if let g = big { Title("Last match"); latest(g) }
-            if t.games.isEmpty {
+            if fan {          // who watches wants the video first
+                if let g = big { latest(g).padding(.top, 8) }
+                if let g = t.planned.first { Title("Next match"); next(g) }
+            } else {
+                if let g = t.planned.first { Title("Next match"); next(g) }
+                if let g = big { Title("Last match"); latest(g) }
+            }
+            if t.games.isEmpty, !fan {
                 VStack(spacing: 6) { Text("No matches yet").font(.headline); Text("Plan the first one, then the camera is ready for it.").small().multilineTextAlignment(.center); WideButton(title: "Plan a match", fill: .white, ink: .black) { edit = Game(opp: "", at: .now.addingTimeInterval(7 * 86400)) }.padding(.top, 14) }.frame(maxWidth: .infinity).padding(.top, 40)
             }
-            if t.planned.count > 1 { Title("Coming up"); Rows(list: Array(t.planned.dropFirst())) { g in Button { edit = g } label: { planned(g) }.buttonStyle(Whole()) } }
+            if t.planned.count > 1 { Title("Coming up"); Rows(list: Array(t.planned.dropFirst())) { g in if fan { planned(g) } else { Button { edit = g } label: { planned(g) }.buttonStyle(Whole()) } } }
             if !rest.isEmpty { Title("Results", note: season(t)); VStack(spacing: 0) { ForEach(Array(rest.enumerated()), id: \.element.id) { i, g in if i > 0 { Divider() }; result(g).padding(.vertical, 12) } }.group() }
             Text(Sample.t.foot).small().padding(.top, 28)
         }
@@ -26,8 +32,10 @@ struct MatchesPage: View {
     }
     private func next(_ g: Game) -> some View {
         VStack(spacing: 8) {
-            Button { edit = g } label: { planned(g) }.buttonStyle(Whole()).accessibilityLabel("Next match, \(g.opp), change")
-            WideButton(title: "Film this match", icon: "video.fill", fill: Brand.orange, inside: true) { store.film(g) }
+            if fan { planned(g); RemindButton(g: g) } else {
+                Button { edit = g } label: { planned(g) }.buttonStyle(Whole()).accessibilityLabel("Next match, \(g.opp), change")
+                WideButton(title: "Film this match", icon: "video.fill", fill: Brand.orange, inside: true) { store.film(g) }
+            }
         }.padding(.top, 4).padding(.bottom, 16).group()
     }
     /// The day on the left, then who and when. The same line for the next match and the ones after it.
@@ -35,19 +43,19 @@ struct MatchesPage: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: -2) { Text(g.at.formatted(.dateTime.day().locale(Game.uk))).font(.title2.bold()); Text(g.at.formatted(.dateTime.month(.abbreviated).locale(Game.uk))).small() }.frame(width: 40, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) { Text(g.opp).font(.headline); Text("\(g.at.formatted(.dateTime.weekday(.wide).locale(Game.uk))) \(g.time), \(g.home ? "home" : "away")").small() }
-            Spacer(minLength: 8); Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true)
+            Spacer(minLength: 8); if !fan { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
         }.lineLimit(1).frame(height: 62).contentShape(.rect)
     }
-    private func watch(_ g: Game) { if g.real { open() } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else if g.films != nil { own = g } else if g.score == nil { edit = g } else { store.say("Sample, only the match of 17 December has video") } }
+    private func watch(_ g: Game) { if g.real { open() } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else if g.films != nil { own = g } else if g.score == nil, !fan { edit = g } else { store.say("Sample, only the match of 17 December has video") } }
     /// The newest match, large. The one with the real video takes its texts from our site.
     private func latest(_ g: Game) -> some View {
         let opp = g.real ? Sample.opp : g.opp, score = g.real ? Sample.score : g.score ?? "", day = g.real ? Sample.day : g.when
         return Button { watch(g) } label: {
             VStack(spacing: 0) {
                 if g.img != nil || g.yt != nil || g.films != nil { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(.white, in: .circle) } }
-                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.headline); Text(day).small() }.lineLimit(1); Spacer(); Text(score.isEmpty ? "Add score" : score).font(score.isEmpty ? .body.weight(.semibold) : .title2.bold()) }.padding(16)
+                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.headline); Text(day).small() }.lineLimit(1); Spacer(); Text(score.isEmpty ? fan ? "" : "Add score" : score).font(score.isEmpty ? .body.weight(.semibold) : .title2.bold()) }.padding(16)
             }.background(Brand.card).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
-        }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real { Button("Change", systemImage: "pencil") { edit = g } } }
+        }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
     }
     /// The picture of a match: our own, or the one YouTube makes of a live match.
     @ViewBuilder private func shot(_ g: Game) -> some View {
@@ -63,9 +71,9 @@ struct MatchesPage: View {
             HStack(spacing: 14) {
                 shot(g).frame(width: 112, height: 63).clipShape(.rect(cornerRadius: Brand.r2))
                 VStack(alignment: .leading, spacing: 2) { Text(g.opp).fontWeight(.semibold); Text("\(g.day), \(g.home ? "home" : "away")").small() }.lineLimit(1)
-                Spacer(minLength: 4); Text(g.score ?? "Add score").font(g.score == nil ? .subheadline.weight(.semibold) : .title3.bold()).frame(minWidth: 48, alignment: .trailing)
+                Spacer(minLength: 4); Text(g.score ?? (fan ? "" : "Add score")).font(g.score == nil ? .subheadline.weight(.semibold) : .title3.bold()).frame(minWidth: 48, alignment: .trailing)
             }.contentShape(.rect)
-        }.buttonStyle(Press()).contextMenu { if !g.real { Button("Change", systemImage: "pencil") { edit = g } } }
+        }.buttonStyle(Press()).contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
     }
 }
 

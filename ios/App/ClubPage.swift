@@ -38,7 +38,8 @@ struct ClubPage: View {
             Title("People and sharing")
             VStack(spacing: 0) {
                 line("person.2.fill", "Everybody", "\(store.people.count)", .people); Thin()
-                ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole())
+                ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole()); Thin()
+                Button { Fan.on(true) } label: { Row(icon: "eye.fill", title: "See it as a parent") }.buttonStyle(Whole())
             }.group()
             Title("Video and plan")
             VStack(spacing: 0) {

@@ -23,6 +23,7 @@ struct Home: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")          // the build checks open a page with "-tab 1", "-match 2", "-at 1149"
+    @AppStorage("viewer") private var viewer = false          // somebody who only watches, see Viewer.swift
     @State private var match = false
     @State private var cut = false
     /// For our checks: "-knock YES" knocks on YouTube's real address, "-air YES" opens the camera page.
@@ -35,12 +36,19 @@ struct Home: View {
     private let checking = UserDefaults.standard.object(forKey: "match") != nil
     var body: some View {
         @Bindable var st = store
+        ZStack { if viewer {
+        TabView {
+            Tab("Matches", systemImage: "play.rectangle") { MatchesPage(fan: true) { match = true } }
+            Tab("You", systemImage: "person.crop.circle") { FanPage() }
+        }.onAppear { store.c.cur = Fan.team }
+        } else {
         TabView(selection: $tab) {
             Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true } }
             Tab("Team", systemImage: "person.2", value: 1) { TeamPage() }
             Tab("Camera", systemImage: "video", value: 2) { CameraPage() }
             Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 } }
         }
+        } }
         .id(store.fresh)
         .task(id: phase) {        // every time the app is opened: something new on our site?
             guard phase == .active, await Online.fetch(), !match, !store.live, !store.sheet, Online.use() else { return }
@@ -49,7 +57,7 @@ struct Home: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
         .sheet(isPresented: $st.sheet) { GoLiveSheet() }
-        .fullScreenCover(isPresented: $match) { MatchView(store, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
+        .fullScreenCover(isPresented: $match) { MatchView(store, fan: viewer, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
         .fullScreenCover(isPresented: $st.live) { LivePage() }
         .alert("Your match was cut off", isPresented: $cut) {
             Button("Go on live") { if let m = Air.left() { Air.shared.takeUp(m); store.goingLive = m.game; store.live = true } }

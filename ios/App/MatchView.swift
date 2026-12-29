@@ -12,11 +12,11 @@ struct MatchView: View {
     @State private var left: [(s: Int, a: Int, b: Int)]?
     @State private var ask = "Finding a player without a number."
     @State private var asked = 0
-    let start: Double?, plays: Bool
+    let start: Double?, plays: Bool, fan: Bool
     let leave: () -> Void
     private var d: MatchData { film.d }
 
-    init(_ s: Store, tab: Int = 0, start: Double? = nil, plays: Bool, leave: @escaping () -> Void) { _film = State(initialValue: Film(s)); _tab = State(initialValue: tab); self.start = start; self.plays = plays; self.leave = leave }
+    init(_ s: Store, fan: Bool = false, tab: Int = 0, start: Double? = nil, plays: Bool, leave: @escaping () -> Void) { _film = State(initialValue: Film(s)); _tab = State(initialValue: fan ? 0 : tab); self.fan = fan; self.start = start; self.plays = plays; self.leave = leave }
 
     var body: some View {
         let big = tall == .compact
@@ -28,10 +28,11 @@ struct MatchView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack { Text(Sample.opp); Spacer(); Text(Sample.score) }.font(.title2.bold())
                         Text(Sample.day).small().padding(.top, 2)
-                        switch tab { case 0: Watch(film: film, drag: $drag); case 1: team; default: people }
+                        if fan { child }
+                        switch tab { case 0: Watch(film: film, onlyMoments: fan, drag: $drag); case 1: team; default: people }
                     }.padding(Brand.side).padding(.top, 2)
                 }.scrollIndicators(.hidden)
-                .safeAreaInset(edge: .bottom) { Bar(names: ["Watch", "Team", "Players"], at: $tab).padding(.horizontal, Brand.side).padding(.bottom, 4) }
+                .safeAreaInset(edge: .bottom) { if !fan { Bar(names: ["Watch", "Team", "Players"], at: $tab).padding(.horizontal, Brand.side).padding(.bottom, 4) } }
             }
         }
         .background(Brand.back.ignoresSafeArea()).statusBarHidden(big).persistentSystemOverlays(big ? .hidden : .automatic)
@@ -44,6 +45,23 @@ struct MatchView: View {
         .onChange(of: tab) { if tab != 2, sel == "?" { sel = "20"; film.pick = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in film.play(false) }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }
+    }
+
+    // MARK: who only watches
+    /// The own child: one tap shows them in the video.
+    @ViewBuilder private var child: some View {
+        if let p = d.players.first(where: { $0.no == Fan.no }) {
+            let name = store.name(p.no), first = name.split(separator: " ").first.map(String.init) ?? name
+            HStack { Text(name).font(.title3.bold()); Spacer(); Text("Number \(p.no)").small() }.lineLimit(1).padding(.top, 28)
+            if !p.views.isEmpty { WideButton(title: "Show \(first) in the video", icon: "play.fill", fill: .white, ink: .black) { see(p) }.padding(.top, 12) }
+            facts(p).padding(.top, 8)
+        }
+    }
+    private func facts(_ p: MatchData.Player) -> some View { HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") } }
+    /// Every tap the next moment where this player is well in the picture, with the ring on.
+    private func see(_ p: MatchData.Player) {
+        guard !p.views.isEmpty else { return }
+        let k = ((seenAt[p.no] ?? -1) + 1) % p.views.count; seenAt[p.no] = k; film.pick = "A" + p.no; film.go(p.views[k] - 1); film.play(true)
     }
 
     // MARK: Team
@@ -83,13 +101,10 @@ struct MatchView: View {
             WideButton(title: "Skip this one") { next() }
         } else if let p = d.players.first(where: { $0.no == sel }) {
             HStack { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.title2.bold()).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
-            WideButton(title: "See in the video", icon: "play.fill", fill: .white, ink: .black) {
-                guard !p.views.isEmpty else { return }
-                let k = ((seenAt[sel] ?? -1) + 1) % p.views.count; seenAt[sel] = k; film.pick = "A" + sel; film.go(p.views[k] - 1); film.play(true)
-            }
+            WideButton(title: "See in the video", icon: "play.fill", fill: .white, ink: .black) { see(p) }
             Pitch(heat: Heat.of(p)).padding(.top, 8).accessibilityLabel("Heat map of number \(p.no)")
             HStack(spacing: 10) { Text("Less time"); Capsule().fill(LinearGradient(colors: Heat.colours, startPoint: .leading, endPoint: .trailing)).frame(height: 6); Text("More time") }.small().padding(.vertical, 6).accessibilityHidden(true)
-            HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") }.padding(.top, 8)
+            facts(p).padding(.top, 8)
         }
     }
     private func fact(_ v: String, _ t: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(v).font(.title.bold()); Text(t).small().lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(14).card() }
@@ -112,16 +127,17 @@ struct MatchView: View {
 struct Watch: View {
     @Environment(Store.self) private var store
     let film: Film
+    var onlyMoments = false
     @Binding var drag: Double?
     private var d: MatchData { film.d }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-        VStack(alignment: .leading, spacing: 12) {
+        if !onlyMoments { VStack(alignment: .leading, spacing: 12) {
             let o = d.owner(at: Double(film.sec))
             HStack { Text("Possession").font(.title3.bold()); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.subheadline.weight(.semibold)) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
             Owners(film: film, drag: $drag).frame(height: 150)
             HStack(spacing: 16) { key("Us", .white); key("Them", d.them); Spacer(); Text("Flat: disputed").small() }
-        }.padding(16).card().padding(.top, 22)
+        }.padding(16).card().padding(.top, 22) }
         Title("Moments")
         VStack(spacing: 8) {
             ForEach(d.moments) { m in
