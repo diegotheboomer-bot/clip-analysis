@@ -37,7 +37,6 @@ async function load() {
   if (q.has("paid")) { say("Thank you. The plan is active in a moment."); q.delete("paid"); history.replaceState(null, "", location.pathname); }
   draw(`<h1>${E(me.clubs.length === 1 ? me.clubs[0].name : "Watch")}</h1>` + lives() + (me.clubs.map(club).join("") || `<p>You are in no team yet. Open the invitation of your team, or start your club in the iPhone app.</p>`));
   for (const b of document.querySelectorAll("[data-f]")) on(b, async () => { const m = feed.find(m => m.id === b.dataset.f); await ask(m.following ? "DELETE" : "PUT", `/teams/${m.team}/follow`, m.following ? undefined : {}); await load(); });
-  for (const b of document.querySelectorAll("[data-no]")) on(b, () => follow(b.dataset.no));
   for (const b of document.querySelectorAll("[data-m]")) on(b, () => watch(b.dataset.m));
   for (const b of document.querySelectorAll("[data-pay]")) on(b, async () => { const [c, plan, y] = b.dataset.pay.split(" "); location.href = (await ask("POST", `/clubs/${c}/pay`, { plan, year: y === "1" })).url; });
 }
@@ -45,24 +44,13 @@ const day = t => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day:
 // live games: the own and followed teams first (the server sorts them), then every club that shows its games to everybody
 const lives = () => [["Live from your teams", feed.filter(m => m.live && m.following)], ["More live games", feed.filter(m => m.live && !m.following)], ["Latest from teams you follow", feed.filter(m => !m.live && m.following && !m.mine)]].filter(x => x[1].length).map(([t, l]) => `<h2>${t}</h2>` + l.map(m =>
   `<div class="live"><div class="r"><span>${m.live ? "<i></i>" : ""}${E(m.club)} – ${E(m.opp)}<small>${E(m.teamName)}</small></span><b>${score(m)}</b></div><div class="${m.mine ? "" : "two"} gap"><a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>${m.mine ? "" : `<button data-f="${E(m.id)}" style="border-radius:12px">${m.following ? "Following" : "Follow"}</button>`}</div></div>`).join("")).join("");
-function numbers(l, no) { return `<div class="no">${l.sort((a, b) => a - b).map(n => `<button data-n="${E(n)}" aria-pressed="${n === no}">${E(n)}</button>`).join("")}</div>`; }
-function follow(id) {
-  const t = me.clubs.flatMap(c => c.teams).find(t => t.id === id); let no = t.no;
-  const show = () => {
-    draw(`<button class="t" id="back" style="padding:0">Back</button><h1>Follow a player</h1><p>Family, friend or fan: pick a number. Tap it again to follow the whole team.</p><div class="gap"></div>${numbers(t.numbers, no)}<button class="w" id="go" style="margin-top:28px">${no ? "Follow number " + E(no) : "Follow the whole team"}</button>`);
-    for (const b of document.querySelectorAll("[data-n]")) b.onclick = () => { no = no === b.dataset.n ? "" : b.dataset.n; show(); };
-    on($("back"), load); on($("go"), async () => { await ask("PUT", `/teams/${id}/number`, { no }); await load(); });
-  };
-  show();
-}
 function club(c) {
   const many = me.clubs.length > 1;
   return (many ? `<h1>${E(c.name)}</h1>` : "") + c.teams.map(t => {
     if (t.waiting) return `<h2>${E(t.name)}</h2><p>A coach still has to let you in.</p>`;
     const next = t.matches.filter(m => !m.done && !m.live && m.at > Date.now() - 72e5).sort((a, b) => a.at - b.at).slice(0, 3), past = t.matches.filter(m => m.done);
     const tube = m => `href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener"`;
-    return (c.teams.length > 1 || many || feed.length ? `<h2>${E(t.name)}</h2>` : `<p>${E(t.name)}</p>`)
-      + (t.role === "parent" ? `<div class="g gap"><button class="r" data-no="${E(t.id)}"><span>Player you follow</span><b>${t.no ? E(t.no) : "None"}</b></button></div>` : "")
+    return (c.teams.length > 1 || many ? `<h2>${E(t.name)}</h2>` : feed.length ? "" : `<p>${E(t.name)}</p>`)
       + (next.length ? `<h2>Coming up</h2><div class="g">${next.map(m => `<div class="r"><span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small></span><span>${new Date(m.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`).join("")}</div>` : "")
       + (past.length ? `<h2>Results</h2><div class="g">${past.map(m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}${m.films || m.yt ? "" : ", no video"}</small></span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}">${i}</button>` : m.yt ? `<a class="b r" ${tube(m)}>${i}</a>` : `<div class="r">${i}</div>`; }).join("")}</div>` : "")
       + (t.matches.length ? "" : `<p class="gap">No matches yet.</p>`);
@@ -81,13 +69,11 @@ async function join() {
   let i;
   const done = () => { code = ""; set("haukInvite"); history.replaceState(null, "", location.pathname); };
   try { i = await ask("GET", "/invites/" + code); } catch (e) { done(); await load(); return say(e.message); }
-  let role = i.parents ? "parent" : "player", no = "";
+  let role = i.parents ? "parent" : "player";
   const show = () => {
-    draw(`<h1>${E(i.team ?? i.club)}</h1><p>${i.role ? `You are invited as ${i.role === "admin" ? "club admin" : "coach"}.` : E(i.club)}</p>` + (i.role ? "" : `${i.parents ? `<h2>I am</h2><div class="two"><button data-r="parent" aria-pressed="${role === "parent"}">Supporter</button><button data-r="player" aria-pressed="${role === "player"}">Player</button></div>` : ""}
-      <h2>${role === "parent" ? "Follow a player" : "Your number"}</h2>${role === "parent" ? "<p style='margin-bottom:12px'>Family or friend? Pick the number. Or just join.</p>" : ""}${i.numbers.length ? numbers(i.numbers, no) : "<p>The coach has not added the numbers yet. You can join without.</p>"}`) + `<button class="w" id="go" style="margin-top:28px">Join</button>`);
+    draw(`<h1>${E(i.team ?? i.club)}</h1><p>${i.role ? `You are invited as ${i.role === "admin" ? "club admin" : "coach"}.` : E(i.club)}</p>` + (i.role ? "" : `${i.parents ? `<h2>I am</h2><div class="two"><button data-r="parent" aria-pressed="${role === "parent"}">Supporter</button><button data-r="player" aria-pressed="${role === "player"}">Player</button></div>` : ""}`) + `<button class="w" id="go" style="margin-top:28px">Join</button>`);
     for (const b of document.querySelectorAll("[data-r]")) b.onclick = () => { role = b.dataset.r; show(); };
-    for (const b of document.querySelectorAll("[data-n]")) b.onclick = () => { no = no === b.dataset.n ? "" : b.dataset.n; show(); };
-    on($("go"), async () => { await ask("POST", "/join", i.role ? { code } : { code, role, no }); done(); await load(); });
+    on($("go"), async () => { await ask("POST", "/join", i.role ? { code } : { code, role }); done(); await load(); });
   };
   show();
 }

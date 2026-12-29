@@ -21,13 +21,13 @@ input { width:100%; height:56px; border:0; border-radius:20px; padding:0 16px; b
 .g { background:var(--card); border-radius:20px; padding:0 16px } .g > * + * { border-top:1px solid #2b2d33 }
 .r { display:flex; align-items:center; gap:12px; min-height:64px; width:100%; border-radius:0; background:none; text-align:left; justify-content:flex-start } .r > :first-child { flex:1; font-weight:600; line-height:1.45 } .r small { display:block; color:var(--mute); font-size:15px; line-height:1.45; font-weight:400 } .r b { font-size:19px; font-variant-numeric:tabular-nums }
 .live { background:var(--card); border-radius:20px; padding:16px; margin-top:16px } .live i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px } .live .r { padding:0 } .live .b { border-radius:12px }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:8px } .no { display:grid; grid-template-columns:repeat(6,1fr); gap:8px } .no button { min-height:48px; border-radius:12px } [aria-pressed=true] { background:#fff; color:#000 }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:8px } [aria-pressed=true] { background:#fff; color:#000 }
 video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:20px; margin-top:12px } #say { min-height:28px; margin:14px 0; color:#fff; font-weight:600 } .gap { margin-top:12px }
 </style>
 </head>
 <body>
 <header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header>
 <main><div id="p"></div><p id="say" role="status"></p></main>
-<script src="my.js?v=3"></script>
+<script src="my.js?v=4"></script>
 </body>
 </html>
