@@ -15,11 +15,11 @@ header { display:flex; align-items:center; justify-content:space-between; height
 header, main { width:min(620px,100%); margin:auto; padding-inline:max(20px,env(safe-area-inset-left)) }
 main { padding-bottom:60px }
 h1 { font-size:34px; line-height:1.1; margin:28px 0 8px } h2 { font-size:20px; margin:34px 0 12px } p { margin:0; color:var(--mute) }
-button, .b { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; border:0; border-radius:20px; background:var(--card2); color:#fff; font:600 17px Archivo,system-ui,sans-serif; text-decoration:none; cursor:pointer }
+button, .b { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; border:0; padding:0; border-radius:20px; background:var(--card2); color:#fff; font:600 17px Archivo,system-ui,sans-serif; text-decoration:none; cursor:pointer }
 .w { background:#fff; color:#000 } .t { width:auto; min-height:44px; background:none; color:var(--mute) } button:disabled { opacity:.4 } :focus-visible { outline:2px solid #fff; outline-offset:2px }
 input { width:100%; height:56px; border:0; border-radius:20px; padding:0 16px; background:var(--card); color:#fff; font:18px Archivo,system-ui,sans-serif } label { display:block; margin:22px 0 8px; font-weight:600 }
 .g { background:var(--card); border-radius:20px; padding:0 16px } .g > * + * { border-top:1px solid #2b2d33 }
-.r { display:flex; align-items:center; gap:12px; min-height:64px; width:100%; border-radius:0; background:none; text-align:left; justify-content:flex-start } .r > :first-child { flex:1 } .r small { display:block; color:var(--mute); font-size:15px; font-weight:400 } .r b { font-size:19px; font-variant-numeric:tabular-nums }
+.r { display:flex; align-items:center; gap:12px; min-height:64px; width:100%; border-radius:0; background:none; text-align:left; justify-content:flex-start } .r > :first-child { flex:1; font-weight:600; line-height:1.45 } .r small { display:block; color:var(--mute); font-size:15px; line-height:1.45; font-weight:400 } .r b { font-size:19px; font-variant-numeric:tabular-nums }
 .live { background:var(--card); border-radius:20px; padding:16px; margin-top:16px } .live i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px } .live .r { padding:0 } .live .b { border-radius:12px }
 .two { display:grid; grid-template-columns:1fr 1fr; gap:8px } .no { display:grid; grid-template-columns:repeat(6,1fr); gap:8px } .no button { min-height:48px; border-radius:12px } [aria-pressed=true] { background:#fff; color:#000 }
 video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:20px; margin-top:12px } #say { min-height:28px; margin:14px 0; color:#fff; font-weight:600 } .gap { margin-top:12px }
@@ -28,6 +28,6 @@ video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-ra
 <body>
 <header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header>
 <main><div id="p"></div><p id="say" role="status"></p></main>
-<script src="my.js?v=2"></script>
+<script src="my.js?v=3"></script>
 </body>
 </html>
