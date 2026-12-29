@@ -45,10 +45,12 @@ struct TeamPage: View {
         if !t.waiting.isEmpty { Title("Wants to join"); Waiting(list: t.waiting.map { (team: t, person: $0) }, showTeam: false) }
         Title("Who can join")
         VStack(spacing: 0) {
-            Toggle("Parents can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
+            Toggle("Supporters can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
             Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).frame(height: 54)
+            if store.boss { Divider(); Toggle("Show live games to everyone", isOn: Binding(get: { st.team.open == true }, set: { st.team.open = $0 })).frame(height: 54) }
         }.tint(.green).group()
-        ForEach(["Admins", "Coaches", "Players", "Parents"], id: \.self) { g in
+        Text(t.open == true ? "Anyone with Hauk can find the live games of this team and follow it. Player names are never shown." : "Only people in the team see its live games.").small().padding(.top, 12)
+        ForEach(["Admins", "Coaches", "Players", "Supporters"], id: \.self) { g in
             let l = t.members.filter { g == "Admins" ? $0.role == .admin : g == "Coaches" ? $0.role == .coach : g == "Players" ? $0.role == .player : $0.role == .parent }
             if !l.isEmpty { Title(g); Rows(list: l) { p in Button { person = p } label: { Row(face: p.name, title: p.name + (p.me ? " (you)" : ""), note: p.detail) }.buttonStyle(Whole()) } }
         }
@@ -80,7 +82,7 @@ struct PersonEdit: View {
             Section { TextField("Name", text: $p.name).autocorrectionDisabled().disabled(store.real && !p.me) } footer: { Text(store.c.teams[i].name) }
             Section {
                 Picker("Role", selection: $p.role) { ForEach(Role.allCases.filter { !store.real || $0 != .admin && (store.boss || $0 != .coach) || $0 == p.role }) { Text($0.rawValue).tag($0) } }.disabled(p.me || store.real && (p.role == .admin || p.role == .coach && !store.boss))
-                if !p.role.staff { Picker(p.role == .parent ? "Child" : "Shirt", selection: $p.no) { Text("Not set").tag(""); ForEach(store.c.teams[i].squad.filter { !$0.no.isEmpty }) { Text("\($0.no)  \($0.name)").tag($0.no) } } }
+                if !p.role.staff { Picker(p.role == .parent ? "Follows" : "Shirt", selection: $p.no) { Text("Not set").tag(""); ForEach(store.c.teams[i].squad.filter { !$0.no.isEmpty }) { Text("\($0.no)  \($0.name)").tag($0.no) } } }
             } footer: { Text(p.role.can) }
             if !p.me, !store.real || p.role != .admin && (store.boss || p.role != .coach) { Button("Remove from the team", role: .destructive) { store.c.teams[i].people.removeAll { $0.id == p.id }; dismiss() } }
         }.presentationDetents([.medium, .large])
@@ -97,7 +99,7 @@ struct InviteSheet: View {
             HStack { VStack(alignment: .leading, spacing: 0) { Text("Invite people").font(.title.bold()); Text(store.team.name).small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
             VStack(alignment: .leading, spacing: 18) {
                 step("1", "Send the link", "One link for the whole team, for example in your group chat.")
-                step("2", "They say who they are", store.team.parents ? "A player picks a shirt number. A parent picks their child." : "A player picks a shirt number. Parents can’t join this team.")
+                step("2", "They say who they are", store.team.parents ? "A player picks a shirt number. A supporter picks who to follow, or nobody." : "A player picks a shirt number. Supporters can’t join this team.")
                 step("3", store.team.first ? "You let them in" : "They are in", store.team.first ? "You see the name first. Nobody gets in by accident." : "You turned off “Ask me first”, so anyone with the link can watch.")
             }.padding(.top, 24)
             Spacer(minLength: 20)

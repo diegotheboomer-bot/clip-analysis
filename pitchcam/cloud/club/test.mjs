@@ -71,11 +71,11 @@ const tests = {
     s.coach = await google("coach@club.dev", "Sam"); await ok(s.coach, "POST", "/join", { code: c.code }); await not(404, s.coach, "POST", "/join", { code: c.code });
     s.dadId = (await ok(s.coach, "GET", "/me")).clubs[0].teams[0].asks[0].id; await ok(s.coach, "PATCH", `/teams/${s.t1}/people/${s.dadId}`, { no: "12" });
   },
-  async "a parent sees the matches and the own child, nothing else"() {
-    const d = await ok(s.dad, "GET", "/me"), c = d.clubs[0], t = c.teams[0]; assert.equal(c.teams.length, 1); assert.deepEqual(t.squad.map(x => x.name), ["Adam"]); assert.equal(t.matches.length, 1);
+  async "a supporter sees the matches and numbers, no names"() {
+    const d = await ok(s.dad, "GET", "/me"), c = d.clubs[0], t = c.teams[0]; assert.equal(c.teams.length, 1); assert.ok(!t.squad && !/Adam/.test(JSON.stringify(d))); assert.deepEqual(t.numbers.sort(), ["12", "20"]); assert.equal(t.matches.length, 1);
     assert.ok(!t.people && !t.asks && !("plan" in c) && !c.admins && !/coach@|boss@|Kai|U18/.test(JSON.stringify(d)));
     for (const a of [["PUT", "/matches/" + s.m1, game(s.t1)], ["DELETE", "/matches/" + s.m1], ["PUT", "/teams/" + s.t1, { name: "x" }], ["DELETE", "/teams/" + s.t1], ["PUT", `/teams/${s.t1}/squad/${s.kid}`, { no: "1" }], ["PATCH", `/teams/${s.t1}/people/${s.dadId}`, { role: "coach" }], ["POST", "/invites", { team: s.t1 }], ["PATCH", "/clubs/" + s.club, { name: "x", colour: 1 }], ["POST", `/clubs/${s.club}/pay`, { plan: "team" }], ["POST", `/matches/${s.m1}/film/new`, { size: 5 }], ["GET", `/matches/${s.m2}/films`], ["PUT", "/teams/" + id(), { club: s.club, name: "x" }], ["DELETE", "/clubs/" + s.club]]) await not(403, s.dad, ...a);
-    await ok(s.dad, "POST", "/join", { code: s.link, role: "player", no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "12", "nobody changes their own child afterwards");
+    await ok(s.dad, "POST", "/join", { code: s.link, role: "player", no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "12", "the link changes nothing afterwards"); await ok(s.dad, "PUT", `/teams/${s.t1}/number`, { no: "" }); await ok(s.dad, "PUT", `/teams/${s.t1}/number`, { no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "20"); await not(403, s.dad, "PUT", `/teams/${s.t2}/number`, { no: "2" });
   },
   async "a coach runs the own team only"() {
     const c = (await ok(s.coach, "GET", "/me")).clubs[0]; assert.equal(c.teams.length, 1); assert.ok(!JSON.stringify(c).includes("dad@home.dev"));
@@ -96,6 +96,14 @@ const tests = {
     assert.equal(await hook("sub_1", undefined, "another-key"), 400); assert.equal(await hook("sub_1", undefined, undefined, 1000), 400); assert.equal((await ok(s.boss, "GET", "/me")).clubs[0].games, 0);
     assert.equal(await hook("sub_1", "checkout.session.completed"), 200); const c = (await ok(s.boss, "GET", "/me")).clubs[0]; assert.equal(c.plan, "starter"); assert.equal(c.games, 5);
     assert.equal((await ok(s.boss, "POST", `/clubs/${s.club}/pay`, {})).url, "https://portal.dev/"); await not(409, s.boss, "DELETE", "/clubs/" + s.club);
+  },
+  async "everything to watch: own and followed teams first, strangers only what a club shows"() {
+    const fan = await google("fan@world.dev"), see = async t => (await ok(t, "GET", "/feed")).map(m => m.id), team = o => ({ name: "U13 Boys", parents: true, first: true, open: o });
+    await ok(s.coach, "PUT", "/matches/" + s.m1, { ...game(s.t1, { yt: "abcdefghijk", live: true }), at: Date.now() }); assert.deepEqual(await see(fan), []); assert.deepEqual(await see(s.dad), [s.m1]); await not(404, fan, "PUT", `/teams/${s.t1}/follow`);
+    await ok(s.coach, "PUT", "/teams/" + s.t1, team(true)); assert.deepEqual(await see(fan), [], "a coach cannot open it"); await ok(s.boss, "PUT", "/teams/" + s.t1, team(true)); let [m] = await ok(fan, "GET", "/feed"); assert.ok(m.live && !m.following && m.club === "Northvale b"); assert.ok(!/Adam|Kai|@/.test(JSON.stringify(m)));
+    await ok(fan, "PUT", `/teams/${s.t1}/follow`); assert.ok((await ok(fan, "GET", "/feed"))[0].following); await not(403, fan, "GET", `/matches/${s.m1}/films`); await ok(fan, "DELETE", `/teams/${s.t1}/follow`);
+    await ok(fan, "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(fan), []); const b = await google("b@world.dev"); assert.equal((await see(b)).length, 1); for (const e of ["c@world.dev", "d@world.dev"]) await ok(await google(e), "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(b), []); assert.deepEqual(await see(s.dad), [s.m1]);
+    await ok(s.coach, "PUT", "/teams/" + s.t1, { name: "U13 Boys", parents: true, first: true }); await ok(s.coach, "PUT", "/matches/" + s.m1, game(s.t1));
   },
   async "a recording: sent in pieces, watched, links run out"() {
     const film = crypto.randomBytes(6e6), P1 = 5 << 20, { id: f } = await ok(s.coach, "POST", `/matches/${s.m1}/film/new`, { size: film.length, seconds: 60 }), parts = [];

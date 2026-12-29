@@ -48,7 +48,7 @@ struct MatchView: View {
     }
 
     // MARK: who only watches
-    /// The own child: one tap shows them in the video.
+    /// The player somebody follows: one tap shows them in the video.
     @ViewBuilder private var child: some View {
         if let p = d.players.first(where: { $0.no == Fan.no }) {
             let name = store.name(p.no), first = name.split(separator: " ").first.map(String.init) ?? name

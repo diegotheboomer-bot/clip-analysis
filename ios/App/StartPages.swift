@@ -1,7 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first page: the same way in for coaches, players and parents. The club decides what somebody sees.
+/// The first page: the same way in for coaches, players and supporters. The club decides what somebody sees.
 struct StartPage: View {
     @Environment(\.webAuthenticationSession) private var web
     let demo: () -> Void
@@ -15,7 +15,7 @@ struct StartPage: View {
             HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; step -= 1 } }; Spacer() }.frame(height: 48)
             Spacer()
             Text(step == 0 ? "Every match of\nyour team." : step == 1 ? "Your email" : "Your code").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text(step == 0 ? a.invite == nil ? "One app for coaches, players and parents." : "You are invited. Sign in to join." : step == 1 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes.").foregroundStyle(Brand.mute).padding(.top, 10)
+            Text(step == 0 ? a.invite == nil ? "One app for coaches, players and fans." : "You are invited. Sign in to join." : step == 1 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes.").foregroundStyle(Brand.mute).padding(.top, 10)
             if step == 1 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
             if step == 2 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
             Text(a.trouble).font(.subheadline.weight(.semibold)).frame(minHeight: 44, alignment: .leading)
@@ -66,6 +66,17 @@ struct NewPage: View {
     }
 }
 
+/// The shirts of a team: tap one, tap again for none.
+struct Numbers: View {
+    let list: [String]
+    @Binding var no: String
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) { ForEach(list, id: \.self) { n in
+            Button { no = no == n ? "" : n } label: { Text(n).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 48).foregroundStyle(no == n ? .black : .white).background(no == n ? .white : Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(n)").accessibilityAddTraits(no == n ? .isSelected : [])
+        } }
+    }
+}
+
 /// An invitation that was opened: who are you in this team?
 struct JoinSheet: View {
     let code: String
@@ -78,12 +89,11 @@ struct JoinSheet: View {
             HStack { VStack(alignment: .leading, spacing: 0) { Text(i?.team ?? "Invitation").font(.title.bold()); Text(i?.club ?? "").small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { a.invite = nil } }
             if let i {
                 if let r = i.role { Text("You are invited as \(r == "admin" ? "club admin" : "coach").").padding(.top, 20) } else {
-                    if i.parents { Picker("I am", selection: $role) { Text("Parent").tag(Role.parent); Text("Player").tag(Role.player) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 20) }
-                    Text(role == .parent ? "The number of your child" : "Your number").font(.headline).padding(.top, 22)
+                    if i.parents { Picker("I am", selection: $role) { Text("Supporter").tag(Role.parent); Text("Player").tag(Role.player) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 20) }
+                    Text(role == .parent ? "Follow a player" : "Your number").font(.headline).padding(.top, 22)
+                    if role == .parent { Text("Family or friend? Pick the number. Or just join.").small().padding(.top, 2) }
                     if i.numbers.isEmpty { Text("The coach has not added the numbers yet. You can join without.").small().padding(.top, 6) }
-                    ScrollView { LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) { ForEach(i.numbers, id: \.self) { n in
-                        Button { no = no == n ? "" : n } label: { Text(n).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 48).foregroundStyle(no == n ? .black : .white).background(no == n ? .white : Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(n)").accessibilityAddTraits(no == n ? .isSelected : [])
-                    } } }.padding(.top, 12)
+                    ScrollView { Numbers(list: i.numbers, no: $no) }.padding(.top, 12)
                 }
             }
             Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 12)

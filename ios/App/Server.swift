@@ -28,10 +28,16 @@ struct Server {
     }
     struct Me: Codable { let id, name, email: String; let clubs: [C]
         struct C: Codable { let id, name: String; let colour: Int; let admin: Bool; let teams: [T]; var plan: String?; var games, used: Int?; var admins: [P]? }
-        struct T: Codable { let id, name, role, no: String; let waiting: Bool; var matches: [M]?; var squad: [S]?; var parents, first: Bool?; var people, asks: [P]? }
+        struct T: Codable { let id, name, role, no: String; let waiting: Bool; var matches: [M]?; var squad: [S]?; var parents, first, open: Bool?; var numbers: [String]?; var people, asks: [P]? }
         struct P: Codable { let id, name: String; var email, role, no: String? }
         struct S: Codable { let id, no, name, pos: String }
         struct M: Codable { let id, opp, comp: String; let at: Double; let home, done, live: Bool; let films: Int; var us, them: Int?; var yt: String? }
+    }
+
+    /// Something to watch: a match on YouTube, of a team one belongs to or follows, or of a club that shows its games to everybody.
+    struct Show: Codable, Identifiable, Equatable { let id, team, teamName, club, opp: String; let colour: Int; let at: Double; let home, live, mine, open: Bool; var following: Bool; var us, them: Int?; var yt: String?; var img: String?
+        var title: String { home ? "\(club) – \(opp)" : "\(opp) – \(club)" }
+        var score: String? { if let us, let them { home ? "\(us)–\(them)" : "\(them)–\(us)" } else { nil } }
     }
 
     let base: String
@@ -70,7 +76,7 @@ struct Server {
             x.squad = (t.squad ?? []).map { Shirt(id: $0.id, no: $0.no, name: $0.name, pos: $0.pos) }.sorted { (Int($0.no) ?? 999) < (Int($1.no) ?? 999) }
             x.people = bosses + (t.people ?? []).map { person($0, $0.role) }.filter { p in !bosses.contains { $0.id == p.id } }
             x.asks = (t.asks ?? []).map { person($0, $0.role) }
-            x.parents = t.parents ?? true; x.first = t.first ?? true; x.mine = Role(key: t.role); x.no = t.no
+            x.parents = t.parents ?? true; x.first = t.first ?? true; x.open = t.open; x.numbers = t.numbers; x.mine = Role(key: t.role); x.no = t.no
             x.games = (t.matches ?? []).map { m in
                 var g = Game(id: m.id, opp: m.opp, at: Date(timeIntervalSince1970: m.at / 1000), home: m.home, comp: m.comp, us: m.us, them: m.them, done: m.done)
                 g.yt = m.yt; g.live = m.live; g.cloud = m.films; g.films = was[m.id]?.films; g.keep = was[m.id]?.keep
@@ -84,7 +90,7 @@ struct Server {
 
     // MARK: From the app to the server
 
-    private static func body(_ t: Team, _ club: String) -> NSDictionary { ["club": club, "name": t.name, "parents": t.parents, "first": t.first] }
+    private static func body(_ t: Team, _ club: String) -> NSDictionary { ["club": club, "name": t.name, "parents": t.parents, "first": t.first, "open": t.open ?? false] }
     private static func body(_ s: Shirt) -> NSDictionary { ["no": s.no, "name": s.name, "pos": s.pos] }
     private static func body(_ g: Game, _ team: String) -> NSDictionary {
         ["team": team, "opp": g.opp, "at": Int((g.at.timeIntervalSince1970 * 1000).rounded()), "home": g.home, "comp": g.comp, "us": g.us as Any? ?? NSNull(), "them": g.them as Any? ?? NSNull(), "done": g.done, "yt": g.yt as Any? ?? NSNull(), "live": g.live ?? false]

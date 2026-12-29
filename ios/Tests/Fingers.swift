@@ -56,11 +56,11 @@ final class Fingers: XCTestCase {
         XCTAssertTrue(app.buttons["U13 Boys"].firstMatch.waitForExistence(timeout: 10)); app.buttons["U13 Boys"].firstMatch.tap()      // another test may have left its own team open
         let maya = app.buttons["Let in Maya Lindqvist"].firstMatch
         XCTAssertTrue(maya.waitForExistence(timeout: 10))
-        let sw = app.switches["Parents can join"].firstMatch
+        let sw = app.switches["Supporters can join"].firstMatch
         XCTAssertTrue(sw.waitForExistence(timeout: 5)); flip(sw)
-        waitFor("a parent can still ask to join") { !maya.exists }
+        waitFor("a supporter can still ask to join") { !maya.exists }
         flip(sw)
-        waitFor("the parents do not come back") { maya.exists }
+        waitFor("the supporters do not come back") { maya.exists }
         maya.tap()
         waitFor("nobody is let in") { !maya.exists }
     }

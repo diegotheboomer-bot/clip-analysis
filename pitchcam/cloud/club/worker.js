@@ -101,7 +101,9 @@ async function me(env, u) {
       if (base.waiting) { teams.push(base); continue; }
       const staff = boss || role === "coach";
       base.matches = (await all(env, "SELECT m.*, (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500", t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live }));
-      base.squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?1 AND (?2 OR no = ?3 AND no <> '')", t.id, bit(staff), base.no);
+      const squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);
+      base.open = !!t.open;
+      if (staff) base.squad = squad; else base.numbers = squad.map(s => s.no).filter(Boolean);      // who watches picks a number to follow, and never gets names
       if (staff) {
         const l = await all(env, "SELECT u.id, u.name, u.email, p.role, p.no, p.ok FROM people p JOIN users u ON u.id = p.user WHERE p.team = ? ORDER BY u.name", t.id), show = ({ ok, email, ...x }) => boss ? { ...x, email } : x;
         Object.assign(base, { parents: !!t.parents, first: !!t.first, people: l.filter(x => x.ok).map(show), asks: l.filter(x => !x.ok).map(show) });
@@ -114,6 +116,19 @@ async function me(env, u) {
     clubs.push(o);
   }
   return { id: u.id, name: u.name, email: u.email, clubs };
+}
+
+// What there is to watch: first the own teams and the followed ones, then every other club that shows its matches to everybody.
+// Strangers see a club only while it has a plan, so nobody can put any video there for free; three reports take a match away from strangers.
+async function feed(env, u) {
+  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, m.live, m.yt, t.name teamName, t.open, c.name club, c.colour,
+      (EXISTS (SELECT 1 FROM admins a WHERE a.club = c.id AND a.user = ?1) OR EXISTS (SELECT 1 FROM people p WHERE p.team = t.id AND p.user = ?1 AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1))) mine,
+      EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) follow
+    FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club
+    WHERE m.yt IS NOT NULL AND m.at < ?2 + 86400000 AND (m.live = 1 AND m.at > ?2 - 21600000 OR m.done = 1 AND m.at > ?2 - 2592000000)
+      AND (mine OR t.open = 1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3 AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
+    ORDER BY m.live DESC, mine OR follow DESC, m.at DESC LIMIT 100`, u.id, Date.now());
+  return l.map(({ mine, follow, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, open: !!m.open, mine: !!mine, following: !!(mine || follow) }));
 }
 
 async function wipe(env, where, ...a) {                   // the video files of matches that go away
@@ -272,11 +287,19 @@ async function signedIn(req, env, p) {
     }
     case "PUT teams/": {
       const old = await one(env, "SELECT club FROM teams WHERE id = ?", uid(id));
-      if (old) { await runs(env, u, id); await run(env, "UPDATE teams SET name = ?, parents = ?, first = ? WHERE id = ?", text(d.name, 40), bit(d.parents), bit(d.first), id); }
-      else { await admin(env, u, d.club); await run(env, "INSERT INTO teams VALUES (?, ?, ?, ?, ?, ?)", id, d.club, text(d.name, 40), bit(d.parents), bit(d.first), Date.now()); }
+      if (old) { await runs(env, u, id); await run(env, "UPDATE teams SET name = ?, parents = ?, first = ? WHERE id = ?", text(d.name, 40), bit(d.parents), bit(d.first), id); if (d.open != null && await isAdmin(env, u, old.club)) await run(env, "UPDATE teams SET open = ? WHERE id = ?", bit(d.open), id); }
+      else { await admin(env, u, d.club); await run(env, "INSERT INTO teams VALUES (?, ?, ?, ?, ?, ?, ?)", id, d.club, text(d.name, 40), bit(d.parents), bit(d.first), Date.now(), bit(d.open)); }
       return ok;
     }
     case "DELETE teams/": { const t = await runs(env, u, id); await admin(env, u, t.club); await wipe(env, "m.team = ?", id); await run(env, "DELETE FROM teams WHERE id = ?", id); return ok; }
+    case "PUT teams/number": {                            // which player a supporter follows
+      const x = await run(env, "UPDATE people SET no = ? WHERE team = ? AND user = ? AND role = 'parent' AND ok = 1", shirt(d.no), id, u.id);
+      return x.meta.changes ? ok : no(403, "not yours");
+    }
+    case "PUT teams/follow": if (!await one(env, "SELECT 1 x FROM teams WHERE id = ? AND open = 1", id)) no(404, "team"); await run(env, "INSERT OR IGNORE INTO follows VALUES (?, ?)", u.id, id); return ok;
+    case "DELETE teams/follow": await run(env, "DELETE FROM follows WHERE user = ? AND team = ?", u.id, id); return ok;
+    case "GET feed": return json(await feed(env, u));
+    case "POST matches/report": await oneMatch(env, id); await run(env, "INSERT OR IGNORE INTO reports VALUES (?, ?)", id, u.id); return ok;
     case "PUT teams/squad": {
       await runs(env, u, id);
       const r = await run(env, "INSERT INTO squad VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET no = excluded.no, name = excluded.name, pos = excluded.pos WHERE team = excluded.team", uid(x), id, shirt(d.no), text(d.name, 60, false), text(d.pos, 20, false));

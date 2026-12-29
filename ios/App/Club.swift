@@ -2,16 +2,18 @@ import SwiftUI
 
 /// The club: teams, squads, matches and the people who joined. A sample club, kept on this phone until there are real logins.
 enum Role: String, Codable, CaseIterable, Identifiable {
-    case admin = "Club admin", coach = "Coach", player = "Player", parent = "Parent"
+    case admin = "Club admin", coach = "Coach", player = "Player", parent = "Supporter"
     var id: String { rawValue }
     var can: String {
         switch self {
         case .admin: "Runs the whole club: teams, people, camera and plan."
         case .coach: "Runs the team: films, plans matches, changes the squad and lets people in."
         case .player: "Watches the matches of the team."
-        case .parent: "Watches the matches of their child’s team."
+        case .parent: "Watches the matches: family, friends, fans."
         }
     }
+    /// Clubs that were saved on the phone before 29 December still say "Parent".
+    init(from d: Decoder) throws { let s = try d.singleValueContainer().decode(String.self); self = Role(rawValue: s) ?? (s == "Parent" ? .parent : .player) }
     var staff: Bool { self == .admin || self == .coach }
     /// The word for it on the server.
     var key: String { switch self { case .admin: "admin"; case .coach: "coach"; case .player: "player"; case .parent: "parent" } }
@@ -24,7 +26,7 @@ struct Person: Codable, Identifiable, Equatable {
     var no = ""
     var me = false
     var mail: String?
-    var detail: String { if let mail, !me { return mail }; return no.isEmpty ? role.rawValue : role == .parent ? "Parent of number \(no)" : "\(role.rawValue), number \(no)" }
+    var detail: String { if let mail, !me { return mail }; return no.isEmpty ? role.rawValue : role == .parent ? "Supporter, follows number \(no)" : "\(role.rawValue), number \(no)" }
 }
 struct Shirt: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -64,7 +66,9 @@ struct Team: Codable, Identifiable, Equatable {
     var games: [Game] = []
     var parents = true, first = true
     var mine: Role?               // what I am in this team, with a real account
-    var no: String?               // my number, or the one of my child
+    var no: String?               // my number, or the one I follow
+    var numbers: [String]?        // the shirt numbers, for somebody who only watches
+    var open: Bool?               // live matches are shown to everybody in Hauk
     var waiting: [Person] { asks.filter { parents || $0.role != .parent } }
     var members: [Person] { people.filter { parents || $0.role != .parent } }
     var planned: [Game] { games.filter { !$0.done && $0.live != true }.sorted { $0.at < $1.at } }

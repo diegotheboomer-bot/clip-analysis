@@ -4,10 +4,14 @@ import SwiftUI
 struct Crest: View {
     @Environment(Store.self) private var store
     var size: CGFloat = 64
+    var body: some View { Badge(name: store.c.name, colour: store.c.colour, size: size) }
+}
+struct Badge: View {
+    let name: String, colour: Int, size: CGFloat
     var body: some View {
-        let short = store.c.name.split(separator: " ").prefix(3).compactMap(\.first).map(String.init).joined()
-        Image(systemName: "shield.fill").resizable().scaledToFit().foregroundStyle(Club.colours[min(store.c.colour, Club.colours.count - 1)])
-            .overlay { Text(short).font(.system(size: size * 0.3, weight: .heavy)).foregroundStyle(store.c.colour == 0 || store.c.colour == 4 ? .black : .white).offset(y: -size * 0.04) }.frame(width: size, height: size).accessibilityHidden(true)
+        let short = name.split(separator: " ").prefix(3).compactMap(\.first).map(String.init).joined()
+        Image(systemName: "shield.fill").resizable().scaledToFit().foregroundStyle(Club.colours[min(max(colour, 0), Club.colours.count - 1)])
+            .overlay { Text(short).font(.system(size: size * 0.3, weight: .heavy)).foregroundStyle(colour == 0 || colour == 4 ? .black : .white).offset(y: -size * 0.04) }.frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 
@@ -40,7 +44,7 @@ struct ClubPage: View {
                 line("person.2.fill", "Everybody", "\(store.people.count)", .people); Thin()
                 if store.real { line("person.badge.plus", "Invite a coach or admin", "", .admin) } else {
                     ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole()); Thin()
-                    Button { Fan.on(true) } label: { Row(icon: "eye.fill", title: "See it as a parent") }.buttonStyle(Whole())
+                    Button { Fan.on(true) } label: { Row(icon: "eye.fill", title: "See it as a supporter") }.buttonStyle(Whole())
                 }
             }.group()
             Title("Video and plan")
@@ -109,7 +113,7 @@ struct TeamEdit: View {
             store.c.teams.append(t); store.c.cur = t.id; show(1)
         }) {
             Section { TextField("For example U15 Girls", text: $name).autocorrectionDisabled() }
-            Section { Toggle("Parents can join", isOn: $parents).tint(.green) } footer: { Text("You can change this later on the team page.") }
+            Section { Toggle("Supporters can join", isOn: $parents).tint(.green) } footer: { Text("You can change this later on the team page.") }
         }.presentationDetents([.medium])
     }
 }

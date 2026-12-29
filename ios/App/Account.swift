@@ -10,6 +10,7 @@ import SwiftUI
     var trouble = ""
     var invite = UserDefaults.standard.string(forKey: "invite") { didSet { UserDefaults.standard.set(invite, forKey: "invite") } }      // an invitation that was opened; it stays while somebody looks for the code in their mail
     var sent: [String: Double] = [:]          // how much of a recording is on its way, by match, 0...1
+    var feed: [Server.Show] = []
     var stop = ""                             // why recordings are not going up
     @ObservationIgnored private weak var store: Store?
     @ObservationIgnored private var box: [Server.Op] = Account.read("box") ?? [] { didSet { Account.write("box", box) } }
@@ -75,7 +76,7 @@ import SwiftUI
         forget()
     }
     private func forget() {
-        token = nil; Key.save(nil); me = nil; box = []; sent = [:]; stop = ""
+        token = nil; Key.save(nil); me = nil; feed = []; box = []; sent = [:]; stop = ""
         for k in ["me", "realClub", "clubNow"] { UserDefaults.standard.removeObject(forKey: k) }
         leaveClub()
     }
@@ -117,6 +118,7 @@ import SwiftUI
         guard box.isEmpty, let m = try? JSONDecoder().decode(Server.Me.self, from: d) else { return }      // changed again in the meantime: that goes first
         me = m; Account.write("me", m)
         show(m)
+        if let d = try? await s.send("GET", "/feed"), let l = try? JSONDecoder().decode([Server.Show].self, from: d), me != nil { feed = l }
     }
     private func show(_ m: Server.Me) {
         guard let k = club else { if store?.real == true { leaveClub() }; return }
@@ -155,6 +157,18 @@ import SwiftUI
             UserDefaults.standard.set(id, forKey: "clubNow"); try await load()
         } catch { trouble = (error as? Server.Trouble)?.words ?? "That did not work. Try again." }
     }
+
+    // MARK: Following
+
+    /// Shown at once, sent behind it. When that fails it goes back, and says why.
+    func follow(_ x: Server.Show) async {
+        let on = !x.following
+        func set(_ v: Bool) { for i in feed.indices where feed[i].team == x.team { feed[i].following = v } }
+        set(on)
+        do { _ = try await server?.ask(on ? "PUT" : "DELETE", "/teams/\(x.team)/follow", on ? [:] : nil) } catch { set(!on); store?.say((error as? Server.Trouble)?.words ?? "") }
+    }
+    func report(_ x: Server.Show) async { do { _ = try await server?.ask("POST", "/matches/\(x.id)/report", [:]); feed.removeAll { $0.id == x.id }; store?.say("Thank you. You no longer see it") } catch { store?.say((error as? Server.Trouble)?.words ?? "") } }
+    func number(_ team: String, _ no: String) async { do { _ = try await server?.ask("PUT", "/teams/\(team)/number", ["no": no]); await sync() } catch { store?.say((error as? Server.Trouble)?.words ?? "") } }
 
     // MARK: Invitations
 

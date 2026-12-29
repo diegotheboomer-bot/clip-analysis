@@ -55,9 +55,10 @@ struct Home: View {
         @Bindable var st = store
         ZStack { if viewer {
         TabView(selection: $tab) {
-            Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage(viewer: true) { match = true } }
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage { match = true } }
+            Tab("Team", systemImage: "shield", value: 1) { MatchesPage(viewer: true) { match = true } }
             Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() }
-        }.onAppear { if tab != 3 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
+        }.onAppear { if tab == 2 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
         } else {
         TabView(selection: $tab) {
             Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true } }
