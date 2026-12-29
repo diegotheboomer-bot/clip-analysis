@@ -1,0 +1,18 @@
+name = "hauk-club"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Who may sign in with Google and Apple: the public client ID and bundle ID of our own app, not secrets.
+GOOGLE_AUD = "225709836920-ct558v162ee5819nqvjv0l83g0m4jfdb.apps.googleusercontent.com"
+APPLE_AUD = "com.sidelinecam.club"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hauk-club"
+database_id = "paste-the-id-that-wrangler-d1-create-prints"
+
+[[r2_buckets]]
+binding = "FILMS"
+bucket_name = "hauk-films"
