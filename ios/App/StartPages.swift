@@ -31,7 +31,7 @@ struct StartPage: View {
                     if a.base != nil { Button("I already have an account") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else if step == 1 {
                     WideButton(title: a.busy ? "One moment" : "Continue with Google", fill: .white, ink: .black) { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } }
-                    WideButton(title: "Continue with email") { a.trouble = ""; step = 2 }
+                    if Sample.t.email != false { WideButton(title: "Continue with email") { a.trouble = ""; step = 2 } }
                     if want == "run", a.invite == nil { Button("Look around in a sample club") { Fan.on(false); demo = true }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else {
                     WideButton(title: a.busy ? "One moment" : step == 2 ? "Send code" : "Sign in", fill: .white, ink: .black) { Task { if step == 2 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 3 } } else { await a.email(mail, code) } } }.disabled(step == 2 ? !mail.contains("@") : code.count < 6)

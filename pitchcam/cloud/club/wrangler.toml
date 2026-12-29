@@ -11,8 +11,9 @@ APPLE_AUD = "com.sidelinecam.club"
 [[d1_databases]]
 binding = "DB"
 database_name = "hauk-club"
-database_id = "paste-the-id-that-wrangler-d1-create-prints"
+database_id = "81bfed57-08b4-4a80-9f77-28a8c39e69a1"
 
 [[r2_buckets]]
 binding = "FILMS"
 bucket_name = "hauk-films"
+jurisdiction = "eu"

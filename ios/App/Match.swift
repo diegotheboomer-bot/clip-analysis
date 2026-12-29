@@ -90,6 +90,7 @@ struct Texts: Decodable {
     let opp, score, day, news, foot: String
     var google: String?       // the public ID of this app at Google, for Connect YouTube
     var server: String?       // the address of the accounts server; empty: everybody sees the sample club
+    var email: Bool?         // false: no codes by email yet, that needs our own web address. Only Google then
     static func load() -> Texts {
         func read(_ u: URL?) -> Texts? { u.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Texts.self, from: $0) } }
         return read(Online.file("content.json")) ?? read(Bundle.main.url(forResource: "content", withExtension: "json")) ?? Texts(opp: "", score: "", day: "", news: "", foot: "")
