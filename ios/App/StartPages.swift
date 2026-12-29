@@ -27,7 +27,7 @@ struct StartPage: View {
                 .overlay(alignment: .bottom) { if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 44).offset(y: 26).transition(.opacity) } }
                 .background { Brand.orange.ignoresSafeArea(edges: .top) }.zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-            Text(head).font(.system(size: step == 0 ? 32 : 34, weight: .bold)).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
+            Text(head).font(.system(size: step == 0 ? 30 : 34, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
             if step == 2 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
             if step == 3 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
