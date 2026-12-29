@@ -1,68 +1,121 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first page: the same way in for coaches, players and supporters. The club decides what somebody sees.
+/// The first page asks one thing: watch, or run a team? Watching needs no account.
 struct StartPage: View {
     @Environment(\.webAuthenticationSession) private var web
-    let demo: () -> Void
+    @Binding var want: String
+    @AppStorage("demo") private var demo = false
     private let a = Account.shared
     @State private var mail = ""
     @State private var code = ""
-    @State private var step = 0            // 0 choose, 1 email, 2 code
+    @State private var step: Int            // 0 watch or run, 1 how to sign in, 2 email, 3 code
     @FocusState private var typing: Bool
+    init(want: Binding<String>) { _want = want; _step = State(initialValue: Account.shared.base != nil && (Account.shared.invite != nil || ["run", "in"].contains(want.wrappedValue)) ? 1 : 0) }
+    private var head: String { step == 0 ? "What do you\nwant to do?" : step == 1 ? a.invite != nil ? "You are invited" : want == "run" ? "Your team on Hauk" : "Sign in" : step == 2 ? "Your email" : "Your code" }
+    private var line: String { step == 0 ? "" : step == 1 ? want == "run" && a.invite == nil ? "Sign in first. Then you give your team a name, and you are done." : "Sign in, and you are in your team." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; step -= 1 } }; Spacer() }.frame(height: 48)
+            HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer() }.frame(height: 48)
             Spacer()
-            Text(step == 0 ? "Every match of\nyour team." : step == 1 ? "Your email" : "Your code").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text(step == 0 ? a.invite == nil ? "One app for coaches, players and fans." : "You are invited. Sign in to join." : step == 1 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes.").foregroundStyle(Brand.mute).padding(.top, 10)
-            if step == 1 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
-            if step == 2 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
-            Text(a.trouble).font(.subheadline.weight(.semibold)).frame(minHeight: 44, alignment: .leading)
+            Text(head).font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
+            if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
+            if step == 2 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
+            if step == 3 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
+            Text(a.trouble).font(.subheadline.weight(.semibold)).frame(minHeight: step == 0 ? 0 : 44, alignment: .leading)
             Spacer()
             VStack(spacing: 12) {
                 if step == 0 {
+                    big("play.fill", "Watch games", "No account needed", .white, .black) { if a.base == nil { Fan.on(true) }; want = "watch" }
+                    big("video.fill", "I run a team", "Film your games and share them", Brand.card2, .white) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
+                    if a.base != nil { Button("I already have an account") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
+                } else if step == 1 {
                     WideButton(title: a.busy ? "One moment" : "Continue with Google", fill: .white, ink: .black) { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } }
-                    WideButton(title: "Continue with email") { a.trouble = ""; step = 1 }
-                    Button("Look around in a sample club", action: demo).fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole())
+                    WideButton(title: "Continue with email") { a.trouble = ""; step = 2 }
+                    if want == "run", a.invite == nil { Button("Look around in a sample club") { Fan.on(false); demo = true }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else {
-                    WideButton(title: a.busy ? "One moment" : step == 1 ? "Send code" : "Sign in", fill: .white, ink: .black) { Task { if step == 1 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 2 } } else { await a.email(mail, code) } } }.disabled(step == 1 ? !mail.contains("@") : code.count < 6)
+                    WideButton(title: a.busy ? "One moment" : step == 2 ? "Send code" : "Sign in", fill: .white, ink: .black) { Task { if step == 2 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 3 } } else { await a.email(mail, code) } } }.disabled(step == 2 ? !mail.contains("@") : code.count < 6)
                 }
             }.disabled(a.busy)
         }.padding(.horizontal, Brand.side).padding(.bottom, 12).background(Brand.back.ignoresSafeArea()).animation(.snappy, value: step)
+            .onChange(of: a.invite) { if a.invite != nil, step == 0 { step = 1 } }
+    }
+    private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            HStack(spacing: 16) { Image(systemName: i).font(.title2).frame(width: 36); VStack(alignment: .leading, spacing: 2) { Text(t).font(.title3.bold()); Text(n).font(.subheadline).opacity(0.7) }; Spacer(minLength: 0) }.foregroundStyle(ink).padding(.horizontal, 20).frame(height: 88).background(fill, in: .rect(cornerRadius: Brand.r)).contentShape(.rect)
+        }.buttonStyle(Press()).accessibilityElement(children: .combine)
     }
     private func field(_ f: some View) -> some View { f.font(.title3).autocorrectionDisabled().focused($typing).padding(.horizontal, 16).frame(height: 56).card().padding(.top, 20).onAppear { typing = true } }
 }
 
-/// Signed in, but in no team yet: open an invitation, or start a club.
+/// Signed in to run a team: two names, one choice, done.
 struct NewPage: View {
+    @Binding var want: String
     private let a = Account.shared
     @State private var club = ""
     @State private var team = ""
-    @State private var link = ""
-    @State private var new = false
-    @State private var account = false
+    @State private var all = false
     var body: some View {
-        let own = a.me?.clubs.first { $0.admin }
-        Page(title: "Welcome") { RoundButton(icon: "person.crop.circle", name: "Your account") { account = true } } content: {
-            if !a.waiting.isEmpty {
-                Title("Almost there")
-                VStack(spacing: 0) { ForEach(a.waiting, id: \.self) { Row(icon: "clock.fill", title: $0, note: "A coach still has to let you in", arrow: false) } }.group()
-                WideButton(title: "Look again") { Task { await a.sync() } }.padding(.top, 12)
-            }
-            if own == nil {
-                Title("I have an invitation")
-                TextField("Paste the link", text: $link).autocorrectionDisabled().textInputAutocapitalization(.never).frame(height: 54).group()
-                WideButton(title: "Join", fill: .white, ink: .black) { if let c = Account.code(in: link) { a.invite = c } else { a.trouble = "That is not an invitation link." } }.disabled(link.isEmpty).opacity(link.isEmpty ? 0.4 : 1).padding(.top, 12)
-            }
-            Title(own == nil ? "I run a club" : "Your first team")
-            VStack(spacing: 0) {
-                if own == nil { TextField("Club name", text: $club).frame(height: 54); Divider() }
-                TextField("First team, for example U13 Boys", text: $team).frame(height: 54)
-            }.autocorrectionDisabled().group()
-            WideButton(title: a.busy ? "One moment" : own == nil ? "Start the club" : "Add the team") { Task { await a.make(club, team) } }.disabled(a.busy || team.isEmpty || own == nil && club.isEmpty).opacity(team.isEmpty || own == nil && club.isEmpty ? 0.4 : 1).padding(.top, 12)
+        let own = a.me?.clubs.first { $0.admin }, ready = !team.isEmpty && (own != nil || !club.isEmpty) && !a.busy
+        Page(title: "Your team") { if own == nil { RoundButton(icon: "xmark", name: "Close") { a.trouble = ""; want = "watch" } } } content: {
+            if own == nil { Title("Name of the club"); field("For example Northvale FC", $club) }
+            Title("Name of the team"); field("For example First team or U13", $team)
+            Title("Who can watch your games?")
+            VStack(spacing: 0) { choice("lock.fill", "Only the team", "People you let in", !all) { all = false }; Thin(); choice("globe", "Everyone", "Like YouTube, no account needed", all) { all = true } }.group()
+            Text("You can change this at any time. For children, ask the parents before you choose Everyone.").small().padding(.top, 12)
+            WideButton(title: a.busy ? "One moment" : "Start", fill: .white, ink: .black) { Task { await a.make(club, team, open: all) } }.disabled(!ready).opacity(ready ? 1 : 0.4).padding(.top, 28)
             Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 14)
-        }.sheet(isPresented: $account) { AccountSheet(me: a.me?.name ?? "") }
+        }
+    }
+    private func field(_ t: String, _ b: Binding<String>) -> some View { TextField(t, text: b).autocorrectionDisabled().frame(height: 54).group() }
+    private func choice(_ i: String, _ t: String, _ n: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) { HStack(spacing: 0) { Row(icon: i, title: t, note: n, arrow: false); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? .white : Brand.mute) } }.buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Everybody who is in no team: watches what is public. With or without an account.
+struct GuestHome: View {
+    @Binding var want: String
+    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage {} }
+            Tab("You", systemImage: "person.crop.circle", value: 3) { GuestPage(want: $want) }
+        }.tabBarMinimizeBehavior(.onScrollDown).overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
+    }
+}
+struct GuestPage: View {
+    @Binding var want: String
+    private let a = Account.shared
+    @State private var link = ""
+    @State private var ask = false
+    @State private var account = false
+    @State private var side: Server.Side?
+    var body: some View {
+        Page(title: "You") { EmptyView() } content: {
+            if let m = a.me { Button { account = true } label: { Row(face: m.name, title: m.name, note: "Your account") }.buttonStyle(Whole()).group().padding(.top, 8) }
+            if !a.waiting.isEmpty { Title("Almost there"); VStack(spacing: 0) { ForEach(a.waiting, id: \.self) { Row(icon: "clock.fill", title: $0, note: "A coach still has to let you in", arrow: false) } }.group() }
+            Title("Teams you follow")
+            if a.teams.isEmpty { Text("None yet. Tap Follow on a team you like, and its games come first.").small() } else { Rows(list: a.teams) { t in Button { side = t } label: { SideRow(t: t) }.buttonStyle(Whole()) } }
+            Title("Are you in a team?")
+            VStack(spacing: 0) {
+                Button { ask = true } label: { Row(icon: "link", title: "I got an invitation", note: "Player, family or coach") }.buttonStyle(Whole()); Thin()
+                Button { want = "run" } label: { Row(icon: "video.fill", title: "I run a team", note: "Film your games and share them") }.buttonStyle(Whole())
+            }.group()
+            if a.me == nil { WideButton(title: "I already have an account") { want = "in" }.padding(.top, 28) }
+        }
+        .sheet(isPresented: $account) { AccountSheet(me: a.me?.name ?? "") }
+        .fullScreenCover(item: $side) { SidePage(t: $0) {} }
+        .sheet(isPresented: $ask) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack { Text("Your invitation").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { ask = false } }
+                Text("Tap the link your coach sent you. Or paste it here.").small().padding(.top, 6)
+                TextField("Paste the link", text: $link).autocorrectionDisabled().textInputAutocapitalization(.never).frame(height: 54).group().padding(.top, 18)
+                Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 12)
+                Spacer(minLength: 12)
+                WideButton(title: "Join", fill: .white, ink: .black) { if let c = Account.code(in: link) { a.trouble = ""; ask = false; Task { try? await Task.sleep(for: .milliseconds(450)); a.invite = c } } else { a.trouble = "That is not an invitation link." } }.disabled(link.isEmpty).opacity(link.isEmpty ? 0.4 : 1)
+            }.padding(22).presentationDetents([.medium]).onAppear { a.trouble = "" }
+        }
     }
 }
 

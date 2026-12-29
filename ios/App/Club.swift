@@ -51,6 +51,7 @@ struct Game: Codable, Identifiable, Equatable {
     var keep: Bool?               // they still have to go to the club's own place at Hauk
     var cloud: Int?               // how many recordings are there
     var live: Bool?               // on YouTube right now
+    var open: Bool?               // false: only the team, although the team shows its games to everybody
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }
@@ -67,7 +68,7 @@ struct Team: Codable, Identifiable, Equatable {
     var parents = true, first = true
     var mine: Role?               // what I am in this team, with a real account
     var no: String?               // my number, when the coach filled it in
-    var open: Bool?               // live matches are shown to everybody in Hauk
+    var open: Bool?               // the games are shown to everybody, also without an account
     var waiting: [Person] { asks.filter { parents || $0.role != .parent } }
     var members: [Person] { people.filter { parents || $0.role != .parent } }
     var planned: [Game] { games.filter { !$0.done && $0.live != true }.sorted { $0.at < $1.at } }
@@ -100,6 +101,7 @@ struct Club: Codable {
                  people: [alex, Person(name: "Dana Kowalski", role: .coach), Person(name: "Ruth Amadi", role: .coach)],
                  games: [Game(opp: "Fairmont", at: on(12, 30, 19)), played("Riverside Rovers", on(12, 13, 13), 3, 1, "g3.jpg")]),
         ]
+        c.teams[0].open = true
         return c
     }
     /// The sample club keeps up with the calendar: a planned match that has passed moves on by whole weeks.

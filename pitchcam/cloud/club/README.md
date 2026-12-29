@@ -12,7 +12,7 @@ The older `pitchcam/cloud/worker.js` (one club, for the Hauk Cam box) is separat
 | Coach | film, plan matches, squad and people of the own team |
 | Player, supporter (`parent` in the code) | watch the matches of the own team. They never get player names or numbers |
 
-Watching: `GET /feed` is live first, own and followed teams before all others. Other clubs are in it only when their admin switched on "Show live games to everyone" for the team (off by default) and the club has a plan. Three reports hide a match from strangers.
+Watching needs no account, like YouTube: `GET /feed` (live first, own and followed teams before all others), `GET /teams?q=` (search), `GET /teams/<id>/page` (all public games of a team) and `GET /matches/<id>/films`. A match is public when an admin switched on "Everyone can watch our games" for the team (off by default), the match itself is not set to "Only the team", and the club has a plan. Planned games are never shown to strangers. Three reports hide a match from strangers. Without an account the app keeps the followed teams itself and sends them as `?f=`.
 
 Rules: a plan counts recordings per calendar month (Starter 5, Team 10, Club 30). A deleted recording is not given back.
 When a plan ends: 3 days later no new recordings go up. Nothing is deleted by itself and what is there can still be watched.

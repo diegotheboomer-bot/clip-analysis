@@ -24,10 +24,17 @@ struct Door: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @AppStorage("demo") private var demo = false
+    @AppStorage("want") private var want = ""          // the answer on the first page: watch, run, or in (sign in)
     private let a = Account.shared
     var body: some View {
         ZStack {
-            if a.base == nil || a.me == nil && demo { Home() } else if a.me == nil { StartPage { demo = true } } else if !store.real || store.c.teams.isEmpty { NewPage() } else { Home() }
+            if a.base == nil { if ["watch", "run"].contains(want) { Home() } else { StartPage(want: $want) } }
+            else if a.me == nil {
+                if demo { Home() } else if want != "watch" || a.invite != nil { StartPage(want: $want) } else { GuestHome(want: $want) }
+            }
+            else if store.real, !store.c.teams.isEmpty { Home() }
+            else if want == "run" || a.me?.clubs.contains(where: \.admin) == true { NewPage(want: $want) }
+            else { GuestHome(want: $want) }
         }
         .onOpenURL { a.open($0) }
         .sheet(isPresented: Binding(get: { a.me != nil && a.invite != nil && !store.live }, set: { if !$0 { a.invite = nil } })) { if let c = a.invite { JoinSheet(code: c) } }

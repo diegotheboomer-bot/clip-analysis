@@ -11,6 +11,11 @@ import SwiftUI
     var invite = UserDefaults.standard.string(forKey: "invite") { didSet { UserDefaults.standard.set(invite, forKey: "invite") } }      // an invitation that was opened; it stays while somebody looks for the code in their mail
     var sent: [String: Double] = [:]          // how much of a recording is on its way, by match, 0...1
     var feed: [Server.Show] = []
+    var teams: [Server.Side] = []             // the public teams somebody follows
+    /// Without an account the followed teams are kept on this phone; they move along when somebody signs in.
+    private var mine: [String] = Account.read("follows") ?? [] { didSet { Account.write("follows", mine) } }
+    /// The sample club: there is no server, or somebody without an account looks around.
+    var sample: Bool { base == nil || me == nil && UserDefaults.standard.bool(forKey: "demo") }
     var stop = ""                             // why recordings are not going up
     @ObservationIgnored private weak var store: Store?
     @ObservationIgnored private var box: [Server.Op] = Account.read("box") ?? [] { didSet { Account.write("box", box) } }
@@ -76,7 +81,7 @@ import SwiftUI
         forget()
     }
     private func forget() {
-        token = nil; Key.save(nil); me = nil; feed = []; box = []; sent = [:]; stop = ""
+        token = nil; Key.save(nil); me = nil; feed = []; teams = []; box = []; sent = [:]; stop = ""
         for k in ["me", "realClub", "clubNow"] { UserDefaults.standard.removeObject(forKey: k) }
         leaveClub()
     }
@@ -118,7 +123,8 @@ import SwiftUI
         guard box.isEmpty, let m = try? JSONDecoder().decode(Server.Me.self, from: d) else { return }      // changed again in the meantime: that goes first
         me = m; Account.write("me", m)
         show(m)
-        if let d = try? await s.send("GET", "/feed"), let l = try? JSONDecoder().decode([Server.Show].self, from: d), me != nil { feed = l }
+        for t in mine { do { _ = try await s.ask("PUT", "/teams/\(t)/follow", [:]) } catch Server.Trouble.offline { break } catch {}; mine.removeAll { $0 == t } }
+        await watch()
     }
     private func show(_ m: Server.Me) {
         guard let k = club else { if store?.real == true { leaveClub() }; return }
@@ -132,6 +138,7 @@ import SwiftUI
     }
     /// Sends what is waiting, then looks what is new. Without internet everything waits: nothing typed at the pitch is lost.
     func sync() async {
+        if token == nil { await watch() }
         guard !sending, token != nil, let s = server else { return }
         sending = true; defer { sending = false }
         while let o = box.first {
@@ -146,28 +153,54 @@ import SwiftUI
     func pick(_ id: String) { UserDefaults.standard.set(id, forKey: "clubNow"); if store?.real == true, let c = store?.c { note(films: c) }; if let m = me { show(m) } }
 
     /// A new club, or the first team of one.
-    func make(_ name: String, _ team: String) async {
+    func make(_ name: String, _ team: String, open: Bool) async {
         guard let s = server, !busy else { return }
         busy = true; trouble = ""; defer { busy = false }
         do {
             var id = me?.clubs.first { $0.admin && $0.teams.isEmpty }?.id
             if id == nil { id = try await s.ask("POST", "/clubs", ["name": name])["id"] as? String }
             guard let id else { return }
-            _ = try await s.ask("PUT", "/teams/\(UUID().uuidString)", ["club": id, "name": team, "parents": true, "first": true])
+            _ = try await s.ask("PUT", "/teams/\(UUID().uuidString)", ["club": id, "name": team, "parents": true, "first": true, "open": open])
             UserDefaults.standard.set(id, forKey: "clubNow"); try await load()
         } catch { trouble = (error as? Server.Trouble)?.words ?? "That did not work. Try again." }
     }
 
     // MARK: Following
 
-    /// Shown at once, sent behind it. When that fails it goes back, and says why.
-    func follow(_ x: Server.Show) async {
-        let on = !x.following
-        func set(_ v: Bool) { for i in feed.indices where feed[i].team == x.team { feed[i].following = v } }
-        set(on)
-        do { _ = try await server?.ask(on ? "PUT" : "DELETE", "/teams/\(x.team)/follow", on ? [:] : nil) } catch { set(!on); store?.say((error as? Server.Trouble)?.words ?? "") }
+    private var f: String { mine.isEmpty ? "" : "f=" + mine.joined(separator: ",") }
+    private func get<T: Decodable>(_ path: String) async throws -> T { guard let s = server else { throw Server.Trouble.offline }; return try JSONDecoder().decode(T.self, from: try await s.send("GET", path)) }
+    /// Everything there is to watch. Needs no account.
+    func watch() async {
+        if sample { if feed.first?.id != "s1" { feed = Server.Show.samples; teams = [] }; return }
+        let who = me?.id
+        if let l: [Server.Show] = try? await get("/feed?" + f), who == me?.id { feed = l }
+        if let l: [Server.Side] = try? await get("/teams?" + f), who == me?.id { teams = l }
     }
-    func report(_ x: Server.Show) async { do { _ = try await server?.ask("POST", "/matches/\(x.id)/report", [:]); feed.removeAll { $0.id == x.id }; store?.say("Thank you. You no longer see it") } catch { store?.say((error as? Server.Trouble)?.words ?? "") } }
+    func find(_ t: String) async -> [Server.Side] {
+        if sample { var seen = Set<String>(); return feed.map(\.side).filter { "\($0.club) \($0.name)".localizedCaseInsensitiveContains(t) && seen.insert($0.id).inserted } }
+        return (try? await get("/teams?q=" + (t.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "") + (f.isEmpty ? "" : "&" + f))) ?? []
+    }
+    /// The page of a team with all its games. Nothing: no internet, or the club took it away.
+    func page(_ t: Server.Side) async -> Server.Side? {
+        if sample { var x = t; x.games = feed.filter { $0.team == t.id }; x.following = x.games?.first?.following ?? t.following; return x }
+        return try? await get("/teams/\(t.id)/page?" + f)
+    }
+    /// Shown at once, sent behind it. When that fails it goes back, and says why.
+    func follow(_ t: Server.Side, _ on: Bool) async -> Bool {
+        func set(_ v: Bool) {
+            for i in feed.indices where feed[i].team == t.id { feed[i].following = v }
+            teams.removeAll { $0.id == t.id }; if v { var x = t; x.following = true; x.games = nil; teams.append(x) }
+        }
+        set(on)
+        if sample { return true }
+        if token == nil { mine.removeAll { $0 == t.id }; if on { mine.append(t.id) }; return true }
+        do { _ = try await server?.ask(on ? "PUT" : "DELETE", "/teams/\(t.id)/follow", on ? [:] : nil); return true } catch { set(!on); store?.say((error as? Server.Trouble)?.words ?? ""); return false }
+    }
+    func report(_ x: Server.Show) async {
+        if sample { feed.removeAll { $0.id == x.id }; store?.say("You no longer see it"); return }
+        if token == nil { store?.say("Sign in first, on the page You"); return }
+        do { _ = try await server?.ask("POST", "/matches/\(x.id)/report", [:]); feed.removeAll { $0.id == x.id }; store?.say("Thank you. You no longer see it") } catch { store?.say((error as? Server.Trouble)?.words ?? "") }
+    }
 
     // MARK: Invitations
 

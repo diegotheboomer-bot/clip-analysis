@@ -37,7 +37,10 @@ class H(BaseHTTPRequestHandler):
         self.bad("authError", 401)
     def do_GET(self):
         path, q = self.parts()
-        if path.startswith("/club/") and path.endswith("/feed"): return self.out([{"id": "m1", "team": "team-0001", "teamName": "U13 Boys", "club": "Northvale FC", "opp": "Westgate Colts", "colour": 1, "at": time.time() * 1000, "home": True, "live": True, "done": False, "mine": True, "open": False, "following": True, "us": 2, "them": 1, "yt": "aaaaaaaaaaa"}])
+        if path.startswith("/club/") and path.endswith("/feed"):
+            mine = "/x/" not in path; x = lambda i, team, club, opp, colour, live, us, them, m: {"id": i, "team": "team-000" + team, "teamName": "U13 Boys" if team == "1" else "First team", "club": club, "opp": opp, "colour": colour, "at": time.time() * 1000 - (0 if live else 3 * 864e5), "home": True, "live": live, "done": not live, "mine": m, "open": True, "following": m, "us": us, "them": them, "yt": "aaaaaaaaaaa" if live else None, "films": 0 if live else 1}
+            return self.out([x("m1", "1", "Northvale FC", "Westgate Colts", 1, True, 2, 1, mine), x("m9", "2", "Harbour Town", "Elm Park", 2, False, 1, 3, False)])
+        if path.startswith("/club/") and path.endswith("/teams"): return self.out([{"id": "team-0002", "name": "First team", "club": "Harbour Town", "colour": 2, "following": True}])
         if path.startswith("/club/") and path.endswith("/me"): return self.out(club(path.split("/")[2]))
         if path == "/seen": return self.out({"parts": [size(n) for n in range(1, wire["n"] + 1) if size(n)], "shows": list(shows.values())})
         if path == "/kick": wire["hold"] = 6; wire["p"].kill(); return self.out({})

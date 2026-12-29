@@ -5,6 +5,7 @@ struct TeamPage: View {
     @State private var part = UserDefaults.standard.integer(forKey: "part")
     @State private var shirt: Shirt?
     @State private var person: Person?
+    @State private var page: Server.Side?
     @State private var invite = false
     var body: some View {
         let t = store.team
@@ -17,6 +18,7 @@ struct TeamPage: View {
             }
         }
         .sheet(item: $shirt) { ShirtEdit(x: $0) }
+        .fullScreenCover(item: $page) { SidePage(t: $0) {} }
         .sheet(item: $person) { PersonEdit(p: $0, team: store.team.id) }
         .sheet(isPresented: $invite) { InviteSheet() }
     }
@@ -47,9 +49,15 @@ struct TeamPage: View {
         VStack(spacing: 0) {
             Toggle("Supporters can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
             Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).frame(height: 54)
-            if store.boss { Divider(); Toggle("Show live games to everyone", isOn: Binding(get: { st.team.open == true }, set: { st.team.open = $0 })).frame(height: 54) }
+            if store.boss { Divider(); Toggle("Everyone can watch our games", isOn: Binding(get: { st.team.open == true }, set: { st.team.open = $0 })).frame(height: 54) }
         }.tint(.green).group()
-        Text(t.open == true ? "Anyone with Hauk can find the live games of this team and follow it. Player names are never shown." : "Only people in the team see its live games.").small().padding(.top, 12)
+        Text(t.open != true ? "Only people in the team can watch." : store.real && store.c.games == 0 ? "Your team page opens as soon as the club has a plan." : "Anybody finds your team page and can watch, without an account. Player names are never shown. You can still set one game to “Only the team”.").small().padding(.top, 12)
+        if t.open == true {
+            VStack(spacing: 0) {
+                Button { page = store.side } label: { Row(icon: "play.rectangle.fill", title: "Your team page", note: "What everybody sees") }.buttonStyle(Whole())
+                if store.real { Thin(); ShareLink(item: store.side.link) { Row(icon: "square.and.arrow.up", title: "Share your team page", arrow: false) }.buttonStyle(Whole()) }
+            }.group().padding(.top, 12)
+        }
         ForEach(["Admins", "Coaches", "Players", "Supporters"], id: \.self) { g in
             let l = t.members.filter { g == "Admins" ? $0.role == .admin : g == "Coaches" ? $0.role == .coach : g == "Players" ? $0.role == .player : $0.role == .parent }
             if !l.isEmpty { Title(g); Rows(list: l) { p in Button { person = p } label: { Row(face: p.name, title: p.name + (p.me ? " (you)" : ""), note: p.detail) }.buttonStyle(Whole()) } }

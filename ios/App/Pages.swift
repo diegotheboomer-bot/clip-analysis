@@ -131,6 +131,9 @@ struct GameEdit: View {
                     if !now { DatePicker("When", selection: $g.at).environment(\.locale, Game.uk) }
                     Picker("Kind", selection: $g.comp) { ForEach(["League", "Cup", "Friendly"], id: \.self) { Text($0).tag($0) } }
                 }
+                Section {
+                    if store.team.open == true { Picker("Who can watch", selection: Binding(get: { g.open != false }, set: { g.open = $0 })) { Text("Everyone").tag(true); Text("Only the team").tag(false) } }
+                } footer: { Text(store.team.open == true ? "Everyone: it is on your team page, anybody can watch it without an account." : "Only your team can watch. To show games to everyone, open Team, then People.") }
                 if now { Places() }
                 if g.done { Section("Score") { Stepper("\(store.c.name): \(g.us ?? 0)", value: Binding(get: { g.us ?? 0 }, set: { g.us = $0; g.them = g.them ?? 0 }), in: 0...30); Stepper("\(g.opp): \(g.them ?? 0)", value: Binding(get: { g.them ?? 0 }, set: { g.them = $0; g.us = g.us ?? 0 }), in: 0...30) } }
                 if old { Button("Delete match", role: .destructive) { store.team.games.removeAll { $0.id == g.id }; dismiss() } }
@@ -167,7 +170,7 @@ struct Places: View {
         } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
         .sheet(isPresented: $sheet) { YouTubeSheet() }
         Section {
-            if tube && c != nil { Picker("Who can watch", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) } }
+            if tube && c != nil { Picker("On YouTube", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) } }
             Picker("Length", selection: $half) { ForEach([20, 25, 30, 35, 40, 45], id: \.self) { Text("2 × \($0) minutes").tag($0) } }
         }
     }

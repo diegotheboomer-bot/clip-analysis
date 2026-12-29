@@ -4,7 +4,7 @@ import XCTest
 final class Fingers: XCTestCase {
     let app = XCUIApplication()
     override func setUp() { continueAfterFailure = false }
-    private func open(_ a: [String]) { app.launchArguments = a; app.launch() }
+    private func open(_ a: [String]) { app.launchArguments = a + ["-want", "run"]; app.launch() }
     private func place() -> String { app.descendants(matching: .any)["Position in the match"].firstMatch.value as? String ?? "" }
     private func sec(_ s: String) -> Int { s.split(separator: ":").compactMap { Int($0) }.reduce(0) { $0 * 60 + $1 } }
     private func waitFor(_ what: String, _ s: Double = 8, _ ok: () -> Bool) {

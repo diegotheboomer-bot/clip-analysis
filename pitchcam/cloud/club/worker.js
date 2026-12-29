@@ -1,7 +1,7 @@
 // The accounts of all clubs: who somebody is, what they may see, the plan of the club, and the recordings.
 // Runs on Cloudflare (Worker, D1 database, R2 storage). Setup and secrets: README.md.
 //
-// Roles. Admin: the whole club. Coach: own teams. Player and parent: watch the matches of the own team, nothing else.
+// Roles. Admin: the whole club. Coach: own teams. Player and parent (a supporter): watch the matches of the own team. Everybody, also without an account: the public matches.
 // The server decides; an app that hides a button protects nothing. Somebody who only watches never gets names of other children, people or emails.
 
 const H = 36e5, DAY = 24 * H, PIECE = 16 << 20, MAX = 20e9;
@@ -83,9 +83,13 @@ async function runs(env, me, team) {
 const oneMatch = async (env, id) => await one(env, "SELECT * FROM matches WHERE id = ?", uid(id)) ?? no(404, "match");
 async function watches(env, me, id) {
   const m = await oneMatch(env, id);
+  if (await one(env, `SELECT 1 x FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club WHERE m.id = ?1 AND ${PUBLIC}`, id, Date.now())) return m;
+  if (!me) no(401, "sign in");
   if (await isAdmin(env, me, m.club) || await one(env, "SELECT 1 x FROM people p JOIN teams t ON t.id = p.team WHERE p.team = ? AND p.user = ? AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1)", m.team, me.id)) return m;
   no(403, "not your team");
 }
+// A stranger sees a match only while the club has a plan, so nobody can put any video there for free; three reports take it away from strangers. ?2 is now.
+const PUBLIC = "t.open = 1 AND m.open = 1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3";
 const month = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth()); };
 const used = async (env, club) => (await one(env, "SELECT count(*) n FROM used WHERE club = ? AND at >= ?", club, month())).n;
 
@@ -100,7 +104,7 @@ async function me(env, u) {
       const base = { id: t.id, name: t.name, role, no: p?.no ?? "", waiting: !boss && (!p.ok || role === "parent" && !t.parents) };
       if (base.waiting) { teams.push(base); continue; }
       const staff = boss || role === "coach";
-      base.matches = (await all(env, "SELECT m.*, (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500", t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live }));
+      base.matches = (await all(env, "SELECT m.*, (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500", t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, open: !!m.open }));
       base.open = !!t.open;
       if (staff) base.squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);      // who watches never gets the players
       if (staff) {
@@ -117,17 +121,33 @@ async function me(env, u) {
   return { id: u.id, name: u.name, email: u.email, clubs };
 }
 
-// What there is to watch: first the own teams and the followed ones, then every other club that shows its matches to everybody.
-// Strangers see a club only while it has a plan, so nobody can put any video there for free; three reports take a match away from strangers.
-async function feed(env, u) {
-  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, m.live, m.yt, t.name teamName, t.open, c.name club, c.colour,
+// What there is to watch, for anybody: u is null without an account, then the app sends the teams it follows itself.
+// First the own teams and the followed ones, then every public match. With a team: that team's page, with all its games. Planned games are not in it: strangers need not know where children play.
+const follows = q => JSON.stringify((q.get("f") || "").split(",").filter(x => /^[\w-]{8,40}$/.test(x)).slice(0, 100));
+async function feed(env, u, f, team = "") {
+  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, m.live, m.yt, t.name teamName, t.open AND m.open open, c.name club, c.colour,
+      (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films,
       (EXISTS (SELECT 1 FROM admins a WHERE a.club = c.id AND a.user = ?1) OR EXISTS (SELECT 1 FROM people p WHERE p.team = t.id AND p.user = ?1 AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1))) mine,
-      EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) follow
+      (EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) OR t.id IN (SELECT value FROM json_each(?3))) follow
     FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club
-    WHERE m.yt IS NOT NULL AND m.at < ?2 + 86400000 AND (m.live = 1 AND m.at > ?2 - 21600000 OR m.done = 1 AND m.at > ?2 - 2592000000)
-      AND (mine OR t.open = 1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3 AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
-    ORDER BY m.live DESC, mine OR follow DESC, m.at DESC LIMIT 100`, u.id, Date.now());
+    WHERE (m.yt IS NOT NULL OR films > 0) AND m.at < ?2 + 86400000 AND (m.live = 1 AND m.at > ?2 - 21600000 OR m.done = 1 AND (?4 <> '' OR m.at > ?2 - 2592000000)) AND (?4 = '' OR t.id = ?4)
+      AND (mine OR ${PUBLIC} AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
+    ORDER BY m.live DESC, mine OR follow DESC, m.at DESC LIMIT 200`, u?.id ?? "", Date.now(), f, team);
   return l.map(({ mine, follow, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, open: !!m.open, mine: !!mine, following: !!(mine || follow) }));
+}
+// Public teams: found by a part of the name of the club or team, or the ones somebody follows.
+async function teams(env, u, f, find) {
+  const w = find == null ? null : "%" + text(find, 40, false).replace(/[\\%_]/g, "\\$&") + "%";
+  if (w && w.length < 4) return [];
+  return (await all(env, `SELECT t.id, t.name, c.name club, c.colour, (EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) OR t.id IN (SELECT value FROM json_each(?3))) following
+    FROM teams t JOIN clubs c ON c.id = t.club WHERE t.open = 1 AND c.paid > ?2 AND (?4 IS NULL AND following OR c.name || ' ' || t.name LIKE ?4 ESCAPE '\\') ORDER BY c.name, t.name LIMIT 30`, u?.id ?? "", Date.now(), f, w)).map(t => ({ ...t, following: !!t.following }));
+}
+async function page(env, u, f, id) {
+  const t = await one(env, "SELECT t.id, t.name, t.open, c.name club, c.colour, c.id cid, c.paid FROM teams t JOIN clubs c ON c.id = t.club WHERE t.id = ?", uid(id)) ?? no(404, "team");
+  const mine = !!u && !!(await isAdmin(env, u, t.cid) || await one(env, "SELECT 1 x FROM people p WHERE team = ? AND user = ? AND ok = 1 AND (role <> 'parent' OR (SELECT parents FROM teams WHERE id = p.team) = 1)", t.id, u.id));
+  if (!mine && !(t.open && t.paid > Date.now())) no(404, "team");
+  const following = f.includes(`"${t.id}"`) || !!u && !!await one(env, "SELECT 1 x FROM follows WHERE user = ? AND team = ?", u.id, t.id);
+  return { id: t.id, name: t.name, club: t.club, colour: t.colour, mine, following: mine || following, games: await feed(env, u, f, t.id) };
 }
 
 async function wipe(env, where, ...a) {                   // the video files of matches that go away
@@ -251,11 +271,19 @@ async function video(req, env, [, id, until, sig]) {
   return new Response(o.body, { status: 206, headers: h });
 }
 
-// ---- everything that needs a sign-in
+// ---- everything the app asks; only the first four work without a sign-in
 async function signedIn(req, env, p) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), hash = await sha(token);
-  const u = await one(env, "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user WHERE s.hash = ? AND s.until > ?", hash, Date.now()) ?? no(401, "sign in");
-  const [a, id, b, x] = p, go = req.method + " " + a + (id ? "/" + (b ?? "") : "");
+  const u = token ? await one(env, "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user WHERE s.hash = ? AND s.until > ?", hash, Date.now()) : null;
+  const [a, id, b, x] = p, go = req.method + " " + a + (id ? "/" + (b ?? "") : ""), q = new URL(req.url).searchParams, f = follows(q);
+  if (!u && token) no(401, "sign in");
+  switch (go) {                                           // like YouTube: watching what is public needs no account
+    case "GET feed": return json(await feed(env, u, f));
+    case "GET teams": return json(await teams(env, u, f, q.get("q")));
+    case "GET teams/page": return json(await page(env, u, f, id));
+    case "GET matches/films": return look(req, env, await watches(env, u, id));
+  }
+  if (!u) no(401, "sign in");
   if (a === "matches" && b === "film") return film(req, env, u, await oneMatch(env, id), p.slice(3));
   const d = ["POST", "PUT", "PATCH"].includes(req.method) ? await req.json().catch(() => ({})) : {}, ok = json({ ok: true });
   switch (go) {
@@ -293,7 +321,6 @@ async function signedIn(req, env, p) {
     case "DELETE teams/": { const t = await runs(env, u, id); await admin(env, u, t.club); await wipe(env, "m.team = ?", id); await run(env, "DELETE FROM teams WHERE id = ?", id); return ok; }
     case "PUT teams/follow": if (!await one(env, "SELECT 1 x FROM teams WHERE id = ? AND open = 1", id)) no(404, "team"); await run(env, "INSERT OR IGNORE INTO follows VALUES (?, ?)", u.id, id); return ok;
     case "DELETE teams/follow": await run(env, "DELETE FROM follows WHERE user = ? AND team = ?", u.id, id); return ok;
-    case "GET feed": return json(await feed(env, u));
     case "POST matches/report": await oneMatch(env, id); await run(env, "INSERT OR IGNORE INTO reports VALUES (?, ?)", id, u.id); return ok;
     case "PUT teams/squad": {
       await runs(env, u, id);
@@ -310,16 +337,15 @@ async function signedIn(req, env, p) {
       return ok;
     }
     case "PUT matches/": {
-      const old = await one(env, "SELECT team FROM matches WHERE id = ?", uid(id)), t = await runs(env, u, d.team);
+      const old = await one(env, "SELECT team, open FROM matches WHERE id = ?", uid(id)), t = await runs(env, u, d.team);
       if (old && old.team !== t.id) await runs(env, u, old.team);
       if (old && (await one(env, "SELECT club FROM matches WHERE id = ?", id)).club !== t.club) no(403, "other club");
       const yt = d.yt == null ? null : /^[\w-]{11}$/.test(d.yt) ? d.yt : no(400, "bad video"), goals = v => v == null ? null : int(v, 0, 99);
-      await run(env, "INSERT INTO matches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET team = excluded.team, opp = excluded.opp, at = excluded.at, home = excluded.home, comp = excluded.comp, us = excluded.us, them = excluded.them, done = excluded.done, yt = excluded.yt, live = excluded.live",
-        id, t.id, t.club, text(d.opp, 60), int(d.at, 1, 1e13), bit(d.home), text(d.comp, 20, false), goals(d.us), goals(d.them), bit(d.done), yt, bit(d.live && yt && !d.done));
+      await run(env, "INSERT INTO matches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET team = excluded.team, opp = excluded.opp, at = excluded.at, home = excluded.home, comp = excluded.comp, us = excluded.us, them = excluded.them, done = excluded.done, yt = excluded.yt, live = excluded.live, open = excluded.open",
+        id, t.id, t.club, text(d.opp, 60), int(d.at, 1, 1e13), bit(d.home), text(d.comp, 20, false), goals(d.us), goals(d.them), bit(d.done), yt, bit(d.live && yt && !d.done), bit(d.open ?? old?.open ?? 1));
       return ok;
     }
     case "DELETE matches/": { const m = await oneMatch(env, id); await runs(env, u, m.team); await wipe(env, "m.id = ?", id); await run(env, "DELETE FROM matches WHERE id = ?", id); return ok; }
-    case "GET matches/films": return look(req, env, await watches(env, u, id));
     case "POST invites": return invite(env, u, d);
     case "GET invites/": { const i = await invited(env, id); return json({ club: i.clubName, team: i.teamName, role: i.role, parents: !!i.parents }); }
     case "POST join": return join(env, u, d);

@@ -1,5 +1,5 @@
 // Checks of the accounts server on Cloudflare's local simulator, with stand-ins for the email, Google, Apple and Stripe. No account needed.
-//   node test.mjs serve      leaves it running for trying the app; http://127.0.0.1:8792/code gives the last code that was sent by email
+//   node test.mjs serve      leaves it running for trying the app; http://127.0.0.1:8792/code gives the last code that was sent by email, /paid?club=<id> gives a club a plan
 //   node test.mjs            (takes npx wrangler; WRANGLER=/path/to/wrangler.js for one that is already there)
 import assert from "node:assert"; import { spawn, execFileSync } from "node:child_process"; import crypto from "node:crypto"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
 
@@ -13,6 +13,7 @@ const stand = http.createServer((q, r) => { let b = ""; q.on("data", d => b += d
   const u = new URL(q.url, F), say = d => { r.setHeader("Content-Type", "application/json"); r.end(JSON.stringify(d)); };
   if (u.pathname === "/mail") { mails.push(JSON.parse(b)); return say({ id: 1 }); }
   if (u.pathname === "/code") return say(mails.at(-1)?.text.match(/\d{6}/)[0] ?? "");
+  if (u.pathname === "/paid") { const c = u.searchParams.get("club"), k = "sub_" + c; subs[k] = { id: k, customer: "cus_1", status: "active", metadata: { club: c }, items: { data: [{ current_period_end: Date.now() / 1e3 + 86400, price: { lookup_key: "team_month" } }] } }; return void hook(k).then(say); }
   if (u.pathname === "/keys") return say({ keys: [{ ...pair.publicKey.export({ format: "jwk" }), kid: "k1" }] });
   asked.push(q.method + " " + u.pathname + " " + b);
   if (u.pathname === "/v1/prices") return say({ data: [{ id: "price_" + u.searchParams.get("lookup_keys[]") }] });
@@ -101,9 +102,15 @@ const tests = {
     const fan = await google("fan@world.dev"), see = async t => (await ok(t, "GET", "/feed")).map(m => m.id), team = o => ({ name: "U13 Boys", parents: true, first: true, open: o });
     await ok(s.coach, "PUT", "/matches/" + s.m1, { ...game(s.t1, { yt: "abcdefghijk", live: true }), at: Date.now() }); assert.deepEqual(await see(fan), []); assert.deepEqual(await see(s.dad), [s.m1]); await not(404, fan, "PUT", `/teams/${s.t1}/follow`);
     await ok(s.coach, "PUT", "/teams/" + s.t1, team(true)); assert.deepEqual(await see(fan), [], "a coach cannot open it"); await ok(s.boss, "PUT", "/teams/" + s.t1, team(true)); let [m] = await ok(fan, "GET", "/feed"); assert.ok(m.live && !m.following && m.club === "Northvale b"); assert.ok(!/Adam|Kai|@/.test(JSON.stringify(m)));
-    await ok(fan, "PUT", `/teams/${s.t1}/follow`); assert.ok((await ok(fan, "GET", "/feed"))[0].following); await not(403, fan, "GET", `/matches/${s.m1}/films`); await ok(fan, "DELETE", `/teams/${s.t1}/follow`);
+    await ok(fan, "PUT", `/teams/${s.t1}/follow`); assert.ok((await ok(fan, "GET", "/feed"))[0].following); await ok(fan, "GET", `/matches/${s.m1}/films`); assert.equal((await ok(fan, "GET", "/teams"))[0].id, s.t1); await ok(fan, "DELETE", `/teams/${s.t1}/follow`);
+    // without any account: the same public games, the page of the team, the search; following is kept by the app itself
+    assert.deepEqual(await see(null), [s.m1]); assert.ok((await ok(null, "GET", "/feed?f=" + s.t1))[0].following); const pg = await ok(null, "GET", `/teams/${s.t1}/page`); assert.deepEqual([pg.name, pg.games.length, pg.mine, pg.following], ["U13 Boys", 1, false, false]); assert.ok(!/Adam|Kai|@|squad|people/.test(JSON.stringify(pg)));
+    const find = async q => (await ok(null, "GET", "/teams?q=" + encodeURIComponent(q))).map(t => t.id); assert.deepEqual(await find("northvale b u13"), [s.t1]); for (const q of ["U18", "%%", "__", "x' OR 1=1", "n"]) assert.deepEqual(await find(q), []); assert.equal((await ok(null, "GET", "/teams?f=" + s.t1)).length, 1); await not(404, null, "GET", `/teams/${s.t2}/page`); await not(401, null, "GET", `/matches/${s.m2}/films`);
+    for (const a of [["PUT", `/teams/${s.t1}/follow`], ["POST", `/matches/${s.m1}/report`], ["PUT", "/matches/" + s.m1, game(s.t1)], ["GET", "/me"], ["POST", "/clubs", { name: "x" }]]) await not(401, null, ...a);
+    // one game only for the team, although the team is public; an app that does not send it changes nothing
+    const g = { ...game(s.t1, { yt: "abcdefghijk", live: true }), at: Date.now() }; await ok(s.coach, "PUT", "/matches/" + s.m1, { ...g, open: false }); await ok(s.coach, "PUT", "/matches/" + s.m1, g); assert.deepEqual(await see(null), []); await not(401, null, "GET", `/matches/${s.m1}/films`); await not(403, fan, "GET", `/matches/${s.m1}/films`); assert.deepEqual(await see(s.dad), [s.m1]); await ok(s.coach, "PUT", "/matches/" + s.m1, { ...g, open: true });
     await ok(fan, "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(fan), []); const b = await google("b@world.dev"); assert.equal((await see(b)).length, 1); for (const e of ["c@world.dev", "d@world.dev"]) await ok(await google(e), "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(b), []); assert.deepEqual(await see(s.dad), [s.m1]);
-    await ok(s.coach, "PUT", "/teams/" + s.t1, { name: "U13 Boys", parents: true, first: true }); await ok(s.coach, "PUT", "/matches/" + s.m1, game(s.t1));
+    await not(401, null, "GET", `/matches/${s.m1}/films`); await ok(s.boss, "PUT", "/teams/" + s.t1, team(false)); await not(404, null, "GET", `/teams/${s.t1}/page`); assert.equal((await ok(s.dad, "GET", `/teams/${s.t1}/page`)).games.length, 1); await ok(s.coach, "PUT", "/matches/" + s.m1, game(s.t1));
   },
   async "a recording: sent in pieces, watched, links run out"() {
     const film = crypto.randomBytes(6e6), P1 = 5 << 20, { id: f } = await ok(s.coach, "POST", `/matches/${s.m1}/film/new`, { size: film.length, seconds: 60 }), parts = [];
