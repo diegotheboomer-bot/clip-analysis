@@ -16,6 +16,7 @@ struct PlayerView: View {
     let turn: () -> Void
     @Binding var drag: Double?
     private static let beat = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()     // one for good: the page is redrawn with every picture
+    private static let mark = Bundle.main.path(forResource: "hauk-mark", ofType: "png").flatMap { UIImage(contentsOfFile: $0) } ?? UIImage()     // a loose file: Image("name") does not find it
     @State private var show = true
     @State private var hideAt = Date.distantFuture
     @State private var note = ""
@@ -34,7 +35,7 @@ struct PlayerView: View {
             let size = g.size
             ZStack(alignment: .topLeading) {
                 Picture(film: film)
-                Image("hauk-mark").resizable().scaledToFit().frame(width: big ? 104 : 68).padding(.trailing, big ? 22 : 7).padding(.bottom, show ? (big ? 84 : 58) : big ? 14 : 6)       // our name, always there: above the buttons when they show
+                Image(uiImage: PlayerView.mark).resizable().frame(width: big ? 104 : 68, height: (big ? 104 : 68) * 70 / 228).padding(.trailing, big ? 22 : 7).padding(.bottom, show ? (big ? 84 : 58) : big ? 14 : 6)       // our name, always there: above the buttons when they show
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).opacity(drag == nil ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
                 Color.clear.contentShape(.rect)
                     .gesture(tap(size)).simultaneousGesture(slide(size)).simultaneousGesture(zoom(size))
