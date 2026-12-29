@@ -37,6 +37,9 @@ Keys are typed into `wrangler secret put` on the own computer, never into a chat
    A webhook to `https://<server>/stripe` for `checkout.session.completed` and `customer.subscription.created`, `updated`, `deleted`. Switch on the customer portal.
    With Stripe Tax set up: `wrangler secret put TAX` with `1`. Ask an accountant about VAT before real sales.
 
+Google on the web page: in the Google project make a second client ID, type "Web application", with `https://diegotheboomer-bot.github.io` under "Authorised JavaScript origins". The ID is public. It goes into `GOOGLE_AUD` in `wrangler.toml` (after a comma, then `wrangler deploy`) and as `"googleWeb"` into `content.json`. `"sells": true` in `content.json` shows the plans, only once Stripe works.
+A plan belongs to the club and the club to the email of who made it: the same Google account on the web page and in the app shows the same plan, nothing has to be connected.
+
 Before real clubs: a privacy page and terms (these are often children), a data agreement with the clubs, Google's check of the YouTube permission, and Sign in with Apple in the app if Apple asks for it (the server already understands it).
 
 ## Checking

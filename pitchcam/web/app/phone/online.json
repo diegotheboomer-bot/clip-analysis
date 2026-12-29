@@ -49,6 +49,10 @@
    "path": "phone/front.webp",
    "sha": "9f6aa5dbebe4555f1db2b308f6aa436c2514d6dd53dc2574d4e9f70989df20dd"
   },
+  "google-g.webp": {
+   "path": "phone/google-g.webp",
+   "sha": "20040a390e2481b38efda6d10a04ec475459f5e9ced66cbc56ff5f3575cccd5a"
+  },
   "m0.webp": {
    "path": "phone/m0.webp",
    "sha": "023c7df4ba810337e55dfa3a608de9ded28d228117aaf645c99a623058d512e5"

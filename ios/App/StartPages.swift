@@ -10,22 +10,28 @@ struct StartPage: View {
     @State private var mail = ""
     @State private var code = ""
     @State private var step: Int            // 0 watch or run, 1 how to sign in, 2 email, 3 code
+    @State private var up = false           // the camera comes up when the page opens
+    @Environment(\.accessibilityReduceMotion) private var calm
     @FocusState private var typing: Bool
     init(want: Binding<String>) { _want = want; _step = State(initialValue: Account.shared.base != nil && (Account.shared.invite != nil || ["run", "in"].contains(want.wrappedValue)) ? 1 : 0) }
     private var head: String { step == 0 ? "What do you want to do?" : step == 1 ? a.invite != nil ? "You are invited" : want == "run" ? "Your team on Hauk" : "Sign in" : step == 2 ? "Your email" : "Your code" }
-    private var line: String { step == 0 ? "" : step == 1 ? want == "run" && a.invite == nil ? "Sign in first. Then you give your team a name, and you are done." : "Sign in, and you are in your team." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
+    private var line: String { step == 0 ? "" : step == 1 ? a.invite != nil ? "Sign in, and you are in your team." : "Do you have a plan from our website? Use the same Google account, then it is here by itself." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // our own ground: the orange, the name and the camera; smaller as soon as somebody types
             Color.clear.frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity)
-                .overlay(alignment: .top) {
+                .overlay {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48)
-                        if step == 0 { Word(width: nil).padding(.top, 8).transition(.opacity) }
-                    }.padding(.horizontal, Brand.side)
+                        HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48).padding(.horizontal, Brand.side)
+                        if step == 0 { Word(width: nil).padding(.top, 8).padding(.horizontal, Brand.side).transition(.opacity) }
+                        if step == 1, a.invite == nil {
+                            VStack(alignment: .leading, spacing: 12) { good("dot.radiowaves.left.and.right", "Go live on YouTube"); good("play.rectangle.on.rectangle.fill", "Keep your games in one place"); good("person.3.fill", "Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
+                        }
+                        Spacer(minLength: 10)
+                        if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 56).frame(maxWidth: .infinity).offset(y: up ? 26 : 90).opacity(up ? 1 : 0).transition(.opacity) }
+                    }
                 }
-                .overlay(alignment: .bottom) { if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 44).offset(y: 26).transition(.opacity) } }
-                .background { Brand.orange.ignoresSafeArea(edges: .top) }.zIndex(1)
+                .background { Brand.orange.overlay { Pitch() }.clipped().ignoresSafeArea(edges: .top) }.zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
             Text(head).font(.system(size: step == 0 ? 30 : 34, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
@@ -36,9 +42,11 @@ struct StartPage: View {
                 if step == 0 {
                     big("play.fill", "Watch games", "No account needed", .white, .black) { if a.base == nil { Fan.on(true) }; want = "watch" }
                     big("video.fill", "I run a team", "Film your games and share them", Brand.card2, .white) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
-                    if a.base != nil { Button("I already have an account") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
+                    if a.base != nil { Button("I have an account or a plan") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else if step == 1 {
-                    WideButton(title: a.busy ? "One moment" : "Continue with Google", fill: .white, ink: .black) { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } }
+                    Button { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } } label: {
+                        HStack(spacing: 10) { Image(uiImage: Pic.load("google-g.webp")).resizable().frame(width: 20, height: 20).accessibilityHidden(true); Text(a.busy ? "One moment" : "Continue with Google") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r))
+                    }.buttonStyle(Press())
                     if Sample.t.email != false { WideButton(title: "Continue with email") { a.trouble = ""; step = 2 } }
                     if want == "run", a.invite == nil { Button("Look around in a sample club") { Fan.on(false); demo = true }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else {
@@ -48,7 +56,9 @@ struct StartPage: View {
             }.padding(.horizontal, Brand.side).padding(.bottom, 12)
         }.background(Brand.back.ignoresSafeArea()).animation(.snappy, value: step)
             .onChange(of: a.invite) { if a.invite != nil, step == 0 { step = 1 } }
+            .onAppear { withAnimation(calm ? nil : .spring(duration: 0.8, bounce: 0.22).delay(0.1)) { up = true } }
     }
+    private func good(_ i: String, _ t: String) -> some View { HStack(spacing: 12) { Image(systemName: i).font(.body.weight(.semibold)).frame(width: 34); Text(t).font(.headline) }.foregroundStyle(.white).accessibilityElement(children: .combine) }
     private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
             HStack(spacing: 16) { Image(systemName: i).font(.title2).frame(width: 36); VStack(alignment: .leading, spacing: 2) { Text(t).font(.title3.bold()); Text(n).font(.subheadline).opacity(0.7) }; Spacer(minLength: 0) }.foregroundStyle(ink).padding(.horizontal, 20).frame(height: 88).background(fill, in: .rect(cornerRadius: Brand.r)).contentShape(.rect)
@@ -63,6 +73,38 @@ struct Word: View {
     var body: some View { Image(uiImage: Pic.load("word.webp")).resizable().scaledToFit().frame(maxWidth: width ?? .infinity).accessibilityElement().accessibilityLabel(Brand.name).accessibilityAddTraits(.isHeader) }
 }
 struct FrontCam: View { var body: some View { Image(uiImage: Pic.load("front.webp")).resizable().scaledToFit().accessibilityHidden(true) } }
+
+/// A football pitch on our orange, seen from the camera's place: mown stripes, the halfway line and the centre circle.
+struct Pitch: View {
+    var body: some View {
+        Canvas { c, z in
+            let w = z.width, h = z.height, top = h * 0.50, n = 9
+            for i in stride(from: 0, to: n, by: 2) {
+                func x(_ k: Int, _ wide: CGFloat) -> CGFloat { w / 2 + (CGFloat(k) / CGFloat(n) - 0.5) * wide }
+                c.fill(Path { p in p.move(to: .init(x: x(i, w * 1.5), y: top)); p.addLine(to: .init(x: x(i + 1, w * 1.5), y: top)); p.addLine(to: .init(x: x(i + 1, w * 4), y: h)); p.addLine(to: .init(x: x(i, w * 4), y: h)); p.closeSubpath() }, with: .color(.black.opacity(0.07)))
+            }
+            c.stroke(Path { p in p.move(to: .init(x: 0, y: top)); p.addLine(to: .init(x: w, y: top)) }, with: .color(.white.opacity(0.5)), lineWidth: 2)
+            c.stroke(Path(ellipseIn: CGRect(x: -w * 0.12, y: h * 0.60, width: w * 1.24, height: h * 0.42)), with: .color(.white.opacity(0.5)), lineWidth: 3)
+        }.accessibilityHidden(true)
+    }
+}
+
+/// How a plan that was paid on the website comes into the app: the same Google account, nothing to type.
+struct PlanHelp: View {
+    @AppStorage("want") private var want = ""
+    @State private var looked = false
+    private let a = Account.shared
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Paid on our website?").font(.headline)
+            Text("The plan comes by itself when you use the same Google account here.").small().padding(.top, 4)
+            VStack(spacing: 0) { Row(icon: "person.crop.circle", title: a.me?.email ?? "", note: "You are signed in with this", arrow: false) }.group().padding(.top, 14)
+            if looked { Text("Nothing new yet. After paying it can take a minute.").font(.subheadline.weight(.semibold)).padding(.top, 12) }
+            WideButton(title: "Look again") { Task { looked = false; await a.sync(); looked = true } }.padding(.top, 14)
+            WideButton(title: "Use another Google account") { Task { await a.out(); want = "in" } }.padding(.top, 10)
+        }
+    }
+}
 
 /// Signed in to run a team: two names, one choice, done.
 struct NewPage: View {
@@ -118,7 +160,7 @@ struct GuestPage: View {
                 Button { ask = true } label: { Row(icon: "link", title: "I got an invitation", note: "Player, family or coach") }.buttonStyle(Whole()); Thin()
                 Button { want = "run" } label: { Row(icon: "video.fill", title: "I run a team", note: "Film your games and share them") }.buttonStyle(Whole())
             }.group()
-            if a.me == nil { WideButton(title: "I already have an account") { want = "in" }.padding(.top, 28) }
+            if a.me == nil { WideButton(title: "I have an account or a plan") { want = "in" }.padding(.top, 28) } else { PlanHelp().padding(.top, 34) }
         }
         .sheet(isPresented: $account) { AccountSheet(me: a.me?.name ?? "") }
         .fullScreenCover(item: $side) { SidePage(t: $0) {} }

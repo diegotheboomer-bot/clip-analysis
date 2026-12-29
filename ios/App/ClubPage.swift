@@ -180,7 +180,7 @@ struct PlanSheet: View {
         let n = store.usedGames, all = store.c.games
         VStack(alignment: .leading, spacing: 0) {
             HStack { Text("Plan and games").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
-            if all == 0 { Text("This club has no plan. Going live on YouTube and recording on the phone work without one. With a plan the recordings are kept for the whole team.").foregroundStyle(Brand.mute).padding(.top, 18) } else { VStack(alignment: .leading, spacing: 6) {
+            if all == 0 { VStack(alignment: .leading, spacing: 26) { Text("This club has no plan. Going live on YouTube and recording on the phone work without one. With a plan the recordings are kept for the whole team.").foregroundStyle(Brand.mute); if store.real { PlanHelp() } }.padding(.top, 18) } else { VStack(alignment: .leading, spacing: 6) {
                 Text("Games this month").small()
                 HStack(alignment: .firstTextBaseline, spacing: 6) { Text("\(n)").font(.system(size: 44, weight: .bold)); Text("of \(all)").font(.title3).foregroundStyle(Brand.mute); Spacer() }
                 HStack(spacing: 5) { ForEach(0..<all, id: \.self) { i in Capsule().fill(i < n ? .white : Color(white: 0.24)).frame(height: 8) } }
@@ -188,7 +188,7 @@ struct PlanSheet: View {
             VStack(alignment: .leading, spacing: 12) { point("Live and recording count as one game"); point("Matches stay as long as the club has a plan"); point("All teams share the games") }.padding(.top, 22) }
             Spacer(minLength: 16)
             if !store.real { Text("Sample plan. Nothing is on sale yet.").small() }
-        }.padding(22).presentationDetents([.height(400)])
+        }.padding(22).presentationDetents([.height(all == 0 && store.real ? 600 : 400)])
     }
     private func point(_ t: String) -> some View { HStack(spacing: 12) { Image(systemName: "checkmark").font(.footnote.weight(.bold)).frame(width: 20); Text(t) } }
 }
