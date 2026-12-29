@@ -66,40 +66,25 @@ struct NewPage: View {
     }
 }
 
-/// The shirts of a team: tap one, tap again for none.
-struct Numbers: View {
-    let list: [String]
-    @Binding var no: String
-    var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) { ForEach(list, id: \.self) { n in
-            Button { no = no == n ? "" : n } label: { Text(n).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 48).foregroundStyle(no == n ? .black : .white).background(no == n ? .white : Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(n)").accessibilityAddTraits(no == n ? .isSelected : [])
-        } }
-    }
-}
-
 /// An invitation that was opened: who are you in this team?
 struct JoinSheet: View {
     let code: String
     private let a = Account.shared
     @State private var i: Account.Invited?
     @State private var role = Role.parent
-    @State private var no = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack { VStack(alignment: .leading, spacing: 0) { Text(i?.team ?? "Invitation").font(.title.bold()); Text(i?.club ?? "").small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { a.invite = nil } }
             if let i {
                 if let r = i.role { Text("You are invited as \(r == "admin" ? "club admin" : "coach").").padding(.top, 20) } else {
                     if i.parents { Picker("I am", selection: $role) { Text("Supporter").tag(Role.parent); Text("Player").tag(Role.player) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 20) }
-                    Text(role == .parent ? "Follow a player" : "Your number").font(.headline).padding(.top, 22)
-                    if role == .parent { Text("Family or friend? Pick the number. Or just join.").small().padding(.top, 2) }
-                    if i.numbers.isEmpty { Text("The coach has not added the numbers yet. You can join without.").small().padding(.top, 6) }
-                    ScrollView { Numbers(list: i.numbers, no: $no) }.padding(.top, 12)
+                    Text(role.can).small().padding(.top, 12)
                 }
             }
             Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 12)
             Spacer(minLength: 12)
-            WideButton(title: a.busy ? "One moment" : "Join", fill: .white, ink: .black) { Task { await a.join(code, i?.role == nil ? role : nil, no) } }.disabled(i == nil || a.busy).opacity(i == nil ? 0.4 : 1)
-        }.padding(22).presentationDetents([.medium, .large]).task { i = await a.look(code); if i?.parents == false { role = .player } }
+            WideButton(title: a.busy ? "One moment" : "Join", fill: .white, ink: .black) { Task { await a.join(code, i?.role == nil ? role : nil) } }.disabled(i == nil || a.busy).opacity(i == nil ? 0.4 : 1)
+        }.padding(22).presentationDetents([.medium]).task { i = await a.look(code); if i?.parents == false { role = .player } }
     }
 }
 

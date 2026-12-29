@@ -28,7 +28,6 @@ struct MatchView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack { Text(Sample.opp); Spacer(); Text(Sample.score) }.font(.title2.bold())
                         Text(Sample.day).small().padding(.top, 2)
-                        if fan { child }
                         switch tab { case 0: Watch(film: film, onlyMoments: fan, drag: $drag); case 1: team; default: people }
                     }.padding(Brand.side).padding(.top, 2)
                 }.scrollIndicators(.hidden)
@@ -47,16 +46,6 @@ struct MatchView: View {
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }
     }
 
-    // MARK: who only watches
-    /// The player somebody follows: one tap shows them in the video.
-    @ViewBuilder private var child: some View {
-        if let p = d.players.first(where: { $0.no == Fan.no }) {
-            let name = store.name(p.no), first = name.split(separator: " ").first.map(String.init) ?? name
-            HStack { Text(name).font(.title3.bold()); Spacer(); Text("Number \(p.no)").small() }.lineLimit(1).padding(.top, 28)
-            if !p.views.isEmpty { WideButton(title: "Show \(first) in the video", icon: "play.fill", fill: .white, ink: .black) { see(p) }.padding(.top, 12) }
-            facts(p).padding(.top, 8)
-        }
-    }
     private func facts(_ p: MatchData.Player) -> some View { HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") } }
     /// Every tap the next moment where this player is well in the picture, with the ring on.
     private func see(_ p: MatchData.Player) {

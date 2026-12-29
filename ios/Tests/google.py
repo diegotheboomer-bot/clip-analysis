@@ -18,8 +18,8 @@ def receive():
 def size(n): f = box / f"{n}.flv" if box else None; return f.stat().st_size if f and f.exists() else 0
 def club(who):      # the accounts server, for the pictures only: /club/parent and /club/coach
     boss, at = who == "coach", int(time.time() * 1000); g = lambda i, opp, days, **k: {"id": i, "opp": opp, "comp": "League", "at": at + days * 864e5, "home": True, "done": False, "live": False, "films": 0, "us": None, "them": None, "yt": None} | k
-    team = {"id": "team-0001", "name": "U13 Boys", "role": "admin" if boss else "parent", "no": "" if boss else "12", "waiting": False, "squad": [{"id": "shirt-012", "no": "12", "name": "Adam Kerr", "pos": "Defender"}], "matches": [g("m1", "Westgate Colts", 0, live=True, yt="aaaaaaaaaaa", us=2, them=1), g("m2", "Brookfield", 7), g("m3", "St. Aldric", -7, done=True, films=1, us=3, them=0)]}
-    if not boss: del team["squad"]; team["numbers"] = ["12", "20", "84"]
+    team = {"id": "team-0001", "name": "U13 Boys", "role": "admin" if boss else "parent", "no": "", "waiting": False, "squad": [{"id": "shirt-012", "no": "12", "name": "Adam Kerr", "pos": "Defender"}], "matches": [g("m1", "Westgate Colts", 0, live=True, yt="aaaaaaaaaaa", us=2, them=1), g("m2", "Brookfield", 7), g("m3", "St. Aldric", -7, done=True, films=1, us=3, them=0)]}
+    if not boss: del team["squad"]
     if boss: team |= {"parents": True, "first": True, "people": [{"id": "user-0002", "name": "Peter Kerr", "email": "peter@example.com", "role": "parent", "no": "12"}], "asks": []}
     c = {"id": "club-0001", "name": "Northvale FC", "colour": 1, "admin": boss, "teams": [team]}
     if boss: c |= {"plan": "team", "games": 10, "used": 3, "admins": [{"id": "user-0001", "name": "Alex Moreno", "email": "alex@example.com"}]}

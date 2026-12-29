@@ -101,9 +101,8 @@ async function me(env, u) {
       if (base.waiting) { teams.push(base); continue; }
       const staff = boss || role === "coach";
       base.matches = (await all(env, "SELECT m.*, (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500", t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live }));
-      const squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);
       base.open = !!t.open;
-      if (staff) base.squad = squad; else base.numbers = squad.map(s => s.no).filter(Boolean);      // who watches picks a number to follow, and never gets names
+      if (staff) base.squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);      // who watches never gets the players
       if (staff) {
         const l = await all(env, "SELECT u.id, u.name, u.email, p.role, p.no, p.ok FROM people p JOIN users u ON u.id = p.user WHERE p.team = ? ORDER BY u.name", t.id), show = ({ ok, email, ...x }) => boss ? { ...x, email } : x;
         Object.assign(base, { parents: !!t.parents, first: !!t.first, people: l.filter(x => x.ok).map(show), asks: l.filter(x => !x.ok).map(show) });
@@ -166,8 +165,8 @@ async function join(env, u, d) {
   const role = ["player", "parent"].includes(d.role) ? d.role : no(400, "bad role");
   if (role === "parent" && !i.parents) no(403, "no parents");
   if (await isAdmin(env, u, i.club)) return json({ waiting: false });
-  // a second try corrects role and number while waiting, and never changes somebody who is already in
-  await run(env, "INSERT INTO people VALUES (?, ?, ?, ?, ?) ON CONFLICT (team, user) DO UPDATE SET role = excluded.role, no = excluded.no WHERE ok = 0", i.team, u.id, role, shirt(d.no), bit(!i.first));
+  // a second try corrects the role while waiting, and never changes somebody who is already in
+  await run(env, "INSERT INTO people VALUES (?, ?, ?, ?, ?) ON CONFLICT (team, user) DO UPDATE SET role = excluded.role, no = excluded.no WHERE ok = 0", i.team, u.id, role, "", bit(!i.first));
   return json({ waiting: !(await one(env, "SELECT ok FROM people WHERE team = ? AND user = ?", i.team, u.id)).ok });
 }
 
@@ -292,10 +291,6 @@ async function signedIn(req, env, p) {
       return ok;
     }
     case "DELETE teams/": { const t = await runs(env, u, id); await admin(env, u, t.club); await wipe(env, "m.team = ?", id); await run(env, "DELETE FROM teams WHERE id = ?", id); return ok; }
-    case "PUT teams/number": {                            // which player a supporter follows
-      const x = await run(env, "UPDATE people SET no = ? WHERE team = ? AND user = ? AND role = 'parent' AND ok = 1", shirt(d.no), id, u.id);
-      return x.meta.changes ? ok : no(403, "not yours");
-    }
     case "PUT teams/follow": if (!await one(env, "SELECT 1 x FROM teams WHERE id = ? AND open = 1", id)) no(404, "team"); await run(env, "INSERT OR IGNORE INTO follows VALUES (?, ?)", u.id, id); return ok;
     case "DELETE teams/follow": await run(env, "DELETE FROM follows WHERE user = ? AND team = ?", u.id, id); return ok;
     case "GET feed": return json(await feed(env, u));
@@ -326,7 +321,7 @@ async function signedIn(req, env, p) {
     case "DELETE matches/": { const m = await oneMatch(env, id); await runs(env, u, m.team); await wipe(env, "m.id = ?", id); await run(env, "DELETE FROM matches WHERE id = ?", id); return ok; }
     case "GET matches/films": return look(req, env, await watches(env, u, id));
     case "POST invites": return invite(env, u, d);
-    case "GET invites/": { const i = await invited(env, id); return json({ club: i.clubName, team: i.teamName, role: i.role, parents: !!i.parents, numbers: i.role ? [] : (await all(env, "SELECT no FROM squad WHERE team = ? AND no <> ''", i.team)).map(s => s.no) }); }
+    case "GET invites/": { const i = await invited(env, id); return json({ club: i.clubName, team: i.teamName, role: i.role, parents: !!i.parents }); }
     case "POST join": return join(env, u, d);
   }
   no(404, "not found");

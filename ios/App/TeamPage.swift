@@ -82,7 +82,7 @@ struct PersonEdit: View {
             Section { TextField("Name", text: $p.name).autocorrectionDisabled().disabled(store.real && !p.me) } footer: { Text(store.c.teams[i].name) }
             Section {
                 Picker("Role", selection: $p.role) { ForEach(Role.allCases.filter { !store.real || $0 != .admin && (store.boss || $0 != .coach) || $0 == p.role }) { Text($0.rawValue).tag($0) } }.disabled(p.me || store.real && (p.role == .admin || p.role == .coach && !store.boss))
-                if !p.role.staff { Picker(p.role == .parent ? "Follows" : "Shirt", selection: $p.no) { Text("Not set").tag(""); ForEach(store.c.teams[i].squad.filter { !$0.no.isEmpty }) { Text("\($0.no)  \($0.name)").tag($0.no) } } }
+                if p.role == .player { Picker("Shirt", selection: $p.no) { Text("Not set").tag(""); ForEach(store.c.teams[i].squad.filter { !$0.no.isEmpty }) { Text("\($0.no)  \($0.name)").tag($0.no) } } }
             } footer: { Text(p.role.can) }
             if !p.me, !store.real || p.role != .admin && (store.boss || p.role != .coach) { Button("Remove from the team", role: .destructive) { store.c.teams[i].people.removeAll { $0.id == p.id }; dismiss() } }
         }.presentationDetents([.medium, .large])
@@ -99,7 +99,7 @@ struct InviteSheet: View {
             HStack { VStack(alignment: .leading, spacing: 0) { Text("Invite people").font(.title.bold()); Text(store.team.name).small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
             VStack(alignment: .leading, spacing: 18) {
                 step("1", "Send the link", "One link for the whole team, for example in your group chat.")
-                step("2", "They say who they are", store.team.parents ? "A player picks a shirt number. A supporter picks who to follow, or nobody." : "A player picks a shirt number. Supporters can’t join this team.")
+                step("2", "They say who they are", store.team.parents ? "Player or supporter, nothing else to fill in." : "Only players can join this team.")
                 step("3", store.team.first ? "You let them in" : "They are in", store.team.first ? "You see the name first. Nobody gets in by accident." : "You turned off “Ask me first”, so anyone with the link can watch.")
             }.padding(.top, 24)
             Spacer(minLength: 20)

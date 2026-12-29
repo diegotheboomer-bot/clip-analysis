@@ -168,25 +168,24 @@ import SwiftUI
         do { _ = try await server?.ask(on ? "PUT" : "DELETE", "/teams/\(x.team)/follow", on ? [:] : nil) } catch { set(!on); store?.say((error as? Server.Trouble)?.words ?? "") }
     }
     func report(_ x: Server.Show) async { do { _ = try await server?.ask("POST", "/matches/\(x.id)/report", [:]); feed.removeAll { $0.id == x.id }; store?.say("Thank you. You no longer see it") } catch { store?.say((error as? Server.Trouble)?.words ?? "") } }
-    func number(_ team: String, _ no: String) async { do { _ = try await server?.ask("PUT", "/teams/\(team)/number", ["no": no]); await sync() } catch { store?.say((error as? Server.Trouble)?.words ?? "") } }
 
     // MARK: Invitations
 
     /// hauk://join/<code> from the link, or the link or code itself, pasted.
     static func code(in t: String) -> String? { t.firstMatch(of: #/[0-9a-f]{20,32}/#).map { String($0.output) } }
     func open(_ u: URL) { if u.scheme == "hauk", let c = Account.code(in: u.absoluteString) { invite = c } }
-    struct Invited { let club: String, team: String?, role: String?, parents: Bool, numbers: [String] }
+    struct Invited { let club: String, team: String?, role: String?, parents: Bool }
     func look(_ code: String) async -> Invited? {
         trouble = ""
         do {
             let d = try await server?.ask("GET", "/invites/" + code) ?? [:]
-            return Invited(club: d["club"] as? String ?? "", team: d["team"] as? String, role: d["role"] as? String, parents: d["parents"] as? Bool ?? true, numbers: (d["numbers"] as? [String] ?? []).sorted { (Int($0) ?? 0) < (Int($1) ?? 0) })
+            return Invited(club: d["club"] as? String ?? "", team: d["team"] as? String, role: d["role"] as? String, parents: d["parents"] as? Bool ?? true)
         } catch { trouble = (error as? Server.Trouble)?.words ?? ""; return nil }
     }
-    func join(_ code: String, _ role: Role?, _ no: String) async {
+    func join(_ code: String, _ role: Role?) async {
         guard let s = server, !busy else { return }
         busy = true; trouble = ""; defer { busy = false }
-        do { _ = try await s.ask("POST", "/join", role.map { ["code": code, "role": $0.key, "no": no] } ?? ["code": code]); invite = nil; try await load() } catch { trouble = (error as? Server.Trouble)?.words ?? "" }
+        do { _ = try await s.ask("POST", "/join", role.map { ["code": code, "role": $0.key] } ?? ["code": code]); invite = nil; try await load() } catch { trouble = (error as? Server.Trouble)?.words ?? "" }
     }
     /// The link for the group chat of a team, or for one new admin or coach.
     func link(team: String?, role: Role? = nil, mail: String = "") async -> URL? {

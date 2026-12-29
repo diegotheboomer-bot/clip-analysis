@@ -10,7 +10,7 @@ The older `pitchcam/cloud/worker.js` (one club, for the Hauk Cam box) is separat
 |---|---|
 | Admin | everything in the club, the plan, other admins and coaches |
 | Coach | film, plan matches, squad and people of the own team |
-| Player, supporter (`parent` in the code) | watch the matches of the own team. A supporter may follow one shirt number. Neither gets names |
+| Player, supporter (`parent` in the code) | watch the matches of the own team. They never get player names or numbers |
 
 Watching: `GET /feed` is live first, own and followed teams before all others. Other clubs are in it only when their admin switched on "Show live games to everyone" for the team (off by default) and the club has a plan. Three reports hide a match from strangers.
 

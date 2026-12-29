@@ -26,7 +26,7 @@ struct Person: Codable, Identifiable, Equatable {
     var no = ""
     var me = false
     var mail: String?
-    var detail: String { if let mail, !me { return mail }; return no.isEmpty ? role.rawValue : role == .parent ? "Supporter, follows number \(no)" : "\(role.rawValue), number \(no)" }
+    var detail: String { if let mail, !me { return mail }; return no.isEmpty || role == .parent ? role.rawValue : "\(role.rawValue), number \(no)" }
 }
 struct Shirt: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -66,8 +66,7 @@ struct Team: Codable, Identifiable, Equatable {
     var games: [Game] = []
     var parents = true, first = true
     var mine: Role?               // what I am in this team, with a real account
-    var no: String?               // my number, or the one I follow
-    var numbers: [String]?        // the shirt numbers, for somebody who only watches
+    var no: String?               // my number, when the coach filled it in
     var open: Bool?               // live matches are shown to everybody in Hauk
     var waiting: [Person] { asks.filter { parents || $0.role != .parent } }
     var members: [Person] { people.filter { parents || $0.role != .parent } }

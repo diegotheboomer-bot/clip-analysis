@@ -62,7 +62,7 @@ const tests = {
   },
   async "invites: a parent waits, a coach needs the invited email"() {
     const { code } = await ok(s.boss, "POST", "/invites", { team: s.t1 }); s.link = code; assert.equal((await ok(s.boss, "POST", "/invites", { team: s.t1 })).code, code);
-    s.dad = await google("dad@home.dev", "Peter"); const i = await ok(s.dad, "GET", "/invites/" + code); assert.deepEqual(i.numbers.sort(), ["12", "20"]); assert.ok(!JSON.stringify(i).includes("Adam"), "no names of children in the link");
+    s.dad = await google("dad@home.dev", "Peter"); const i = await ok(s.dad, "GET", "/invites/" + code); assert.ok(!JSON.stringify(i).includes("Adam"), "no names of children in the link");
     await not(400, s.dad, "POST", "/join", { code, role: "admin" }); await not(400, s.dad, "POST", "/join", { code, role: "coach" });
     assert.ok((await ok(s.dad, "POST", "/join", { code, role: "parent", no: "12" })).waiting);
     let t = (await ok(s.dad, "GET", "/me")).clubs[0].teams; assert.equal(t.length, 1); assert.ok(t[0].waiting && !t[0].matches);
@@ -71,11 +71,11 @@ const tests = {
     s.coach = await google("coach@club.dev", "Sam"); await ok(s.coach, "POST", "/join", { code: c.code }); await not(404, s.coach, "POST", "/join", { code: c.code });
     s.dadId = (await ok(s.coach, "GET", "/me")).clubs[0].teams[0].asks[0].id; await ok(s.coach, "PATCH", `/teams/${s.t1}/people/${s.dadId}`, { no: "12" });
   },
-  async "a supporter sees the matches and numbers, no names"() {
-    const d = await ok(s.dad, "GET", "/me"), c = d.clubs[0], t = c.teams[0]; assert.equal(c.teams.length, 1); assert.ok(!t.squad && !/Adam/.test(JSON.stringify(d))); assert.deepEqual(t.numbers.sort(), ["12", "20"]); assert.equal(t.matches.length, 1);
+  async "a supporter sees the matches, no players"() {
+    const d = await ok(s.dad, "GET", "/me"), c = d.clubs[0], t = c.teams[0]; assert.equal(c.teams.length, 1); assert.ok(!t.squad && !/Adam/.test(JSON.stringify(d))); assert.equal(t.matches.length, 1);
     assert.ok(!t.people && !t.asks && !("plan" in c) && !c.admins && !/coach@|boss@|Kai|U18/.test(JSON.stringify(d)));
     for (const a of [["PUT", "/matches/" + s.m1, game(s.t1)], ["DELETE", "/matches/" + s.m1], ["PUT", "/teams/" + s.t1, { name: "x" }], ["DELETE", "/teams/" + s.t1], ["PUT", `/teams/${s.t1}/squad/${s.kid}`, { no: "1" }], ["PATCH", `/teams/${s.t1}/people/${s.dadId}`, { role: "coach" }], ["POST", "/invites", { team: s.t1 }], ["PATCH", "/clubs/" + s.club, { name: "x", colour: 1 }], ["POST", `/clubs/${s.club}/pay`, { plan: "team" }], ["POST", `/matches/${s.m1}/film/new`, { size: 5 }], ["GET", `/matches/${s.m2}/films`], ["PUT", "/teams/" + id(), { club: s.club, name: "x" }], ["DELETE", "/clubs/" + s.club]]) await not(403, s.dad, ...a);
-    await ok(s.dad, "POST", "/join", { code: s.link, role: "player", no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "12", "the link changes nothing afterwards"); await ok(s.dad, "PUT", `/teams/${s.t1}/number`, { no: "" }); await ok(s.dad, "PUT", `/teams/${s.t1}/number`, { no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "20"); await not(403, s.dad, "PUT", `/teams/${s.t2}/number`, { no: "2" });
+    await ok(s.dad, "POST", "/join", { code: s.link, role: "player", no: "20" }); assert.equal((await ok(s.dad, "GET", "/me")).clubs[0].teams[0].no, "12", "the link changes nothing afterwards");
   },
   async "a coach runs the own team only"() {
     const c = (await ok(s.coach, "GET", "/me")).clubs[0]; assert.equal(c.teams.length, 1); assert.ok(!JSON.stringify(c).includes("dad@home.dev"));
