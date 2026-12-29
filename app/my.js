@@ -61,7 +61,7 @@ function club(c) {
     if (t.waiting) return `<h2>${E(t.name)}</h2><p>A coach still has to let you in.</p>`;
     const next = t.matches.filter(m => !m.done && !m.live && m.at > Date.now() - 72e5).sort((a, b) => a.at - b.at).slice(0, 3), past = t.matches.filter(m => m.done);
     const tube = m => `href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener"`;
-    return (c.teams.length > 1 || many ? `<h2>${E(t.name)}</h2>` : `<p>${E(t.name)}</p>`)
+    return (c.teams.length > 1 || many || feed.length ? `<h2>${E(t.name)}</h2>` : `<p>${E(t.name)}</p>`)
       + (t.role === "parent" ? `<div class="g gap"><button class="r" data-no="${E(t.id)}"><span>Player you follow</span><b>${t.no ? E(t.no) : "None"}</b></button></div>` : "")
       + (next.length ? `<h2>Coming up</h2><div class="g">${next.map(m => `<div class="r"><span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small></span><span>${new Date(m.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`).join("")}</div>` : "")
       + (past.length ? `<h2>Results</h2><div class="g">${past.map(m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}${m.films || m.yt ? "" : ", no video"}</small></span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}">${i}</button>` : m.yt ? `<a class="b r" ${tube(m)}>${i}</a>` : `<div class="r">${i}</div>`; }).join("")}</div>` : "")
