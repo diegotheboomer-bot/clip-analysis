@@ -23,7 +23,7 @@ struct WatchPage: View {
             } else {
                 if !a.teams.isEmpty {
                     Title("Teams you follow")
-                    ScrollView(.horizontal) { HStack(alignment: .top, spacing: 18) { ForEach(a.teams) { t in Button { side = t } label: { VStack(spacing: 6) { Badge(name: t.club, colour: t.colour, size: 60); Text(t.club).font(.footnote.weight(.semibold)).lineLimit(1) }.frame(width: 76) }.buttonStyle(Press()).accessibilityLabel("\(t.club) \(t.name)") } } }.scrollIndicators(.hidden).scrollClipDisabled()
+                    ScrollView(.horizontal) { HStack(alignment: .top, spacing: 18) { ForEach(a.teams) { t in Button { side = t } label: { VStack(spacing: 6) { Badge(name: t.club, colour: t.colour, size: 60); Text(t.club).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center) }.frame(width: 76) }.buttonStyle(Press()).accessibilityLabel("\(t.club) \(t.name)") } } }.scrollIndicators(.hidden).scrollClipDisabled()
                 }
                 part("Live from your teams", live.filter(\.following)); part("Live now", live.filter { !$0.following })
                 part("Latest from your teams", old.filter(\.following)); part("New games", old.filter { !$0.following })
@@ -77,7 +77,7 @@ struct ShowCard: View {
             if let side {
                 HStack(spacing: 12) {
                     Button(action: side) {
-                        HStack(spacing: 12) { Badge(name: x.club, colour: x.colour, size: 40); VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold); Text(x.live ? x.teamName : "\(x.teamName), \(x.day)").small() }.lineLimit(1).minimumScaleFactor(0.75); Spacer(minLength: 4) }.contentShape(.rect)
+                        HStack(spacing: 12) { Badge(name: x.club, colour: x.colour, size: 40); VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Text(x.live ? x.teamName : "\(x.teamName), \(x.day)").small().lineLimit(1) }; Spacer(minLength: 4) }.contentShape(.rect)
                     }.buttonStyle(Whole()).accessibilityHint("Opens the team page")
                     if !x.mine {
                         FollowButton(t: x.side, on: x.following)
