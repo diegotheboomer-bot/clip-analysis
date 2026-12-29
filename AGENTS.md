@@ -9,6 +9,7 @@ More detail when you need it: `docs/SCORING.md` (answer keys, how to measure, be
 
 ## Working with the owner
 
+- **Never push or publish (code, website, app) without the owner saying yes to that change first** (owner, 29 Dec). Show pictures, then ask.
 - Short, plain answers. Say so when something is unverified. Do not over-engineer.
 - Top priority: player and ball tracking quality. UI and 2D views come second.
 - Measure before and after every tracking change, and look at the actual frames.
