@@ -19,7 +19,7 @@ When a plan ends: 3 days later no new recordings go up. Nothing is deleted by it
 
 ## Switching it on
 
-Done on 29 December 2026: steps 1 to 3, `SIGN`, `SITE` and `wrangler deploy`. Database and bucket were made with `--jurisdiction eu`. Open: the address in `content.json`, email (`MAIL_KEY`, `MAIL_FROM`, then take out `"email": false`), Stripe.
+Done on 29 December 2026: steps 1 to 3, `SIGN`, `SITE` and `wrangler deploy`. Database and bucket were made with `--jurisdiction eu`. Connected through `content.json`. Open: email (`MAIL_KEY`, `MAIL_FROM`, then take out `"email": false`), Stripe.
 
 Needed: a Cloudflare account with R2 switched on, an own web address (for sending email), a Resend account for the emails, a Stripe account.
 Keys are typed into `wrangler secret put` on the own computer, never into a chat or a file.
