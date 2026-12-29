@@ -10,6 +10,7 @@ struct WatchPage: View {
     var body: some View {
         let l = store.real ? a.feed : sample, mine = l.filter { $0.live && $0.following }, others = l.filter { $0.live && !$0.following }, late = l.filter { !$0.live && $0.following }
         Page(title: "Watch") { EmptyView() } content: {
+            Color.clear.frame(height: 0).padding(.bottom, -22)      // the first heading starts as high as on the other pages
             if !mine.isEmpty { Title("Live from your teams"); cards(mine) }
             if !others.isEmpty { Title(mine.isEmpty ? "Live now" : "More live games"); cards(others) }
             if mine.isEmpty, others.isEmpty { VStack(spacing: 6) { Text("Nothing is live right now").font(.headline); Text("Live games show up here by themselves.").small() }.frame(maxWidth: .infinity).padding(.vertical, 50) }
@@ -27,7 +28,7 @@ struct WatchPage: View {
             }.buttonStyle(Press()).accessibilityLabel("\(x.live ? "Live, " : "")\(x.title)")
             HStack(spacing: 12) {
                 Badge(name: x.club, colour: x.colour, size: 40)
-                VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold); Text(x.live ? x.teamName : "\(x.teamName), \(Date(timeIntervalSince1970: x.at / 1000).formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)))").small() }.lineLimit(1)
+                VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold); Text(x.live ? x.teamName : "\(x.teamName), \(Date(timeIntervalSince1970: x.at / 1000).formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)))").small() }.lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
                 if !x.mine { Button { follow(x) } label: { Text(x.following ? "Following" : "Follow").font(.subheadline.weight(.bold)).foregroundStyle(x.following ? .white : .black).padding(.horizontal, 14).frame(height: 40).background(x.following ? Brand.card2 : .white, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("\(x.following ? "Stop following" : "Follow") \(x.club) \(x.teamName)") }
                 if !x.mine { Menu { Button("Report this video", systemImage: "flag") { if store.real { Task { await a.report(x) } } else { sample.removeAll { $0.id == x.id }; store.say("You no longer see it") } } } label: { Image(systemName: "ellipsis").foregroundStyle(Brand.mute).frame(width: 28, height: 44).contentShape(.rect) }.accessibilityLabel("More") }
