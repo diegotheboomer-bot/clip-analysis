@@ -53,6 +53,7 @@ struct LivePage: View {
         .sheet(isPresented: $places) { NavigationStack { Form { Places() }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { places = false } } }.navigationTitle("Video").navigationBarTitleDisplayMode(.inline) } }
         .sheet(isPresented: $connect) { YouTubeSheet() }
         .task { await yt.check() }
+        .onChange(of: air.onYouTube) { store.nowLive() }.onChange(of: air.m.goals.count) { store.nowLive() }
         .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text(air.m.tube ? "The live video on YouTube stops." : "The recording stops.") }
     }
     private var side: UIInterfaceOrientation { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.effectiveGeometry.interfaceOrientation ?? .landscapeRight }

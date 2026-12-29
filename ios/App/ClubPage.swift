@@ -38,17 +38,19 @@ struct ClubPage: View {
             Title("People and sharing")
             VStack(spacing: 0) {
                 line("person.2.fill", "Everybody", "\(store.people.count)", .people); Thin()
-                ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole()); Thin()
-                Button { Fan.on(true) } label: { Row(icon: "eye.fill", title: "See it as a parent") }.buttonStyle(Whole())
+                if store.real { line("person.badge.plus", "Invite a coach or admin", "", .admin) } else {
+                    ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/dashboard.html#club/u13")!) { Row(icon: "square.and.arrow.up", title: "Share club page", arrow: false) }.buttonStyle(Whole()); Thin()
+                    Button { Fan.on(true) } label: { Row(icon: "eye.fill", title: "See it as a parent") }.buttonStyle(Whole())
+                }
             }.group()
             Title("Video and plan")
             VStack(spacing: 0) {
                 line("play.rectangle.fill", "YouTube", YouTube.shared.channel?.name ?? "Not connected", .youtube); Thin()
-                line("rectangle.stack.fill", "Plan and games", "\(store.usedGames) of \(store.c.games)", .plan)
+                line("rectangle.stack.fill", "Plan and games", store.c.games == 0 ? "No plan" : "\(store.usedGames) of \(store.c.games)", .plan)
             }.group()
             Title("You")
             line("person.crop.circle.fill", "Your account", store.c.me, .account).group()
-            Text("Demo club. What you change stays on this phone until there are real logins.").small().padding(.top, 24)
+            if !store.real { Text("Demo club. What you change stays on this phone until there are real logins.").small().padding(.top, 24) }
         }
         .onAppear { if UserDefaults.standard.integer(forKey: "youtube") > 0 { sheet = .youtube } }      // for the pictures of the build
         .sheet(item: $sheet) { s in
@@ -59,7 +61,7 @@ struct ClubPage: View {
             case .team: TeamEdit(show: show)
             case .plan: PlanSheet()
             case .youtube: YouTubeSheet()
-            case .admin: AdminSheet()
+            case .admin: if store.real { StaffInvite() } else { AdminSheet() }
             }
         }
     }
@@ -117,14 +119,28 @@ struct AccountSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var me: String
     @State private var sure = false
-    var body: some View {
+    @AppStorage("demo") private var demo = false
+    @State private var gone = false
+    @State private var why = ""
+    private let a = Account.shared
+    var body: some View { if let m = a.me { real(m) } else { sample } }
+    private func real(_ m: Server.Me) -> some View {
+        Edit(title: "Your account", ok: !store.real || !me.trimmingCharacters(in: .whitespaces).isEmpty, save: { if store.real { store.c.me = me.trimmingCharacters(in: .whitespaces) } }) {
+            Section("You") { TextField("Your name", text: $me).textContentType(.name).autocorrectionDisabled().disabled(!store.real); LabeledContent("Email", value: m.email) }
+            if m.clubs.count > 1 { Section("Club on the screen") { ForEach(m.clubs, id: \.id) { k in Button { a.pick(k.id); dismiss() } label: { HStack { Text(k.name); Spacer(); if k.id == a.club?.id { Image(systemName: "checkmark") } } } } } }
+            Section { Button("Sign out") { dismiss(); Task { await a.out() } } }
+            Section { Button("Delete my account", role: .destructive) { gone = true } } footer: { Text(why.isEmpty ? "Your name, email and access are deleted. The matches stay with the club." : why) }
+        }.confirmationDialog("Delete your account?", isPresented: $gone, titleVisibility: .visible) { Button("Delete", role: .destructive) { Task { if let w = await a.delete() { why = w } else { dismiss() } } } }
+    }
+    private var sample: some View {
         @Bindable var st = store
-        Edit(title: "Your account", ok: !me.trimmingCharacters(in: .whitespaces).isEmpty, save: {
+        return Edit(title: "Your account", ok: !me.trimmingCharacters(in: .whitespaces).isEmpty, save: {
             store.c.me = me.trimmingCharacters(in: .whitespaces)
             for t in store.c.teams.indices { for p in store.c.teams[t].people.indices where store.c.teams[t].people[p].me { store.c.teams[t].people[p].name = store.c.me } }
         }) {
             Section { TextField("Your name", text: $me).textContentType(.name).autocorrectionDisabled(); LabeledContent("Role", value: "Club admin") } header: { Text("You") } footer: { Text(Role.admin.can) }
             Section { Toggle("Someone wants to join", isOn: $st.c.tellJoin); Toggle("A match is ready to watch", isOn: $st.c.tellReady); Toggle("Camera is low or too warm", isOn: $st.c.tellCamera) } header: { Text("Messages") } footer: { Text("Messages start when there are real logins.") }.tint(.green)
+            if a.base != nil { Section { Button("Sign in") { dismiss(); demo = false } } footer: { Text("Leaves the sample club.") } }
             Section { Button("Start the demo again", role: .destructive) { sure = true } } footer: { Text("Puts the sample club back. Your changes are lost.") }
         }
         .confirmationDialog("Put the sample club back?", isPresented: $sure, titleVisibility: .visible) { Button("Start again", role: .destructive) { store.c = Club.sample(Store.Saved().names); store.c.keepUp(); dismiss() } }
@@ -160,14 +176,14 @@ struct PlanSheet: View {
         let n = store.usedGames, all = store.c.games
         VStack(alignment: .leading, spacing: 0) {
             HStack { Text("Plan and games").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
-            VStack(alignment: .leading, spacing: 6) {
+            if all == 0 { Text("This club has no plan. Going live on YouTube and recording on the phone work without one. With a plan the recordings are kept for the whole team.").foregroundStyle(Brand.mute).padding(.top, 18) } else { VStack(alignment: .leading, spacing: 6) {
                 Text("Games this month").small()
                 HStack(alignment: .firstTextBaseline, spacing: 6) { Text("\(n)").font(.system(size: 44, weight: .bold)); Text("of \(all)").font(.title3).foregroundStyle(Brand.mute); Spacer() }
                 HStack(spacing: 5) { ForEach(0..<all, id: \.self) { i in Capsule().fill(i < n ? .white : Color(white: 0.24)).frame(height: 8) } }
             }.padding(.top, 18)
-            VStack(alignment: .leading, spacing: 12) { point("Live and recording count as one game"); point("Matches stay as long as the club has a plan"); point("All teams share the games") }.padding(.top, 22)
+            VStack(alignment: .leading, spacing: 12) { point("Live and recording count as one game"); point("Matches stay as long as the club has a plan"); point("All teams share the games") }.padding(.top, 22) }
             Spacer(minLength: 16)
-            Text("Sample plan. Nothing is on sale yet.").small()
+            if !store.real { Text("Sample plan. Nothing is on sale yet.").small() }
         }.padding(22).presentationDetents([.height(400)])
     }
     private func point(_ t: String) -> some View { HStack(spacing: 12) { Image(systemName: "checkmark").font(.footnote.weight(.bold)).frame(width: 20); Text(t) } }

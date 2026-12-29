@@ -9,10 +9,12 @@ struct TeamPage: View {
     var body: some View {
         let t = store.team
         Page(title: "Team", teams: true) {
-            RoundButton(icon: "person.badge.plus", name: "Invite people") { invite = true }
+            if store.runs { RoundButton(icon: "person.badge.plus", name: "Invite people") { invite = true } }
         } content: {
+            if !store.runs { Text("In this team you only watch. Its matches are under Matches.").foregroundStyle(Brand.mute).padding(.top, 20) } else {
             Picker("Show", selection: $part.animation(.snappy)) { Text("Squad").tag(0); Text(t.waiting.isEmpty ? "People" : "People, \(t.waiting.count) waiting").tag(1) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 4)
             if part == 0 { squad(t) } else { people(t) }
+            }
         }
         .sheet(item: $shirt) { ShirtEdit(x: $0) }
         .sheet(item: $person) { PersonEdit(p: $0, team: store.team.id) }
@@ -75,12 +77,12 @@ struct PersonEdit: View {
     private var i: Int { store.c.teams.firstIndex { $0.id == team } ?? 0 }
     var body: some View {
         Edit(title: "Person", ok: !p.name.isEmpty, save: { if let k = store.c.teams[i].people.firstIndex(where: { $0.id == p.id }) { store.c.teams[i].people[k] = p }; if p.me { store.c.me = p.name } }) {
-            Section { TextField("Name", text: $p.name).autocorrectionDisabled() } footer: { Text(store.c.teams[i].name) }
+            Section { TextField("Name", text: $p.name).autocorrectionDisabled().disabled(store.real && !p.me) } footer: { Text(store.c.teams[i].name) }
             Section {
-                Picker("Role", selection: $p.role) { ForEach(Role.allCases) { Text($0.rawValue).tag($0) } }.disabled(p.me)
+                Picker("Role", selection: $p.role) { ForEach(Role.allCases.filter { !store.real || $0 != .admin && (store.boss || $0 != .coach) || $0 == p.role }) { Text($0.rawValue).tag($0) } }.disabled(p.me || store.real && (p.role == .admin || p.role == .coach && !store.boss))
                 if !p.role.staff { Picker(p.role == .parent ? "Child" : "Shirt", selection: $p.no) { Text("Not set").tag(""); ForEach(store.c.teams[i].squad.filter { !$0.no.isEmpty }) { Text("\($0.no)  \($0.name)").tag($0.no) } } }
             } footer: { Text(p.role.can) }
-            if !p.me { Button("Remove from the team", role: .destructive) { store.c.teams[i].people.removeAll { $0.id == p.id }; dismiss() } }
+            if !p.me, !store.real || p.role != .admin && (store.boss || p.role != .coach) { Button("Remove from the team", role: .destructive) { store.c.teams[i].people.removeAll { $0.id == p.id }; dismiss() } }
         }.presentationDetents([.medium, .large])
     }
 }
@@ -88,6 +90,7 @@ struct PersonEdit: View {
 /// One link per team. Who opens it says who they are, and a coach lets them in.
 struct InviteSheet: View {
     @Environment(Store.self) private var store
+    @State private var link: URL?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -98,10 +101,11 @@ struct InviteSheet: View {
                 step("3", store.team.first ? "You let them in" : "They are in", store.team.first ? "You see the name first. Nobody gets in by accident." : "You turned off “Ask me first”, so anyone with the link can watch.")
             }.padding(.top, 24)
             Spacer(minLength: 20)
-            ShareLink(item: URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!, message: Text("Join \(store.team.name) of \(store.c.name)")) {
+            if store.real, !Account.shared.trouble.isEmpty { Text(Account.shared.trouble).font(.subheadline.weight(.semibold)).padding(.bottom, 10) }
+            ShareLink(item: link ?? URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!, message: Text("Join \(store.team.name) of \(store.c.name)")) {
                 HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Send link") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r))
-            }.buttonStyle(Press())
-        }.padding(22).presentationDetents([.height(440)])
+            }.buttonStyle(Press()).disabled(store.real && link == nil).opacity(store.real && link == nil ? 0.4 : 1)
+        }.padding(22).presentationDetents([.height(440)]).task { if store.real { link = await Account.shared.link(team: store.team.id) } }
     }
     private func step(_ n: String, _ a: String, _ b: String) -> some View { HStack(alignment: .top, spacing: 14) { Text(n).font(.headline).frame(width: 40, height: 40).background(Brand.card2, in: .circle); VStack(alignment: .leading, spacing: 2) { Text(a).fontWeight(.semibold); Text(b).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } } }
 }

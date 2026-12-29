@@ -48,9 +48,9 @@ struct Google {
         #endif
     }
 
-    func page(state: String, proof: String) -> URL {
+    func page(state: String, proof: String, scope: String = Google.scope, ask: String = "select_account consent") -> URL {
         var u = URLComponents(string: auth)!
-        u.queryItems = ["client_id": id, "redirect_uri": back, "response_type": "code", "scope": Google.scope, "state": state, "code_challenge": Google.fingerprint(proof), "code_challenge_method": "S256", "prompt": "select_account consent"].sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+        u.queryItems = ["client_id": id, "redirect_uri": back, "response_type": "code", "scope": scope, "state": state, "code_challenge": Google.fingerprint(proof), "code_challenge_method": "S256", "prompt": ask].sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         return u.url!
     }
     /// Google comes back to the app with a one-time code. Nil: the person said no.
@@ -67,6 +67,12 @@ struct Google {
         guard ((d["scope"] as? String) ?? "").split(separator: " ").contains(Substring(Google.scope)) else { throw Trouble.noTick }
         guard let a = d["access_token"] as? String, let r = d["refresh_token"] as? String else { throw Trouble.other("no permission given") }
         return Pass(access: a, refresh: r)
+    }
+    /// Only who somebody is, for signing in to the club. This gives no way into their Google account.
+    func identity(code: String, proof: String) async throws -> String {
+        let d = try await form(token, ["client_id": id, "code": code, "code_verifier": proof, "grant_type": "authorization_code", "redirect_uri": back])
+        guard let t = d["id_token"] as? String else { throw Trouble.other("no answer") }
+        return t
     }
     func pass(refresh: String) async throws -> Pass {
         let d = try await form(token, ["client_id": id, "refresh_token": refresh, "grant_type": "refresh_token"])

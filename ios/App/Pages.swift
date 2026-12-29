@@ -3,16 +3,19 @@ import SwiftUI
 
 struct MatchesPage: View {
     @Environment(Store.self) private var store
-    var fan = false          // only watches: nothing to film or change
+    var viewer = false          // only watches: nothing to film or change
+    private var fan: Bool { viewer || !store.runs }
     let open: () -> Void
     @State private var edit: Game?
     @State private var own: Game?
     var body: some View {
-        let t = store.team, seen = t.played.filter { !fan || $0.films == nil || $0.yt != nil }, big = seen.first { $0.img != nil || $0.yt != nil || $0.films != nil }, rest = seen.filter { $0.id != big?.id }
-        Page(title: fan ? t.name : "Matches", teams: !fan) {
+        let t = store.team, seen = t.played.filter { !fan || $0.films == nil || $0.yt != nil }, big = seen.first(where: hasVideo), going = t.games.filter { $0.done && $0.keep == true }, rest = seen.filter { $0.id != big?.id }
+        Page(title: viewer && store.c.teams.count < 2 ? t.name : "Matches", teams: !viewer || store.c.teams.count > 1) {
             if fan { Crest(size: 40) } else { RoundButton(icon: "plus", name: "New match") { edit = Game(opp: "", at: Calendar.current.date(bySettingHour: 11, minute: 0, second: 0, of: .now.addingTimeInterval(7 * 86400)) ?? .now) } }
         } content: {
-            if !Sample.t.news.isEmpty { Text(Sample.t.news).fontWeight(.semibold).padding(.vertical, 12) }
+            if !Sample.t.news.isEmpty, !store.real { Text(Sample.t.news).fontWeight(.semibold).padding(.vertical, 12) }
+            ForEach(t.games.filter { $0.live == true && !$0.done }) { LiveCard(g: $0).padding(.top, 8) }
+            if !going.isEmpty { Title("On the way to your club"); Rows(list: going) { g in Row(icon: "arrow.up.circle.fill", title: g.opp, note: Account.shared.sent[g.id] == nil ? Account.shared.stop.isEmpty ? "Waits for Wi-Fi, app open" : Account.shared.stop : "Sending, keep the app open", value: Account.shared.sent[g.id].map { "\(Int($0 * 100))%" } ?? "", arrow: false) } }
             if fan {          // who watches wants the video first
                 if let g = big { latest(g).padding(.top, 8) }
                 if let g = t.planned.first { Title("Next match"); next(g) }
@@ -25,7 +28,8 @@ struct MatchesPage: View {
             }
             if t.planned.count > 1 { Title("Coming up"); Rows(list: Array(t.planned.dropFirst())) { g in if fan { planned(g) } else { Button { edit = g } label: { planned(g) }.buttonStyle(Whole()) } } }
             if !rest.isEmpty { Title("Results", note: season(t)); VStack(spacing: 0) { ForEach(Array(rest.enumerated()), id: \.element.id) { i, g in if i > 0 { Divider() }; result(g).padding(.vertical, 12) } }.group() }
-            Text(Sample.t.foot).small().padding(.top, 28)
+            if t.games.isEmpty, fan { VStack(spacing: 6) { Text("No matches yet").font(.headline); Text("They appear here as soon as the coach plans one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
+            if !store.real { Text(Sample.t.foot).small().padding(.top, 28) }
         }
         .sheet(item: $edit) { GameEdit(g: $0) }
         .fullScreenCover(item: $own) { OwnFilm(g: $0) }
@@ -46,13 +50,14 @@ struct MatchesPage: View {
             Spacer(minLength: 8); if !fan { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
         }.lineLimit(1).frame(height: 62).contentShape(.rect)
     }
-    private func watch(_ g: Game) { if g.real { open() } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else if g.films != nil { own = g } else if g.score == nil, !fan { edit = g } else { store.say("Sample, only the match of 17 December has video") } }
+    private func hasVideo(_ g: Game) -> Bool { g.img != nil || g.yt != nil || g.films != nil || g.cloud ?? 0 > 0 }
+    private func watch(_ g: Game) { if g.real { open() } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else if g.films != nil || g.cloud ?? 0 > 0 { own = g } else if g.score == nil, !fan { edit = g } else { store.say(store.real ? "There is no video of this match" : "Sample, only the match of 17 December has video") } }
     /// The newest match, large. The one with the real video takes its texts from our site.
     private func latest(_ g: Game) -> some View {
         let opp = g.real ? Sample.opp : g.opp, score = g.real ? Sample.score : g.score ?? "", day = g.real ? Sample.day : g.when
         return Button { watch(g) } label: {
             VStack(spacing: 0) {
-                if g.img != nil || g.yt != nil || g.films != nil { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(.white, in: .circle) } }
+                if hasVideo(g) { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(.white, in: .circle) } }
                 HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.headline); Text(day).small() }.lineLimit(1); Spacer(); Text(score.isEmpty ? fan ? "" : "Add score" : score).font(score.isEmpty ? .body.weight(.semibold) : .title2.bold()) }.padding(16)
             }.background(Brand.card).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
         }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
@@ -84,22 +89,25 @@ struct OwnFilm: View {
     let g: Game
     @State private var p = AVQueuePlayer()
     @State private var sure = false
+    @State private var far: [URL]?          // the ones at Hauk
+    private func play(_ l: [URL]) { for f in l { p.insert(AVPlayerItem(url: f), after: nil) }; p.play() }
     private var files: [URL] { (g.films ?? []).map { Air.folder.appending(path: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) } }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 RoundButton(icon: "chevron.left", name: "Back") { dismiss() }
                 VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.headline); Text(g.day).small() }.lineLimit(1); Spacer()
-                ShareLink(items: files) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Save or share the video")
-                RoundButton(icon: "trash", name: "Delete the video") { sure = true }
+                if !files.isEmpty { ShareLink(items: files) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Save or share the video")
+                RoundButton(icon: "trash", name: "Delete the video") { sure = true } }
             }.padding(.horizontal, Brand.side).frame(height: 60)
-            if files.isEmpty { Text("The video is no longer on this phone.").frame(maxHeight: .infinity) } else { VideoPlayer(player: p) }
+            if files.isEmpty, g.cloud ?? 0 > 0, far == nil { ProgressView().frame(maxHeight: .infinity) } else if files.isEmpty, far ?? [] == [] { Text(g.cloud ?? 0 > 0 ? "The video does not open. Check the internet and try again." : "The video is no longer on this phone.").frame(maxHeight: .infinity) } else { VideoPlayer(player: p) }
         }.background(Brand.back.ignoresSafeArea())
-            .onAppear { try? AVAudioSession.sharedInstance().setCategory(.playback); Turn.mask = .allButUpsideDown; for f in files { p.insert(AVPlayerItem(url: f), after: nil) }; p.play() }
+            .onAppear { try? AVAudioSession.sharedInstance().setCategory(.playback); Turn.mask = .allButUpsideDown; play(files) }
+            .task { if files.isEmpty, g.cloud ?? 0 > 0 { far = await Account.shared.films(g) ?? []; play(far ?? []) } }
             .onDisappear { p.pause(); Turn.to(.portrait) }
             .confirmationDialog("Delete this video from the phone?", isPresented: $sure, titleVisibility: .visible) { Button("Delete video", role: .destructive) {
                 for f in files { try? FileManager.default.removeItem(at: f) }
-                for t in store.c.teams.indices { for k in store.c.teams[t].games.indices where store.c.teams[t].games[k].id == g.id { store.c.teams[t].games[k].films = nil } }
+                for t in store.c.teams.indices { for k in store.c.teams[t].games.indices where store.c.teams[t].games[k].id == g.id { store.c.teams[t].games[k].films = nil; store.c.teams[t].games[k].keep = nil } }
                 dismiss()
             } }
     }
@@ -145,6 +153,8 @@ struct GameEdit: View {
 /// Where the video goes: tick one or more. The same choice before a match and on the camera page.
 struct Places: View {
     @AppStorage("toYouTube") private var tube = true
+    @AppStorage("toHauk") private var hauk = true
+    @Environment(Store.self) private var store
     @AppStorage("liveAll") private var all = false             // with the link only, until the club chooses otherwise: these are often children
     @AppStorage("liveHalf") private var half = 30
     @State private var sheet = false
@@ -152,7 +162,7 @@ struct Places: View {
         let c = YouTube.shared.channel
         Section {
             tick("play.rectangle.fill", "YouTube, live", c?.name ?? "Connect your channel once", tube && c != nil) { if c == nil { sheet = true } else { tube.toggle() } }
-            tick("globe", "Club website, live", "Comes with the club accounts", false) {}.disabled(true).opacity(0.45)
+            tick("shield.fill", "Your club at Hauk", store.real ? Account.shared.keeps ? "After the match, on Wi-Fi" : "Needs a plan" : "Comes with the club accounts", Account.shared.keeps && hauk) { hauk.toggle(); Air.shared.m.keep = hauk }.disabled(!Account.shared.keeps).opacity(Account.shared.keeps ? 1 : 0.45)
             tick("iphone", "This iPhone", "Always recorded, also without internet", true) {}.allowsHitTesting(false)
         } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
         .sheet(isPresented: $sheet) { YouTubeSheet() }

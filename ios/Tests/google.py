@@ -16,6 +16,13 @@ def receive():
         wire["p"] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-listen", "1", "-timeout", "86400", "-i", f"rtmp://127.0.0.1:{port + 1}/live2/k1", "-c", "copy", "-flush_packets", "1", str(box / f"{wire['n']}.flv")], stdin=subprocess.DEVNULL)
         wire["p"].wait(); time.sleep(wire["hold"]); wire["hold"] = .3
 def size(n): f = box / f"{n}.flv" if box else None; return f.stat().st_size if f and f.exists() else 0
+def club(who):      # the accounts server, for the pictures only: /club/parent and /club/coach
+    boss, at = who == "coach", int(time.time() * 1000); g = lambda i, opp, days, **k: {"id": i, "opp": opp, "comp": "League", "at": at + days * 864e5, "home": True, "done": False, "live": False, "films": 0, "us": None, "them": None, "yt": None} | k
+    team = {"id": "team-0001", "name": "U13 Boys", "role": "admin" if boss else "parent", "no": "" if boss else "12", "waiting": False, "squad": [{"id": "shirt-012", "no": "12", "name": "Adam Kerr", "pos": "Defender"}], "matches": [g("m1", "Westgate Colts", 0, live=True, yt="aaaaaaaaaaa", us=2, them=1), g("m2", "Brookfield", 7), g("m3", "St. Aldric", -7, done=True, films=1, us=3, them=0)]}
+    if boss: team |= {"parents": True, "first": True, "people": [{"id": "user-0002", "name": "Peter Kerr", "email": "peter@example.com", "role": "parent", "no": "12"}], "asks": []}
+    c = {"id": "club-0001", "name": "Northvale FC", "colour": 1, "admin": boss, "teams": [team]}
+    if boss: c |= {"plan": "team", "games": 10, "used": 3, "admins": [{"id": "user-0001", "name": "Alex Moreno", "email": "alex@example.com"}]}
+    return {"id": "user-0001" if boss else "user-0002", "name": "Alex Moreno" if boss else "Peter Kerr", "email": "alex@example.com" if boss else "peter@example.com", "clubs": [] if who == "new" else [c]}
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, d, s=200):
@@ -29,6 +36,7 @@ class H(BaseHTTPRequestHandler):
         self.bad("authError", 401)
     def do_GET(self):
         path, q = self.parts()
+        if path.startswith("/club/") and path.endswith("/me"): return self.out(club(path.split("/")[2]))
         if path == "/seen": return self.out({"parts": [size(n) for n in range(1, wire["n"] + 1) if size(n)], "shows": list(shows.values())})
         if path == "/kick": wire["hold"] = 6; wire["p"].kill(); return self.out({})
         if path.endswith("/auth"):

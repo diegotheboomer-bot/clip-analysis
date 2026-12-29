@@ -14,16 +14,33 @@ final class Turn: NSObject, UIApplicationDelegate {
 
 @main struct MatchCamApp: App {
     @UIApplicationDelegateAdaptor(Turn.self) private var turn
-    @State private var store = Store()
-    init() { Online.start() }
-    var body: some Scene { WindowGroup { Home().environment(store).preferredColorScheme(.dark).tint(.white) } }
+    @State private var store: Store
+    init() { Online.start(); let s = Store(); Account.shared.start(s); _store = State(initialValue: s) }
+    var body: some Scene { WindowGroup { Door().environment(store).preferredColorScheme(.dark).tint(.white) } }
+}
+
+/// Signed in or not? Without a server there is only the sample club.
+struct Door: View {
+    @Environment(Store.self) private var store
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("demo") private var demo = false
+    private let a = Account.shared
+    var body: some View {
+        ZStack {
+            if a.base == nil || a.me == nil && demo { Home() } else if a.me == nil { StartPage { demo = true } } else if !store.real || store.c.teams.isEmpty { NewPage() } else { Home() }
+        }
+        .onOpenURL { a.open($0) }
+        .sheet(isPresented: Binding(get: { a.me != nil && a.invite != nil && !store.live }, set: { if !$0 { a.invite = nil } })) { if let c = a.invite { JoinSheet(code: c) } }
+        .task(id: phase) { while phase == .active, !Task.isCancelled { await a.sync(); try? await Task.sleep(for: .seconds(60)) } }
+    }
 }
 
 struct Home: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")          // the build checks open a page with "-tab 1", "-match 2", "-at 1149"
-    @AppStorage("viewer") private var viewer = false          // somebody who only watches, see Viewer.swift
+    @AppStorage("viewer") private var sample = false          // somebody who only watches, see Viewer.swift
+    private var viewer: Bool { store.real ? store.watches : sample }
     @State private var match = false
     @State private var cut = false
     /// For our checks: "-knock YES" knocks on YouTube's real address, "-air YES" opens the camera page.
@@ -37,16 +54,16 @@ struct Home: View {
     var body: some View {
         @Bindable var st = store
         ZStack { if viewer {
-        TabView {
-            Tab("Matches", systemImage: "play.rectangle") { MatchesPage(fan: true) { match = true } }
-            Tab("You", systemImage: "person.crop.circle") { FanPage() }
-        }.onAppear { store.c.cur = Fan.team }
+        TabView(selection: $tab) {
+            Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage(viewer: true) { match = true } }
+            Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() }
+        }.onAppear { if tab != 3 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
         } else {
         TabView(selection: $tab) {
             Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true } }
             Tab("Team", systemImage: "person.2", value: 1) { TeamPage() }
             Tab("Camera", systemImage: "video", value: 2) { CameraPage() }
-            Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 } }
+            if store.boss { Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 } } } else { Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() } }
         }
         } }
         .id(store.fresh)

@@ -89,6 +89,7 @@ struct MatchData {
 struct Texts: Decodable {
     let opp, score, day, news, foot: String
     var google: String?       // the public ID of this app at Google, for Connect YouTube
+    var server: String?       // the address of the accounts server; empty: everybody sees the sample club
     static func load() -> Texts {
         func read(_ u: URL?) -> Texts? { u.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Texts.self, from: $0) } }
         return read(Online.file("content.json")) ?? read(Bundle.main.url(forResource: "content", withExtension: "json")) ?? Texts(opp: "", score: "", day: "", news: "", foot: "")
@@ -110,7 +111,15 @@ enum Sample {
     }
     var s = Saved() { didSet { if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "saved") } } }
     /// The club with its teams. Kept apart, so that names already typed in stay when this grows.
-    var c = Club.sample(Saved().names) { didSet { if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: "club") } } }
+    var c = Club.sample(Saved().names) { didSet { if let changed { changed(oldValue, c) } else { keep() } } }
+    @ObservationIgnored var changed: ((Club, Club) -> Void)?      // with a real account the server keeps the club
+    var real = false
+    private func keep() { if let d = try? JSONEncoder().encode(c) { UserDefaults.standard.set(d, forKey: "club") } }
+    func demo() { if let d = UserDefaults.standard.data(forKey: "club"), let x = try? JSONDecoder().decode(Club.self, from: d), !x.teams.isEmpty { c = x } else { c = Club.sample(s.names) }; c.keepUp() }
+    /// May this person change things: in the whole club, or in the team on the screen? The server checks it again.
+    var boss: Bool { !real || c.boss == true }
+    var runs: Bool { boss || team.mine?.staff == true }
+    var watches: Bool { real && c.boss != true && !c.teams.contains { $0.mine?.staff == true } }
     var goingLive: String?
     var liveGame: Game? { c.teams.flatMap(\.games).first { $0.id == goingLive } }
     /// The match that was live moves to the results, with its score and its video.
@@ -118,17 +127,28 @@ enum Sample {
         let films = m.films
         for t in c.teams.indices {
             for g in c.teams[t].games.indices where c.teams[t].games[g].id == m.game {
-                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.teams[t].games[g].films = films.isEmpty ? nil : films; c.cur = c.teams[t].id
+                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.teams[t].games[g].films = films.isEmpty ? nil : films; c.teams[t].games[g].keep = m.keep == true && !films.isEmpty ? true : nil; c.teams[t].games[g].live = nil; c.cur = c.teams[t].id
                 if !m.turns.isEmpty || !m.goals.isEmpty { c.teams[t].games[g].us = m.count(true); c.teams[t].games[g].them = m.count(false) }
             }
-            if m.game == nil, video != nil || !films.isEmpty, c.teams[t].name == m.team, video == nil || !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video, films: films.isEmpty ? nil : films)); c.cur = c.teams[t].id }
+            if m.game == nil, video != nil || !films.isEmpty, c.teams[t].name == m.team, video == nil || !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video, films: films.isEmpty ? nil : films, keep: m.keep == true && !films.isEmpty ? true : nil)); c.cur = c.teams[t].id }
         }
+    }
+    /// The match is on YouTube now: everybody in the team sees it, with the score.
+    @MainActor func nowLive() {
+        let a = Air.shared
+        guard a.onYouTube, a.step == .on, let y = a.m.show?.id else { return }
+        if a.m.game == nil { let g = Game(opp: "Training", at: .now, comp: "Friendly"); guard let t = c.teams.firstIndex(where: { $0.name == a.m.team }) else { return }; c.teams[t].games.append(g); a.m.game = g.id }
+        for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == a.m.game {
+            var x = c.teams[t].games[g]; x.yt = y; x.live = true
+            if !a.m.them.isEmpty { x.us = a.m.count(true); x.them = a.m.count(false) }
+            if x != c.teams[t].games[g] { c.teams[t].games[g] = x }
+        } }
     }
     /// Straight to the camera. What is ticked there stays as it was the last time.
     @MainActor func film(_ g: Game?) {
         let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team
         let d = UserDefaults.standard
-        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, all: d.bool(forKey: "liveAll"), half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true)
+        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, all: d.bool(forKey: "liveAll"), half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true, keep: Account.shared.keeps && d.object(forKey: "toHauk") as? Bool ?? true)
         live = true
     }
     var toast = ""

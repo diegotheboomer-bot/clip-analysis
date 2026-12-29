@@ -13,6 +13,9 @@ enum Role: String, Codable, CaseIterable, Identifiable {
         }
     }
     var staff: Bool { self == .admin || self == .coach }
+    /// The word for it on the server.
+    var key: String { switch self { case .admin: "admin"; case .coach: "coach"; case .player: "player"; case .parent: "parent" } }
+    init?(key: String) { guard let r = Role.allCases.first(where: { $0.key == key }) else { return nil }; self = r }
 }
 struct Person: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -43,6 +46,9 @@ struct Game: Codable, Identifiable, Equatable {
     var real = false
     var yt: String?               // the video on YouTube, when the match was live
     var films: [String]?          // recordings that are only on this phone
+    var keep: Bool?               // they still have to go to the club's own place at Hauk
+    var cloud: Int?               // how many recordings are there
+    var live: Bool?               // on YouTube right now
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }
@@ -57,13 +63,16 @@ struct Team: Codable, Identifiable, Equatable {
     var asks: [Person] = []
     var games: [Game] = []
     var parents = true, first = true
+    var mine: Role?               // what I am in this team, with a real account
+    var no: String?               // my number, or the one of my child
     var waiting: [Person] { asks.filter { parents || $0.role != .parent } }
     var members: [Person] { people.filter { parents || $0.role != .parent } }
-    var planned: [Game] { games.filter { !$0.done }.sorted { $0.at < $1.at } }
+    var planned: [Game] { games.filter { !$0.done && $0.live != true }.sorted { $0.at < $1.at } }
     var played: [Game] { games.filter(\.done).sorted { $0.at > $1.at } }
 }
 struct Club: Codable {
     var name = "Northvale FC", colour = 0, me = "Alex Moreno", teams: [Team] = [], cur = "u13", games = 10
+    var id: String?, boss: Bool?, used: Int?, plan: String?      // only a real club has these
     var tellJoin = true, tellReady = true, tellCamera = true
     static let colours: [Color] = [.white, Color(red: 0.84, green: 0.15, blue: 0.24), Color(red: 0.12, green: 0.37, blue: 0.75), Color(red: 0.18, green: 0.62, blue: 0.36), Color(red: 0.95, green: 0.76, blue: 0.19), Color(red: 0.48, green: 0.25, blue: 0.63)]
 
@@ -100,9 +109,9 @@ extension Store {
     func addAdmin(_ p: Person) { for t in c.teams.indices { c.teams[t].people.append(p) }; say("\(p.name) is an admin now") }
     func removeAdmin(_ p: Person) { for t in c.teams.indices { c.teams[t].people.removeAll { $0.id == p.id || $0.role == .admin && $0.name == p.name && !$0.me } } }
     var at: Int { c.teams.firstIndex { $0.id == c.cur } ?? 0 }
-    var team: Team { get { c.teams[at] } set { c.teams[at] = newValue } }
+    var team: Team { get { c.teams.isEmpty ? Team(name: "") : c.teams[at] } set { if !c.teams.isEmpty { c.teams[at] = newValue } } }
     var people: [Person] { var seen = Set<String>(); return c.teams.flatMap(\.members).filter { seen.insert($0.name).inserted } }
-    var usedGames: Int { c.teams.flatMap(\.games).filter { $0.done && Calendar.current.isDate($0.at, equalTo: .now, toGranularity: .month) }.count }
+    var usedGames: Int { c.used ?? c.teams.flatMap(\.games).filter { $0.done && Calendar.current.isDate($0.at, equalTo: .now, toGranularity: .month) }.count }
 
     func answer(_ p: Person, in id: String, _ yes: Bool) {
         guard let i = c.teams.firstIndex(where: { $0.id == id }) else { return }

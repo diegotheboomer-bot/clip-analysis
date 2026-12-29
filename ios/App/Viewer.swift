@@ -36,9 +36,27 @@ struct RemindButton: View {
 
 struct FanPage: View {
     @Environment(Store.self) private var store
+    @State private var account = false
+    private let a = Account.shared
     var body: some View {
-        let t = store.team
+        if store.real { real } else { sample }
+    }
+    private var real: some View {
         Page(title: "You") { EmptyView() } content: {
+            Button { account = true } label: { Row(face: store.c.me, title: store.c.me, note: "Your account") }.buttonStyle(Whole()).group().padding(.top, 8)
+            ForEach(a.me?.clubs ?? [], id: \.id) { k in
+                Title(k.name)
+                VStack(spacing: 0) { ForEach(Array(k.teams.enumerated()), id: \.element.id) { i, t in
+                    if i > 0 { Thin() }
+                    Button { if !t.waiting { a.pick(k.id); store.c.cur = t.id } } label: { Row(icon: t.waiting ? "clock.fill" : "tshirt.fill", title: t.name, note: t.waiting ? "A coach still has to let you in" : Person(name: "", role: Role(key: t.role) ?? .player, no: t.no).detail, value: !t.waiting && t.id == store.c.cur ? "Shown" : "", arrow: false) }.buttonStyle(Whole())
+                } }.group()
+            }
+            Text("Another team? Open the invitation of that team on this phone.").small().padding(.top, 14)
+        }.sheet(isPresented: $account) { AccountSheet(me: store.c.me) }
+    }
+    private var sample: some View {
+        let t = store.team
+        return Page(title: "You") { EmptyView() } content: {
             Row(face: Fan.name, title: Fan.name, note: "Parent", arrow: false).group().padding(.top, 8)
             Title("You follow")
             VStack(spacing: 0) {

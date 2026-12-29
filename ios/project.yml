@@ -32,6 +32,7 @@ targets:
         CFBundleShortVersionString: "0.1"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        CFBundleURLTypes: [{ CFBundleURLName: com.sidelinecam.club, CFBundleURLSchemes: [hauk] }]      # hauk://join/..., from the page behind an invitation
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true }     # the camera on the phone's own hotspot, later

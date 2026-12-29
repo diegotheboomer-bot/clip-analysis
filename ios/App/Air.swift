@@ -15,7 +15,7 @@ import VideoToolbox
     struct Goal: Codable, Identifiable { var id = UUID(); let ours: Bool; var no = ""; let at: Date; let clock: String }
     /// Everything about the match that is being filmed. Kept on the phone, so that it goes on after the app was closed.
     struct Match: Codable {
-        var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true      // tube: also live on YouTube, otherwise only recorded
+        var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true, keep: Bool?      // keep: the recording goes to the club at Hauk afterwards; tube: also live on YouTube, otherwise only recorded
         var show: Google.Show?
         var goals: [Goal] = [], marks: [Date] = [], turns: [Date] = []       // turns: kick-off, half-time, second half, full time
         var films: [String] = []           // the recordings, when they are only on this phone
@@ -260,7 +260,7 @@ import VideoToolbox
         if m.turns.count == 1 || m.turns.count == 3 { m.turns.append(.now) }
         await line?.value; line = nil; net = .none
         await stopTape(); await keepFilms()
-        if !m.tube { saved = "The video is on this iPhone, under Matches." }
+        if m.keep == true { saved = "The recording goes to your club on Wi-Fi, while the app is open." } else if !m.tube { saved = "The video is on this iPhone, under Matches." }
         isVideo = await Air.finish(m) { words(m, from: $0) }
         step = .over
     }
@@ -298,8 +298,8 @@ import VideoToolbox
         await mixer.addOutput(t)
         let sound: [String: any Sendable] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 0, AVNumberOfChannelsKey: 0]
         let picture: [String: any Sendable] = [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoHeightKey: 0, AVVideoWidthKey: 0, AVVideoCompressionPropertiesKey: size]
-        let name = (m.tube ? "" : "only-") + "\(Int(Date.now.timeIntervalSince1970)).mp4"        // "only": the one copy, so it stays in the app until somebody deletes it
-        do { try await t.startRecording(Air.folder.appending(path: name), settings: [.audio: sound, .video: picture]); tape = t; if !m.tube { m.films.append(name) } } catch { Air.log("tape: \(error)"); await mixer.removeOutput(t) }
+        let mine = !m.tube || m.keep == true, name = (mine ? "only-" : "") + "\(Int(Date.now.timeIntervalSince1970)).mp4"        // "only": the one copy, so it stays in the app until somebody deletes it
+        do { try await t.startRecording(Air.folder.appending(path: name), settings: [.audio: sound, .video: picture]); tape = t; if mine { m.films.append(name) } } catch { Air.log("tape: \(error)"); await mixer.removeOutput(t) }
     }
     private func stopTape() async { guard let t = tape else { return }; tape = nil; await mixer.removeOutput(t); do { let u = try await t.stopRecording(); Air.log("tape \((try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)") } catch { Air.log("tape end: \(error)") } }
     /// Puts the recording in Photos. Not allowed: it stays here, with a button to save it somewhere.
