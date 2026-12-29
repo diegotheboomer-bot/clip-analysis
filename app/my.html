@@ -11,8 +11,10 @@
 :root { color-scheme:dark; --card:#131418; --card2:#1d1f24; --mute:#a3a8b0; --a:#e25a1f }
 * { box-sizing:border-box; min-width:0 } [hidden] { display:none!important }
 body { margin:0; background:#000; color:#fff; font:17px/1.45 Archivo,system-ui,sans-serif }
-header { display:flex; align-items:center; justify-content:space-between; height:64px } header img { height:20px }
-header, main { width:min(620px,100%); margin:auto; padding-inline:max(20px,env(safe-area-inset-left)) }
+/* our own ground: orange, the name and the camera; full on the first page, a slim band on the others */
+#top { background:var(--a); padding-top:env(safe-area-inset-top); overflow:hidden } header { display:flex; align-items:center; justify-content:space-between; height:64px } header img { height:20px } #top .t { color:#fff }
+#hero { display:none } .front #hero, .mid #hero { display:block } .mid #hero h1 { display:none } #hero h1 { font-size:clamp(38px,10.4vw,56px); line-height:1; margin:14px 0 0; font-weight:800; letter-spacing:-.02em } #hero img { display:block; width:100%; height:auto; margin:22px 0 -26px } .mid #hero img { width:70%; margin:0 auto -18px }
+header, #hero, main { width:min(620px,100%); margin:auto; padding-inline:max(20px,env(safe-area-inset-left)) }
 main { padding-bottom:60px }
 h1 { font-size:34px; line-height:1.1; margin:28px 0 8px } h2 { font-size:20px; margin:34px 0 12px } p { margin:0; color:var(--mute) }
 button, .b { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; border:0; padding:0; border-radius:20px; background:var(--card2); color:#fff; font:600 17px Archivo,system-ui,sans-serif; text-decoration:none; cursor:pointer }
@@ -23,11 +25,12 @@ input { width:100%; height:56px; border:0; border-radius:20px; padding:0 16px; b
 .live { background:var(--card); border-radius:20px; padding:16px; margin-top:16px } .live i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px } .live .r { padding:0 } .live .b { border-radius:12px }
 .two { display:grid; grid-template-columns:1fr 1fr; gap:8px } [aria-pressed=true] { background:#fff; color:#000 }
 video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:20px; margin-top:12px } #say { min-height:28px; margin:14px 0; color:#fff; font-weight:600 } .gap { margin-top:12px }
+@media (min-width:720px) { body.front header, body.front #hero, body.front main { width:min(900px,100%) } .front #hero { display:flex; align-items:center; gap:24px } .front #hero h1 { flex:1; padding-bottom:50px } .front #hero img { width:52%; margin:-20px 0 -26px } }
 </style>
 </head>
 <body>
-<header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header>
+<div id="top"><header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header><div id="hero"><h1>Watch your<br>team's games</h1><img src="phone/front.webp" width="1400" height="721" alt="The Hauk camera"></div></div>
 <main><div id="p"></div><p id="say" role="status"></p></main>
-<script src="my.js?v=6"></script>
+<script src="my.js?v=7"></script>
 </body>
 </html>

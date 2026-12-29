@@ -45,6 +45,10 @@
    "path": "phone/content.json",
    "sha": "85f34b9639cb4664159853b29c8af0b4ef44fec6a74a40afd5c185c8b668c17c"
   },
+  "front.webp": {
+   "path": "phone/front.webp",
+   "sha": "9f6aa5dbebe4555f1db2b308f6aa436c2514d6dd53dc2574d4e9f70989df20dd"
+  },
   "m0.webp": {
    "path": "phone/m0.webp",
    "sha": "023c7df4ba810337e55dfa3a608de9ded28d228117aaf645c99a623058d512e5"
@@ -84,6 +88,10 @@
   "strip.webp": {
    "path": "phone/strip.webp",
    "sha": "eda6579c92038aeb38905755214bec95db058a304526f54fac2c01ffa49c97e9"
+  },
+  "word.webp": {
+   "path": "phone/word.webp",
+   "sha": "ee6b95bb0d91300ab144d6a742450e597149e6defcdcc033803d36338d939b7b"
   }
  }
 }

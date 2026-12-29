@@ -20,11 +20,11 @@ async function ask(how, path, body) {
 }
 // one thing at a time: the button waits for its answer, and what goes wrong stands under it
 const on = (b, f) => b && (b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { say(e.message); } b.disabled = false; });
-const draw = h => { $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && (!mails || !!$("go")); };
+const draw = (h, front) => { document.body.className = front || ""; $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && (!mails || !!$("go")); };
 
 function enter(email) {
   if (!mails) {          // no codes by email yet: signing in is only in the app
-    draw(`<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : "Your team on Hauk"}</h1><p>${code ? "Open this link on your iPhone, with the Hauk app." : "Start your team in the Hauk app on an iPhone. It takes a minute."}</p>${code ? `<a class="b w" style="margin-top:28px" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`);
+    draw(`<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : "Your team on Hauk"}</h1><p>${code ? "Open this link on your iPhone, with the Hauk app." : "Start your team in the Hauk app on an iPhone. It takes a minute."}</p>${code ? `<a class="b w" style="margin-top:28px" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`, "mid");
     return on($("home"), async () => { run = false; code = ""; set("haukInvite"); history.replaceState(null, "", location.pathname); await load(); });
   }
   draw(email ? `<h1>Your code</h1><p>We sent it to ${E(email)}. It works for 10 minutes.</p><label for="c">6 numbers</label><input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="w gap" id="go">Sign in</button><button class="t" id="back">Another email</button>`
@@ -44,8 +44,8 @@ async function load() {
   if (run) return token ? start() : enter();
   if (q.has("paid")) { say("Thank you. The plan is active in a moment."); q.delete("paid"); history.replaceState(null, "", location.pathname); }
   if (q.get("team")) return side(q.get("team"));
-  draw(`<h1>Watch</h1><input id="find" type="search" placeholder="Find a team or club" aria-label="Find a team or club" style="margin-top:12px"><div id="hits"></div><div id="all">${teams.length ? `<h2>Teams you follow</h2>${sides(teams)}` : ""}${lives()}${me.clubs.map(club).join("")}`
-    + (me.clubs.length ? "" : `<h2>Are you in a team?</h2><p style="margin-bottom:12px">Player, family or friend? Tap the link your coach sent you.</p><button id="run">I run a team</button>`) + `</div>`);
+  draw(`<input id="find" type="search" placeholder="Find a team or club" aria-label="Find a team or club" style="margin-top:24px"><div id="hits"></div><div id="all">${teams.length ? `<h2>Teams you follow</h2>${sides(teams)}` : ""}${lives()}${me.clubs.map(club).join("")}`
+    + (me.clubs.length ? "" : `<h2>Are you in a team?</h2><p style="margin-bottom:12px">Player, family or friend? Tap the link your coach sent you.</p><button id="run" class="w">I run a team</button>`) + `</div>`, "front");
   let n = 0;
   $("find").oninput = async () => {
     const w = $("find").value.trim(), k = ++n; $("all").hidden = w.length > 1; if (w.length < 2) return void ($("hits").innerHTML = "");
