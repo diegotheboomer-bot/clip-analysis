@@ -5,7 +5,7 @@ const $ = i => document.getElementById(i), E = s => String(s ?? "").replace(/[&<
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 const WORDS = { "wrong code": "That code is not right, or it is too old.", "bad email": "That is not an email address.", "too often": "Too many tries. Wait an hour.", invite: "This invitation does not work any more. Ask for a new one.", "other email": "This invitation is for another email address. Sign out and use that one.", "no parents": "This team is for players only.", email: "The email could not be sent. Try again." };
 const PLANS = [["starter", "Starter", 5, 29, 290], ["team", "Team", 10, 49, 490], ["club", "Club", 30, 99, 990]];
-let base = "", mails = true, token = get("haukMe"), code = q.get("code") || get("haukInvite") || "", me, feed = [], teams = [], run = false, follows = (get("haukFollows") || "").split(",").filter(Boolean);
+let base = "", mails = true, gid = "", sells = false, token = get("haukMe"), code = q.get("code") || get("haukInvite") || "", me, feed = [], teams = [], run = false, follows = (get("haukFollows") || "").split(",").filter(Boolean);
 if (!/^[0-9a-f]{20,32}$/.test(code)) code = "";
 set("haukInvite", code);
 const say = t => { $("say").textContent = t; };
@@ -20,18 +20,24 @@ async function ask(how, path, body) {
 }
 // one thing at a time: the button waits for its answer, and what goes wrong stands under it
 const on = (b, f) => b && (b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { say(e.message); } b.disabled = false; });
-const draw = (h, front) => { document.body.className = front || ""; $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && (!mails || !!$("go")); };
+const draw = (h, front) => { document.body.className = front || ""; $("p").innerHTML = h; $("out").textContent = token ? "Sign out" : "Sign in"; $("out").hidden = !token && (!(mails || gid) || !!$("home")); };
 
+async function signed(d) { token = (await ask("POST", "/login", d)).token; set("haukMe", token); await load(); }
+// Google's own button, with their logo; it gives a signed note who this is, the server checks it
+function google() {
+  const show = () => { google.ready ??= (window.google.accounts.id.initialize({ client_id: gid, callback: r => signed({ google: r.credential }).catch(e => say(e.message)) }), true); const g = $("g"); if (g) window.google.accounts.id.renderButton(g, { theme: "outline", size: "large", text: "continue_with", shape: "pill", width: Math.min(400, g.clientWidth) }); };
+  if (window.google?.accounts) return show();
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = show; s.onerror = () => say("Google did not answer. Try again."); document.head.append(s);
+}
 function enter(email) {
-  if (!mails) {          // no codes by email yet: signing in is only in the app
-    draw(`<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : "Your team on Hauk"}</h1><p>${code ? "Open this link on your iPhone, with the Hauk app." : "Start your team in the Hauk app on an iPhone. It takes a minute."}</p>${code ? `<a class="b w" style="margin-top:28px" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`, "mid");
-    return on($("home"), async () => { run = false; code = ""; set("haukInvite"); history.replaceState(null, "", location.pathname); await load(); });
-  }
-  draw(email ? `<h1>Your code</h1><p>We sent it to ${E(email)}. It works for 10 minutes.</p><label for="c">6 numbers</label><input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="w gap" id="go">Sign in</button><button class="t" id="back">Another email</button>`
-    : `<button class="t" id="home" style="padding:0">Back</button><h1>${code ? "You are invited" : run ? "Your team on Hauk" : "Sign in"}</h1><p>${code ? "Sign in to join." : run ? "Sign in first. Then you give your team a name, and you are done." : ""} We send you a code by email, there is no password.</p><label for="m">Email</label><input id="m" type="email" autocomplete="email" placeholder="name@example.com"><button class="w gap" id="go">Send code</button>${code ? `<a class="b gap" href="hauk://join/${code}">Open in the iPhone app</a>` : ""}`);
+  const back = `<button class="t" id="home" style="padding:0">Back</button>`, app = code ? `<a class="b gap" href="hauk://join/${code}">Open in the iPhone app</a>` : "";
+  if (email) draw(`${back}<h1>Your code</h1><p>We sent it to ${E(email)}. It works for 10 minutes.</p><label for="c">6 numbers</label><input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button class="w gap" id="go">Sign in</button><button class="t" id="back">Another email</button>`);
+  else if (!mails && !gid) draw(`${back}<h1>${code ? "You are invited" : "Your team on Hauk"}</h1><p>${code ? "Open this link on your iPhone, with the Hauk app." : "Start your team in the Hauk app on an iPhone. It takes a minute."}</p>${app}`, "mid");
+  else draw(`${back}<h1>${code ? "You are invited" : run ? "Your team on Hauk" : "Sign in"}</h1><p>${code ? "Sign in to join." : "Use the same account here and in the iPhone app. Then your club and your plan are in both."}</p>${gid ? `<div id="g"></div>` : ""}${mails ? `<label for="m">${gid ? "Or with your email" : "Email"}</label><input id="m" type="email" autocomplete="email" placeholder="name@example.com"><button class="${gid ? "" : "w "}gap" id="go">Send code</button>` : ""}${app}`, "mid");
+  if (gid && !email) google();
   on($("go"), async () => {
     if (!email) { const m = $("m").value.trim(); await ask("POST", "/code", { email: m }); return enter(m); }
-    token = (await ask("POST", "/login", { email, code: $("c").value.trim() })).token; set("haukMe", token); await load();
+    await signed({ email, code: $("c").value.trim() });
   });
   on($("back"), () => enter());
   on($("home"), async () => { run = false; if (code) { code = ""; set("haukInvite"); history.replaceState(null, "", location.pathname); } await load(); });
@@ -45,7 +51,8 @@ async function load() {
   if (q.has("paid")) { say("Thank you. The plan is active in a moment."); q.delete("paid"); history.replaceState(null, "", location.pathname); }
   if (q.get("team")) return side(q.get("team"));
   draw(`<input id="find" type="search" placeholder="Find a team or club" aria-label="Find a team or club" style="margin-top:24px"><div id="hits"></div><div id="all">${teams.length ? `<h2>Teams you follow</h2>${sides(teams)}` : ""}${lives()}${me.clubs.map(club).join("")}`
-    + (me.clubs.length ? "" : `<h2>Are you in a team?</h2><p style="margin-bottom:12px">Player, family or friend? Tap the link your coach sent you.</p><button id="run" class="w">I run a team</button>`) + `</div>`, "front");
+    + (me.clubs.length ? "" : more()) + `</div>`, "front");
+  for (const b of document.querySelectorAll("[data-run]")) on(b, async () => { run = true; await load(); });
   let n = 0;
   $("find").oninput = async () => {
     const w = $("find").value.trim(), k = ++n; $("all").hidden = w.length > 1; if (w.length < 2) return void ($("hits").innerHTML = "");
@@ -53,7 +60,6 @@ async function load() {
     const l = await ask("GET", "/teams" + f + "&q=" + encodeURIComponent(w)).catch(e => (say(e.message), [])); if (k !== n) return;
     $("hits").innerHTML = l.length ? `<h2>Teams</h2>${sides(l)}` : `<p style="margin-top:28px">No team with that name. Only teams that show their games to everyone are here.</p>`; wire();
   };
-  on($("run"), async () => { run = true; await load(); });
   wire();
 }
 function wire(again = load) {
@@ -92,6 +98,12 @@ const day = t => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day:
 // live games first, the own and followed teams before every club that shows its games to everybody (the server sorts them)
 const name = m => m.home ? `${m.club} – ${m.opp}` : `${m.opp} – ${m.club}`, goals = m => m.home || m.us == null ? score(m) : `${m.them}–${m.us}`;
 const card = (m, own) => `<div class="live"><button class="r" data-t="${E(m.team)}"><span>${m.live ? "<i></i>" : ""}${E(name(m))}<small>${E(m.teamName)}${m.live ? "" : ", " + day(m.at)}</small></span><b>${goals(m)}</b></button><div class="${m.mine || own ? "" : "two"} gap">${m.films && !m.live ? `<button class="w" data-m="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch</button>` : `<a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>`}${m.mine || own ? "" : heart(m.team, m.following, m.following ? "border-radius:12px" : "border-radius:12px;background:var(--card2);color:#fff")}</div></div>`;
+// for who has no team yet: what it does, and how to start
+const more = () => `<h2 class="big">Film your own team</h2><div class="pics">${[["last2", "Film the whole game", "With your iPhone today, with the Hauk camera later."], ["n2", "Go live on YouTube", "Everybody who cannot come watches from home."], ["n3", "Keep every game", "In one place for players and supporters."]].map(([i, t, p]) => `<div><img src="shop/${i}.webp" alt="" loading="lazy" width="800" height="450">${i === "n2" ? "<i>Live</i>" : ""}<b>${t}</b><p>${p}</p></div>`).join("")}</div>
+  <h2 class="big">How to start</h2><ol class="g">${(gid ? ["Sign in here with Google and name your team", sells ? "Choose a plan" : "Plans open soon, until then it is free to look around", "Open Hauk on your iPhone and use the same Google account"] : ["Open Hauk on your iPhone", "Sign in with Google", "Give your team a name"]).map((t, i) => `<li class="r"><b>${i + 1}</b><span>${t}</span></li>`).join("")}</ol>
+  <button data-run class="w gap">I run a team</button><p class="gap">Player, family or friend? Tap the link your coach sent you.</p>`;
+// the plan goes with the account: the same Google account in the app, nothing to type
+const inApp = () => `<h2>Now in the app</h2><ol class="g">${["Open Hauk on your iPhone", "Tap “I have an account or a plan”", `Continue with Google as ${E(me.email)}`].map((t, i) => `<li class="r"><b>${i + 1}</b><span>${t}</span></li>`).join("")}</ol><p class="gap">Your club and your plan are there by themselves.</p>`;
 const past = m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small></span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}" data-h="${E(name(m))}">${i}</button>` : `<a class="b r" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">${i}</a>`; };
 const lives = () => [["Live from your teams", feed.filter(m => m.live && m.following)], ["Live now", feed.filter(m => m.live && !m.following)], ["Latest from your teams", feed.filter(m => !m.live && m.following && !m.mine)], ["New games", feed.filter(m => !m.live && !m.following)]].filter(x => x[1].length).map(([t, l]) => `<h2>${t}</h2>` + l.map(m => card(m)).join("")).join("") || (me.clubs.length ? "" : `<p style="margin-top:28px">No games yet. They show up here by themselves.</p>`);
 function club(c) {
@@ -106,7 +118,8 @@ function club(c) {
   }).join("") + (c.admin ? plan(c) : "");
 }
 function plan(c) {
-  if (c.games) return `<h2>Plan</h2><div class="g"><div class="r"><span>Games this month</span><b>${c.used} of ${c.games}</b></div></div><button class="gap" data-pay="${E(c.id)} ${E(c.plan)} 0">Change plan, bills and ending it</button>`;
+  if (c.games) return `<h2>Plan</h2><div class="g"><div class="r"><span>Games this month</span><b>${c.used} of ${c.games}</b></div></div><button class="gap" data-pay="${E(c.id)} ${E(c.plan)} 0">Change plan, bills and ending it</button>` + inApp();
+  if (!sells) return `<h2>Plan</h2><p>Plans open soon. Live on YouTube already works without one.</p>` + inApp();
   return `<h2>Choose a plan</h2><p>Recordings are kept for the whole team as long as there is a plan. Live on YouTube is included. Prices without VAT.</p><div class="g gap">${PLANS.map(([k, n, g, m, y]) => `<div style="padding-block:16px"><div class="r" style="min-height:52px"><span>${n}<small>${g} games a month</small></span></div><div class="two"><button data-pay="${E(c.id)} ${k} 0" style="border-radius:12px">€${m} a month</button><button data-pay="${E(c.id)} ${k} 1" style="border-radius:12px">€${y} a year</button></div></div>`).join("")}</div>`;
 }
 async function watch(id, title, back) {
@@ -130,7 +143,7 @@ on($("out"), async () => { if (!token) return enter(); try { await ask("POST", "
 addEventListener("popstate", () => { const t = new URLSearchParams(location.search).get("team"); t ? q.set("team", t) : q.delete("team"); load().catch(e => say(e.message)); });
 (async () => {
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-  try { const c = await (await fetch("phone/content.json", { cache: "no-cache" })).json(), own = local && q.get("server"); base = own || c.server || ""; mails = !!own && !q.has("nomail") || c.email !== false; } catch {}
+  try { const c = await (await fetch("phone/content.json", { cache: "no-cache" })).json(), own = local && q.get("server"); base = own || c.server || ""; mails = !!own && !q.has("nomail") || c.email !== false; gid = c.googleWeb || ""; sells = !!own || !!c.sells; } catch {}
   if (!base) return draw(`<h1>Club accounts are not open yet</h1><p>This page starts to work when our accounts server is switched on. Until then you can look around in the <a href="phone.html" style="color:#fff">sample club</a>.</p>`);
   try { await load(); } catch (e) { say(e.message); }
 })();
