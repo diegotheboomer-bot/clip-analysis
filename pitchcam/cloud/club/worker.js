@@ -109,7 +109,8 @@ async function me(env, u) {
       teams.push(base);
     }
     const o = { id: c.id, name: c.name, colour: c.colour, admin: boss, teams };
-    if (boss) Object.assign(o, { plan: c.plan, games: c.paid > Date.now() ? c.games : 0, used: await used(env, c.id), paid: c.paid, admins: await all(env, "SELECT u.id, u.name, u.email FROM admins a JOIN users u ON u.id = a.user WHERE a.club = ?", c.id) });
+    if (boss || teams.some(t => t.role === "coach" && !t.waiting)) Object.assign(o, { games: c.paid > Date.now() ? c.games : 0, used: await used(env, c.id) });      // who films must know whether there is room
+    if (boss) Object.assign(o, { plan: c.plan, paid: c.paid, admins: await all(env, "SELECT u.id, u.name, u.email FROM admins a JOIN users u ON u.id = a.user WHERE a.club = ?", c.id) });
     clubs.push(o);
   }
   return { id: u.id, name: u.name, email: u.email, clubs };

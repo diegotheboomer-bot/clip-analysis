@@ -1,4 +1,5 @@
 // Checks of the accounts server on Cloudflare's local simulator, with stand-ins for the email, Google, Apple and Stripe. No account needed.
+//   node test.mjs serve      leaves it running for trying the app; http://127.0.0.1:8792/code gives the last code that was sent by email
 //   node test.mjs            (takes npx wrangler; WRANGLER=/path/to/wrangler.js for one that is already there)
 import assert from "node:assert"; import { spawn, execFileSync } from "node:child_process"; import crypto from "node:crypto"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
 
@@ -11,6 +12,7 @@ const pair = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), other =
 const stand = http.createServer((q, r) => { let b = ""; q.on("data", d => b += d).on("end", () => {
   const u = new URL(q.url, F), say = d => { r.setHeader("Content-Type", "application/json"); r.end(JSON.stringify(d)); };
   if (u.pathname === "/mail") { mails.push(JSON.parse(b)); return say({ id: 1 }); }
+  if (u.pathname === "/code") return say(mails.at(-1)?.text.match(/\d{6}/)[0] ?? "");
   if (u.pathname === "/keys") return say({ keys: [{ ...pair.publicKey.export({ format: "jwk" }), kid: "k1" }] });
   asked.push(q.method + " " + u.pathname + " " + b);
   if (u.pathname === "/v1/prices") return say({ data: [{ id: "price_" + u.searchParams.get("lookup_keys[]") }] });
@@ -126,7 +128,8 @@ try {
   for (let i = 0; i < 2; i++) execFileSync(W[0], [...run, "d1", "execute", "hauk-club", "--local", "--file", "schema.sql"], { ...opt, stdio: "pipe" });
   dev = spawn(W[0], [...run, "dev", "--local", "--port", String(P), "--ip", "127.0.0.1"], { ...opt, detached: true }); for (const o of [dev.stdout, dev.stderr]) o.on("data", d => log += d);
   for (let i = 0; ; i++) { if (await fetch(U + "/x").then(() => 1, () => 0)) break; if (i > 120) throw new Error("the simulator did not start\n" + log.slice(-2000)); await new Promise(r => setTimeout(r, 250)); }
-  for (const [n, f] of Object.entries(tests)) try { await f(); console.log("ok  ", n); } catch (e) { bad++; console.log("FAIL", n, "\n", e.message, e.stack.split("\n").filter(l => l.includes("test.mjs")).slice(0, 4).join("\n")); }
+  if (process.argv[2] === "serve") { console.log("ready", U); await new Promise(r => { for (const x of ["SIGINT", "SIGTERM"]) process.on(x, r); }); }
+  else for (const [n, f] of Object.entries(tests)) try { await f(); console.log("ok  ", n); } catch (e) { bad++; console.log("FAIL", n, "\n", e.message, e.stack.split("\n").filter(l => l.includes("test.mjs")).slice(0, 4).join("\n")); }
 } finally { if (dev) try { process.kill(-dev.pid); } catch {} stand.close(); stand.closeAllConnections(); fs.rmSync(dir, { recursive: true, force: true }); }
 if (bad && log.includes("rror")) console.log(log.slice(-2500));
 process.exit(bad ? 1 : 0);
