@@ -16,7 +16,10 @@ import VideoToolbox
     /// Everything about the match that is being filmed. Kept on the phone, so that it goes on after the app was closed.
     struct Match: Codable {
         var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true, keep: Bool?      // keep: the recording goes to the club at Hauk afterwards; tube: also live on YouTube, otherwise only recorded
+        var site: Bool?                    // live at Hauk itself, in the app and on the website
         var show: Google.Show?
+        var live: Bool { tube || site == true }
+        var begun: Bool { show != nil || site == true }      // it was live already, so this only goes on
         var goals: [Goal] = [], marks: [Date] = [], turns: [Date] = []       // turns: kick-off, half-time, second half, full time
         var films: [String] = []           // the recordings, when they are only on this phone
         var over = false
@@ -50,6 +53,8 @@ import VideoToolbox
     var isVideo = false                // there is a video on YouTube
     var ready = false                  // the camera gives a picture
     var denied = false
+    /// Can anybody see it right now?
+    var seen: Bool { step == .on && (m.tube && onYouTube && net != .lost || m.site == true && OwnLive.shared.on && !OwnLive.shared.lost) }
     var watch: URL? { m.show.flatMap { URL(string: "https://youtu.be/" + $0.id) } }
 
     @ObservationIgnored private(set) var mixer = MediaMixer()
@@ -154,11 +159,12 @@ import VideoToolbox
                 UserDefaults.standard.set(door, forKey: "door")
                 m.show = try await g.open(m.title, about: m.team, all: m.all, door: door, p)
             }
-        } catch { Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; if case .other("liveStreamingNotEnabled")? = error as? Google.Trouble { YouTube.shared.live = false }; step = .ready; return }
+        } catch { if m.show == nil { m.site = nil }; Air.log("start: \(error)"); trouble = (error as? Google.Trouble)?.words ?? "That did not work. Try again."; if case .other("liveStreamingNotEnabled")? = error as? Google.Trouble { YouTube.shared.live = false }; step = .ready; return }
         Air.log("show \(m.show?.to ?? "-")"); began = .now; beat = 0; onYouTube = false; m.films = []; step = .on
         await record()
-        if !m.tube, tape == nil { step = .ready; trouble = saved.isEmpty ? "The recording did not start. Try again." : saved; saved = ""; return }
+        if !m.live, tape == nil { step = .ready; trouble = saved.isEmpty ? "The recording did not start. Try again." : saved; saved = ""; return }
         if m.tube { line = Task { await send() } }
+        if m.site == true, let g = m.game { await OwnLive.shared.start(g, mixer) }
     }
     /// Keeps a line open to YouTube for as long as the match lasts. A line that broke is thrown away and a new one made.
     private func send() async {
@@ -258,9 +264,10 @@ import VideoToolbox
         guard step == .on else { return }
         step = .ending; m.over = true
         if m.turns.count == 1 || m.turns.count == 3 { m.turns.append(.now) }
-        await line?.value; line = nil; net = .none
+        async let rest: Void = m.site == true ? OwnLive.shared.stop() : ()
+        await line?.value; line = nil; net = .none; await rest
         await stopTape(); await keepFilms()
-        if m.keep == true { saved = "The recording goes to your club on Wi-Fi, while the app is open." } else if !m.tube { saved = "The video is on this iPhone, under Matches." }
+        if m.site == true { saved = "Everybody can watch it again in Hauk. The sharper recording follows on Wi-Fi, while the app is open." } else if m.keep == true { saved = "The recording goes to your club on Wi-Fi, while the app is open." } else if !m.tube { saved = "The video is on this iPhone, under Matches." }
         isVideo = await Air.finish(m) { words(m, from: $0) }
         step = .over
     }
@@ -283,7 +290,7 @@ import VideoToolbox
     }
     /// A match that was cut off: the app was closed in the middle, or there was no internet at the end.
     static func left() -> Match? { (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Match.self, from: $0) } }
-    private func keep() { if m.show != nil || step == .on, step != .over { Air.note(m) } }
+    private func keep() { if m.begun || step == .on, step != .over { Air.note(m) } }
 
     // MARK: The recording on the phone
 
@@ -292,7 +299,7 @@ import VideoToolbox
         try? FileManager.default.createDirectory(at: Air.folder, withIntermediateDirectories: true)
         for f in (try? FileManager.default.contentsOfDirectory(at: Air.folder, includingPropertiesForKeys: nil)) ?? [] where !f.lastPathComponent.hasPrefix("only-") && (Double(f.deletingPathExtension().lastPathComponent) ?? 0) < Date.now.timeIntervalSince1970 - 14 * 86400 { try? FileManager.default.removeItem(at: f) }
         let free = (try? URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
-        guard free > 4_000_000_000 else { saved = m.tube ? "The phone was too full to record. The video is on YouTube." : "This phone is too full to record. Make 4 GB free first."; return }
+        guard free > 4_000_000_000 else { saved = m.live ? "The phone was too full to record. The live video is there." : "This phone is too full to record. Make 4 GB free first."; return }
         let t = StreamRecorder(), size: [String: Int] = [AVVideoAverageBitRateKey: 8_000_000]
         await t.setMovieFragmentInterval(10)                  // what is filmed stays, also when the app is closed
         await mixer.addOutput(t)
@@ -320,9 +327,9 @@ import VideoToolbox
         if gone {
             away = true
             let t = UIApplication.shared.beginBackgroundTask()
-            await stopTape()
+            await OwnLive.shared.pause(true); await stopTape()
             UIApplication.shared.endBackgroundTask(t)
-        } else { away = false; await record() }
+        } else { away = false; await record(); await OwnLive.shared.pause(false) }
     }
     func takeUp(_ old: Match) { m = old }
     #if targetEnvironment(simulator)

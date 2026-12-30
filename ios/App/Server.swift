@@ -31,13 +31,13 @@ struct Server {
         struct T: Codable { let id, name, role, no: String; let waiting: Bool; var matches: [M]?; var squad: [S]?; var parents, first, open: Bool?; var people, asks: [P]? }
         struct P: Codable { let id, name: String; var email, role, no: String? }
         struct S: Codable { let id, no, name, pos: String }
-        struct M: Codable { let id, opp, comp: String; let at: Double; let home, done, live: Bool; let films: Int; var us, them: Int?; var yt: String?; var open: Bool? }
+        struct M: Codable { let id, opp, comp: String; let at: Double; let home, done, live: Bool; let films: Int; var us, them: Int?; var yt: String?; var open, air: Bool? }
     }
 
     /// The page of a team, like a channel: everybody finds it when the club shows its games to everybody.
     struct Side: Codable, Identifiable, Equatable { let id, name, club: String; let colour: Int; var following: Bool; var mine: Bool?; var games: [Show]? }
     /// Something to watch: a match of a team one belongs to or follows, or of a club that shows its games to everybody.
-    struct Show: Codable, Identifiable, Equatable { let id, team, teamName, club, opp: String; let colour: Int; let at: Double; let home, live, mine, open: Bool; var following: Bool; var us, them: Int?; var yt: String?; var img: String?; var films: Int?
+    struct Show: Codable, Identifiable, Equatable { let id, team, teamName, club, opp: String; let colour: Int; let at: Double; let home, live, mine, open: Bool; var following: Bool; var us, them: Int?; var yt: String?; var img: String?; var films: Int?; var air: Bool?       // air: the live picture is at Hauk itself
         var side: Side { Side(id: team, name: teamName, club: club, colour: colour, following: following, mine: mine) }
         var title: String { home ? "\(club) – \(opp)" : "\(opp) – \(club)" }
         var score: String? { if let us, let them { home ? "\(us)–\(them)" : "\(them)–\(us)" } else { nil } }
@@ -46,9 +46,9 @@ struct Server {
     let base: String
     var token: String?
 
-    func send(_ how: String, _ path: String, _ body: Data? = nil, wifi: Bool = false) async throws -> Data {
+    func send(_ how: String, _ path: String, _ body: Data? = nil, wifi: Bool = false, wait: Double = 20) async throws -> Data {
         guard let u = URL(string: base + path) else { throw Trouble.offline }
-        var q = URLRequest(url: u, timeoutInterval: wifi ? 120 : 20); q.httpMethod = how; q.httpBody = body
+        var q = URLRequest(url: u, timeoutInterval: wifi ? 120 : wait); q.httpMethod = how; q.httpBody = body
         if let token { q.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         #if !canImport(FoundationNetworking)
         q.allowsExpensiveNetworkAccess = !wifi
@@ -82,7 +82,7 @@ struct Server {
             x.parents = t.parents ?? true; x.first = t.first ?? true; x.open = t.open; x.mine = Role(key: t.role); x.no = t.no
             x.games = (t.matches ?? []).map { m in
                 var g = Game(id: m.id, opp: m.opp, at: Date(timeIntervalSince1970: m.at / 1000), home: m.home, comp: m.comp, us: m.us, them: m.them, done: m.done)
-                g.yt = m.yt; g.live = m.live; g.open = m.open; g.cloud = m.films; g.films = was[m.id]?.films; g.keep = was[m.id]?.keep
+                g.yt = m.yt; g.live = m.live; g.open = m.open; g.cloud = m.films; g.air = m.air; g.films = was[m.id]?.films; g.keep = was[m.id]?.keep
                 return g
             }
             return x

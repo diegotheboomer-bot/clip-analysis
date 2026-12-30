@@ -33,7 +33,11 @@ struct LivePage: View {
     @AppStorage("liveAll") private var all = false
     @AppStorage("liveHalf") private var half = 30
     @State private var connect = false         // YouTube still needs something from the person
+    @AppStorage("toHauk") private var hauk = true
     private let yt = YouTube.shared
+    private let own = OwnLive.shared
+    private var site: Bool { hauk && Account.shared.keeps }        // live in our own app and on our own page
+    private var goal: String { [site ? "Hauk" : nil, tube ? yt.channel?.name : nil].compactMap { $0 }.joined(separator: " and ") }
     private var match: Bool { !air.m.them.isEmpty }
     var body: some View {
         ZStack {
@@ -54,19 +58,21 @@ struct LivePage: View {
         .sheet(isPresented: $connect) { YouTubeSheet() }
         .task { await yt.check() }
         .onChange(of: air.onYouTube) { store.nowLive() }.onChange(of: air.m.goals.count) { store.nowLive() }
-        .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text(air.m.tube ? "The live video on YouTube stops." : "The recording stops.") }
+        .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { Task { await stop() } }; Button("Keep going", role: .cancel) {} } message: { Text(air.m.live ? "The live video stops for everybody." : "The recording stops.") }
     }
     private var side: UIInterfaceOrientation { (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.effectiveGeometry.interfaceOrientation ?? .landscapeRight }
 
-    /// Live never turns into only recording by itself: when YouTube is not ready, its page opens and says what is missing.
+    /// Live never turns into only recording by itself: when there is no place to show it, the page of YouTube opens and says what is missing.
     private func go(live: Bool) {
-        if air.m.show == nil {
-            if live, yt.channel == nil || yt.live == false { connect = true; return }
-            if live { tube = true }
-            air.m.tube = live; air.m.all = all
+        if !air.m.begun {
+            let t = yt.channel != nil && (tube || !site)
+            if live, !site && !t || t && yt.live == false { connect = true; return }
+            if live, t { tube = true }
+            air.m.tube = live && t; air.m.all = all; air.m.site = live && site ? true : nil
+            if air.m.site == true { store.nowLive() }
         }
         air.m.half = half
-        Task { await air.start(); if live, air.step == .ready, yt.channel == nil || yt.live == false { connect = true } }
+        Task { await air.start(); if air.step == .ready { store.notLive() }; if live, air.m.tube, air.step == .ready, yt.live == false { connect = true } }
     }
 
     private var controls: some View {
@@ -74,9 +80,9 @@ struct LivePage: View {
             HStack(spacing: 10) {
                 Spacer()
                 if !air.trouble.isEmpty { Text(air.trouble).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 10).glassEffect(in: .rect(cornerRadius: Brand.r2)).frame(maxWidth: 330, alignment: .trailing) } else if let w = warning { pill(w) }
-                if air.step != .ready { state; if air.m.tube, let u = air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
+                if air.step != .ready { state; if air.m.live, let u = air.m.site == true ? store.side.link : air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
                 RoundButton(icon: air.mic ? "mic.fill" : "mic.slash.fill", name: air.mic ? "Sound is on" : "Sound is off") { air.sound(!air.mic) }
-                if air.step == .ready, air.m.show == nil { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: "play.rectangle.fill"); Text(yt.channel?.name ?? "YouTube not connected").lineLimit(1).frame(maxWidth: 260).fixedSize(); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
+                if air.step == .ready, !air.m.begun { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: "dot.radiowaves.left.and.right"); Text(goal.isEmpty ? "YouTube not connected" : goal).lineLimit(1).frame(maxWidth: 260).fixedSize(); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
                 if air.step == .ready { RoundButton(icon: "xmark", name: "Close the camera") { leave() } }
             }
             Spacer()
@@ -91,7 +97,7 @@ struct LivePage: View {
                     Button { end = true } label: { wide("End").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
                 } else {
                     Spacer(minLength: 0)
-                    if air.step == .ready, air.m.show == nil { Button { go(live: false) } label: { wide("Only record") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
+                    if air.step == .ready, !air.m.begun { Button { go(live: false) } label: { wide("Only record") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
                     Button { go(live: true) } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
                 }
             }
@@ -103,7 +109,9 @@ struct LivePage: View {
     private func pill(_ t: String) -> some View { Text(t).font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 44).glassEffect() }
     /// Only one warning at a time, the worst first.
     private var warning: String? {
-        if air.step == .on, air.net == .lost { return "No line to YouTube, still recording" }
+        if air.step == .on, air.m.site == true, !own.trouble.isEmpty { return "Not live in Hauk: \(own.trouble)" }
+        if air.step == .on, air.m.tube, air.net == .lost { return "No line to YouTube, still recording" }
+        if air.step == .on, air.m.site == true, own.lost { return "No internet. It is sent when it is back" }
         if air.hot { return "Phone is hot, keep the sun off it" }
         if air.battery > 0, air.battery <= 20 { return "Battery \(air.battery)%" }
         if air.step == .on, air.net == .weak { return "Weak internet" }
@@ -111,20 +119,20 @@ struct LivePage: View {
     }
     private var stateText: String {
         let t = clock(air.now.timeIntervalSince(air.began))
-        if !air.m.tube { return air.step == .on ? "Recording \(t)" : "Starting" }
-        if air.net == .lost { return "Not live yet" }
-        return air.step == .starting || !air.onYouTube ? "Connecting to YouTube" : "Live \(t)"
+        if !air.m.live { return air.step == .on ? "Recording \(t)" : "Starting" }
+        if air.seen { return "Live \(t)" }
+        return air.net == .lost || own.lost ? "Waiting for internet" : air.m.tube && air.m.site != true ? "Connecting to YouTube" : "Connecting"
     }
     private var goText: String {
         switch air.step {
         case .starting: air.m.tube ? "Asking YouTube" : "Starting"
         case .ending: "Saving"
-        default: air.m.show != nil ? "Go on live" : "Go live"
+        default: air.m.begun ? "Go on live" : "Go live"
         }
     }
     private var state: some View {
         HStack(spacing: 9) {
-            Circle().fill(air.m.tube && (air.net == .lost || !air.onYouTube) ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10)
+            Circle().fill(air.m.live && !air.seen ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10)
             Text(stateText).monospacedDigit()
             if let w = air.watching, air.onYouTube { Image(systemName: "eye.fill").font(.footnote); Text("\(w)").monospacedDigit() }
         }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44).glassEffect().accessibilityElement(children: .combine)

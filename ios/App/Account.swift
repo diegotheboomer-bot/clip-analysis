@@ -234,14 +234,18 @@ import SwiftUI
 
     /// Addresses of the recordings of a match. They work for some hours.
     func films(_ g: Game) async -> [URL]? {
-        guard let s = server, let d = try? await s.send("GET", "/matches/\(g.id)/films") else { return nil }
+        guard let s = server else { return nil }
+        if g.live == true { return (try? await s.ask("GET", "/matches/\(g.id)/air")["url"] as? String).flatMap { URL(string: $0) }.map { [$0] } }
+        guard let d = try? await s.send("GET", "/matches/\(g.id)/films") else { return nil }
         struct F: Decodable { let url: URL }
         return (try? JSONDecoder().decode([F].self, from: d))?.map(\.url)
     }
+    /// One piece of a match that is live at Hauk (OwnLive.swift).
+    func air(_ match: String, _ name: String, _ d: Data) async throws { guard let s = server, token != nil else { throw Server.Trouble.signIn }; _ = try await s.send("PUT", "/matches/\(match)/air/\(name)", d, wait: 40) }
     private struct Up: Codable { let id: String; var parts: [Part] = []; struct Part: Codable { let partNumber: Int; let etag: String } }
     /// Sends the recordings that wait, over Wi-Fi, in pieces. It goes on where it was. The copy on the phone goes only when the server has all of it.
     func upload() async {
-        guard !uploading, box.isEmpty, let store, store.real else { return }
+        guard !uploading, box.isEmpty, let store, store.real, let s = server else { return }
         uploading = true; defer { uploading = false }
         for g in store.c.teams.filter({ $0.mine?.staff == true }).flatMap(\.games) where g.done && g.keep == true {
             let files = (g.films ?? []).map { Air.folder.appending(path: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) }
@@ -251,6 +255,7 @@ import SwiftUI
                     return
                 }
             }
+            if !files.isEmpty { _ = try? await s.ask("DELETE", "/matches/\(g.id)/air") }        // the better recording is there now, the live pieces can go
             stop = ""; sent[g.id] = nil
             for t in store.c.teams.indices { for i in store.c.teams[t].games.indices where store.c.teams[t].games[i].id == g.id { store.c.teams[t].games[i].films = nil; store.c.teams[t].games[i].keep = nil; store.c.teams[t].games[i].cloud = files.count } }
             for f in files { try? FileManager.default.removeItem(at: f) }

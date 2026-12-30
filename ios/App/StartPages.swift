@@ -229,13 +229,14 @@ struct StaffInvite: View {
 struct LiveCard: View {
     @Environment(Store.self) private var store
     let g: Game
+    @State private var film: Game?
     var body: some View {
-        Button { if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } } label: {
+        Button { if g.air == true { var x = g; x.live = true; x.cloud = 1; x.films = nil; film = x } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } } label: {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) { Circle().fill(Brand.orange).frame(width: 10, height: 10); Text("Live now").font(.subheadline.weight(.semibold)); Spacer(); Text(g.comp).small() }
                 HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(g.home ? store.c.name : g.opp); Text(g.home ? g.opp : store.c.name) }.font(.title3.bold()).lineLimit(1); Spacer(); if let a = g.us, let b = g.them { VStack(alignment: .trailing, spacing: 2) { Text("\(g.home ? a : b)"); Text("\(g.home ? b : a)") }.font(.title3.bold()).monospacedDigit() } }
                 HStack(spacing: 8) { Image(systemName: "play.fill"); Text("Watch live") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r2))
             }.padding(16).card().contentShape(.rect)
-        }.buttonStyle(Press()).accessibilityElement(children: .combine)
+        }.buttonStyle(Press()).accessibilityElement(children: .combine).fullScreenCover(item: $film) { OwnFilm(g: $0) }
     }
 }

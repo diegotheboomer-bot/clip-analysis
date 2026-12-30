@@ -4,7 +4,7 @@ One server for all clubs: signing in, roles, invitations, teams and matches, the
 Used by the iPhone app (`ios/App/Server.swift`, `Account.swift`) and the web page `pitchcam/web/app/my.html`.
 The older `pitchcam/cloud/worker.js` (one club, for the Hauk Cam box) is separate; joining the two is not built.
 
-**State:** tested only on Cloudflare's local simulator with stand-ins for email, Google, Apple and Stripe. Never switched on.
+**State:** running since 29 December 2026. Email and Stripe are only tested with stand-ins.
 
 | Role | May do |
 |---|---|
@@ -13,6 +13,10 @@ The older `pitchcam/cloud/worker.js` (one club, for the Hauk Cam box) is separat
 | Player, supporter (`parent` in the code) | watch the matches of the own team. They never get player names or numbers |
 
 Watching needs no account, like YouTube: `GET /feed` (live first, own and followed teams before all others), `GET /teams?q=` (search), `GET /teams/<id>/page` (all public games of a team) and `GET /matches/<id>/films`. A match is public when an admin switched on "Everyone can watch our games" for the team (off by default), the match itself is not set to "Only the team", and the club has a plan. Planned games are never shown to strangers. Three reports hide a match from strangers. Without an account the app keeps the followed teams itself and sends them as `?f=`.
+
+**Live at Hauk** (`/matches/<id>/air`, `ios/App/OwnLive.swift`, `Reel.swift`): the phone cuts the match into pieces of about 4 seconds and puts them into the storage under `l/<match>/`, then the list of all pieces (HLS). `GET /matches/<id>/air` gives whoever may watch a link for six hours. Viewers are about 15 to 20 seconds behind. Without internet the pieces wait on the phone; with little internet the quality goes down. A live match and its recording are one game of the plan. Afterwards the pieces are the video, until the sharper recording is uploaded; then the app deletes them. Safari plays it by itself, other browsers with `hls.js` (Apache-2.0).
+Costs (prices of 30 Dec 2026): 90 minutes with 100 viewers are about 270,000 requests, about EUR 0.15; needs the Workers plan of $5 a month, the free one stops at 100,000 requests a day.
+To switch it on: `wrangler d1 execute hauk-club --remote --file schema.sql` (adds the table `airs`), `wrangler deploy`, publish `app/`, a new version of the iPhone app. **Not switched on yet**; tested with the local simulator, Chromium and the app's sending code on Linux, never with a real iPhone. The Hauk Cam itself cannot send here yet.
 
 Rules: a plan counts recordings per calendar month (Starter 5, Team 10, Club 30). A deleted recording is not given back.
 When a plan ends: 3 days later no new recordings go up. Nothing is deleted by itself and what is there can still be watched.
@@ -44,5 +48,5 @@ Before real clubs: a privacy page and terms (these are often children), a data a
 
 ## Checking
 
-`WRANGLER=/path/to/wrangler/bin/wrangler.js node test.mjs` runs the 11 checks. `node test.mjs serve` leaves it running for trying out:
+`WRANGLER=/path/to/wrangler/bin/wrangler.js node test.mjs` runs the checks. `node test.mjs serve` leaves it running for trying out:
 then `http://localhost:<port>/my.html?server=http://127.0.0.1:8791`, and `http://127.0.0.1:8792/code` gives the last code that was "sent".

@@ -50,7 +50,8 @@ struct Game: Codable, Identifiable, Equatable {
     var films: [String]?          // recordings that are only on this phone
     var keep: Bool?               // they still have to go to the club's own place at Hauk
     var cloud: Int?               // how many recordings are there
-    var live: Bool?               // on YouTube right now
+    var live: Bool?               // being filmed and shown right now
+    var air: Bool?                // the live picture is at Hauk itself, not only on YouTube
     var open: Bool?               // false: only the team, although the team shows its games to everybody
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")

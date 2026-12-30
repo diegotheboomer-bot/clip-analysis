@@ -55,6 +55,7 @@ struct WatchPage: View {
 extension Server.Show {
     @MainActor func play(_ store: Store, _ film: Binding<Game?>, _ open: () -> Void) {
         if id == "real" { open() }
+        else if live, air == true { var g = Game(opp: title, at: Date(timeIntervalSince1970: at / 1000)); g.id = id; g.live = true; g.cloud = 1; film.wrappedValue = g }
         else if !live, films ?? 0 > 0 { var g = Game(opp: title, at: Date(timeIntervalSince1970: at / 1000)); g.id = id; g.cloud = films; film.wrappedValue = g }
         else if let y = yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else { store.say("A sample, there is no video behind it") }
     }

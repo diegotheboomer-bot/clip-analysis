@@ -96,11 +96,11 @@ struct OwnFilm: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 RoundButton(icon: "chevron.left", name: "Back") { dismiss() }
-                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.headline); Text(g.day).small() }.lineLimit(1); Spacer()
+                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.headline); if g.live == true { HStack(spacing: 7) { Circle().fill(Brand.orange).frame(width: 9, height: 9); Text("Live") }.font(.subheadline.weight(.bold)) } else { Text(g.day).small() } }.lineLimit(1); Spacer()
                 if !files.isEmpty { ShareLink(items: files) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Save or share the video")
                 RoundButton(icon: "trash", name: "Delete the video") { sure = true } }
             }.padding(.horizontal, Brand.side).frame(height: 60)
-            if files.isEmpty, g.cloud ?? 0 > 0, far == nil { ProgressView().frame(maxHeight: .infinity) } else if files.isEmpty, far ?? [] == [] { Text(g.cloud ?? 0 > 0 ? "The video does not open. Check the internet and try again." : "The video is no longer on this phone.").frame(maxHeight: .infinity) } else { VideoPlayer(player: p) }
+            if files.isEmpty, g.cloud ?? 0 > 0, far == nil { ProgressView().frame(maxHeight: .infinity) } else if files.isEmpty, far ?? [] == [] { Text(g.live == true ? "The live picture does not open. Try again in a moment." : g.cloud ?? 0 > 0 ? "The video does not open. Check the internet and try again." : "The video is no longer on this phone.").frame(maxHeight: .infinity) } else { VideoPlayer(player: p) }
         }.background(Brand.back.ignoresSafeArea())
             .onAppear { try? AVAudioSession.sharedInstance().setCategory(.playback); Turn.mask = .allButUpsideDown; play(files) }
             .task { if files.isEmpty, g.cloud ?? 0 > 0 { far = await Account.shared.films(g) ?? []; play(far ?? []) } }
@@ -165,9 +165,9 @@ struct Places: View {
         let c = YouTube.shared.channel
         Section {
             tick("play.rectangle.fill", "YouTube, live", c?.name ?? "Connect your channel once", tube && c != nil) { if c == nil { sheet = true } else { tube.toggle() } }
-            tick("shield.fill", "Your club at Hauk", store.real ? Account.shared.keeps ? "After the match, on Wi-Fi" : "Needs a plan" : "Comes with the club accounts", Account.shared.keeps && hauk) { hauk.toggle(); Air.shared.m.keep = hauk }.disabled(!Account.shared.keeps).opacity(Account.shared.keeps ? 1 : 0.45)
+            tick("shield.fill", "Your club at Hauk", store.real ? Account.shared.keeps ? "Live in the app and on the website, and kept" : "Needs a plan" : "Comes with the club accounts", Account.shared.keeps && hauk) { hauk.toggle(); Air.shared.m.keep = hauk }.disabled(!Account.shared.keeps).opacity(Account.shared.keeps ? 1 : 0.45)
             tick("iphone", "This iPhone", "Always recorded, also without internet", true) {}.allowsHitTesting(false)
-        } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
+        } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : Account.shared.keeps && hauk ? "Everybody you allowed can watch in Hauk." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
         .sheet(isPresented: $sheet) { YouTubeSheet() }
         Section {
             if tube && c != nil { Picker("On YouTube", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) } }

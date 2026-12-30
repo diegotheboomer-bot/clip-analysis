@@ -128,23 +128,26 @@ enum Sample {
         let films = m.films
         for t in c.teams.indices {
             for g in c.teams[t].games.indices where c.teams[t].games[g].id == m.game {
-                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.teams[t].games[g].films = films.isEmpty ? nil : films; c.teams[t].games[g].keep = m.keep == true && !films.isEmpty ? true : nil; c.teams[t].games[g].live = nil; c.cur = c.teams[t].id
+                c.teams[t].games[g].done = true; c.teams[t].games[g].at = m.turns.first ?? .now; c.teams[t].games[g].yt = video; c.teams[t].games[g].films = films.isEmpty ? nil : films; c.teams[t].games[g].keep = m.keep == true && !films.isEmpty ? true : nil; c.teams[t].games[g].live = nil; if m.site == true { c.teams[t].games[g].cloud = 1 }; c.cur = c.teams[t].id
                 if !m.turns.isEmpty || !m.goals.isEmpty { c.teams[t].games[g].us = m.count(true); c.teams[t].games[g].them = m.count(false) }
             }
             if m.game == nil, video != nil || !films.isEmpty, c.teams[t].name == m.team, video == nil || !c.teams[t].games.contains(where: { $0.yt == video }) { c.teams[t].games.append(Game(opp: "Training", at: .now, comp: "Friendly", done: true, yt: video, films: films.isEmpty ? nil : films, keep: m.keep == true && !films.isEmpty ? true : nil, open: false)); c.cur = c.teams[t].id }
         }
     }
-    /// The match is on YouTube now: everybody in the team sees it, with the score.
+    /// People can watch now: everybody in the team sees it, with the score. For our own live the match has to be at the server before the first picture.
     @MainActor func nowLive() {
         let a = Air.shared
-        guard a.onYouTube, a.step == .on, let y = a.m.show?.id else { return }
+        let y = a.onYouTube ? a.m.show?.id : nil
+        guard y != nil && a.step == .on || a.m.site == true && [.ready, .starting, .on].contains(a.step) else { return }
         if a.m.game == nil { let g = Game(opp: "Training", at: .now, comp: "Friendly", open: false); guard let t = c.teams.firstIndex(where: { $0.name == a.m.team }) else { return }; c.teams[t].games.append(g); a.m.game = g.id }
         for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == a.m.game {
-            var x = c.teams[t].games[g]; x.yt = y; x.live = true
+            var x = c.teams[t].games[g]; if let y { x.yt = y }; x.live = true; if a.m.site == true { x.air = true }
             if !a.m.them.isEmpty { x.us = a.m.count(true); x.them = a.m.count(false) }
             if x != c.teams[t].games[g] { c.teams[t].games[g] = x }
         } }
     }
+    /// It did not start after all.
+    @MainActor func notLive() { let id = Air.shared.m.game; for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == id && c.teams[t].games[g].live == true { c.teams[t].games[g].live = nil; c.teams[t].games[g].air = nil } } }
     /// Straight to the camera. What is ticked there stays as it was the last time.
     @MainActor func film(_ g: Game?) {
         let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team

@@ -87,10 +87,10 @@ struct Home: View {
         .alert("Your match was cut off", isPresented: $cut) {
             Button("Go on live") { if let m = Air.left() { Air.shared.takeUp(m); store.goingLive = m.game; store.live = true } }
             Button("End it", role: .destructive) { if let m = Air.left() { finish(m) } }
-        } message: { Text("The live video is still open on YouTube.") }
-        .onAppear { if let m = Air.left() { if m.over || !m.tube { finish(m) } else { cut = true } } }
+        } message: { Text("People are still waiting for the live video.") }
+        .onAppear { if let m = Air.left() { if m.over || !m.live { finish(m) } else { cut = true } } else { Task { await OwnLive.shared.rest() } } }
         .onAppear { if checking { Task { try? await Task.sleep(for: .milliseconds(400)); match = true } }; if UserDefaults.standard.bool(forKey: "sheet") { store.sheet = true }; probe(); if UserDefaults.standard.bool(forKey: "live") { store.live = true } }
     }
     /// Ends a live video that is still open on YouTube.
-    private func finish(_ m: Air.Match) { Task { let a = Air.shared; await a.keepFilms(); let v = await Air.finish(m) { a.words(m, from: $0) }; store.endLive(m, video: v ? m.show?.id : nil) } }
+    private func finish(_ m: Air.Match) { Task { let a = Air.shared; await a.keepFilms(); if m.site == true { Task { await OwnLive.shared.rest() } }; let v = await Air.finish(m) { a.words(m, from: $0) }; store.endLive(m, video: v ? m.show?.id : nil) } }
 }
