@@ -70,6 +70,7 @@ function wire(again = load) {
     await again();
   });
   for (const b of document.querySelectorAll("[data-m]")) on(b, () => watch(b.dataset.m, b.dataset.h, again));
+  for (const b of document.querySelectorAll("[data-air]")) on(b, () => live(b.dataset.air, b.dataset.h, again));
   for (const b of document.querySelectorAll("[data-pay]")) on(b, async () => { const [c, plan, y] = b.dataset.pay.split(" "); location.href = (await ask("POST", `/clubs/${c}/pay`, { plan, year: y === "1" })).url; });
 }
 const sides = l => `<div class="g">${l.map(t => `<button class="r" data-t="${E(t.id)}"><span>${E(t.club)}<small>${E(t.name)}</small></span></button>`).join("")}</div>`;
@@ -97,7 +98,7 @@ function start() {
 const day = t => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }), score = m => m.us == null || m.them == null ? "" : `${m.us}–${m.them}`;
 // live games first, the own and followed teams before every club that shows its games to everybody (the server sorts them)
 const name = m => m.home ? `${m.club} – ${m.opp}` : `${m.opp} – ${m.club}`, goals = m => m.home || m.us == null ? score(m) : `${m.them}–${m.us}`;
-const card = (m, own) => `<div class="live"><button class="r" data-t="${E(m.team)}"><span>${m.live ? "<i></i>" : ""}${E(name(m))}<small>${E(m.teamName)}${m.live ? "" : ", " + day(m.at)}</small></span><b>${goals(m)}</b></button><div class="${m.mine || own ? "" : "two"} gap">${m.films && !m.live ? `<button class="w" data-m="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch</button>` : `<a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>`}${m.mine || own ? "" : heart(m.team, m.following, m.following ? "border-radius:12px" : "border-radius:12px;background:var(--card2);color:#fff")}</div></div>`;
+const card = (m, own) => `<div class="live"><button class="r" data-t="${E(m.team)}"><span>${m.live ? "<i></i>" : ""}${E(name(m))}<small>${E(m.teamName)}${m.live ? "" : ", " + day(m.at)}</small></span><b>${goals(m)}</b></button><div class="${m.mine || own ? "" : "two"} gap">${m.live && m.air ? `<button class="w" data-air="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch live</button>` : m.films && !m.live ? `<button class="w" data-m="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch</button>` : `<a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>`}${m.mine || own ? "" : heart(m.team, m.following, m.following ? "border-radius:12px" : "border-radius:12px;background:var(--card2);color:#fff")}</div></div>`;
 // for who has no team yet: what it does, and how to start
 const more = () => `<h2 class="big">Film your own team</h2><div class="pics">${[["last2", "Film the whole game", "With your iPhone today, with the Hauk camera later."], ["n2", "Go live on YouTube", "Everybody who cannot come watches from home."], ["n3", "Keep every game", "In one place for players and supporters."]].map(([i, t, p]) => `<div><img src="shop/${i}.webp" alt="" loading="lazy" width="800" height="450">${i === "n2" ? "<i>Live</i>" : ""}<b>${t}</b><p>${p}</p></div>`).join("")}</div>
   <h2 class="big">How to start</h2><ol class="g">${(gid ? ["Sign in here with Google and name your team", sells ? "Choose a plan" : "Plans open soon, until then it is free to look around", "Open Hauk on your iPhone and use the same Google account"] : ["Open Hauk on your iPhone", "Sign in with Google", "Give your team a name"]).map((t, i) => `<li class="r"><b>${i + 1}</b><span>${t}</span></li>`).join("")}</ol>
@@ -122,9 +123,40 @@ function plan(c) {
   if (!sells) return `<h2>Plan</h2><p>Plans open soon. Live on YouTube already works without one.</p>` + inApp();
   return `<h2>Choose a plan</h2><p>Recordings are kept for the whole team as long as there is a plan. Live on YouTube is included. Prices without VAT.</p><div class="g gap">${PLANS.map(([k, n, g, m, y]) => `<div style="padding-block:16px"><div class="r" style="min-height:52px"><span>${n}<small>${g} games a month</small></span></div><div class="two"><button data-pay="${E(c.id)} ${k} 0" style="border-radius:12px">€${m} a month</button><button data-pay="${E(c.id)} ${k} 1" style="border-radius:12px">€${y} a year</button></div></div>`).join("")}</div>`;
 }
+// Safari plays our pieces by itself, the other browsers with hls.js, which is only loaded when somebody needs it
+let hls;
+async function play(v, url) {
+  if (!/\.m3u8$/.test(url)) return void (v.src = url);
+  if (!window.Hls && !(v.canPlayType("application/vnd.apple.mpegurl") && !window.MediaSource)) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "hls.js"; s.onload = ok; s.onerror = () => bad(Error("No answer. Check the internet and try again.")); document.head.append(s); });
+  if (!window.Hls?.isSupported()) return void (v.src = url);
+  hls?.destroy(); hls = new window.Hls({ liveSyncDurationCount: 3, maxBufferLength: 30, backBufferLength: 60, manifestLoadPolicy: { default: { maxTimeToFirstByteMs: 10000, maxLoadTimeMs: 20000, timeoutRetry: { maxNumRetry: 99, retryDelayMs: 1000, maxRetryDelayMs: 5000 }, errorRetry: { maxNumRetry: 99, retryDelayMs: 1000, maxRetryDelayMs: 5000 } } } });
+  hls.on("hlsError", (_, e) => { if (e.fatal) e.type === "mediaError" ? hls.recoverMediaError() : hls.startLoad(); });
+  hls.loadSource(url); hls.attachMedia(v);
+}
+// A live match: the picture, and beside it only "back to live" when somebody fell behind
+async function live(id, title, back) {
+  const a = await ask("GET", `/matches/${id}/air`);
+  draw(`<button class="t" id="back" style="padding:0">Back</button><h1>${E(title)}</h1><video id="v" controls playsinline autoplay></video><p id="how" class="gap" role="status">Live</p><button class="w gap" id="now" hidden>Back to live</button>`);
+  const v = $("v"), end = () => v.seekable.length ? v.seekable.end(v.seekable.length - 1) : 0;
+  let over = false, last = 0;
+  const t = setInterval(async () => {
+    if (!v.isConnected) { clearInterval(t); hls?.destroy(); hls = null; return; }
+    if (Number.isFinite(v.duration) && v.duration > 0 && hls?.levels?.[0]?.details?.live !== true) over = true;
+    const e = end(); if (e > last + .1) { last = e; live.at = Date.now(); }
+    const still = !over && last && Date.now() - live.at > 16000, behind = !over && end() - v.currentTime > 30;
+    $("how").textContent = over ? "The match is over. You can watch it again." : !last ? "Connecting" : still ? "The camera has no internet right now. It goes on by itself." : behind ? "You are behind the live picture" : v.paused ? "Paused" : v.readyState < 3 ? "Loading" : "Live";
+    $("how").classList.toggle("onair", $("how").textContent === "Live");
+    $("now").hidden = !behind;
+  }, 1000);
+  on($("now"), () => { v.currentTime = Math.max(0, end() - 10); return v.play(); });
+  on($("back"), back);
+  await play(v, a.url);
+  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });      // a browser may refuse sound before somebody touched the page
+}
 async function watch(id, title, back) {
   const l = await ask("GET", `/matches/${id}/films`);
-  draw(`<button class="t" id="back" style="padding:0">Back</button><h1>${E(title)}</h1>${l.map(f => `<video controls playsinline preload="metadata" src="${E(f.url)}"></video>`).join("") || "<p>There is no video of this match.</p>"}`);
+  draw(`<button class="t" id="back" style="padding:0">Back</button><h1>${E(title)}</h1>${l.map(f => `<video controls playsinline preload="metadata" ></video>`).join("") || "<p>There is no video of this match.</p>"}`);
+  l.forEach((f, i) => play(document.querySelectorAll("video")[i], f.url));
   on($("back"), back);
 }
 async function join() {
