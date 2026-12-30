@@ -31,7 +31,7 @@ struct StartPage: View {
                         if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 56).frame(maxWidth: .infinity).offset(y: up ? 26 : 90).opacity(up ? 1 : 0).transition(.opacity) }
                     }
                 }
-                .background { Brand.orange.overlay { Pitch() }.clipped().ignoresSafeArea(edges: .top) }.zIndex(1)
+                .background { Brand.orange.overlay { PitchLines() }.clipped().ignoresSafeArea(edges: .top) }.zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
             Text(head).font(.system(size: step == 0 ? 30 : 34, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
@@ -75,7 +75,7 @@ struct Word: View {
 struct FrontCam: View { var body: some View { Image(uiImage: Pic.load("front.webp")).resizable().scaledToFit().accessibilityHidden(true) } }
 
 /// A football pitch on our orange, seen from the camera's place: mown stripes, the halfway line and the centre circle.
-struct Pitch: View {
+struct PitchLines: View {
     var body: some View {
         Canvas { c, z in
             let w = z.width, h = z.height, top = h * 0.50, n = 9
