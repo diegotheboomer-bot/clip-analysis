@@ -122,9 +122,27 @@ const tests = {
     const [, , , , x, until, sig] = v.url.split("/"); for (const u of [`/v/${x}/${+until + 1}/${sig}`, `/v/${x}/1000/${sig}`, `/v/${x}/${until}/0.mp4`, `/v/${"0".repeat(32)}/${until}/${sig}`]) assert.equal((await fetch(U + u)).status, 403);
     await not(403, s.evil, "GET", `/matches/${s.m1}/films`); s.url = v.url;
   },
+  async "own live: only the coach sends, viewers get a link, it is a video afterwards and then goes"() {
+    const m = id(), run = "1767000000000", put = (who, n, body) => fetch(`${U}/matches/${m}/air/${n}`, { method: "PUT", headers: { Authorization: "Bearer " + who }, body }).then(r => r.status), g = game(s.t1, { live: true });
+    const head = ["#EXTM3U", "#EXT-X-VERSION:7", "#EXT-X-TARGETDURATION:6", "#EXT-X-MEDIA-SEQUENCE:0", "#EXT-X-PLAYLIST-TYPE:EVENT", "#EXT-X-INDEPENDENT-SEGMENTS", `#EXT-X-MAP:URI="${run}.mp4"`], list = (...x) => [...head, ...x].join("\n");
+    await ok(s.coach, "PUT", "/matches/" + m, g); assert.equal(await put(s.dad, run + ".mp4", "init"), 403); assert.equal(await put(s.coach, run + "-0.m4s", "zero"), 402, "not without a game of the plan");
+    await not(404, s.dad, "GET", `/matches/${m}/air`); assert.ok(!(await ok(s.dad, "GET", "/feed")).some(x => x.id === m), "nothing to see yet");
+    assert.equal(await put(s.coach, run + ".mp4", "init"), 200); assert.equal(await put(s.coach, run + "-0.m4s", "zero"), 200); assert.equal(await put(s.coach, "i.m3u8", list("#EXTINF:4.000,", run + "-0.m4s")), 200);
+    for (const bad of ["https://evil.dev/a.m4s", "#EXTINF:4,\n../x", '#EXT-X-KEY:METHOD=AES-128,URI="https://evil.dev"', '#EXT-X-MAP:URI="https://evil.dev/x.mp4"']) assert.equal(await put(s.coach, "i.m3u8", list(bad)), 400); assert.equal(await put(s.coach, "../f/x", "x"), 404); assert.equal(await put(s.coach, "x.html", "x"), 404);
+    let f = (await ok(s.dad, "GET", "/feed")).find(x => x.id === m); assert.ok(f.live && f.air && !f.yt && !f.films); await not(403, s.evil, "GET", `/matches/${m}/air`); await not(401, null, "GET", `/matches/${m}/air`);
+    await ok(s.boss, "PUT", "/teams/" + s.t1, { name: "U13", parents: true, first: true, open: true }); await ok(null, "GET", `/matches/${m}/air`); assert.ok((await ok(null, "GET", "/feed")).find(x => x.id === m).live); await ok(s.boss, "PUT", "/teams/" + s.t1, { name: "U13", parents: true, first: true, open: false });
+    const a = await ok(s.dad, "GET", `/matches/${m}/air`), r = await fetch(a.url); assert.ok(a.live && /mpegurl/.test(r.headers.get("Content-Type")) && (await r.text()).includes(run + "-0.m4s")); assert.equal(await (await fetch(new URL(run + "-0.m4s", a.url))).text(), "zero");
+    assert.equal((await fetch(a.url.replace(m, s.m1))).status, 403, "a link is for one match"); assert.equal((await fetch(a.url.replace(/\/\d{13}\//, "/1000/"))).status, 403);
+    assert.equal(await put(s.coach, "i.m3u8", list("#EXTINF:4.000,", run + "-0.m4s", "#EXT-X-ENDLIST")), 200); await ok(s.coach, "PUT", "/matches/" + m, { ...g, done: true, us: 1, them: 0 });
+    f = (await ok(s.dad, "GET", "/feed")).find(x => x.id === m); assert.ok(!f.live && f.films === 1); assert.ok((await ok(s.dad, "GET", `/matches/${m}/films`))[0].url.endsWith("i.m3u8"));
+    assert.equal((await ok(s.boss, "GET", "/me")).clubs[0].used, 2, "live and recording are one game"); await not(403, s.dad, "DELETE", `/matches/${m}/air`); await ok(s.coach, "DELETE", `/matches/${m}/air`); assert.equal((await fetch(a.url)).status, 404); assert.deepEqual(await ok(s.dad, "GET", `/matches/${m}/films`), []);
+    assert.equal(await put(s.coach, run + "-1.m4s", "late"), 404, "not after it is over"); 
+    const n = id(); await ok(s.coach, "PUT", "/matches/" + n, g); for (const x of [run + ".mp4", "i.m3u8"]) assert.equal((await fetch(`${U}/matches/${n}/air/${x}`, { method: "PUT", headers: { Authorization: "Bearer " + s.coach }, body: x === "i.m3u8" ? list() : "init" })).status, 200);
+    const { url } = await ok(s.dad, "GET", `/matches/${n}/air`); assert.equal((await fetch(url)).status, 200); await ok(s.coach, "DELETE", "/matches/" + n); assert.equal((await fetch(url)).status, 404, "deleted with the match"); await ok(s.coach, "DELETE", "/matches/" + m);
+  },
   async "five games in the plan, the sixth is refused, deleting gives none back"() {
     const l = [id(), id(), id(), id(), id(), id()]; for (const m of l) await ok(s.coach, "PUT", "/matches/" + m, game(s.t1));
-    const r = await Promise.all(l.map(m => call(s.coach, "POST", `/matches/${m}/film/new`, { size: 5 }))); assert.deepEqual(r.map(x => x.s).sort(), [200, 200, 200, 200, 402, 402]);
+    const r = await Promise.all(l.map(m => call(s.coach, "POST", `/matches/${m}/film/new`, { size: 5 }))); assert.deepEqual(r.map(x => x.s).sort(), [200, 200, 402, 402, 402, 402], "three of the five were used above");
     await ok(s.coach, "DELETE", "/matches/" + l[r.findIndex(x => x.s === 200)]); await not(402, s.coach, "POST", `/matches/${l[r.findIndex(x => x.s === 402)]}/film/new`, { size: 5 }); assert.equal((await ok(s.boss, "GET", "/me")).clubs[0].used, 5);
   },
   async "removed people, deleted matches, the end of the plan, deleting an account"() {

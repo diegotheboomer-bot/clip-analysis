@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, club TEXT NOT NULL RE
 CREATE TABLE IF NOT EXISTS matches (id TEXT PRIMARY KEY, team TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE, club TEXT NOT NULL REFERENCES clubs(id) ON DELETE CASCADE, opp TEXT NOT NULL, at INTEGER NOT NULL, home INTEGER NOT NULL DEFAULT 1, comp TEXT NOT NULL DEFAULT '', us INTEGER, them INTEGER, done INTEGER NOT NULL DEFAULT 0, yt TEXT, live INTEGER NOT NULL DEFAULT 0, open INTEGER NOT NULL DEFAULT 1);
 -- A match is public when its team is ("open" there, only an admin switches it) and the match itself was not set to "Only the team".
 CREATE TABLE IF NOT EXISTS films (id TEXT PRIMARY KEY, match TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE, n INTEGER NOT NULL, size INTEGER NOT NULL, seconds INTEGER NOT NULL, upload TEXT NOT NULL, ready INTEGER NOT NULL DEFAULT 0, UNIQUE (match, n));
+-- The own live of Hauk: "at" is when the last piece of the match arrived, "done" that it is over. The pieces themselves are in the storage, under l/<match>/.
+CREATE TABLE IF NOT EXISTS airs (match TEXT PRIMARY KEY REFERENCES matches(id) ON DELETE CASCADE, at INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS reports (match TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (match, user));
 -- One line per match that used up a game of the plan. It stays when the match is deleted: deleting does not give games back.
 CREATE TABLE IF NOT EXISTS used (match TEXT PRIMARY KEY, club TEXT NOT NULL REFERENCES clubs(id) ON DELETE CASCADE, at INTEGER NOT NULL);

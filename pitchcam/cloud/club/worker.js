@@ -90,6 +90,9 @@ async function watches(env, me, id) {
 }
 // A stranger sees a match only while the club has a plan, so nobody can put any video there for free; three reports take it away from strangers. ?2 is now.
 const PUBLIC = "t.open = 1 AND m.open = 1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3";
+// Live here: YouTube has it, or the own pieces still come in. A phone that died is not live for ever.
+const LIVE = "(m.live = 1 AND m.done = 0 AND m.at > ?2 - 21600000 AND (m.yt IS NOT NULL OR EXISTS (SELECT 1 FROM airs x WHERE x.match = m.id AND x.done = 0 AND x.at > ?2 - 600000)))";
+const AIR = "EXISTS (SELECT 1 FROM airs x WHERE x.match = m.id)", READY = "(SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1)";
 const month = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth()); };
 const used = async (env, club) => (await one(env, "SELECT count(*) n FROM used WHERE club = ? AND at >= ?", club, month())).n;
 
@@ -104,7 +107,7 @@ async function me(env, u) {
       const base = { id: t.id, name: t.name, role, no: p?.no ?? "", waiting: !boss && (!p.ok || role === "parent" && !t.parents) };
       if (base.waiting) { teams.push(base); continue; }
       const staff = boss || role === "coach";
-      base.matches = (await all(env, "SELECT m.*, (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500", t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, open: !!m.open }));
+      base.matches = (await all(env, `SELECT m.*, max(${READY}, m.done AND ${AIR}) films, ${AIR} air FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500`, t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, air: !!m.air, open: !!m.open }));
       base.open = !!t.open;
       if (staff) base.squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);      // who watches never gets the players
       if (staff) {
@@ -125,15 +128,15 @@ async function me(env, u) {
 // First the own teams and the followed ones, then every public match. With a team: that team's page, with all its games. Planned games are not in it: strangers need not know where children play.
 const follows = q => JSON.stringify((q.get("f") || "").split(",").filter(x => /^[\w-]{8,40}$/.test(x)).slice(0, 100));
 async function feed(env, u, f, team = "") {
-  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, m.live, m.yt, t.name teamName, t.open AND m.open open, c.name club, c.colour,
-      (SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1) films,
+  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, ${LIVE} live, m.yt, ${AIR} air, t.name teamName, t.open AND m.open open, c.name club, c.colour,
+      max(${READY}, m.done AND ${AIR}) films,
       (EXISTS (SELECT 1 FROM admins a WHERE a.club = c.id AND a.user = ?1) OR EXISTS (SELECT 1 FROM people p WHERE p.team = t.id AND p.user = ?1 AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1))) mine,
       (EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) OR t.id IN (SELECT value FROM json_each(?3))) follow
     FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club
-    WHERE (m.yt IS NOT NULL OR films > 0) AND m.at < ?2 + 86400000 AND (m.live = 1 AND m.at > ?2 - 21600000 OR m.done = 1 AND (?4 <> '' OR m.at > ?2 - 2592000000)) AND (?4 = '' OR t.id = ?4)
+    WHERE (m.yt IS NOT NULL OR films > 0 OR air) AND m.at < ?2 + 86400000 AND (${LIVE} OR m.done = 1 AND (?4 <> '' OR m.at > ?2 - 2592000000)) AND (?4 = '' OR t.id = ?4)
       AND (mine OR ${PUBLIC} AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
-    ORDER BY m.live DESC, mine OR follow DESC, m.at DESC LIMIT 200`, u?.id ?? "", Date.now(), f, team);
-  return l.map(({ mine, follow, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, open: !!m.open, mine: !!mine, following: !!(mine || follow) }));
+    ORDER BY ${LIVE} DESC, mine OR follow DESC, m.at DESC LIMIT 200`, u?.id ?? "", Date.now(), f, team);
+  return l.map(({ mine, follow, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, air: !!m.air, open: !!m.open, mine: !!mine, following: !!(mine || follow) }));
 }
 // Public teams: found by a part of the name of the club or team, or the ones somebody follows.
 async function teams(env, u, f, find) {
@@ -150,11 +153,16 @@ async function page(env, u, f, id) {
   return { id: t.id, name: t.name, club: t.club, colour: t.colour, mine, following: mine || following, games: await feed(env, u, f, t.id) };
 }
 
-async function wipe(env, where, ...a) {                   // the video files of matches that go away
-  for (const f of await all(env, `SELECT f.id, f.upload, f.ready FROM films f JOIN matches m ON m.id = f.match WHERE ${where}`, ...a)) {
+async function wipe(env, where, ...v) {                   // the video files of matches that go away
+  for (const f of await all(env, `SELECT f.id, f.upload, f.ready FROM films f JOIN matches m ON m.id = f.match WHERE ${where}`, ...v)) {
     if (!f.ready) await env.FILMS.resumeMultipartUpload("f/" + f.id, f.upload).abort().catch(() => {});
     await env.FILMS.delete("f/" + f.id);
   }
+  for (const a of await all(env, `SELECT a.match FROM airs a JOIN matches m ON m.id = a.match WHERE ${where}`, ...v)) await clear(env, a.match);
+}
+async function clear(env, match) {                        // the pieces of a live match
+  for (let l; !l || l.length === 1000;) { l = (await env.FILMS.list({ prefix: `l/${match}/` })).objects.map(o => o.key); if (l.length) await env.FILMS.delete(l); }
+  await run(env, "DELETE FROM airs WHERE match = ?", match);
 }
 
 // ---- invites
@@ -221,13 +229,15 @@ async function hook(req, env) {
 }
 
 // ---- the recordings
+async function counts(env, m) {                           // this match uses a game of the plan, once; in one step, so that two phones at once cannot go over it
+  await run(env, "INSERT OR IGNORE INTO used SELECT ?1, c.id, ?2 FROM clubs c WHERE c.id = ?3 AND c.paid > ?2 AND (SELECT count(*) FROM used WHERE club = c.id AND at >= ?4) < c.games", m.id, Date.now(), m.club, month());
+  if (!await one(env, "SELECT 1 x FROM used WHERE match = ?", m.id)) no(402, "no games left");
+}
 async function film(req, env, u, m, p) {                  // /matches/<id>/film/...
   await runs(env, u, m.team);
   if (p[0] === "new" && req.method === "POST") {
     const d = await req.json(), size = int(d.size, 1, MAX), n = int(d.n ?? 0, 0, 50);
-    // counted in one step, so that two phones at once cannot go over the plan
-    await run(env, "INSERT OR IGNORE INTO used SELECT ?1, c.id, ?2 FROM clubs c WHERE c.id = ?3 AND c.paid > ?2 AND (SELECT count(*) FROM used WHERE club = c.id AND at >= ?4) < c.games", m.id, Date.now(), m.club, month());
-    if (!await one(env, "SELECT 1 x FROM used WHERE match = ?", m.id)) no(402, "no games left");
+    await counts(env, m);
     const old = await one(env, "SELECT * FROM films WHERE match = ? AND n = ?", m.id, n);
     if (old?.ready) return json({ id: old.id, ready: true });
     if (old && old.size === size) return json({ id: old.id });
@@ -257,9 +267,43 @@ async function film(req, env, u, m, p) {                  // /matches/<id>/film/
   }
   no(404, "not found");
 }
+// The own live: the phone cuts the match into pieces of about 4 seconds and puts them here, then the list of all pieces so far. Players ask for the list again and again (HLS).
+// Afterwards the same pieces are the video of the match, until the better recording of the phone is here.
+const RUN = "\\d{10,13}", ONE = new RegExp(`^${RUN}(\\.mp4|-\\d{1,5}\\.m4s)$`), LINE = new RegExp(`^(#EXTM3U|#EXT-X-(VERSION:\\d+|TARGETDURATION:\\d+|MEDIA-SEQUENCE:0|PLAYLIST-TYPE:EVENT|INDEPENDENT-SEGMENTS|DISCONTINUITY|ENDLIST|MAP:URI="${RUN}\\.mp4")|#EXTINF:\\d+(\\.\\d+)?,|${RUN}-\\d{1,5}\\.m4s)$`);
+async function air(req, env, u, m, [name]) {              // /matches/<id>/air/<file>
+  await runs(env, u, m.team);
+  if (req.method === "DELETE" && !name) { await clear(env, m.id); return json({ ok: true }); }
+  if (req.method !== "PUT" || m.done && !await one(env, "SELECT 1 x FROM airs WHERE match = ?", m.id)) no(404, "not found");
+  const size = Number(req.headers.get("Content-Length"));
+  if (name === "i.m3u8") {
+    if (!(size > 0 && size < 1e6)) no(413, "too long");
+    const t = (await req.text()).trim(), l = t.split("\n");
+    if (l[0] !== "#EXTM3U" || !l.every(x => LINE.test(x))) no(400, "bad list");      // nothing in it can point anywhere else
+    await env.FILMS.put(`l/${m.id}/${name}`, t + "\n");
+    await run(env, "INSERT INTO airs VALUES (?1, ?2, ?3) ON CONFLICT (match) DO UPDATE SET at = ?2, done = ?3", m.id, Date.now(), bit(l.at(-1) === "#EXT-X-ENDLIST"));
+    return json({ ok: true });
+  }
+  if (!ONE.test(name ?? "")) no(404, "not found");
+  if (!(size > 0 && size < 12e6)) no(413, "bad piece");
+  if (name.endsWith(".mp4")) await counts(env, m); else if (!await one(env, "SELECT 1 x FROM used WHERE match = ?", m.id)) no(402, "no games left");
+  await env.FILMS.put(`l/${m.id}/${name}`, req.body);
+  return json({ ok: true });
+}
+const airUrl = async (req, env, id) => { const until = Date.now() + 6 * H; return `${new URL(req.url).origin}/l/${id}/${until}/${(await hmac(secret(env, "SIGN"), "l" + id + until)).slice(0, 40)}/i.m3u8`; };
+async function onAir(req, env, m) {
+  const a = await one(env, "SELECT * FROM airs WHERE match = ?", m.id) ?? no(404, "not live");
+  return json({ url: await airUrl(req, env, m.id), live: !a.done && a.at > Date.now() - 6e5 });
+}
+async function piece(req, env, [, id, until, sig, name]) {
+  if (!/^[\w-]{8,40}$/.test(id) || !(Number(until) > Date.now()) || !same(String(sig), (await hmac(secret(env, "SIGN"), "l" + id + until)).slice(0, 40))) no(403, "this link is too old");
+  const list = name === "i.m3u8", o = (list || ONE.test(name ?? "")) && await env.FILMS.get(`l/${id}/${name}`) || no(404, "not found");
+  return new Response(req.method === "HEAD" ? null : o.body, { headers: { ...HEAD, "Content-Type": list ? "application/vnd.apple.mpegurl" : "video/mp4", "Cache-Control": list ? "no-cache" : "private, max-age=21600, immutable", "X-Robots-Tag": "noindex", ...!list && { "Content-Length": o.size } } });
+}
 async function look(req, env, m) {                        // addresses that work for six hours: a video player cannot send a sign-in
   const until = Date.now() + 6 * H, key = secret(env, "SIGN");
-  return json(await Promise.all((await all(env, "SELECT id, seconds FROM films WHERE match = ? AND ready = 1 ORDER BY n", m.id)).map(async f => ({ seconds: f.seconds, url: `${new URL(req.url).origin}/v/${f.id}/${until}/${(await hmac(key, f.id + until)).slice(0, 40)}.mp4` }))));
+  const l = await Promise.all((await all(env, "SELECT id, seconds FROM films WHERE match = ? AND ready = 1 ORDER BY n", m.id)).map(async f => ({ seconds: f.seconds, url: `${new URL(req.url).origin}/v/${f.id}/${until}/${(await hmac(key, f.id + until)).slice(0, 40)}.mp4` })));
+  if (!l.length && m.done && await one(env, "SELECT 1 x FROM airs WHERE match = ?", m.id)) l.push({ seconds: 0, url: await airUrl(req, env, m.id) });
+  return json(l);
 }
 async function video(req, env, [, id, until, sig]) {
   if (!/^[0-9a-f]{32}$/.test(id) || !(Number(until) > Date.now()) || !same(String(sig), (await hmac(secret(env, "SIGN"), id + until)).slice(0, 40) + ".mp4")) no(403, "this link is too old");
@@ -281,10 +325,12 @@ async function signedIn(req, env, p) {
     case "GET feed": return json(await feed(env, u, f));
     case "GET teams": return json(await teams(env, u, f, q.get("q")));
     case "GET teams/page": return json(await page(env, u, f, id));
+    case "GET matches/air": return onAir(req, env, await watches(env, u, id));
     case "GET matches/films": return look(req, env, await watches(env, u, id));
   }
   if (!u) no(401, "sign in");
   if (a === "matches" && b === "film") return film(req, env, u, await oneMatch(env, id), p.slice(3));
+  if (a === "matches" && b === "air") return air(req, env, u, await oneMatch(env, id), p.slice(3));
   const d = ["POST", "PUT", "PATCH"].includes(req.method) ? await req.json().catch(() => ({})) : {}, ok = json({ ok: true });
   switch (go) {
     case "GET me": return json(await me(env, u));
@@ -342,7 +388,7 @@ async function signedIn(req, env, p) {
       if (old && (await one(env, "SELECT club FROM matches WHERE id = ?", id)).club !== t.club) no(403, "other club");
       const yt = d.yt == null ? null : /^[\w-]{11}$/.test(d.yt) ? d.yt : no(400, "bad video"), goals = v => v == null ? null : int(v, 0, 99);
       await run(env, "INSERT INTO matches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET team = excluded.team, opp = excluded.opp, at = excluded.at, home = excluded.home, comp = excluded.comp, us = excluded.us, them = excluded.them, done = excluded.done, yt = excluded.yt, live = excluded.live, open = excluded.open",
-        id, t.id, t.club, text(d.opp, 60), int(d.at, 1, 1e13), bit(d.home), text(d.comp, 20, false), goals(d.us), goals(d.them), bit(d.done), yt, bit(d.live && yt && !d.done), bit(d.open ?? old?.open ?? 1));
+        id, t.id, t.club, text(d.opp, 60), int(d.at, 1, 1e13), bit(d.home), text(d.comp, 20, false), goals(d.us), goals(d.them), bit(d.done), yt, bit(d.live && !d.done), bit(d.open ?? old?.open ?? 1));
       return ok;
     }
     case "DELETE matches/": { const m = await oneMatch(env, id); await runs(env, u, m.team); await wipe(env, "m.id = ?", id); await run(env, "DELETE FROM matches WHERE id = ?", id); return ok; }
@@ -359,6 +405,7 @@ export default {
     const p = new URL(req.url).pathname.split("/").slice(1);
     try {
       if (p[0] === "v" && ["GET", "HEAD"].includes(req.method)) return await video(req, env, p);
+      if (p[0] === "l" && ["GET", "HEAD"].includes(req.method)) return await piece(req, env, p);
       if (p[0] === "stripe" && req.method === "POST") return await hook(req, env);
       if (p[0] === "code" && req.method === "POST") return await sendCode(req, env, await req.json().catch(() => ({})));
       if (p[0] === "login" && req.method === "POST") return await login(req, env, await req.json().catch(() => ({})));
