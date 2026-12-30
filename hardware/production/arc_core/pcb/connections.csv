@@ -1,0 +1,191 @@
+Group,Wire,Module connector,Pin,Name at FriendlyElec,Goes to,Rule
+Power,VSYS,CON1,1,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,2,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,3,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,4,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,5,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,6,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,7,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,8,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,9,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Power,VSYS,CON1,10,VDD_DCIN,battery line after fuse and protection,"copper area, all 10 pins"
+Camera L,CAML_D3_P,CON1,42,MIPI_CSI0_RX_D3P,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D3_N,CON1,44,MIPI_CSI0_RX_D3N,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D2_P,CON1,48,MIPI_CSI0_RX_D2P,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D2_N,CON1,50,MIPI_CSI0_RX_D2N,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_CLK0_P,CON1,54,MIPI_CSI0_RX_CLK0P,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_CLK0_N,CON1,56,MIPI_CSI0_RX_CLK0N,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D1_P,CON1,60,MIPI_CSI0_RX_D1P,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D1_N,CON1,62,MIPI_CSI0_RX_D1N,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D0_P,CON1,66,MIPI_CSI0_RX_D0P,camera socket L,"pair, 100 ohm, matched"
+Camera L,CAML_D0_N,CON1,68,MIPI_CSI0_RX_D0N,camera socket L,"pair, 100 ohm, matched"
+Camera R,CAMR_D3_P,CON1,41,MIPI_CSI1_RX_D3P,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D3_N,CON1,43,MIPI_CSI1_RX_D3N,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D2_P,CON1,47,MIPI_CSI1_RX_D2P,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D2_N,CON1,49,MIPI_CSI1_RX_D2N,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_CLK0_P,CON1,53,MIPI_CSI1_RX_CLK0P,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_CLK0_N,CON1,55,MIPI_CSI1_RX_CLK0N,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D1_P,CON1,59,MIPI_CSI1_RX_D1P,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D1_N,CON1,61,MIPI_CSI1_RX_D1N,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D0_P,CON1,65,MIPI_CSI1_RX_D0P,camera socket R,"pair, 100 ohm, matched"
+Camera R,CAMR_D0_N,CON1,67,MIPI_CSI1_RX_D0N,camera socket R,"pair, 100 ohm, matched"
+Camera L,CAML_SCL,CON2,7,I2C7_SCL_M0,camera socket L,"1.8 V, level shift if the camera is 3.3 V"
+Camera L,CAML_SDA,CON2,5,I2C7_SDA_M0,camera socket L,"1.8 V, level shift if the camera is 3.3 V"
+Camera R,CAMR_SCL,CON3,43,GPIO1_C1,camera socket R,"1.8 V (I2C3_M0), level shift if the camera is 3.3 V"
+Camera R,CAMR_SDA,CON3,45,GPIO1_C0,camera socket R,"1.8 V (I2C3_M0), level shift if the camera is 3.3 V"
+Camera L,CAML_RESET,CON1,21,GPIO2_C0,camera socket L,1.8 V
+Camera R,CAMR_RESET,CON1,23,GPIO2_C1,camera socket R,1.8 V
+Camera L,CAM_POWER_EN,CON1,25,GPIO2_C2,camera supply switch,1.8 V
+Wi-Fi,WIFI_TX_P,CON3,3,PCIE20_1_TXP/SATA30_1_TXP,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_TX_N,CON3,5,PCIE20_1_TXN/SATA30_1_TXN,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_RX_P,CON3,9,PCIE20_1_RXP/SATA30_1_RXP,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_RX_N,CON3,11,PCIE20_1_RXN/SATA30_1_RXN,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_REFCLK_P,CON3,15,PCIE20_1_REFCLKP,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_REFCLK_N,CON3,17,PCIE20_1_REFCLKN,Wi-Fi card socket,"PCIe pair, matched"
+Wi-Fi,WIFI_PERST_L,CON3,63,GPIO4_B3,Wi-Fi card socket,3.3 V
+Wi-Fi,WIFI_WAKE_L,CON3,65,GPIO4_B4,Wi-Fi card socket,3.3 V
+Wi-Fi,WIFI_CLKREQ_L,CON3,67,GPIO4_B5,Wi-Fi card socket,3.3 V
+Wi-Fi,BT_USB_P,CON4,16,USB20_HOST1_DP,Wi-Fi card socket,"USB pair, 90 ohm"
+Wi-Fi,BT_USB_N,CON4,18,USB20_HOST1_DM,Wi-Fi card socket,"USB pair, 90 ohm"
+4G,LTE_USB_P,CON4,22,USB20_HOST0_DP,4G card socket,"USB pair, 90 ohm"
+4G,LTE_USB_N,CON4,24,USB20_HOST0_DM,4G card socket,"USB pair, 90 ohm"
+4G,LTE_POWER_EN,CON3,51,GPIO4_A0,4G supply,3.3 V
+4G,LTE_RESET,CON3,53,GPIO4_A1,4G card socket,through a transistor: many cards want 1.8 V
+Sound,MIC_SCLK,CON4,89,GPIO3_A1,both microphone plugs,33 ohm at the module
+Sound,MIC_LRCK,CON4,91,GPIO3_A2,both microphone plugs,33 ohm at the module
+Sound,MIC_DATA,CON4,95,GPIO3_A4,both microphone plugs,"one line, left and right"
+Control,FAN_PWM,CON4,82,GPIO3_B0,fan driver,PWM9
+Control,FAN_TACH,CON4,84,GPIO3_B1,fan plug,"pull-up to 3.3 V, never to the battery"
+Control,PWR_SCL,CON3,86,GPIO1_D6,"charger, battery gauge, heat sensors","3.3 V, I2C8"
+Control,PWR_SDA,CON3,88,GPIO1_D7,"charger, battery gauge, heat sensors","3.3 V, I2C8"
+Control,PWR_INT_L,CON3,78,GPIO1_B1,charger and gauge,3.3 V
+Control,KEY_L,CON1,17,PWRON_L,button on top,4 V signal: no pull-up to 5 V
+Control,KEY_MODE,CON1,18,VDC_MODE,tie to ground,then it starts only with the button
+Control,RAILS_EN,CON1,19,PMIC_EXT_EN_OUT,on-pin of the 5 V and 3.3 V supplies,4 V signal
+Control,RTC_BAT,CON3,100,VBAT_RTC,3 V clock battery,
+Control,LIGHT_1,CON3,73,GPIO1_A0,light 1 on the back,with resistor
+Control,LIGHT_2,CON3,75,GPIO1_A1,light 2 on the back,with resistor
+Control,LIGHT_3,CON3,77,GPIO1_A2,light 3 on the back,with resistor
+Control,LIGHT_4,CON3,79,GPIO1_A3,light 4 on the back,with resistor
+Service,DEBUG_TX,CON1,20,UART2_TX_M0_DEBUG,test pad,3.3 V
+Service,DEBUG_RX,CON1,22,UART2_RX_M0_DEBUG,test pad,3.3 V
+Service,RECOVERY,CON1,15,BOOT_SARADC_IN0,"test pad, to ground for recovery",
+Service,RESET_L,CON1,16,RESET_L,test pad,1.8 V
+Service,USBC_P,CON2,90,TYPEC0_OTG_DP,USB-C on the back,"USB pair, 90 ohm"
+Service,USBC_N,CON2,92,TYPEC0_OTG_DM,USB-C on the back,"USB pair, 90 ohm"
+Power,BAT+,,,,battery plug > fuse > switch,wide copper
+Power,VBUS,,,,USB-C > protection > charger,wide copper
+Power,BAT_NTC,,,,heat sensor in the battery > charger,charging only 0 to 45 C
+Power,5V,,,,"5 V supply > cameras, lights",
+Power,3V8_LTE,,,,own supply > 4G card,short peaks: big capacitors at the card
+Power,3V3,,,,"3.3 V supply > Wi-Fi card, microphones, sensors",
+4G,SIM_CLK / DATA / RST / VCC,,,,4G card socket > SIM holder,"short, protection at the holder"
+Service,USB-C CC1 / CC2,,,,USB-C > charging controller,
+Ground,GND,CON1,11,GND,ground layer,own hole at every pin
+Ground,GND,CON1,12,GND,ground layer,own hole at every pin
+Ground,GND,CON1,13,GND,ground layer,own hole at every pin
+Ground,GND,CON1,24,GND,ground layer,own hole at every pin
+Ground,GND,CON1,33,GND,ground layer,own hole at every pin
+Ground,GND,CON1,34,GND,ground layer,own hole at every pin
+Ground,GND,CON1,39,GND,ground layer,own hole at every pin
+Ground,GND,CON1,40,GND,ground layer,own hole at every pin
+Ground,GND,CON1,45,GND,ground layer,own hole at every pin
+Ground,GND,CON1,46,GND,ground layer,own hole at every pin
+Ground,GND,CON1,51,GND,ground layer,own hole at every pin
+Ground,GND,CON1,52,GND,ground layer,own hole at every pin
+Ground,GND,CON1,57,GND,ground layer,own hole at every pin
+Ground,GND,CON1,58,GND,ground layer,own hole at every pin
+Ground,GND,CON1,63,GND,ground layer,own hole at every pin
+Ground,GND,CON1,64,GND,ground layer,own hole at every pin
+Ground,GND,CON1,69,GND,ground layer,own hole at every pin
+Ground,GND,CON1,70,GND,ground layer,own hole at every pin
+Ground,GND,CON1,73,GND,ground layer,own hole at every pin
+Ground,GND,CON1,76,GND,ground layer,own hole at every pin
+Ground,GND,CON1,77,GND,ground layer,own hole at every pin
+Ground,GND,CON1,82,GND,ground layer,own hole at every pin
+Ground,GND,CON1,88,GND,ground layer,own hole at every pin
+Ground,GND,CON1,91,GND,ground layer,own hole at every pin
+Ground,GND,CON1,94,GND,ground layer,own hole at every pin
+Ground,GND,CON1,100,GND,ground layer,own hole at every pin
+Ground,GND,CON2,2,GND_AUDUO,ground layer,own hole at every pin
+Ground,GND,CON2,9,GND,ground layer,own hole at every pin
+Ground,GND,CON2,10,GND,ground layer,own hole at every pin
+Ground,GND,CON2,15,GND,ground layer,own hole at every pin
+Ground,GND,CON2,16,GND,ground layer,own hole at every pin
+Ground,GND,CON2,21,GND,ground layer,own hole at every pin
+Ground,GND,CON2,22,GND,ground layer,own hole at every pin
+Ground,GND,CON2,27,GND,ground layer,own hole at every pin
+Ground,GND,CON2,28,GND,ground layer,own hole at every pin
+Ground,GND,CON2,33,GND,ground layer,own hole at every pin
+Ground,GND,CON2,34,GND,ground layer,own hole at every pin
+Ground,GND,CON2,39,GND,ground layer,own hole at every pin
+Ground,GND,CON2,40,GND,ground layer,own hole at every pin
+Ground,GND,CON2,45,GND,ground layer,own hole at every pin
+Ground,GND,CON2,46,GND,ground layer,own hole at every pin
+Ground,GND,CON2,51,GND,ground layer,own hole at every pin
+Ground,GND,CON2,52,GND,ground layer,own hole at every pin
+Ground,GND,CON2,57,GND,ground layer,own hole at every pin
+Ground,GND,CON2,58,GND,ground layer,own hole at every pin
+Ground,GND,CON2,63,GND,ground layer,own hole at every pin
+Ground,GND,CON2,64,GND,ground layer,own hole at every pin
+Ground,GND,CON2,69,GND,ground layer,own hole at every pin
+Ground,GND,CON2,70,GND,ground layer,own hole at every pin
+Ground,GND,CON2,75,GND,ground layer,own hole at every pin
+Ground,GND,CON2,76,GND,ground layer,own hole at every pin
+Ground,GND,CON2,81,GND,ground layer,own hole at every pin
+Ground,GND,CON2,82,GND,ground layer,own hole at every pin
+Ground,GND,CON2,87,GND,ground layer,own hole at every pin
+Ground,GND,CON2,88,GND,ground layer,own hole at every pin
+Ground,GND,CON2,93,GND,ground layer,own hole at every pin
+Ground,GND,CON2,94,GND,ground layer,own hole at every pin
+Ground,GND,CON2,99,GND,ground layer,own hole at every pin
+Ground,GND,CON2,100,GND,ground layer,own hole at every pin
+Ground,GND,CON3,1,GND,ground layer,own hole at every pin
+Ground,GND,CON3,2,GND,ground layer,own hole at every pin
+Ground,GND,CON3,7,GND,ground layer,own hole at every pin
+Ground,GND,CON3,8,GND,ground layer,own hole at every pin
+Ground,GND,CON3,13,GND,ground layer,own hole at every pin
+Ground,GND,CON3,14,GND,ground layer,own hole at every pin
+Ground,GND,CON3,19,GND,ground layer,own hole at every pin
+Ground,GND,CON3,20,GND,ground layer,own hole at every pin
+Ground,GND,CON3,25,GND,ground layer,own hole at every pin
+Ground,GND,CON3,26,GND,ground layer,own hole at every pin
+Ground,GND,CON3,31,GND,ground layer,own hole at every pin
+Ground,GND,CON3,32,GND,ground layer,own hole at every pin
+Ground,GND,CON3,37,GND,ground layer,own hole at every pin
+Ground,GND,CON3,38,GND,ground layer,own hole at every pin
+Ground,GND,CON3,44,GND,ground layer,own hole at every pin
+Ground,GND,CON3,49,GND,ground layer,own hole at every pin
+Ground,GND,CON3,50,GND,ground layer,own hole at every pin
+Ground,GND,CON3,56,GND,ground layer,own hole at every pin
+Ground,GND,CON3,59,GND,ground layer,own hole at every pin
+Ground,GND,CON3,62,GND,ground layer,own hole at every pin
+Ground,GND,CON3,71,GND,ground layer,own hole at every pin
+Ground,GND,CON3,84,GND,ground layer,own hole at every pin
+Ground,GND,CON3,85,GND,ground layer,own hole at every pin
+Ground,GND,CON3,94,GND,ground layer,own hole at every pin
+Ground,GND,CON4,1,GND,ground layer,own hole at every pin
+Ground,GND,CON4,2,GND,ground layer,own hole at every pin
+Ground,GND,CON4,7,GND,ground layer,own hole at every pin
+Ground,GND,CON4,8,GND,ground layer,own hole at every pin
+Ground,GND,CON4,13,GND,ground layer,own hole at every pin
+Ground,GND,CON4,14,GND,ground layer,own hole at every pin
+Ground,GND,CON4,19,GND,ground layer,own hole at every pin
+Ground,GND,CON4,20,GND,ground layer,own hole at every pin
+Ground,GND,CON4,25,GND,ground layer,own hole at every pin
+Ground,GND,CON4,26,GND,ground layer,own hole at every pin
+Ground,GND,CON4,31,GND,ground layer,own hole at every pin
+Ground,GND,CON4,32,GND,ground layer,own hole at every pin
+Ground,GND,CON4,37,GND,ground layer,own hole at every pin
+Ground,GND,CON4,38,GND,ground layer,own hole at every pin
+Ground,GND,CON4,43,GND,ground layer,own hole at every pin
+Ground,GND,CON4,44,GND,ground layer,own hole at every pin
+Ground,GND,CON4,49,GND,ground layer,own hole at every pin
+Ground,GND,CON4,50,GND,ground layer,own hole at every pin
+Ground,GND,CON4,55,GND,ground layer,own hole at every pin
+Ground,GND,CON4,61,GND,ground layer,own hole at every pin
+Ground,GND,CON4,62,GND,ground layer,own hole at every pin
+Ground,GND,CON4,68,GND,ground layer,own hole at every pin
+Ground,GND,CON4,80,GND,ground layer,own hole at every pin
+Ground,GND,CON4,83,GND,ground layer,own hole at every pin
+Ground,GND,CON4,96,GND,ground layer,own hole at every pin
