@@ -87,7 +87,7 @@ def buck(ref, x, y, out, L_, part):          # Diodes AP6320x, values from its d
     two('C', '22u 10V', x+12.2, y+1.5, out, 'GND', 90, F, '0805_2012'); two('C', '22u 10V', x+14.4, y+1.5, out, 'GND', 90, F, '0805_2012')
 buck('U1', 13, 37, '5V', '4.7u', 'AP63205WU'); buck('U2', 34, 37, '3V3', '3.9u', 'AP63203WU')
 # supply of the 4G card, 3.3 V 3.5 A, values from the AP64350 datasheet
-put(lib('Package_SO', 'SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm'), 'U3', 'AP64350SP', 24, -14, 0, F, {'1': 'U3_BST', '2': 'VSYS', '3': 'LTE_EN', '4': 'U3_RT', '5': 'U3_FB', '6': 'U3_COMP', '7': 'GND', '8': 'U3_SW', '9': 'GND'})
+put(lib('Package_SO', 'SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm_ThermalVias'), 'U3', 'AP64350SP', 24, -14, 0, F, {'1': 'U3_BST', '2': 'VSYS', '3': 'LTE_EN', '4': 'U3_RT', '5': 'U3_FB', '6': 'U3_COMP', '7': 'GND', '8': 'U3_SW', '9': 'GND'})
 put(lib('Inductor_SMD', 'L_6.3x6.3_H3'), 'L3', '4.7u 5A', 34, -14, 0, F, {'1': 'U3_SW', '2': 'VLTE'})
 for a in ((19, -8.6, 'VSYS', 'GND', '10u 35V'), (40.6, -12.5, 'VLTE', 'GND', '22u 10V'), (42.8, -12.5, 'VLTE', 'GND', '22u 10V'), (45, -12.5, 'VLTE', 'GND', '100u 6.3V')): two('C', a[4], a[0], a[1], a[2], a[3], 90 if a[0] > 30 else 0, F, '0805_2012')
 two('C', '100n', 24, -9.8, 'U3_BST', 'U3_SW'); two('R', '69.8k 1%', 28.5, -19, 'VLTE', 'U3_FB'); two('R', '22.1k 1%', 28.5, -20.4, 'U3_FB', 'GND'); two('R', '9.31k', 24.5, -19, 'U3_COMP', 'U3_CC'); two('C', '3.3n', 24.5, -20.4, 'U3_CC', 'GND'); two('R', '200k 1%', 19.6, -18, 'U3_RT', 'GND'); two('R', '100k', 17.6, -14.5, 'LTE_EN', 'GND', 90)
@@ -126,9 +126,53 @@ cls(d, .127, .1)
 p = K.NETCLASS('Power'); cls(p, .2, .1); ns.m_NetClasses['Power'] = p          # the router uses this at the fine pins, finish() lays wide areas on top
 for x in ('VSYS', 'BAT', '5V', '3V3', '1V8', 'VLTE', 'VBUS', 'SIM_VCC', 'U1_SW', 'U2_SW', 'U3_SW'):
     if x in nets: nets[x].SetNetClass(p)
+k = 0; grown = {}
+def shape(q, d):          # the pad itself made bigger, also when it stands at 45 degrees
+    key = (q.GetLeft(), q.GetTop(), q.GetWidth(), d)
+    if key not in grown: g = K.SHAPE_POLY_SET(); own[key[:3]].TransformShapeToPolygon(g, own[key[:3]].GetPrincipalLayer(), int(d), 5000); grown[key] = g
+    return grown[key]
+own = {}
+def ground_holes(b, only=None):          # one hole for every ground pin, before the router starts
+    global k, free, busy
+    net = lambda s: next(v for q, v in b.GetNetsByName().items() if str(q) == s)
+    # extra holes between the layers, only where nothing else is
+    busy = [(t.GetStart(), t.GetEnd(), t.GetWidth()/2, t.GetNetname()) for t in b.GetTracks()]
+    pd = [(p.GetBoundingBox(), p.GetNetname(), p.GetAttribute()) for f in b.GetFootprints() for p in f.Pads()]
+    for f in b.GetFootprints():
+        for p in f.Pads(): q = p.GetBoundingBox(); own[(q.GetLeft(), q.GetTop(), q.GetWidth())] = p
+    edge = b.GetBoardEdgesBoundingBox(); poly = K.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly)
+    near = lambda q, d, p: q.GetLeft()-d <= p.x <= q.GetRight()+d and q.GetTop()-d <= p.y <= q.GetBottom()+d and shape(q, d).Contains(p)
+    def free(p, name, r=mm(.25)):
+        if not poly.Contains(p) or poly.Outline(0).Distance(p, True) < mm(.7) or any(poly.Hole(0, i).Distance(p, True) < mm(.7) for i in range(poly.HoleCount(0))): return False
+        for a, c, w, m in busy:
+            if K.SEG(a, c).Distance(p) < r+w+mm(.13)+(mm(.2) if m == name and a == c else 0) and (m != name or a == c): return False
+        return not any(near(bb, r+mm(.16), p) for bb, m, k in pd)
+    # every ground pad gets its own way down to the ground layer
+    def clear(a, c, name, own):
+        g = K.SEG(a, c)
+        if any(m != name and g.Distance(K.SEG(x, y)) < w+mm(.064+.12) for x, y, w, m in busy): return False
+        for i in range(9):
+            p = K.VECTOR2I(a.x+(c.x-a.x)*i//8, a.y+(c.y-a.y)*i//8)
+            if any(m != name and near(bb, mm(.17), p) for bb, m, z in pd): return False
+        return True
+    import math
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            if q.GetNetname() != 'GND' or q.GetAttribute() != K.PAD_ATTRIB_SMD: continue
+            a = q.GetPosition(); done = False
+            if any(m == 'GND' and (x == a or y == a) for x, y, w, m in busy): continue
+            for r in (.9, 1.1, 1.3, 1.6, 2, 2.4, 2.9, 3.5):
+                for i in range(24):
+                    c = K.VECTOR2I(int(a.x+mm(r)*math.cos(i*math.pi/12)), int(a.y+mm(r)*math.sin(i*math.pi/12)))
+                    if free(c, 'GND', mm(.225)) and clear(a, c, 'GND', q):
+                        v = K.PCB_VIA(b); v.SetPosition(c); v.SetWidth(mm(.45)); v.SetDrill(mm(.2)); v.SetNet(net('GND')); b.Add(v); busy.append((c, c, mm(.225), 'GND'))
+                        l = K.PCB_TRACK(b); l.SetStart(a); l.SetEnd(c); l.SetWidth(mm(.127)); l.SetLayer(q.GetParent().GetLayer()); l.SetNet(net('GND')); l.SetLocked(True); v.SetLocked(True); b.Add(l); busy.append((a, c, mm(.064), 'GND')); done = True; k += 1; break
+                if done: break
+            if not done: print('no own hole', f.GetReference(), q.GetNumber())
 if __name__ == '__main__':
     if sys.argv[1] == 'place':
         b.BuildConnectivity(); K.SaveBoard(OUT, b); print('parts', len(b.GetFootprints()), 'nets', len(nets), 'to connect', b.GetConnectivity().GetUnconnectedCount(False)); 
+        ground_holes(b); K.SaveBoard(OUT, b); print('ground holes', k)
         # the router keeps no distance to the edge: it gets an outline that is .35 mm smaller
         poly = K.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly); poly.Inflate(-mm(.35), 16); [b.Remove(d) for d in list(b.GetDrawings()) if d.GetLayer() == K.Edge_Cuts]
         for i in range(poly.OutlineCount()):
@@ -147,13 +191,13 @@ if __name__ == '__main__':
             while t[pos] != ')': r.append(tree() if t[pos] == '(' else t[pos].strip('"')); pos += 1
             return r
         ses = tree(); routes = next(x for x in ses if x[0] == 'routes'); res = next(x for x in routes if x[0] == 'resolution'); u = {'um': 1000, 'mm': 1000000}[res[1]]/int(res[2])
-        pt = lambda x, y: K.VECTOR2I(round(float(x)*u), round(-float(y)*u)); cnt2 = [0, 0]
+        pt = lambda x, y: K.VECTOR2I(round(float(x)*u), round(-float(y)*u)); cnt2 = [0, 0]; old = [v.GetPosition() for v in b.GetTracks() if v.Type() == K.PCB_VIA_T]
         for q in next(x for x in routes if x[0] == 'network_out')[1:]:
             for w in q[2:]:
                 if w[0] == 'wire':
                     p = w[1]; c = list(zip(p[3::2], p[4::2]))
-                    for a, e in zip(c, c[1:]): k = K.PCB_TRACK(b); k.SetStart(pt(*a)); k.SetEnd(pt(*e)); k.SetWidth(round(float(p[2])*u)); k.SetLayer(b.GetLayerID(p[1])); k.SetNet(net(q[1])); b.Add(k); cnt2[0] += 1
-                elif w[0] == 'via': k = K.PCB_VIA(b); k.SetPosition(pt(w[2], w[3])); k.SetWidth(mm(.45)); k.SetDrill(mm(.2)); k.SetNet(net(q[1])); b.Add(k); cnt2[1] += 1
+                    for a, e in zip(c, c[1:]): k = K.PCB_TRACK(b); k.SetStart(pt(*a)); k.SetEnd(pt(*e)); k.SetWidth(round(float(p[2])*u)); k.SetLayer(b.GetLayerID(p[1])); k.SetNet(net(q[1])); b.Add(k); k = 0; cnt2[0] += 1
+                elif w[0] == 'via' and not any(abs(o.x-pt(w[2], w[3]).x)+abs(o.y-pt(w[2], w[3]).y) < 2000 for o in old): k = K.PCB_VIA(b); k.SetPosition(pt(w[2], w[3])); k.SetWidth(mm(.45)); k.SetDrill(mm(.2)); k.SetNet(net(q[1])); b.Add(k); k = 0; cnt2[1] += 1
         print('wires and holes', cnt2)
         def area(layer, name, x0, y0, x1, y1, prio):
             zone(layer, name, prio); z = list(b.Zones())[-1]; o = z.Outline(); o.RemoveAllContours(); o.NewOutline(); [o.Append(V(x, y)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]; z.SetPadConnection(K.ZONE_CONNECTION_FULL)
@@ -161,17 +205,7 @@ if __name__ == '__main__':
         area(F, 'BAT', -14.5, 44, -10.6, 59.5, 3); area(F, 'VSYS', -9.4, 42, 12.3, 50.5, 3); area(F, 'VSYS', 9, 32, 12.4, 38, 2)
         area(F, 'VLTE', 36, -46, 47.5, -9.5, 3); area(B, 'VLTE', 8.6, -46, 47.5, -15, 3); area(F, '5V', 21.5, 30, 29.5, 42, 3); area(F, '3V3', 42.5, 30, 51.5, 60, 3); area(B, '3V3', 42.5, 48, 57, 74, 3)
         area(F, 'U3_SW', 25.5, -17.6, 32.6, -10.8, 4); area(F, 'U1_SW', 13.8, 34.5, 18.8, 38.6, 4); area(F, 'U2_SW', 34.8, 34.5, 39.8, 38.6, 4)
-        # extra holes between the layers, only where nothing else is
-        busy = [(t.GetStart(), t.GetEnd(), t.GetWidth()/2, t.GetNetname()) for t in b.GetTracks()]
-        pd = [(p.GetBoundingBox(), p.GetNetname(), p.GetAttribute()) for f in b.GetFootprints() for p in f.Pads()]
-        edge = b.GetBoardEdgesBoundingBox(); poly = K.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly)
-        near = lambda q, d, p: q.GetLeft()-d <= p.x <= q.GetRight()+d and q.GetTop()-d <= p.y <= q.GetBottom()+d
-        def free(p, name, r=mm(.25)):
-            if not poly.Contains(p) or poly.Outline(0).Distance(p, True) < mm(.7) or any(poly.Hole(0, i).Distance(p, True) < mm(.7) for i in range(poly.HoleCount(0))): return False
-            for a, c, w, m in busy:
-                if K.SEG(a, c).Distance(p) < r+w+mm(.13)+(mm(.2) if m == name and a == c else 0) and (m != name or a == c): return False
-            return not any(near(bb, r+mm(.16), p) for bb, m, k in pd)
-        k = 0
+        ground_holes(b)
         def stitch(name, x0, y0, x1, y1, step):
             global k; x = x0
             while x <= x1:
@@ -181,27 +215,5 @@ if __name__ == '__main__':
                     if free(p, name): v = K.PCB_VIA(b); v.SetPosition(p); v.SetWidth(mm(.5)); v.SetDrill(mm(.25)); v.SetNet(net(name)); b.Add(v); busy.append((p, p, mm(.25), name)); k += 1
                     y += step
                 x += step
-        # every ground pad gets its own way down to the ground layer
-        def clear(a, c, name, own):
-            g = K.SEG(a, c)
-            if any(m != name and g.Distance(K.SEG(x, y)) < w+mm(.064+.12) for x, y, w, m in busy): return False
-            for i in range(9):
-                p = K.VECTOR2I(a.x+(c.x-a.x)*i//8, a.y+(c.y-a.y)*i//8)
-                if any(m != name and near(bb, mm(.17), p) for bb, m, z in pd): return False
-            return True
-        import math
-        for f in b.GetFootprints():
-            for q in f.Pads():
-                if q.GetNetname() != 'GND' or q.GetAttribute() != K.PAD_ATTRIB_SMD: continue
-                a = q.GetPosition(); done = False
-                if any(m == 'GND' and x == y and K.SEG(a, a).Distance(K.SEG(x, y)) < mm(1.0) for x, y, w, m in busy): pass
-                for r in (.9, 1.1, 1.3, 1.6, 2, 2.4, 2.9, 3.5):
-                    for i in range(24):
-                        c = K.VECTOR2I(int(a.x+mm(r)*math.cos(i*math.pi/12)), int(a.y+mm(r)*math.sin(i*math.pi/12)))
-                        if free(c, 'GND', mm(.225)) and clear(a, c, 'GND', q):
-                            v = K.PCB_VIA(b); v.SetPosition(c); v.SetWidth(mm(.45)); v.SetDrill(mm(.2)); v.SetNet(net('GND')); b.Add(v); busy.append((c, c, mm(.225), 'GND'))
-                            l = K.PCB_TRACK(b); l.SetStart(a); l.SetEnd(c); l.SetWidth(mm(.127)); l.SetLayer(q.GetParent().GetLayer()); l.SetNet(net('GND')); b.Add(l); busy.append((a, c, mm(.064), 'GND')); done = True; k += 1; break
-                    if done: break
-                if not done: print('no own hole', f.GetReference(), q.GetNumber())
         stitch('VLTE', 37.5, -22, 46.5, -16, 1.2); stitch('VSYS', -7.5, 43, 2, 50, 1.3); stitch('VSYS', 9.4, 32.4, 11.8, 37, 1.1); stitch('3V3', 47, 49, 51, 59, 1.3); stitch('GND', -27, -89, 68, 74, 4.3)
         print('extra holes', k); K.ZONE_FILLER(b).Fill(b.Zones()); K.SaveBoard(OUT, b)
