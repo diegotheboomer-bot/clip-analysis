@@ -24,7 +24,7 @@ struct CamLive: View {
         VStack(spacing: 0) {
             top.padding(.horizontal, Brand.side).padding(.bottom, 10)
             Loop().aspectRatio(16 / 9, contentMode: .fit).accessibilityLabel("Camera picture, a sample")
-            Group { if began == nil { before } else if ask { who } else { during } }.frame(maxHeight: .infinity, alignment: .top)
+            Group { if began == nil { before } else if ask { scorer } else { during } }.frame(maxHeight: .infinity, alignment: .top)
         }
         .background(Brand.back.ignoresSafeArea()).animation(.snappy, value: ask)
         .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { dismiss() }; Button("Keep going", role: .cancel) {} } message: { Text("This is only practice, nothing was sent or kept.") }
@@ -88,7 +88,7 @@ struct CamLive: View {
     }
 
     /// Right after a goal: the number, or a goal taken back.
-    private var who: some View {
+    private var scorer: some View {
         let ours = goals.last?.ours == true, l = store.team.squad.filter { !$0.no.isEmpty }
         return VStack(alignment: .leading, spacing: 16) {
             HStack { Mark(ours ? "Who scored?" : "Goal", 24); Spacer(); Mark("\(n(true))–\(n(false))", 30) }
