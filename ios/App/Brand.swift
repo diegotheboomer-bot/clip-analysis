@@ -4,10 +4,11 @@ import SwiftUI
 enum Brand {
     static let name = "Hauk"
     static let orange = Color(red: 0.886, green: 0.353, blue: 0.122)   // only for our own buttons, never for a team or anything bad
-    static let back = Color(red: 0.024, green: 0.027, blue: 0.035)
-    static let card = Color(red: 0.075, green: 0.078, blue: 0.094)
-    static let card2 = Color(red: 0.114, green: 0.122, blue: 0.141)
-    static let mute = Color(red: 0.64, green: 0.66, blue: 0.69)
+    static let back = Color(red: 0.043, green: 0.043, blue: 0.043)
+    static let card = Color(red: 0.090, green: 0.090, blue: 0.102)
+    static let card2 = Color(red: 0.153, green: 0.153, blue: 0.169)
+    static let mute = Color(red: 0.66, green: 0.64, blue: 0.61)
+    static let cream = Color(red: 0.992, green: 0.969, blue: 0.941)     // our white
     static let side: CGFloat = 21      // the same line as Apple's bar at the bottom
     /// Only two curves in the whole app: one for blocks, one for what lies inside a block. Round is for people, numbers and icon buttons.
     static let r: CGFloat = 20, r2: CGFloat = 12
@@ -32,20 +33,20 @@ struct Pic: View {
 
 extension View {
     func card(_ r: CGFloat = Brand.r) -> some View { background(Brand.card, in: .rect(cornerRadius: r)) }
-    func small() -> some View { font(.subheadline).foregroundStyle(Brand.mute) }
+    func small() -> some View { font(.text(15)).foregroundStyle(Brand.mute) }
 }
 
 struct WideButton: View {
     let title: String
     var icon: String?
     var fill = Brand.card2
-    var ink = Color.white
+    var ink = Brand.cream
     var inside = false
     let act: () -> Void
     var body: some View {
         Button(action: act) {
             HStack(spacing: 8) { if let icon { Image(systemName: icon) }; Text(title) }
-                .font(.body.weight(.semibold)).foregroundStyle(ink).frame(maxWidth: .infinity).frame(height: 54).background(fill, in: .rect(cornerRadius: inside ? Brand.r2 : Brand.r))
+                .font(.head(16)).foregroundStyle(ink).frame(maxWidth: .infinity).frame(height: 54).background(fill, in: .rect(cornerRadius: inside ? Brand.r2 : Brand.r))
         }.buttonStyle(Press())
     }
 }
@@ -57,4 +58,36 @@ struct Whole: ButtonStyle {
 
 struct Press: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View { c.label.scaleEffect(c.isPressed ? 0.96 : 1).animation(.spring(duration: 0.28, bounce: 0.4), value: c.isPressed) }
+}
+
+/// Our letters (Archivo, OFL, the files are in App/Fonts): plain for reading, "head" for names and buttons, "mark" for page titles, scores and numbers.
+extension Font {
+    static func text(_ s: CGFloat = 17, _ w: String = "Regular") -> Font { .custom("HaukText-" + w, size: s, relativeTo: .body) }
+    static func head(_ s: CGFloat) -> Font { .custom("HaukHead-Regular", size: s, relativeTo: .body) }
+    static func mark(_ s: CGFloat) -> Font { .custom("HaukTitle-Regular", size: s, relativeTo: .title) }
+}
+
+/// Leans to the right like the letters of the name. "foot" is the part of the height that stays on its line: 0.78 for a line of letters, 0.5 for a block.
+struct Slant: GeometryEffect {
+    var foot: CGFloat = 0.78, k: CGFloat = 0.249
+    func effectValue(size: CGSize) -> ProjectionTransform { ProjectionTransform(CGAffineTransform(a: 1, b: 0, c: -k, d: 1, tx: k * size.height * foot, ty: 0)) }
+}
+
+/// A score, a shirt number or a title in the letters of the name.
+struct Mark: View {
+    let t: String, size: CGFloat
+    init(_ t: String, _ size: CGFloat) { self.t = t; self.size = size }
+    var body: some View { Text(t.uppercased()).font(.mark(size)).kerning(-size * 0.02).lineLimit(1).modifier(Slant()).accessibilityLabel(t) }
+}
+
+struct LiveTag: View {
+    var text = "Live"
+    var body: some View { Text(text.uppercased()).font(.head(13)).monospacedDigit().foregroundStyle(Brand.cream).padding(.horizontal, 11).frame(height: 28).background { RoundedRectangle(cornerRadius: 6).fill(Brand.orange).modifier(Slant(foot: 0.5)) }.accessibilityLabel(text) }
+}
+
+extension View {
+    /// The score on a picture, readable on every sky and grass.
+    func score(_ s: String?) -> some View {
+        overlay(alignment: .bottomLeading) { if let s, !s.isEmpty { ZStack(alignment: .bottomLeading) { LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom); Mark(s, 30).foregroundStyle(Brand.cream).padding(.leading, 16).padding(.bottom, 8) }.allowsHitTesting(false) } }
+    }
 }

@@ -12,7 +12,7 @@ struct Page<T: View, C: View>: View {
             .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .top) {
                 VStack(spacing: 2) {
-                    HStack(spacing: 10) { Text(title).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 48).padding(.horizontal, Brand.side)
+                    HStack(spacing: 10) { Mark(title, 31).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 48).padding(.horizontal, Brand.side)
                     if teams { TeamChips() }
                 }.padding(.bottom, 8)
                 .background { VStack(spacing: 0) { Brand.back; LinearGradient(colors: [Brand.back, Brand.back.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14) }.padding(.bottom, -14).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
@@ -29,7 +29,7 @@ struct TeamChips: View {
             HStack(spacing: 24) {
                 ForEach(store.c.teams) { t in
                     let on = store.team.id == t.id
-                    Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { Text(t.name).font(.headline).foregroundStyle(on ? .white : Brand.mute).frame(height: 44).overlay(alignment: .bottom) { if on { Capsule().fill(.white).frame(height: 3).padding(.bottom, 4) } } }
+                    Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { Text(t.name).font(.head(17)).foregroundStyle(on ? Brand.cream : Brand.mute).frame(height: 44).overlay(alignment: .bottom) { if on { Capsule().fill(Brand.orange).frame(height: 4).padding(.bottom, 2) } } }
                         .buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
                 }
             }.padding(.horizontal, Brand.side)
@@ -50,7 +50,7 @@ struct Title: View {
     var act: () -> Void = {}
     init(_ t: String, more: String = "", note: String = "", act: @escaping () -> Void = {}) { text = t; self.more = more; self.note = note; self.act = act }
     var body: some View {
-        HStack { Text(text).font(.title3.bold()); Spacer(); if !note.isEmpty { Text(note).small() }; if !more.isEmpty { Button(more, action: act).font(.body.weight(.semibold)).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.lineLimit(1).padding(.top, 34).padding(.bottom, 12)
+        HStack { Text(text).font(.head(19)); Spacer(); if !note.isEmpty { Text(note).small() }; if !more.isEmpty { Button(more, action: act).font(.text(15, "SemiBold")).foregroundStyle(Brand.mute).buttonStyle(Whole()) } }.lineLimit(1).padding(.top, 34).padding(.bottom, 12)
     }
 }
 
@@ -61,7 +61,7 @@ extension View {
 
 struct Face: View {
     let name: String
-    var body: some View { Text(name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()).font(.subheadline.bold()).frame(width: 40, height: 40).background(Brand.card2, in: .circle).accessibilityHidden(true) }
+    var body: some View { Text(name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()).font(.text(15, "Bold")).frame(width: 40, height: 40).background(Brand.card2, in: .circle).accessibilityHidden(true) }
 }
 
 /// Lines under each other, all with the same columns: a picture of 40, then the text. No box around them.
@@ -104,7 +104,7 @@ struct Waiting: View {
                     VStack(alignment: .leading, spacing: 1) { Text(x.person.name).fontWeight(.semibold); Text(showTeam ? "\(x.person.role.rawValue), \(x.team.name)" : x.person.detail).small() }.lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
                     Button { withAnimation { store.answer(x.person, in: x.team.id, false) } } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Brand.mute).frame(width: 44, height: 44) }.buttonStyle(Whole()).accessibilityLabel("Decline \(x.person.name)")
-                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.subheadline.weight(.bold)).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 40).background(.white, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
+                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.text(15, "Bold")).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 40).background(Brand.cream, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
                 }.frame(height: 66)
             }
         }.group()

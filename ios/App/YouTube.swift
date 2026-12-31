@@ -80,28 +80,28 @@ struct YouTubeSheet: View {
     }
     private var all: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("YouTube").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
+            HStack { Text("YouTube").font(.head(26)); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
             if let c = yt.channel { connected(c) } else { empty }
         }.padding(22)
     }
     @ViewBuilder private var empty: some View {
         Text("Connect your club’s channel once. After that every live match goes there.").padding(.top, 12)
         Text("You sign in on Google’s own page. We never see your password.").small().padding(.top, 8)
-        Text(yt.google == nil ? "Google sign-in is being set up. This button works as soon as that is done." : yt.trouble).font(.subheadline.weight(.semibold)).padding(.top, 14)
+        Text(yt.google == nil ? "Google sign-in is being set up. This button works as soon as that is done." : yt.trouble).font(.text(15, "SemiBold")).padding(.top, 14)
         Spacer(minLength: 12)
-        WideButton(title: yt.busy ? "One moment" : "Connect YouTube", icon: "play.rectangle.fill", fill: .white, ink: .black) { Task { await yt.connect(page) } }.disabled(yt.google == nil || yt.busy).opacity(yt.google == nil ? 0.4 : 1)
-        Text("By connecting you agree to the [YouTube terms](https://www.youtube.com/t/terms). Google’s [privacy policy](https://policies.google.com/privacy) applies.").font(.footnote).foregroundStyle(Brand.mute).tint(.white).padding(.top, 14)
+        WideButton(title: yt.busy ? "One moment" : "Connect YouTube", icon: "play.rectangle.fill", fill: Brand.cream, ink: .black) { Task { await yt.connect(page) } }.disabled(yt.google == nil || yt.busy).opacity(yt.google == nil ? 0.4 : 1)
+        Text("By connecting you agree to the [YouTube terms](https://www.youtube.com/t/terms). Google’s [privacy policy](https://policies.google.com/privacy) applies.").font(.text(13)).foregroundStyle(Brand.mute).tint(.white).padding(.top, 14)
     }
     @ViewBuilder private func connected(_ c: Google.Channel) -> some View {
         HStack(spacing: 14) {
             AsyncImage(url: c.pic) { $0.resizable().scaledToFill() } placeholder: { Image(systemName: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).background(Brand.card2) }.frame(width: 56, height: 56).clipShape(.circle).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) { Text(c.name).font(.title3.bold()); Text("Connected").small() }.lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) { Text(c.name).font(.head(19)); Text("Connected").small() }.lineLimit(1)
         }.padding(.top, 20)
         Text(yt.live == false ? "Live is not switched on for this channel yet. Do that once on YouTube, it can take 24 hours." : yt.live == true ? "Ready to go live." : "").padding(.top, 18)
         if yt.live == false { Link("Switch on live", destination: URL(string: "https://www.youtube.com/features")!).fontWeight(.semibold).underline().frame(height: 44) }
-        if !yt.trouble.isEmpty { Text(yt.trouble).font(.subheadline.weight(.semibold)).padding(.top, 8) }
+        if !yt.trouble.isEmpty { Text(yt.trouble).font(.text(15, "SemiBold")).padding(.top, 8) }
         Spacer(minLength: 12)
-        Link(destination: URL(string: "https://www.youtube.com/channel/\(c.id)")!) { Text("Open channel").font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
+        Link(destination: URL(string: "https://www.youtube.com/channel/\(c.id)")!) { Text("Open channel").font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
         Button("Disconnect") { Task { await yt.leave() } }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 50).buttonStyle(Whole()).disabled(yt.busy)
     }
     /// Google's page in Apple's own sign-in window. Our checks talk to a stand-in, which gives the answer right away.

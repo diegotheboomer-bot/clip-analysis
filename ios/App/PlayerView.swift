@@ -43,7 +43,7 @@ struct PlayerView: View {
                     .accessibilityLabel("Match video").accessibilityAddTraits(.isButton)
                 if hop.n > 0 { hopView(size) }
                 controls(size).opacity(show && drag == nil ? 1 : 0).allowsHitTesting(show && drag == nil)
-                if !note.isEmpty { Text(note).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 34).glassEffect().frame(maxWidth: .infinity).padding(.top, 14).transition(.opacity) }
+                if !note.isEmpty { Text(note).font(.text(15, "SemiBold")).padding(.horizontal, 14).frame(height: 34).glassEffect().frame(maxWidth: .infinity).padding(.top, 14).transition(.opacity) }
                 Line(film: film, big: big, show: show, drag: $drag, drop: drop)
                 if !big { arrow("Back to matches", back).foregroundStyle(.white).padding(.leading, 12).padding(.top, 10) }      // always there: one tap leaves the match, also while it plays
             }
@@ -113,16 +113,16 @@ struct PlayerView: View {
             VStack {
                 HStack(spacing: 14) {
 if big { arrow("Leave full screen", turn) } else { Color.clear.frame(width: 44, height: 44) }
-                    if big { Text("\(Sample.opp)  \(Sample.score)").font(.headline) }
+                    if big { Text("\(Sample.opp)  \(Sample.score)").font(.head(17)) }
                     Spacer()
                     ShareNow(film: film).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share this moment")
                 }.padding(.horizontal, big ? 22 : 12).padding(.top, big ? 18 : 10)
                 Spacer()
                 HStack(spacing: 0) {
-                    TimeNow(film: film).font(big ? .callout : .footnote).monospacedDigit()
+                    TimeNow(film: film).font(.text(big ? 16 : 13)).monospacedDigit()
                     Spacer()
-                    if let p = film.pick { Button { film.pick = nil } label: { HStack(spacing: 5) { Text(p.contains("?") ? "?" : String(p.dropFirst())); Image(systemName: "xmark").font(.caption2.weight(.bold)) }.font(.footnote.weight(.semibold)).padding(.horizontal, 12).frame(height: 34) }.glassEffect(.regular.interactive()).accessibilityLabel("Take the ring off") }
-                    Button { ri = (ri + 1) % rates.count; film.speed(rates[ri].0); stay(2.6) } label: { Text(rates[ri].1).font(.footnote.weight(.bold)).frame(width: 44, height: 44) }.accessibilityLabel("Speed \(rates[ri].1)")
+                    if let p = film.pick { Button { film.pick = nil } label: { HStack(spacing: 5) { Text(p.contains("?") ? "?" : String(p.dropFirst())); Image(systemName: "xmark").font(.caption2.weight(.bold)) }.font(.text(13, "SemiBold")).padding(.horizontal, 12).frame(height: 34) }.glassEffect(.regular.interactive()).accessibilityLabel("Take the ring off") }
+                    Button { ri = (ri + 1) % rates.count; film.speed(rates[ri].0); stay(2.6) } label: { Text(rates[ri].1).font(.text(13, "Bold")).frame(width: 44, height: 44) }.accessibilityLabel("Speed \(rates[ri].1)")
                     Button { let on = film.zoom <= 1.05; film.store.s.close = on; film.byHand = false; film.focus.x = 0.5; film.zoom = on ? closer : 1; film.look(jump: true); stay(2.6) } label: { Image(systemName: film.zoom > 1.05 ? "minus.magnifyingglass" : "plus.magnifyingglass").frame(width: 44, height: 44) }.accessibilityLabel(film.zoom > 1.05 ? "Full picture" : "Closer to the play")
                     Button(action: turn) { Image(systemName: big ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right").frame(width: 44, height: 44) }.accessibilityLabel(big ? "Leave full screen" : "Full screen")
                 }.padding(.leading, edge).padding(.trailing, edge - 10).padding(.bottom, big ? 34 : 14)
@@ -134,7 +134,7 @@ if big { arrow("Leave full screen", turn) } else { Color.clear.frame(width: 44, 
         Button(action: act) { Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(t)
     }
     private func hopView(_ s: CGSize) -> some View {
-        Text("\(hop.n) s").font(.headline).foregroundStyle(.white).frame(width: s.width * 0.36, height: s.height)
+        Text("\(hop.n) s").font(.head(17)).foregroundStyle(.white).frame(width: s.width * 0.36, height: s.height)
             .background(RadialGradient(colors: [.white.opacity(0.26), .clear], center: hop.right ? .trailing : .leading, startRadius: 0, endRadius: s.width * 0.3))
             .offset(x: hop.right ? s.width * 0.64 : 0).allowsHitTesting(false).transition(.opacity)
     }
@@ -199,7 +199,7 @@ private struct Line: View {
                 let m = d.moments.first { abs($0.t - t) < 9 }
                 VStack(spacing: 6) {
                     d.preview(t).resizable().frame(width: 176, height: 99).clipShape(.rect(cornerRadius: Brand.r2)).overlay { RoundedRectangle(cornerRadius: Brand.r2).stroke(.white.opacity(0.85), lineWidth: 1.5) }
-                    Text(clock(t) + (m.map { $0.shot ? "  Shot" : "  Fast run" } ?? "")).font(.footnote.weight(.semibold)).monospacedDigit().shadow(radius: 4)
+                    Text(clock(t) + (m.map { $0.shot ? "  Shot" : "  Fast run" } ?? "")).font(.text(13, "SemiBold")).monospacedDigit().shadow(radius: 4)
                 }.offset(x: min(max(10, edge + x - 88), s.width - 186), y: -(up + 18)).transition(.opacity)
             }
             ZStack(alignment: .leading) {

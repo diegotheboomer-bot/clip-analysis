@@ -24,11 +24,11 @@ struct MatchesPage: View {
                 if let g = big { Title("Last match"); latest(g) }
             }
             if t.games.isEmpty, !fan {
-                VStack(spacing: 6) { Text("No matches yet").font(.headline); Text("Plan the first one, then the camera is ready for it.").small().multilineTextAlignment(.center); WideButton(title: "Plan a match", fill: .white, ink: .black) { edit = Game(opp: "", at: .now.addingTimeInterval(7 * 86400)) }.padding(.top, 14) }.frame(maxWidth: .infinity).padding(.top, 40)
+                VStack(spacing: 6) { Text("No matches yet").font(.head(17)); Text("Plan the first one, then the camera is ready for it.").small().multilineTextAlignment(.center); WideButton(title: "Plan a match", fill: Brand.cream, ink: .black) { edit = Game(opp: "", at: .now.addingTimeInterval(7 * 86400)) }.padding(.top, 14) }.frame(maxWidth: .infinity).padding(.top, 40)
             }
             if t.planned.count > 1 { Title("Coming up"); Rows(list: Array(t.planned.dropFirst())) { g in if fan { planned(g) } else { Button { edit = g } label: { planned(g) }.buttonStyle(Whole()) } } }
             if !rest.isEmpty { Title("Results", note: season(t)); VStack(spacing: 0) { ForEach(Array(rest.enumerated()), id: \.element.id) { i, g in if i > 0 { Divider() }; result(g).padding(.vertical, 12) } }.group() }
-            if t.games.isEmpty, fan { VStack(spacing: 6) { Text("No matches yet").font(.headline); Text("They appear here as soon as the coach plans one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
+            if t.games.isEmpty, fan { VStack(spacing: 6) { Text("No matches yet").font(.head(17)); Text("They appear here as soon as the coach plans one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
             if !store.real { Text(Sample.t.foot).small().padding(.top, 28) }
         }
         .sheet(item: $edit) { GameEdit(g: $0) }
@@ -45,8 +45,8 @@ struct MatchesPage: View {
     /// The day on the left, then who and when. The same line for the next match and the ones after it.
     private func planned(_ g: Game) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: -2) { Text(g.at.formatted(.dateTime.day().locale(Game.uk))).font(.title2.bold()); Text(g.at.formatted(.dateTime.month(.abbreviated).locale(Game.uk))).small() }.frame(width: 40, alignment: .leading)
-            VStack(alignment: .leading, spacing: 1) { Text(g.opp).font(.headline); Text("\(g.at.formatted(.dateTime.weekday(.wide).locale(Game.uk))) \(g.time), \(g.home ? "home" : "away")").small() }
+            VStack(alignment: .leading, spacing: -2) { Mark(g.at.formatted(.dateTime.day().locale(Game.uk)), 25); Text(g.at.formatted(.dateTime.month(.abbreviated).locale(Game.uk))).small() }.frame(width: 48, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) { Text(g.opp).font(.head(17)); Text("\(g.at.formatted(.dateTime.weekday(.wide).locale(Game.uk))) \(g.time), \(g.home ? "home" : "away")").small() }
             Spacer(minLength: 8); if !fan { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
         }.lineLimit(1).frame(height: 62).contentShape(.rect)
     }
@@ -56,10 +56,11 @@ struct MatchesPage: View {
     private func latest(_ g: Game) -> some View {
         let opp = g.real ? Sample.opp : g.opp, score = g.real ? Sample.score : g.score ?? "", day = g.real ? Sample.day : g.when
         return Button { watch(g) } label: {
+            let film = hasVideo(g)
             VStack(spacing: 0) {
-                if hasVideo(g) { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(.white, in: .circle) } }
-                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.headline); Text(day).small() }.lineLimit(1); Spacer(); Text(score.isEmpty ? fan ? "" : "Add score" : score).font(score.isEmpty ? .body.weight(.semibold) : .title2.bold()) }.padding(16)
-            }.background(Brand.card).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
+                if film { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.score(score).overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(Brand.cream, in: .circle) }.clipShape(.rect(cornerRadius: Brand.r)) }
+                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.head(17)); Text(day).small() }.lineLimit(1); Spacer(); if score.isEmpty { Text(fan ? "" : "Add score").font(.head(16)) } else if !film { Mark(score, 22) } }.padding(film ? 0 : 16).padding(.top, film ? 12 : 0)
+            }.background(film ? .clear : Brand.card, in: .rect(cornerRadius: Brand.r)).contentShape(.rect)
         }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
     }
     /// The picture of a match: our own, or the one YouTube makes of a live match.
@@ -76,7 +77,7 @@ struct MatchesPage: View {
             HStack(spacing: 14) {
                 shot(g).frame(width: 112, height: 63).clipShape(.rect(cornerRadius: Brand.r2))
                 VStack(alignment: .leading, spacing: 2) { Text(g.opp).fontWeight(.semibold); Text("\(g.day), \(g.home ? "home" : "away")").small() }.lineLimit(1)
-                Spacer(minLength: 4); Text(g.score ?? (fan ? "" : "Add score")).font(g.score == nil ? .subheadline.weight(.semibold) : .title3.bold()).frame(minWidth: 48, alignment: .trailing)
+                Spacer(minLength: 4); Group { if let s = g.score { Mark(s, 20) } else { Text(fan ? "" : "Add score").font(.text(15, "SemiBold")) } }.frame(minWidth: 48, alignment: .trailing)
             }.contentShape(.rect)
         }.buttonStyle(Press()).contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
     }
@@ -96,7 +97,7 @@ struct OwnFilm: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 RoundButton(icon: "chevron.left", name: "Back") { dismiss() }
-                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.headline); if g.live == true { HStack(spacing: 7) { Circle().fill(Brand.orange).frame(width: 9, height: 9); Text("Live") }.font(.subheadline.weight(.bold)) } else { Text(g.day).small() } }.lineLimit(1); Spacer()
+                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.head(17)); if g.live == true { LiveTag() } else { Text(g.day).small() } }.lineLimit(1); Spacer()
                 if !files.isEmpty { ShareLink(items: files) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Save or share the video")
                 RoundButton(icon: "trash", name: "Delete the video") { sure = true } }
             }.padding(.horizontal, Brand.side).frame(height: 60)
@@ -176,7 +177,7 @@ struct Places: View {
     }
     private func tick(_ i: String, _ a: String, _ b: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            HStack(spacing: 12) { Image(systemName: i).font(.body.weight(.semibold)).frame(width: 30); VStack(alignment: .leading, spacing: 1) { Text(a).fontWeight(.semibold); Text(b).small() }.lineLimit(1).minimumScaleFactor(0.85); Spacer(); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Color.white : Brand.mute) }.frame(minHeight: 48).contentShape(.rect)
+            HStack(spacing: 12) { Image(systemName: i).font(.body.weight(.semibold)).frame(width: 30); VStack(alignment: .leading, spacing: 1) { Text(a).fontWeight(.semibold); Text(b).small() }.lineLimit(1).minimumScaleFactor(0.85); Spacer(); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Brand.orange : Brand.mute) }.frame(minHeight: 48).contentShape(.rect)
         }.buttonStyle(Whole()).accessibilityLabel(a).accessibilityValue(on ? "On" : "Off")
     }
 }
@@ -184,6 +185,7 @@ struct Places: View {
 struct CameraPage: View {
     @Environment(Store.self) private var store
     @State private var peek = false
+    @State private var practice = false
     var body: some View {
         Page(title: "Camera") {
             HStack(spacing: 8) { Circle().fill(store.off ? .gray : .green).frame(width: 9, height: 9); Text(store.off ? "Off" : "Ready").fontWeight(.semibold) }
@@ -197,12 +199,13 @@ struct CameraPage: View {
             VStack(spacing: 12) {
                 WideButton(title: "Film a match", icon: "video.fill", fill: Brand.orange) { store.sheet = true }
                 WideButton(title: peek ? "Show camera" : "Check picture") { if store.off { store.say("Switch the camera on first") } else { withAnimation { peek.toggle() } } }
+                if !store.real { WideButton(title: "Try the live page") { practice = true } }
             }
             Title("Power"); VStack(spacing: 0) { row("Battery", "82%"); Divider(); row("Heat", "Normal") }.group()
             Title("Recording"); VStack(spacing: 0) { row("Room to record", "2 h 40"); Divider(); row("Internet", "Phone hotspot"); Divider(); row("Last match", store.upload) }.group()
             WideButton(title: store.off ? "Switch on again" : "Save and switch off") { withAnimation { store.off.toggle(); peek = false }; store.say(store.off ? "Now press the button out" : "Camera is ready") }.padding(.top, 20)
             Text("Filming and going live are real, for now with the camera of this iPhone. The numbers above are samples until your Hauk Cam is connected.").small().padding(.top, 24)
-        }
+        }.fullScreenCover(isPresented: $practice) { CamLive() }.onAppear { if UserDefaults.standard.integer(forKey: "camlive") > 0 { practice = true } }
     }
     private func row(_ a: String, _ b: String) -> some View { HStack { Text(a); Spacer(); Text(b).foregroundStyle(Brand.mute) }.frame(height: 54) }
 }
@@ -216,5 +219,5 @@ struct Loop: View {
 
 struct ToastView: View {
     @Environment(Store.self) private var store
-    var body: some View { ZStack { if !store.toast.isEmpty { Text(store.toast).font(.subheadline.weight(.semibold)).padding(.horizontal, 20).frame(height: 46).glassEffect().transition(.opacity.combined(with: .move(edge: .bottom))) } }.animation(.snappy, value: store.toast).allowsHitTesting(false) }
+    var body: some View { ZStack { if !store.toast.isEmpty { Text(store.toast).font(.text(15, "SemiBold")).padding(.horizontal, 20).frame(height: 46).glassEffect().transition(.opacity.combined(with: .move(edge: .bottom))) } }.animation(.snappy, value: store.toast).allowsHitTesting(false) }
 }

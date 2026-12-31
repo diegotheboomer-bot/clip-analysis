@@ -22,7 +22,7 @@ struct WatchPage: View {
             if let run, word.isEmpty {
                 Button(action: run) {
                     HStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 3) { Text("Film your own team").font(.title3.bold()); Text("Start with your iPhone").font(.subheadline) }.multilineTextAlignment(.leading).fixedSize()
+                        VStack(alignment: .leading, spacing: 3) { Mark("Film your team", 19); Text("Start with your iPhone").font(.text(15)) }.multilineTextAlignment(.leading).fixedSize()
                         Spacer(minLength: 0)
                     }.foregroundStyle(.white).padding(.leading, 18).frame(height: 116)
                         .background(alignment: .trailing) { FrontCam().frame(width: 200).offset(x: 62) }.background(Brand.orange).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
@@ -33,7 +33,7 @@ struct WatchPage: View {
             } else {
                 if !a.teams.isEmpty {
                     Title("Teams you follow")
-                    ScrollView(.horizontal) { HStack(alignment: .top, spacing: 18) { ForEach(a.teams) { t in Button { side = t } label: { VStack(spacing: 6) { Badge(name: t.club, colour: t.colour, size: 60); Text(t.club).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center) }.frame(width: 76) }.buttonStyle(Press()).accessibilityLabel("\(t.club) \(t.name)") } } }.scrollIndicators(.hidden).scrollClipDisabled()
+                    ScrollView(.horizontal) { HStack(alignment: .top, spacing: 18) { ForEach(a.teams) { t in Button { side = t } label: { VStack(spacing: 6) { Badge(name: t.club, colour: t.colour, size: 60); Text(t.club).font(.text(13, "SemiBold")).lineLimit(2).multilineTextAlignment(.center) }.frame(width: 76) }.buttonStyle(Press()).accessibilityLabel("\(t.club) \(t.name)") } } }.scrollIndicators(.hidden).scrollClipDisabled()
                 }
                 part("Live from your teams", live.filter(\.following)); part("Live now", live.filter { !$0.following })
                 part("Latest from your teams", old.filter(\.following)); part("New games", old.filter { !$0.following })
@@ -46,7 +46,7 @@ struct WatchPage: View {
         .fullScreenCover(item: $side) { SidePage(t: $0, open: open) }
         .fullScreenCover(item: $film) { OwnFilm(g: $0) }
     }
-    private func empty(_ a: String, _ b: String) -> some View { VStack(spacing: 6) { Text(a).font(.headline); Text(b).small().multilineTextAlignment(.center) }.frame(maxWidth: .infinity).padding(.vertical, 50) }
+    private func empty(_ a: String, _ b: String) -> some View { VStack(spacing: 6) { Text(a).font(.head(17)); Text(b).small().multilineTextAlignment(.center) }.frame(maxWidth: .infinity).padding(.vertical, 50) }
     @ViewBuilder private func part(_ t: String, _ l: [Server.Show]) -> some View {
         if !l.isEmpty { Title(t); VStack(spacing: 26) { ForEach(l) { x in ShowCard(x: x, side: { side = x.side }) { x.play(store, $film, open) } } } }
     }
@@ -81,9 +81,8 @@ struct ShowCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: play) {
-                ShowShot(x: x).clipShape(.rect(cornerRadius: Brand.r))
-                    .overlay(alignment: .topLeading) { if x.live { HStack(spacing: 7) { Circle().fill(Brand.orange).frame(width: 9, height: 9); Text("Live") }.font(.subheadline.weight(.bold)).padding(.horizontal, 12).frame(height: 32).background(.black.opacity(0.75), in: .rect(cornerRadius: Brand.r2)).padding(10) } }
-                    .overlay(alignment: .bottomTrailing) { if let s = x.score { Text(s).font(.headline).monospacedDigit().padding(.horizontal, 12).frame(height: 32).background(.black.opacity(0.75), in: .rect(cornerRadius: Brand.r2)).padding(10) } }
+                ShowShot(x: x).score(x.score).clipShape(.rect(cornerRadius: Brand.r))
+                    .overlay(alignment: .topLeading) { if x.live { LiveTag().padding(.leading, 18).padding(.top, 14) } }
             }.buttonStyle(Press()).accessibilityLabel("\(x.live ? "Live, " : "")\(x.title)")
             if let side {
                 HStack(spacing: 12) {
@@ -106,7 +105,7 @@ struct FollowButton: View {
     var done: (Bool) -> Void = { _ in }
     var body: some View {
         Button { Task { let v = !on; if await Account.shared.follow(t, v) { done(v) } } } label: {
-            Text(on ? "Following" : "Follow").font(wide ? .body.weight(.semibold) : .subheadline.weight(.bold)).foregroundStyle(on ? .white : .black).padding(.horizontal, 14).frame(maxWidth: wide ? .infinity : nil).frame(height: wide ? 54 : 40).background(on ? Brand.card2 : .white, in: .rect(cornerRadius: wide ? Brand.r : Brand.r2))
+            Text(on ? "Following" : "Follow").font(.head(wide ? 16 : 14)).foregroundStyle(on ? Brand.cream : .black).padding(.horizontal, wide ? 14 : 16).frame(maxWidth: wide ? .infinity : nil).frame(height: wide ? 54 : 40).background { RoundedRectangle(cornerRadius: wide ? Brand.r : 10).fill(on ? Brand.card2 : Brand.cream).modifier(Slant(foot: wide ? 0 : 0.5, k: wide ? 0 : 0.249)) }
         }.buttonStyle(Press()).accessibilityLabel("\(on ? "Stop following" : "Follow") \(t.club) \(t.name)")
     }
 }
@@ -130,7 +129,7 @@ struct SidePage: View {
         Page(title: t.club) { RoundButton(icon: "xmark", name: "Close") { dismiss() } } content: {
             HStack(spacing: 16) {
                 Badge(name: t.club, colour: t.colour, size: 72)
-                VStack(alignment: .leading, spacing: 2) { Text(t.name).font(.title3.bold()); if t.games != nil { Text(l.count == 1 ? "1 game" : "\(l.count) games").small() } }
+                VStack(alignment: .leading, spacing: 2) { Text(t.name).font(.head(19)); if t.games != nil { Text(l.count == 1 ? "1 game" : "\(l.count) games").small() } }
                 Spacer()
                 if !Account.shared.sample { ShareLink(item: t.link) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.accessibilityLabel("Share this team") }
             }.padding(.top, 8)
@@ -138,7 +137,7 @@ struct SidePage: View {
             if !live.isEmpty { Title("Live now"); VStack(spacing: 16) { ForEach(live) { x in ShowCard(x: x) { play(x) } } } }
             if !old.isEmpty { Title("All games"); VStack(spacing: 0) { ForEach(Array(old.enumerated()), id: \.element.id) { i, x in if i > 0 { Divider() }; row(x).padding(.vertical, 12) } }.group() }
             if t.games == nil { Group { if gone { Text("This page does not open. Check the internet and try again.") } else { ProgressView() } }.frame(maxWidth: .infinity).padding(.top, 60) }
-            else if l.isEmpty { VStack(spacing: 6) { Text("No games yet").font(.headline); Text("Follow the team, then you see the first one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
+            else if l.isEmpty { VStack(spacing: 6) { Text("No games yet").font(.head(17)); Text("Follow the team, then you see the first one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
         }
         .task { if let x = await Account.shared.page(t) { let m = t.mine; t = x; if m == true { t.mine = true } } else { gone = true } }
         .fullScreenCover(item: $film) { OwnFilm(g: $0) }
@@ -152,7 +151,7 @@ struct SidePage: View {
             HStack(spacing: 14) {
                 ShowShot(x: x).frame(width: 112, height: 63).clipShape(.rect(cornerRadius: Brand.r2))
                 VStack(alignment: .leading, spacing: 2) { Text(x.opp).fontWeight(.semibold); Text("\(x.day), \(x.home ? "home" : "away")").small() }.lineLimit(1)
-                Spacer(minLength: 4); Text(x.score ?? "").font(.title3.bold()).monospacedDigit()
+                Spacer(minLength: 4); Mark(x.score ?? "", 20)
             }.contentShape(.rect)
         }.buttonStyle(Press())
     }

@@ -79,10 +79,10 @@ struct LivePage: View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Spacer()
-                if !air.trouble.isEmpty { Text(air.trouble).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 10).glassEffect(in: .rect(cornerRadius: Brand.r2)).frame(maxWidth: 330, alignment: .trailing) } else if let w = warning { pill(w) }
+                if !air.trouble.isEmpty { Text(air.trouble).font(.text(15, "SemiBold")).padding(.horizontal, 16).padding(.vertical, 10).glassEffect(in: .rect(cornerRadius: Brand.r2)).frame(maxWidth: 330, alignment: .trailing) } else if let w = warning { pill(w) }
                 if air.step != .ready { state; if air.m.live, let u = air.m.site == true ? store.side.link : air.watch { ShareLink(item: u) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the live link") } }
                 RoundButton(icon: air.mic ? "mic.fill" : "mic.slash.fill", name: air.mic ? "Sound is on" : "Sound is off") { air.sound(!air.mic) }
-                if air.step == .ready, !air.m.begun { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: "dot.radiowaves.left.and.right"); Text(goal.isEmpty ? "YouTube not connected" : goal).lineLimit(1).frame(maxWidth: 260).fixedSize(); Image(systemName: "chevron.down").font(.footnote.weight(.bold)) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
+                if air.step == .ready, !air.m.begun { Button { places = true } label: { HStack(spacing: 8) { Image(systemName: "dot.radiowaves.left.and.right"); Text(goal.isEmpty ? "YouTube not connected" : goal).lineLimit(1).frame(maxWidth: 260).fixedSize(); Image(systemName: "chevron.down").font(.text(13, "Bold")) }.font(.head(16)).padding(.horizontal, 16).frame(height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive()).accessibilityLabel("Where the video goes") }
                 if air.step == .ready { RoundButton(icon: "xmark", name: "Close the camera") { leave() } }
             }
             Spacer()
@@ -94,19 +94,19 @@ struct LivePage: View {
                     RoundButton(icon: marked ? "checkmark" : "bookmark.fill", name: "Mark this moment") { air.mark(); marked = true; Task { try? await Task.sleep(for: .seconds(1.5)); marked = false } }
                     Spacer(minLength: 0)
                     if match, air.m.turns.count < 4 { Button { withAnimation(.snappy) { air.turnOver() } } label: { wide(air.period) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)).contextMenu { if !air.m.turns.isEmpty { Button("One step back", systemImage: "arrow.uturn.backward") { air.turnBack() } } } }
-                    Button { end = true } label: { wide("End").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
+                    Button { end = true } label: { wide("End").foregroundStyle(.black).background(Brand.cream, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
                 } else {
                     Spacer(minLength: 0)
                     if air.step == .ready, !air.m.begun { Button { go(live: false) } label: { wide("Only record") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
-                    Button { go(live: true) } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.body.weight(.semibold)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
+                    Button { go(live: true) } label: { HStack(spacing: 8) { if air.step == .ready { Image(systemName: "dot.radiowaves.left.and.right") } else { ProgressView() }; Text(goText) }.font(.head(16)).frame(width: 190, height: 54).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()).disabled(air.step != .ready || !air.ready)
                 }
             }
         }.padding(.vertical, 14).animation(.snappy, value: ask)
     }
     private func near(_ z: Double) -> Bool { air.zooms.last { $0 <= air.zoom + 0.01 } == z }
     private func label(_ z: Double) -> String { z.formatted(.number.precision(.fractionLength(0...1))) }
-    private func wide(_ t: String) -> some View { Text(t).font(.body.weight(.semibold)).lineLimit(1).fixedSize().padding(.horizontal, 20).frame(height: 54) }
-    private func pill(_ t: String) -> some View { Text(t).font(.subheadline.weight(.semibold)).lineLimit(1).padding(.horizontal, 16).frame(height: 44).glassEffect() }
+    private func wide(_ t: String) -> some View { Text(t).font(.head(16)).lineLimit(1).fixedSize().padding(.horizontal, 20).frame(height: 54) }
+    private func pill(_ t: String) -> some View { Text(t).font(.text(15, "SemiBold")).lineLimit(1).padding(.horizontal, 16).frame(height: 44).glassEffect() }
     /// Only one warning at a time, the worst first.
     private var warning: String? {
         if air.step == .on, air.m.site == true, !own.trouble.isEmpty { return "Not live in Hauk: \(own.trouble)" }
@@ -132,41 +132,40 @@ struct LivePage: View {
     }
     private var state: some View {
         HStack(spacing: 9) {
-            Circle().fill(air.m.live && !air.seen ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10)
-            Text(stateText).monospacedDigit()
+            if air.m.live, air.seen { LiveTag(text: stateText) } else { Circle().fill(air.m.live ? .white.opacity(0.5) : Brand.orange).frame(width: 10, height: 10); Text(stateText).monospacedDigit() }
             if let w = air.watching, air.onYouTube { Image(systemName: "eye.fill").font(.footnote); Text("\(w)").monospacedDigit() }
-        }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 44).glassEffect().accessibilityElement(children: .combine)
+        }.font(.head(16)).padding(.horizontal, 16).frame(height: 44).glassEffect().accessibilityElement(children: .combine)
     }
     /// One goal button for each team, on the same side as in the picture.
     private func score(_ left: Bool) -> some View {
         let ours = left == air.m.home, name = ours ? air.m.us : air.m.them
-        return Button { withAnimation(.snappy) { air.goal(ours); ask = true }; let id = air.m.goals.last?.id; Task { try? await Task.sleep(for: .seconds(15)); if air.m.goals.last?.id == id { ask = false } } } label: { HStack(spacing: 6) { Image(systemName: "plus").font(.subheadline.bold()); Text(name.split(separator: " ").first.map(String.init) ?? name).lineLimit(1) }.font(.body.weight(.semibold)).padding(.horizontal, 16).frame(height: 54).frame(maxWidth: 150) }
-            .buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)).accessibilityLabel("Goal \(name)")
+        return Button { withAnimation(.snappy) { air.goal(ours); ask = true }; let id = air.m.goals.last?.id; Task { try? await Task.sleep(for: .seconds(15)); if air.m.goals.last?.id == id { ask = false } } } label: { VStack(spacing: 1) { Mark("+ Goal", 19); Text(name.split(separator: " ").first.map(String.init) ?? name).font(.text(13, "SemiBold")).lineLimit(1) }.foregroundStyle(ours ? Color.black : Brand.cream).padding(.horizontal, 18).frame(minWidth: 118, maxWidth: 150).frame(height: 62).background(ours ? Brand.cream : Brand.card2, in: .rect(cornerRadius: Brand.r)) }
+            .buttonStyle(Press()).accessibilityLabel("Goal \(name)")
     }
     private func scored(_ g: Air.Goal) -> some View {
         let squad = store.c.teams.first { $0.name == air.m.team }?.squad ?? []
         return HStack(spacing: 14) {
-            Text(g.ours && !squad.isEmpty ? "Who scored?" : "Goal \(g.ours ? air.m.us : air.m.them)").font(.body.weight(.semibold)).lineLimit(1).fixedSize()
-            if g.ours { ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(squad) { s in Button { air.scorer(s.no); ask = false } label: { Text(s.no).font(.body.weight(.bold)).frame(width: 44, height: 44).background(.white.opacity(0.14), in: .circle) }.buttonStyle(Whole()).accessibilityLabel("Number \(s.no) scored") } } }.scrollIndicators(.hidden) } else { Spacer(minLength: 0) }
+            Text(g.ours && !squad.isEmpty ? "Who scored?" : "Goal \(g.ours ? air.m.us : air.m.them)").font(.head(16)).lineLimit(1).fixedSize()
+            if g.ours { ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(squad) { s in Button { air.scorer(s.no); ask = false } label: { Text(s.no).font(.head(16)).frame(width: 44, height: 44).background(.white.opacity(0.14), in: .circle) }.buttonStyle(Whole()).accessibilityLabel("Number \(s.no) scored") } } }.scrollIndicators(.hidden) } else { Spacer(minLength: 0) }
             Button("Undo") { air.undo(); ask = false }.fontWeight(.semibold).frame(height: 44).buttonStyle(Whole())
         }.padding(.horizontal, 18).frame(height: 60).glassEffect(in: .rect(cornerRadius: Brand.r))
     }
 
     private var over: some View {
         VStack(spacing: 6) {
-            Text(match ? "\(air.m.home ? air.m.us : air.m.them) \(air.m.count(air.m.home))–\(air.m.count(!air.m.home)) \(air.m.home ? air.m.them : air.m.us)" : "Training is over").font(.title.bold()).multilineTextAlignment(.center)
+            Text(match ? "\(air.m.home ? air.m.us : air.m.them) \(air.m.count(air.m.home))–\(air.m.count(!air.m.home)) \(air.m.home ? air.m.them : air.m.us)" : "Training is over").font(.head(26)).multilineTextAlignment(.center)
             Text([air.isVideo ? "The video is on your YouTube channel." : air.m.tube ? "The live video never started on YouTube." : "", air.saved].filter { !$0.isEmpty }.joined(separator: " ")).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 if air.isVideo, let u = air.watch { Link(destination: u) { wide("Watch on YouTube") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
                 if let f = air.film { ShareLink(item: f) { wide("Save recording") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }
-                Button { leave() } label: { wide("Done").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
+                Button { leave() } label: { wide("Done").foregroundStyle(.black).background(Brand.cream, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
             }.padding(.top, 18)
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.75), ignoresSafeAreaEdges: .all)
     }
     private var denied: some View {
         VStack(spacing: 6) {
-            Text("The camera is off for this app").font(.title2.bold()); Text("Switch on Camera and Microphone in Settings.").foregroundStyle(.white.opacity(0.8))
-            HStack(spacing: 10) { Button { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } } label: { wide("Open Settings").foregroundStyle(.black).background(.white, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()); Button { leave() } label: { wide("Close") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }.padding(.top, 18)
+            Text("The camera is off for this app").font(.head(21)); Text("Switch on Camera and Microphone in Settings.").foregroundStyle(.white.opacity(0.8))
+            HStack(spacing: 10) { Button { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } } label: { wide("Open Settings").foregroundStyle(.black).background(Brand.cream, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()); Button { leave() } label: { wide("Close") }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .rect(cornerRadius: Brand.r)) }.padding(.top, 18)
         }
     }
     private func stop() async { ask = false; await air.end(); store.endLive(air.m, video: air.isVideo ? air.m.show?.id : nil) }

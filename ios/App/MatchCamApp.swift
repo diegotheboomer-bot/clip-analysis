@@ -15,8 +15,10 @@ final class Turn: NSObject, UIApplicationDelegate {
 @main struct MatchCamApp: App {
     @UIApplicationDelegateAdaptor(Turn.self) private var turn
     @State private var store: Store
-    init() { Online.start(); let s = Store(); Account.shared.start(s); _store = State(initialValue: s) }
-    var body: some Scene { WindowGroup { Door().environment(store).preferredColorScheme(.dark).tint(.white) } }
+    init() {
+        for (f, s) in [("HaukText-SemiBold", 15.0), ("HaukHead-Regular", 17)] { if let u = UIFont(name: f, size: s) { if s == 15 { for k in [UIControl.State.normal, .selected] { UISegmentedControl.appearance().setTitleTextAttributes([.font: u], for: k) } } else { UINavigationBar.appearance().titleTextAttributes = [.font: u] } } }
+        Online.start(); let s = Store(); Account.shared.start(s); _store = State(initialValue: s) }
+    var body: some Scene { WindowGroup { Door().environment(store).preferredColorScheme(.dark).font(.text()).foregroundStyle(Brand.cream).tint(Brand.cream) } }
 }
 
 /// Signed in or not? Without a server there is only the sample club.
@@ -62,17 +64,17 @@ struct Home: View {
         @Bindable var st = store
         ZStack { if viewer {
         TabView(selection: $tab) {
-            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(open: { match = true }) }
-            Tab("Team", systemImage: "shield", value: 1) { MatchesPage(viewer: true) { match = true } }
-            Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() }
-        }.onAppear { if tab == 2 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(open: { match = true }).tint(Brand.cream) }
+            Tab("Team", systemImage: "shield", value: 1) { MatchesPage(viewer: true) { match = true }.tint(Brand.cream) }
+            Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage().tint(Brand.cream) }
+        }.tint(Brand.orange).onAppear { if tab == 2 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
         } else {
         TabView(selection: $tab) {
-            Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true } }
-            Tab("Team", systemImage: "person.2", value: 1) { TeamPage() }
-            Tab("Camera", systemImage: "video", value: 2) { CameraPage() }
-            if store.boss { Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 } } } else { Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage() } }
-        }
+            Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true }.tint(Brand.cream) }
+            Tab("Team", systemImage: "person.2", value: 1) { TeamPage().tint(Brand.cream) }
+            Tab("Camera", systemImage: "video", value: 2) { CameraPage().tint(Brand.cream) }
+            if store.boss { Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 }.tint(Brand.cream) } } else { Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage().tint(Brand.cream) } }
+        }.tint(Brand.orange)
         } }
         .id(store.fresh)
         .task(id: phase) {        // every time the app is opened: something new on our site?

@@ -11,7 +11,7 @@ struct Badge: View {
     var body: some View {
         let short = name.split(separator: " ").prefix(3).compactMap(\.first).map(String.init).joined()
         Image(systemName: "shield.fill").resizable().scaledToFit().foregroundStyle(Club.colours[min(max(colour, 0), Club.colours.count - 1)])
-            .overlay { Text(short).font(.system(size: size * 0.3, weight: .heavy)).foregroundStyle(colour == 0 || colour == 4 ? .black : .white).offset(y: -size * 0.04) }.frame(width: size, height: size).accessibilityHidden(true)
+            .overlay { Text(short).font(.custom("HaukHead-Regular", fixedSize: size * 0.3)).foregroundStyle(colour == 0 || colour == 4 ? .black : .white).offset(y: -size * 0.04) }.frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 
@@ -28,7 +28,7 @@ struct ClubPage: View {
             Button { sheet = .club } label: {
                 HStack(spacing: 16) {
                     Crest(size: 56)
-                    VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.title2.bold()).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
+                    VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.head(21)).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
                     Spacer(minLength: 4); Image(systemName: "pencil").font(.body.weight(.semibold)).foregroundStyle(Brand.mute)
                 }.padding(.vertical, 8).contentShape(.rect)
             }.buttonStyle(Whole()).accessibilityLabel("\(store.c.name), change name and colour")
@@ -113,7 +113,7 @@ struct TeamEdit: View {
             store.c.teams.append(t); store.c.cur = t.id; show(1)
         }) {
             Section { TextField("For example U15 Girls", text: $name).autocorrectionDisabled() }
-            Section { Toggle("Supporters can join", isOn: $parents).tint(.green) } footer: { Text("You can change this later on the team page.") }
+            Section { Toggle("Supporters can join", isOn: $parents).tint(Brand.orange) } footer: { Text("You can change this later on the team page.") }
         }.presentationDetents([.medium])
     }
 }
@@ -143,7 +143,7 @@ struct AccountSheet: View {
             for t in store.c.teams.indices { for p in store.c.teams[t].people.indices where store.c.teams[t].people[p].me { store.c.teams[t].people[p].name = store.c.me } }
         }) {
             Section { TextField("Your name", text: $me).textContentType(.name).autocorrectionDisabled(); LabeledContent("Role", value: "Club admin") } header: { Text("You") } footer: { Text(Role.admin.can) }
-            Section { Toggle("Someone wants to join", isOn: $st.c.tellJoin); Toggle("A match is ready to watch", isOn: $st.c.tellReady); Toggle("Camera is low or too warm", isOn: $st.c.tellCamera) } header: { Text("Messages") } footer: { Text("Messages start when there are real logins.") }.tint(.green)
+            Section { Toggle("Someone wants to join", isOn: $st.c.tellJoin); Toggle("A match is ready to watch", isOn: $st.c.tellReady); Toggle("Camera is low or too warm", isOn: $st.c.tellCamera) } header: { Text("Messages") } footer: { Text("Messages start when there are real logins.") }.tint(Brand.orange)
             if a.base != nil { Section { Button("Sign in") { dismiss(); demo = false } } footer: { Text("Leaves the sample club.") } }
             Section { Button("Start the demo again", role: .destructive) { sure = true } } footer: { Text("Puts the sample club back. Your changes are lost.") }
         }
@@ -179,11 +179,11 @@ struct PlanSheet: View {
     var body: some View {
         let n = store.usedGames, all = store.c.games
         VStack(alignment: .leading, spacing: 0) {
-            HStack { Text("Plan and games").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
+            HStack { Text("Plan and games").font(.head(26)); Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
             if all == 0 { VStack(alignment: .leading, spacing: 26) { Text("This club has no plan. Going live on YouTube and recording on the phone work without one. With a plan the recordings are kept for the whole team.").foregroundStyle(Brand.mute); if store.real { PlanHelp() } }.padding(.top, 18) } else { VStack(alignment: .leading, spacing: 6) {
                 Text("Games this month").small()
-                HStack(alignment: .firstTextBaseline, spacing: 6) { Text("\(n)").font(.system(size: 44, weight: .bold)); Text("of \(all)").font(.title3).foregroundStyle(Brand.mute); Spacer() }
-                HStack(spacing: 5) { ForEach(0..<all, id: \.self) { i in Capsule().fill(i < n ? .white : Color(white: 0.24)).frame(height: 8) } }
+                HStack(alignment: .firstTextBaseline, spacing: 6) { Mark("\(n)", 42); Text("of \(all)").font(.text(19)).foregroundStyle(Brand.mute); Spacer() }
+                HStack(spacing: 5) { ForEach(0..<all, id: \.self) { i in Capsule().fill(i < n ? Brand.cream : Color(white: 0.24)).frame(height: 8) } }
             }.padding(.top, 18)
             VStack(alignment: .leading, spacing: 12) { point("Live and recording count as one game"); point("Matches stay as long as the club has a plan"); point("All teams share the games") }.padding(.top, 22) }
             Spacer(minLength: 16)

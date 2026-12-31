@@ -14,7 +14,7 @@ struct StartPage: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @FocusState private var typing: Bool
     init(want: Binding<String>) { _want = want; _step = State(initialValue: Account.shared.base != nil && (Account.shared.invite != nil || ["run", "in"].contains(want.wrappedValue)) ? 1 : 0) }
-    private var head: String { step == 0 ? "What do you want to do?" : step == 1 ? a.invite != nil ? "You are invited" : want == "run" ? "Your team on Hauk" : "Sign in" : step == 2 ? "Your email" : "Your code" }
+    private var head: [String] { step == 0 ? ["What do you", "want to do?"] : step == 1 ? a.invite != nil ? ["You are", "invited"] : want == "run" ? ["Your team", "on Hauk"] : ["Sign in"] : step == 2 ? ["Your email"] : ["Your code"] }
     private var line: String { step == 0 ? "" : step == 1 ? a.invite != nil ? "Sign in, and you are in your team." : "Do you have a plan from our website? Use the same Google account, then it is here by itself." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -25,32 +25,32 @@ struct StartPage: View {
                         HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48).padding(.horizontal, Brand.side)
                         if step == 0 { Word(width: nil).padding(.top, 8).padding(.horizontal, Brand.side).transition(.opacity) }
                         if step == 1, a.invite == nil {
-                            VStack(alignment: .leading, spacing: 12) { good("dot.radiowaves.left.and.right", "Go live on YouTube"); good("play.rectangle.on.rectangle.fill", "Keep your games in one place"); good("person.3.fill", "Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
+                            VStack(alignment: .leading, spacing: 12) { good("Go live on YouTube"); good("Keep your games in one place"); good("Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
                         }
                         Spacer(minLength: 10)
-                        if step < 2 { FrontCam().padding(.horizontal, step == 0 ? 4 : 56).frame(maxWidth: .infinity).offset(y: up ? 26 : 90).opacity(up ? 1 : 0).transition(.opacity) }
+                        if step < 2 { StartCam().padding(.horizontal, step == 0 ? -22 : 24).frame(maxWidth: .infinity).offset(y: up ? 14 : 80).opacity(up ? 1 : 0).transition(.opacity) }
                     }
                 }
-                .background { Brand.orange.overlay { PitchLines() }.clipped().ignoresSafeArea(edges: .top) }.zIndex(1)
+                .background { Ground(low: step > 0).padding(.bottom, -110).ignoresSafeArea(edges: .top) }
             VStack(alignment: .leading, spacing: 0) {
-            Text(head).font(.system(size: step == 0 ? 30 : 34, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 50 : 28)
+            VStack(alignment: .leading, spacing: -3) { ForEach(head, id: \.self) { Mark($0, 31) } }.accessibilityElement().accessibilityLabel(head.joined(separator: " ")).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 6 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
             if step == 2 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
             if step == 3 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
-            Text(a.trouble).font(.subheadline.weight(.semibold)).frame(minHeight: step == 0 ? 0 : 44, alignment: .leading)
+            Text(a.trouble).font(.text(15, "SemiBold")).frame(minHeight: step == 0 ? 0 : 44, alignment: .leading)
             VStack(spacing: 12) {
                 if step == 0 {
-                    big("play.fill", "Watch games", "No account needed", .white, .black) { if a.base == nil { Fan.on(true) }; want = "watch" }
-                    big("video.fill", "I run a team", "Film your games and share them", Brand.card2, .white) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
+                    big("play.fill", "Watch games", "No account needed", Brand.cream, .black, Brand.orange) { if a.base == nil { Fan.on(true) }; want = "watch" }
+                    big("video.fill", "I run a team", "Film your games and share them", Brand.card2, Brand.cream, Color(white: 0.24)) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
                     if a.base != nil { Button("I have an account or a plan") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else if step == 1 {
                     Button { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } } label: {
-                        HStack(spacing: 10) { Image(uiImage: Pic.load("google-g.webp")).resizable().frame(width: 20, height: 20).accessibilityHidden(true); Text(a.busy ? "One moment" : "Continue with Google") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r))
+                        HStack(spacing: 10) { Image(uiImage: Pic.load("google-g.webp")).resizable().frame(width: 20, height: 20).accessibilityHidden(true); Text(a.busy ? "One moment" : "Continue with Google") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 62).background { RoundedRectangle(cornerRadius: 13).fill(Brand.cream).modifier(Slant(foot: 0.5)) }.padding(.horizontal, 8)
                     }.buttonStyle(Press())
                     if Sample.t.email != false { WideButton(title: "Continue with email") { a.trouble = ""; step = 2 } }
                     if want == "run", a.invite == nil { Button("Look around in a sample club") { Fan.on(false); demo = true }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else {
-                    WideButton(title: a.busy ? "One moment" : step == 2 ? "Send code" : "Sign in", fill: .white, ink: .black) { Task { if step == 2 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 3 } } else { await a.email(mail, code) } } }.disabled(step == 2 ? !mail.contains("@") : code.count < 6)
+                    WideButton(title: a.busy ? "One moment" : step == 2 ? "Send code" : "Sign in", fill: Brand.cream, ink: .black) { Task { if step == 2 { mail = mail.trimmingCharacters(in: .whitespaces); if await a.code(mail) { step = 3 } } else { await a.email(mail, code) } } }.disabled(step == 2 ? !mail.contains("@") : code.count < 6)
                 }
             }.disabled(a.busy).padding(.top, 20)
             }.padding(.horizontal, Brand.side).padding(.bottom, 12)
@@ -58,13 +58,15 @@ struct StartPage: View {
             .onChange(of: a.invite) { if a.invite != nil, step == 0 { step = 1 } }
             .onAppear { withAnimation(calm ? nil : .spring(duration: 0.8, bounce: 0.22).delay(0.1)) { up = true } }
     }
-    private func good(_ i: String, _ t: String) -> some View { HStack(spacing: 12) { Image(systemName: i).font(.body.weight(.semibold)).frame(width: 34); Text(t).font(.headline) }.foregroundStyle(.white).accessibilityElement(children: .combine) }
-    private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ act: @escaping () -> Void) -> some View {
+    private func good(_ t: String) -> some View { HStack(spacing: 14) { RoundedRectangle(cornerRadius: 3).fill(Brand.cream).frame(width: 11, height: 19).modifier(Slant(foot: 0.5)).accessibilityHidden(true); Text(t).font(.head(17)) } }
+    /// A slanted button like the letters of the name, with its symbol on a field of its own.
+    private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ cell: Color, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            HStack(spacing: 16) { Image(systemName: i).font(.title2).frame(width: 36); VStack(alignment: .leading, spacing: 2) { Text(t).font(.title3.bold()); Text(n).font(.subheadline).opacity(0.7) }; Spacer(minLength: 0) }.foregroundStyle(ink).padding(.horizontal, 20).frame(height: 88).background(fill, in: .rect(cornerRadius: Brand.r)).contentShape(.rect)
+            HStack(spacing: 0) { Image(systemName: i).font(.title2).foregroundStyle(Brand.cream).frame(width: 74); VStack(alignment: .leading, spacing: 2) { Text(t).font(.head(19)); Text(n).font(.text(14)).opacity(0.75) }.padding(.leading, 14); Spacer(minLength: 0) }.foregroundStyle(ink).frame(height: 78)
+                .background { Rectangle().fill(fill).overlay(alignment: .leading) { Rectangle().fill(cell).frame(width: 74) }.clipShape(.rect(cornerRadius: 13)).modifier(Slant(foot: 0.5)) }.padding(.horizontal, 8).contentShape(.rect)
         }.buttonStyle(Press()).accessibilityElement(children: .combine)
     }
-    private func field(_ f: some View) -> some View { f.font(.title3).autocorrectionDisabled().focused($typing).padding(.horizontal, 16).frame(height: 56).card().padding(.top, 20).onAppear { typing = true } }
+    private func field(_ f: some View) -> some View { f.font(.text(19)).autocorrectionDisabled().focused($typing).padding(.horizontal, 16).frame(height: 56).card().padding(.top, 20).onAppear { typing = true } }
 }
 
 /// The name as a picture, in our own letters. Without a width it goes from side to side.
@@ -74,18 +76,18 @@ struct Word: View {
 }
 struct FrontCam: View { var body: some View { Image(uiImage: Pic.load("front.webp")).resizable().scaledToFit().accessibilityHidden(true) } }
 
-/// A football pitch on our orange, seen from the camera's place: mown stripes, the halfway line and the centre circle.
-struct PitchLines: View {
+/// The camera of the start pages. Its lower edge goes into the black.
+struct StartCam: View { var body: some View { Image(uiImage: Pic.load("startcam.webp")).resizable().scaledToFit().mask { LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: .black.opacity(0.35), location: 1)], startPoint: .top, endPoint: .bottom) }.accessibilityHidden(true) } }
+
+/// Our own ground: the orange that fades into black, with the hawk of the name in it.
+struct Ground: View {
+    var low = false
+    private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (67, 16, 1, 0.88), (28, 10, 6, 0.95), (11, 11, 11, 1)]
     var body: some View {
-        Canvas { c, z in
-            let w = z.width, h = z.height, top = h * 0.50, n = 9
-            for i in stride(from: 0, to: n, by: 2) {
-                func x(_ k: Int, _ wide: CGFloat) -> CGFloat { w / 2 + (CGFloat(k) / CGFloat(n) - 0.5) * wide }
-                c.fill(Path { p in p.move(to: .init(x: x(i, w * 1.5), y: top)); p.addLine(to: .init(x: x(i + 1, w * 1.5), y: top)); p.addLine(to: .init(x: x(i + 1, w * 4), y: h)); p.addLine(to: .init(x: x(i, w * 4), y: h)); p.closeSubpath() }, with: .color(.black.opacity(0.07)))
-            }
-            c.stroke(Path { p in p.move(to: .init(x: 0, y: top)); p.addLine(to: .init(x: w, y: top)) }, with: .color(.white.opacity(0.5)), lineWidth: 2)
-            c.stroke(Path(ellipseIn: CGRect(x: -w * 0.12, y: h * 0.60, width: w * 1.24, height: h * 0.42)), with: .color(.white.opacity(0.5)), lineWidth: 3)
-        }.accessibilityHidden(true)
+        LinearGradient(stops: Self.fade.map { .init(color: Color(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255), location: $0.3) }, startPoint: .top, endPoint: .bottom)
+            .overlay(alignment: .top) {
+                Image(uiImage: Pic.load("hawk.webp")).resizable().frame(width: 600, height: 600).mask { LinearGradient(stops: [.init(color: .black, location: 0.38), .init(color: .clear, location: 0.62)], startPoint: .top, endPoint: .bottom) }.offset(x: low ? 0 : -66, y: low ? -20 : 76)
+            }.clipped().accessibilityHidden(true)
     }
 }
 
@@ -96,10 +98,10 @@ struct PlanHelp: View {
     private let a = Account.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Paid on our website?").font(.headline)
+            Text("Paid on our website?").font(.head(17))
             Text("The plan comes by itself when you use the same Google account here.").small().padding(.top, 4)
             VStack(spacing: 0) { Row(icon: "person.crop.circle", title: a.me?.email ?? "", note: "You are signed in with this", arrow: false) }.group().padding(.top, 14)
-            if looked { Text("Nothing new yet. After paying it can take a minute.").font(.subheadline.weight(.semibold)).padding(.top, 12) }
+            if looked { Text("Nothing new yet. After paying it can take a minute.").font(.text(15, "SemiBold")).padding(.top, 12) }
             WideButton(title: "Look again") { Task { looked = false; await a.sync(); looked = true } }.padding(.top, 14)
             WideButton(title: "Use another Google account") { Task { await a.out(); want = "in" } }.padding(.top, 10)
         }
@@ -121,13 +123,13 @@ struct NewPage: View {
             Title("Who can watch your games?")
             VStack(spacing: 0) { choice("lock.fill", "Only the team", "People you let in", !all) { all = false }; Thin(); choice("globe", "Everyone", "Like YouTube, no account needed", all) { all = true } }.group()
             Text("You can change this at any time. For children, ask the parents before you choose Everyone.").small().padding(.top, 12)
-            WideButton(title: a.busy ? "One moment" : "Start", fill: .white, ink: .black) { Task { await a.make(club, team, open: all) } }.disabled(!ready).opacity(ready ? 1 : 0.4).padding(.top, 28)
-            Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 14)
+            WideButton(title: a.busy ? "One moment" : "Start", fill: Brand.cream, ink: .black) { Task { await a.make(club, team, open: all) } }.disabled(!ready).opacity(ready ? 1 : 0.4).padding(.top, 28)
+            Text(a.trouble).font(.text(15, "SemiBold")).padding(.top, 14)
         }
     }
     private func field(_ t: String, _ b: Binding<String>) -> some View { TextField(t, text: b).autocorrectionDisabled().frame(height: 54).group() }
     private func choice(_ i: String, _ t: String, _ n: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { HStack(spacing: 0) { Row(icon: i, title: t, note: n, arrow: false); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? .white : Brand.mute) } }.buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
+        Button(action: act) { HStack(spacing: 0) { Row(icon: i, title: t, note: n, arrow: false); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Brand.orange : Brand.mute) } }.buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -137,9 +139,9 @@ struct GuestHome: View {
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(run: { want = "run" }, open: {}) }
-            Tab("You", systemImage: "person.crop.circle", value: 3) { GuestPage(want: $want) }
-        }.tabBarMinimizeBehavior(.onScrollDown).overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
+            Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(run: { want = "run" }, open: {}).tint(Brand.cream) }
+            Tab("You", systemImage: "person.crop.circle", value: 3) { GuestPage(want: $want).tint(Brand.cream) }
+        }.tint(Brand.orange).tabBarMinimizeBehavior(.onScrollDown).overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
     }
 }
 struct GuestPage: View {
@@ -166,12 +168,12 @@ struct GuestPage: View {
         .fullScreenCover(item: $side) { SidePage(t: $0) {} }
         .sheet(isPresented: $ask) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack { Text("Your invitation").font(.title.bold()); Spacer(); RoundButton(icon: "xmark", name: "Close") { ask = false } }
+                HStack { Text("Your invitation").font(.head(26)); Spacer(); RoundButton(icon: "xmark", name: "Close") { ask = false } }
                 Text("Tap the link your coach sent you. Or paste it here.").small().padding(.top, 6)
                 TextField("Paste the link", text: $link).autocorrectionDisabled().textInputAutocapitalization(.never).frame(height: 54).group().padding(.top, 18)
-                Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 12)
+                Text(a.trouble).font(.text(15, "SemiBold")).padding(.top, 12)
                 Spacer(minLength: 12)
-                WideButton(title: "Join", fill: .white, ink: .black) { if let c = Account.code(in: link) { a.trouble = ""; ask = false; Task { try? await Task.sleep(for: .milliseconds(450)); a.invite = c } } else { a.trouble = "That is not an invitation link." } }.disabled(link.isEmpty).opacity(link.isEmpty ? 0.4 : 1)
+                WideButton(title: "Join", fill: Brand.cream, ink: .black) { if let c = Account.code(in: link) { a.trouble = ""; ask = false; Task { try? await Task.sleep(for: .milliseconds(450)); a.invite = c } } else { a.trouble = "That is not an invitation link." } }.disabled(link.isEmpty).opacity(link.isEmpty ? 0.4 : 1)
             }.padding(22).presentationDetents([.medium]).onAppear { a.trouble = "" }
         }
     }
@@ -185,16 +187,16 @@ struct JoinSheet: View {
     @State private var role = Role.parent
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { VStack(alignment: .leading, spacing: 0) { Text(i?.team ?? "Invitation").font(.title.bold()); Text(i?.club ?? "").small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { a.invite = nil } }
+            HStack { VStack(alignment: .leading, spacing: 0) { Text(i?.team ?? "Invitation").font(.head(26)); Text(i?.club ?? "").small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { a.invite = nil } }
             if let i {
                 if let r = i.role { Text("You are invited as \(r == "admin" ? "club admin" : "coach").").padding(.top, 20) } else {
                     if i.parents { Picker("I am", selection: $role) { Text("Supporter").tag(Role.parent); Text("Player").tag(Role.player) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 20) }
                     Text(role.can).small().padding(.top, 12)
                 }
             }
-            Text(a.trouble).font(.subheadline.weight(.semibold)).padding(.top, 12)
+            Text(a.trouble).font(.text(15, "SemiBold")).padding(.top, 12)
             Spacer(minLength: 12)
-            WideButton(title: a.busy ? "One moment" : "Join", fill: .white, ink: .black) { Task { await a.join(code, i?.role == nil ? role : nil) } }.disabled(i == nil || a.busy).opacity(i == nil ? 0.4 : 1)
+            WideButton(title: a.busy ? "One moment" : "Join", fill: Brand.cream, ink: .black) { Task { await a.join(code, i?.role == nil ? role : nil) } }.disabled(i == nil || a.busy).opacity(i == nil ? 0.4 : 1)
         }.padding(22).presentationDetents([.medium]).task { i = await a.look(code); if i?.parents == false { role = .player } }
     }
 }
@@ -233,9 +235,9 @@ struct LiveCard: View {
     var body: some View {
         Button { if g.air == true { var x = g; x.live = true; x.cloud = 1; x.films = nil; film = x } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } } label: {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) { Circle().fill(Brand.orange).frame(width: 10, height: 10); Text("Live now").font(.subheadline.weight(.semibold)); Spacer(); Text(g.comp).small() }
-                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(g.home ? store.c.name : g.opp); Text(g.home ? g.opp : store.c.name) }.font(.title3.bold()).lineLimit(1); Spacer(); if let a = g.us, let b = g.them { VStack(alignment: .trailing, spacing: 2) { Text("\(g.home ? a : b)"); Text("\(g.home ? b : a)") }.font(.title3.bold()).monospacedDigit() } }
-                HStack(spacing: 8) { Image(systemName: "play.fill"); Text("Watch live") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r2))
+                HStack(spacing: 8) { LiveTag(text: "Live now"); Spacer(); Text(g.comp).small() }
+                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(g.home ? store.c.name : g.opp); Text(g.home ? g.opp : store.c.name) }.font(.head(19)).lineLimit(1); Spacer(); if let a = g.us, let b = g.them { VStack(alignment: .trailing, spacing: 2) { Mark("\(g.home ? a : b)", 20); Mark("\(g.home ? b : a)", 20) } } }
+                HStack(spacing: 8) { Image(systemName: "play.fill"); Text("Watch live") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .rect(cornerRadius: Brand.r2))
             }.padding(16).card().contentShape(.rect)
         }.buttonStyle(Press()).accessibilityElement(children: .combine).fullScreenCover(item: $film) { OwnFilm(g: $0) }
     }

@@ -26,8 +26,7 @@ struct MatchView: View {
             if !big {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack { Text(Sample.opp); Spacer(); Text(Sample.score) }.font(.title2.bold())
-                        Text(Sample.day).small().padding(.top, 2)
+                        HStack { VStack(alignment: .leading, spacing: 2) { Text(Sample.opp).font(.head(21)); Text(Sample.day).small() }.lineLimit(1); Spacer(); Mark(Sample.score, 33) }
                         switch tab { case 0: Watch(film: film, onlyMoments: fan, drag: $drag); case 1: team; default: people }
                     }.padding(Brand.side).padding(.top, 2)
                 }.scrollIndicators(.hidden)
@@ -46,7 +45,7 @@ struct MatchView: View {
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }
     }
 
-    private func facts(_ p: MatchData.Player) -> some View { HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") } }
+    private func facts(_ p: MatchData.Player) -> some View { HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") }.padding(16).card() }
     /// Every tap the next moment where this player is well in the picture, with the ring on.
     private func see(_ p: MatchData.Player) {
         guard !p.views.isEmpty else { return }
@@ -57,8 +56,8 @@ struct MatchView: View {
     @ViewBuilder private var team: some View {
         let us = Int((d.share * 100).rounded())
         VStack(spacing: 14) {
-            HStack(alignment: .firstTextBaseline) { Text("\(us)%").font(.system(size: 44, weight: .bold)); Spacer(); Text("Possession").foregroundStyle(Brand.mute); Spacer(); Text("\(100 - us)%").font(.system(size: 44, weight: .bold)).foregroundStyle(d.them) }
-            GeometryReader { g in HStack(spacing: 4) { Capsule().fill(.white).frame(width: (g.size.width - 4) * d.share); Capsule().fill(d.them) } }.frame(height: 10).padding(.bottom, 4)
+            HStack(alignment: .firstTextBaseline) { Mark("\(us)%", 36); Spacer(); Text("Possession").foregroundStyle(Brand.mute); Spacer(); Mark("\(100 - us)%", 36).foregroundStyle(d.them) }
+            GeometryReader { g in HStack(spacing: 4) { Capsule().fill(Brand.cream).frame(width: (g.size.width - 4) * d.share); Capsule().fill(d.them) } }.frame(height: 10).padding(.bottom, 4)
             ForEach([("Passes found", "pass"), ("Balls won", "won"), ("Shots found", "shot")], id: \.1) { t, k in
                 HStack { Text("\(d.count[k + "A"] ?? 0)").frame(width: 60, alignment: .leading); Spacer(); Text(t).fontWeight(.regular).foregroundStyle(Brand.mute); Spacer(); Text("\(d.count[k + "B"] ?? 0)").foregroundStyle(d.them).frame(width: 60, alignment: .trailing) }.fontWeight(.semibold)
             }
@@ -74,29 +73,29 @@ struct MatchView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(["?"] + d.players.map(\.no), id: \.self) { n in
-                    Button { sel = n; if n == "?" { left = nil; next() } else { quiz = nil; film.pick = "A" + n } } label: { Text(n).font(.body.bold()).frame(width: 48, height: 48).foregroundStyle(sel == n ? .black : .white).background(sel == n ? .white : Brand.card2, in: .circle) }
+                    Button { sel = n; if n == "?" { left = nil; next() } else { quiz = nil; film.pick = "A" + n } } label: { Text(n).font(.head(16)).frame(width: 48, height: 48).foregroundStyle(sel == n ? .black : Brand.cream).background(sel == n ? Brand.cream : Brand.card2, in: .circle) }
                         .buttonStyle(Press()).accessibilityLabel(n == "?" ? "Number not read" : "Number \(n)").accessibilityAddTraits(sel == n ? .isSelected : [])
                 }
             }.padding(.horizontal, Brand.side)
         }.scrollIndicators(.hidden).padding(.horizontal, -Brand.side).padding(.top, 18)
         if sel == "?" {
-            Text("Who has the ring?").font(.title3.bold()).padding(.top, 20)
+            Text("Who has the ring?").font(.head(19)).padding(.top, 20)
             Text(ask).small().padding(.top, 3)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                 ForEach(d.players, id: \.no) { p in
-                    Button { guard let q = quiz else { return }; store.s.named.append(.init(slot: q.s, a: q.a, b: q.b, id: "A" + p.no)); store.say("Saved as number \(p.no)"); next() } label: { Text(p.no).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(height: 50).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(p.no)")
+                    Button { guard let q = quiz else { return }; store.s.named.append(.init(slot: q.s, a: q.a, b: q.b, id: "A" + p.no)); store.say("Saved as number \(p.no)"); next() } label: { Text(p.no).font(.head(16)).frame(maxWidth: .infinity).frame(height: 50).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(p.no)")
                 }
             }.padding(.vertical, 14)
             WideButton(title: "Skip this one") { next() }
         } else if let p = d.players.first(where: { $0.no == sel }) {
-            HStack { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.title2.bold()).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
-            WideButton(title: "See in the video", icon: "play.fill", fill: .white, ink: .black) { see(p) }
+            HStack { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.head(21)).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
+            WideButton(title: "See in the video", icon: "play.fill", fill: Brand.cream, ink: .black) { see(p) }
             Pitch(heat: Heat.of(p)).padding(.top, 8).accessibilityLabel("Heat map of number \(p.no)")
             HStack(spacing: 10) { Text("Less time"); Capsule().fill(LinearGradient(colors: Heat.colours, startPoint: .leading, endPoint: .trailing)).frame(height: 6); Text("More time") }.small().padding(.vertical, 6).accessibilityHidden(true)
             facts(p).padding(.top, 8)
         }
     }
-    private func fact(_ v: String, _ t: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(v).font(.title.bold()); Text(t).small().lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(14).card() }
+    private func fact(_ v: String, _ t: String) -> some View { VStack(alignment: .leading, spacing: 2) { Mark(v, 25); Text(t).small().lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading) }
     /// Shows the next player whose shirt could not be read.
     private func next() {
         asked += 1; let my = asked; quiz = nil; film.pick = nil; ask = "Finding a player without a number."
@@ -123,23 +122,24 @@ struct Watch: View {
         VStack(alignment: .leading, spacing: 0) {
         if !onlyMoments { VStack(alignment: .leading, spacing: 12) {
             let o = d.owner(at: Double(film.sec))
-            HStack { Text("Possession").font(.title3.bold()); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.subheadline.weight(.semibold)) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
+            HStack { Text("Possession").font(.head(19)); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.text(15, "SemiBold")) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
             Owners(film: film, drag: $drag).frame(height: 150)
-            HStack(spacing: 16) { key("Us", .white); key("Them", d.them); Spacer(); Text("Flat: disputed").small() }
-        }.padding(16).card().padding(.top, 22) }
+            HStack(spacing: 16) { key("Us", Brand.cream); key("Them", d.them); Spacer(); Text("Flat: disputed").small() }
+        }.padding(16).card().padding(.top, 20) }
         Title("Moments")
-        VStack(spacing: 8) {
-            ForEach(d.moments) { m in
+        VStack(spacing: 0) {
+            ForEach(Array(d.moments.enumerated()), id: \.element.id) { i, m in
                 let on = Double(film.sec) >= m.t - 5 && Double(film.sec) < m.t + 9
+                if i > 0 { Divider().padding(.leading, 121) }
                 Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
                     HStack(spacing: 14) {
                         Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: Brand.r2))
                         VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
-                        Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit()
-                    }.padding(8).padding(.trailing, 8).background(on ? Color(white: 0.16) : Brand.card, in: .rect(cornerRadius: Brand.r))
+                        Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit().foregroundStyle(on ? Brand.orange : Brand.cream)
+                    }.padding(.vertical, 10).contentShape(.rect)
                 }.buttonStyle(Press())
             }
-        }
+        }.group()
         }
     }
     private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small() }
@@ -148,7 +148,7 @@ struct Watch: View {
 /// The match from left to right as hills: up is ours, down is theirs, flat is disputed. Never both at the same moment.
 struct Owners: View {
     static let grey = Color(white: 0.34)
-    static func colour(_ o: MatchData.Owner, _ them: Color) -> Color { o == .us ? .white : o == .them ? them : grey }
+    static func colour(_ o: MatchData.Owner, _ them: Color) -> Color { o == .us ? Brand.cream : o == .them ? them : grey }
     let film: Film
     @Binding var drag: Double?
     var body: some View {
@@ -157,7 +157,7 @@ struct Owners: View {
             ZStack(alignment: .leading) {
                 strip.opacity(0.4)
                 strip.mask(alignment: .leading) { Rectangle().frame(width: x) }
-                Capsule().fill(.white).frame(width: 3).padding(.vertical, -5).offset(x: x - 1.5)
+                Capsule().fill(Brand.orange).frame(width: 3).padding(.vertical, -5).offset(x: x - 1.5)
             }.contentShape(.rect)
                 .gesture(DragGesture(minimumDistance: 8).onChanged { e in if drag != nil || abs(e.translation.width) > abs(e.translation.height) { drag = min(max(0, e.location.x / w), 1) * (len - 0.5) } }.onEnded { _ in if let t = drag { drag = nil; film.go(t) } })
                 .simultaneousGesture(SpatialTapGesture().onEnded { film.go($0.location.x / w * len) })
@@ -166,7 +166,7 @@ struct Owners: View {
     private var strip: some View {
         Canvas { c, s in
             let v = film.d.hills, y = s.height / 2, step = s.width / CGFloat(max(1, v.count))
-            for (up, colour) in [(true, Color.white), (false, film.d.them)] {
+            for (up, colour) in [(true, Brand.cream), (false, film.d.them)] {
                 var line = Path(); line.move(to: CGPoint(x: 0, y: y))
                 for (k, q) in v.enumerated() { line.addLine(to: CGPoint(x: (CGFloat(k) + 0.5) * step, y: y - CGFloat(up ? max(0, q) : min(0, q)) * (y - 3))) }
                 line.addLine(to: CGPoint(x: s.width, y: y))
@@ -188,8 +188,9 @@ struct Pitch: View {
         Canvas { c, s in
             let edge = 4.5, k = s.width / (107 + edge * 2)           // grass around the lines, so all four corners show
             c.scaleBy(x: k, y: k); c.translateBy(x: edge, y: edge)
-            if let heat { c.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(x: 0, y: 0, width: 107, height: 72)) }
-            var p = Path(CGRect(x: 0, y: 0, width: 107, height: 72))
+            let field = Path(roundedRect: CGRect(x: 0, y: 0, width: 107, height: 72), cornerRadius: 7, style: .continuous)      // round corners, the owner's wish
+            if let heat { var h = c; h.clip(to: field); h.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(x: 0, y: 0, width: 107, height: 72)) }
+            var p = field
             p.move(to: CGPoint(x: 53.5, y: 0)); p.addLine(to: CGPoint(x: 53.5, y: 72))
             p.addEllipse(in: CGRect(x: 44.35, y: 26.85, width: 18.3, height: 18.3))
             for (x, r) in [(0.0, 1.0), (107.0, -1.0)] {
@@ -198,14 +199,9 @@ struct Pitch: View {
                 let sx: Double = x + r * 11, a: Double = 53.05, mid: Double = r > 0 ? 0 : 180, ax: Double = sx + r * 5.5, ay: Double = r > 0 ? 28.69 : 43.31
                 p.move(to: CGPoint(x: ax, y: ay))
                 p.addArc(center: CGPoint(x: sx, y: 36), radius: 9.15, startAngle: .degrees(mid - a), endAngle: .degrees(mid + a), clockwise: false)
-                for y in [0.0, 72.0] {
-                    let from: Double = y == 0 ? (r > 0 ? 0 : 90) : (r > 0 ? 270 : 180), fx: Double = x + 2 * cos(from * .pi / 180), fy: Double = y + 2 * sin(from * .pi / 180)
-                    p.move(to: CGPoint(x: fx, y: fy))
-                    p.addArc(center: CGPoint(x: x, y: y), radius: 2, startAngle: .degrees(from), endAngle: .degrees(from + 90), clockwise: false)
-                }
             }
             c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.3 : 0.5)), lineWidth: 0.45)
-            for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(.white)) }
+            for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(Brand.cream)) }
         }.aspectRatio(116 / 81, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: Brand.r))
     }
 }
@@ -215,8 +211,8 @@ struct Bar: View {
     let names: [String]
     @Binding var at: Int
     var body: some View {
-        HStack(spacing: 0) { ForEach(names.indices, id: \.self) { i in Button { withAnimation(.spring(duration: 0.4, bounce: 0.25)) { at = i } } label: { Text(names[i]).fontWeight(.semibold).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect) }.buttonStyle(Whole()).accessibilityAddTraits(at == i ? .isSelected : []) } }
-            .background { GeometryReader { g in Capsule().fill(.white.opacity(0.17)).frame(width: g.size.width / CGFloat(names.count)).offset(x: g.size.width / CGFloat(names.count) * CGFloat(at)) } }
+        HStack(spacing: 0) { ForEach(names.indices, id: \.self) { i in Button { withAnimation(.spring(duration: 0.4, bounce: 0.25)) { at = i } } label: { Text(names[i]).font(.head(15)).foregroundStyle(at == i ? Brand.orange : Brand.cream).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect) }.buttonStyle(Whole()).accessibilityAddTraits(at == i ? .isSelected : []) } }
+            .background { GeometryReader { g in Capsule().fill(.white.opacity(0.1)).frame(width: g.size.width / CGFloat(names.count)).offset(x: g.size.width / CGFloat(names.count) * CGFloat(at)) } }
             .padding(5).frame(height: 60).glassEffect(.regular.interactive()).sensoryFeedback(.selection, trigger: at)
     }
 }

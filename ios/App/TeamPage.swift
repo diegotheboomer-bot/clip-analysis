@@ -36,8 +36,8 @@ struct TeamPage: View {
     }
     private func line(_ x: Shirt) -> some View {
         HStack(spacing: 12) {
-            Text(x.no.isEmpty ? "?" : x.no).font(.title3.bold()).monospacedDigit().frame(width: 40, alignment: .leading)
-            Text(x.name.isEmpty ? "Add a name" : x.name).foregroundStyle(x.name.isEmpty ? Brand.mute : .white).lineLimit(1)
+            Mark(x.no.isEmpty ? "?" : x.no, 19).frame(width: 44, alignment: .leading)
+            Text(x.name.isEmpty ? "Add a name" : x.name).fontWeight(.semibold).foregroundStyle(x.name.isEmpty ? Brand.mute : Brand.cream).lineLimit(1)
             Spacer(minLength: 0)
         }.frame(height: 50).contentShape(.rect)
     }
@@ -50,7 +50,7 @@ struct TeamPage: View {
             Toggle("Supporters can join", isOn: Binding(get: { st.team.parents }, set: { v in withAnimation { st.team.parents = v } })).frame(height: 54); Divider()
             Toggle("Ask me first", isOn: Binding(get: { st.team.first }, set: { st.team.first = $0 })).frame(height: 54)
             if store.boss { Divider(); Toggle("Everyone can watch our games", isOn: Binding(get: { st.team.open == true }, set: { st.team.open = $0 })).frame(height: 54) }
-        }.tint(.green).group()
+        }.tint(Brand.orange).group()
         Text(t.open != true ? "Only people in the team can watch." : store.real && store.c.games == 0 ? "Your team page opens as soon as the club has a plan." : "Anybody finds your team page and can watch, without an account. Player names are never shown. You can still set one game to “Only the team”.").small().padding(.top, 12)
         if t.open == true {
             VStack(spacing: 0) {
@@ -104,18 +104,18 @@ struct InviteSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { VStack(alignment: .leading, spacing: 0) { Text("Invite people").font(.title.bold()); Text(store.team.name).small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
+            HStack { VStack(alignment: .leading, spacing: 0) { Text("Invite people").font(.head(26)); Text(store.team.name).small() }; Spacer(); RoundButton(icon: "xmark", name: "Close") { dismiss() } }
             VStack(alignment: .leading, spacing: 18) {
                 step("1", "Send the link", "One link for the whole team, for example in your group chat.")
                 step("2", "They say who they are", store.team.parents ? "Player or supporter, nothing else to fill in." : "Only players can join this team.")
                 step("3", store.team.first ? "You let them in" : "They are in", store.team.first ? "You see the name first. Nobody gets in by accident." : "You turned off “Ask me first”, so anyone with the link can watch.")
             }.padding(.top, 24)
             Spacer(minLength: 20)
-            if store.real, !Account.shared.trouble.isEmpty { Text(Account.shared.trouble).font(.subheadline.weight(.semibold)).padding(.bottom, 10) }
+            if store.real, !Account.shared.trouble.isEmpty { Text(Account.shared.trouble).font(.text(15, "SemiBold")).padding(.bottom, 10) }
             ShareLink(item: link ?? URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!, message: Text("Join \(store.team.name) of \(store.c.name)")) {
-                HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Send link") }.font(.body.weight(.semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(.white, in: .rect(cornerRadius: Brand.r))
+                HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Send link") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .rect(cornerRadius: Brand.r))
             }.buttonStyle(Press()).disabled(store.real && link == nil).opacity(store.real && link == nil ? 0.4 : 1)
         }.padding(22).presentationDetents([.height(440)]).task { if store.real { link = await Account.shared.link(team: store.team.id) } }
     }
-    private func step(_ n: String, _ a: String, _ b: String) -> some View { HStack(alignment: .top, spacing: 14) { Text(n).font(.headline).frame(width: 40, height: 40).background(Brand.card2, in: .circle); VStack(alignment: .leading, spacing: 2) { Text(a).fontWeight(.semibold); Text(b).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } } }
+    private func step(_ n: String, _ a: String, _ b: String) -> some View { HStack(alignment: .top, spacing: 14) { Text(n).font(.head(17)).frame(width: 40, height: 40).background(Brand.card2, in: .circle); VStack(alignment: .leading, spacing: 2) { Text(a).fontWeight(.semibold); Text(b).font(.text(15)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } } }
 }

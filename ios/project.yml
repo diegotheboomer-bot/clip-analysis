@@ -32,6 +32,7 @@ targets:
         CFBundleShortVersionString: "0.1"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIAppFonts: [HaukText-Regular.ttf, HaukText-SemiBold.ttf, HaukText-Bold.ttf, HaukHead-Regular.ttf, HaukTitle-Regular.ttf]      # App/Fonts, cut from pitchcam/web/app/archivo.woff2
         CFBundleURLTypes: [{ CFBundleURLName: com.sidelinecam.club, CFBundleURLSchemes: [hauk] }]      # hauk://join/..., from the page behind an invitation
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
