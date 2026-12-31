@@ -17,15 +17,15 @@ final class CameraStage: SCNView, UIGestureRecognizerDelegate {
     init() {
         super.init(frame: .zero, options: nil)
         let s = SCNScene()
-        scene = s; backgroundColor = .black; antialiasingMode = .multisampling4X; isJitteringEnabled = false; rendersContinuously = false
-        s.background.contents = UIColor.black
+        scene = s; backgroundColor = UIColor(Brand.back); antialiasingMode = .multisampling4X; isJitteringEnabled = false; rendersContinuously = false
+        s.background.contents = UIColor(Brand.back)
         s.lightingEnvironment.contents = Self.studio(); s.lightingEnvironment.intensity = 2.1
         turn.eulerAngles.y = Float(yaw); s.rootNode.addChildNode(turn)
         let key = SCNNode(); key.light = SCNLight(); key.light?.type = .directional; key.light?.intensity = 300; key.eulerAngles = SCNVector3(-0.9, -0.6, 0); s.rootNode.addChildNode(key)
         let c = SCNCamera(); c.fieldOfView = 26; c.zNear = 10; c.zFar = 4000; c.wantsHDR = true; c.wantsExposureAdaptation = false; c.bloomIntensity = 0.25; c.bloomThreshold = 0.9; c.bloomBlurRadius = 8
         eye.camera = c; arm.position = SCNVector3(0, 24, 0); arm.addChildNode(eye); s.rootNode.addChildNode(arm); pointOfView = eye
         let f = SCNFloor(); f.reflectivity = 0.32; f.reflectionFalloffEnd = 75; f.reflectionResolutionScaleFactor = 0.75
-        f.firstMaterial?.lightingModel = .constant; f.firstMaterial?.diffuse.contents = UIColor.black
+        f.firstMaterial?.lightingModel = .constant; f.firstMaterial?.diffuse.contents = UIColor(Brand.back)
         let floor = SCNNode(geometry: f); floor.position.y = -1; s.rootNode.addChildNode(floor)
         let pan = UIPanGestureRecognizer(target: self, action: #selector(drag)); pan.delegate = self; pan.maximumNumberOfTouches = 1; addGestureRecognizer(pan)
         addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinch)))

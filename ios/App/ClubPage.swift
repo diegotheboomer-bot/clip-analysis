@@ -29,7 +29,7 @@ struct ClubPage: View {
                 HStack(spacing: 16) {
                     Crest(size: 56)
                     VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.head(21)).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
-                    Spacer(minLength: 4); Image(systemName: "pencil").font(.body.weight(.semibold)).foregroundStyle(Brand.mute)
+                    Spacer(minLength: 4); Text("Change").font(.text(15, "SemiBold")).foregroundStyle(Brand.mute)
                 }.padding(.vertical, 8).contentShape(.rect)
             }.buttonStyle(Whole()).accessibilityLabel("\(store.c.name), change name and colour")
             if !asks.isEmpty { Title("Wants to join"); Waiting(list: asks, showTeam: true) }

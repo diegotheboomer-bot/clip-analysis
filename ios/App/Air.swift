@@ -17,6 +17,7 @@ import VideoToolbox
     struct Match: Codable {
         var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true, keep: Bool?      // keep: the recording goes to the club at Hauk afterwards; tube: also live on YouTube, otherwise only recorded
         var site: Bool?                    // live at Hauk itself, in the app and on the website
+        var who: Who?                      // who can watch, chosen before the start
         var show: Google.Show?
         var live: Bool { tube || site == true }
         var begun: Bool { show != nil || site == true }      // it was live already, so this only goes on

@@ -45,8 +45,8 @@ struct WideButton: View {
     let act: () -> Void
     var body: some View {
         Button(action: act) {
-            HStack(spacing: 8) { if let icon { Image(systemName: icon) }; Text(title) }
-                .font(.head(16)).foregroundStyle(ink).frame(maxWidth: .infinity).frame(height: 54).background(fill, in: .rect(cornerRadius: inside ? Brand.r2 : Brand.r))
+            HStack(spacing: 12) { if let icon { Image(systemName: icon).font(.system(size: 21, weight: .heavy)) }; Text(title).lineLimit(1).minimumScaleFactor(0.8) }
+                .font(.head(18)).foregroundStyle(ink).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 62).background(fill, in: .rect(cornerRadius: inside ? Brand.r2 : Brand.r))
         }.buttonStyle(Press())
     }
 }

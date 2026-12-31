@@ -25,3 +25,10 @@ CREATE INDEX IF NOT EXISTS people_user ON people(user);
 CREATE INDEX IF NOT EXISTS matches_team ON matches(team);
 CREATE INDEX IF NOT EXISTS used_club ON used(club, at);
 CREATE INDEX IF NOT EXISTS knocks_who ON knocks(who, at);
+-- The private link of a match: whoever has it can watch, without an account. The app makes the key; without a line here there is no link.
+CREATE TABLE IF NOT EXISTS links (match TEXT PRIMARY KEY REFERENCES matches(id) ON DELETE CASCADE, key TEXT NOT NULL UNIQUE);
+-- Who is watching right now ("who" is a random number, no person), and how many have watched.
+CREATE TABLE IF NOT EXISTS views (match TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE, who TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (match, who));
+CREATE TABLE IF NOT EXISTS totals (match TEXT PRIMARY KEY REFERENCES matches(id) ON DELETE CASCADE, n INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS views_now ON views(match, at);
+CREATE INDEX IF NOT EXISTS views_old ON views(at);

@@ -31,11 +31,12 @@ ol { list-style:none; margin:0 } .r > b:first-child { flex:none; width:26px; fon
 @media (min-width:720px) { .front #lines { display:none } .pics { grid-template-columns:repeat(3,1fr); gap:20px } } @media (prefers-reduced-motion:no-preference) { #hero img { animation:up .8s cubic-bezier(.2,1.1,.4,1) both } @keyframes up { from { transform:translateY(70px); opacity:0 } } }
 @media (min-width:720px) { body.front header, body.front #hero, body.front main { width:min(900px,100%) } .front #hero { display:flex; align-items:center; gap:24px } .front #hero h1 { flex:1; padding-bottom:50px } .front #hero img { width:52%; margin:-20px 0 -26px } }
 .onair { color:#fff; font-weight:700 } .onair::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px }
+.eye { display:inline-flex; align-items:center; gap:6px; color:var(--mute); font-size:15px; font-weight:600; font-variant-numeric:tabular-nums } .eye svg { flex:none } .eye em { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } .line { display:flex; align-items:center; justify-content:space-between; min-height:28px } .line .eye { color:#fff; font-size:17px }
 </style>
 </head>
 <body>
 <div id="top"><svg id="lines" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true"><path fill="#000" opacity=".07" d="M-100 182H-33.3333L-422.222 340H-600ZM33.3333 182H100L-66.6667 340H-244.444ZM166.667 182H233.333L288.889 340H111.111ZM300 182H366.667L644.444 340H466.667ZM433.333 182H500L1000 340H822.222Z"/><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"><path vector-effect="non-scaling-stroke" d="M0 182H400"/><ellipse vector-effect="non-scaling-stroke" cx="200" cy="276" rx="250" ry="66"/></g></svg><header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header><div id="hero"><h1>Watch your<br>team's games</h1><img src="phone/front.webp" width="1400" height="721" alt="The Hauk camera"></div></div>
 <main><div id="p"></div><p id="say" role="status"></p></main>
-<script src="my.js?v=9"></script>
+<script src="my.js?v=10"></script>
 </body>
 </html>

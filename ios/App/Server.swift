@@ -31,13 +31,13 @@ struct Server {
         struct T: Codable { let id, name, role, no: String; let waiting: Bool; var matches: [M]?; var squad: [S]?; var parents, first, open: Bool?; var people, asks: [P]? }
         struct P: Codable { let id, name: String; var email, role, no: String? }
         struct S: Codable { let id, no, name, pos: String }
-        struct M: Codable { let id, opp, comp: String; let at: Double; let home, done, live: Bool; let films: Int; var us, them: Int?; var yt: String?; var open, air: Bool? }
+        struct M: Codable { let id, opp, comp: String; let at: Double; let home, done, live: Bool; let films: Int; var us, them: Int?; var yt: String?; var open, air: Bool?; var link: String?; var views: Int? }
     }
 
     /// The page of a team, like a channel: everybody finds it when the club shows its games to everybody.
     struct Side: Codable, Identifiable, Equatable { let id, name, club: String; let colour: Int; var following: Bool; var mine: Bool?; var games: [Show]? }
     /// Something to watch: a match of a team one belongs to or follows, or of a club that shows its games to everybody.
-    struct Show: Codable, Identifiable, Equatable { let id, team, teamName, club, opp: String; let colour: Int; let at: Double; let home, live, mine, open: Bool; var following: Bool; var us, them: Int?; var yt: String?; var img: String?; var films: Int?; var air: Bool?       // air: the live picture is at Hauk itself
+    struct Show: Codable, Identifiable, Equatable { let id, team, teamName, club, opp: String; let colour: Int; let at: Double; let home, live, mine, open: Bool; var following: Bool; var us, them: Int?; var yt: String?; var img: String?; var films: Int?; var air: Bool?; var views, now: Int?       // now: how many watch it live; air: the live picture is at Hauk itself
         var side: Side { Side(id: team, name: teamName, club: club, colour: colour, following: following, mine: mine) }
         var title: String { home ? "\(club) – \(opp)" : "\(opp) – \(club)" }
         var score: String? { if let us, let them { home ? "\(us)–\(them)" : "\(them)–\(us)" } else { nil } }
@@ -82,7 +82,7 @@ struct Server {
             x.parents = t.parents ?? true; x.first = t.first ?? true; x.open = t.open; x.mine = Role(key: t.role); x.no = t.no
             x.games = (t.matches ?? []).map { m in
                 var g = Game(id: m.id, opp: m.opp, at: Date(timeIntervalSince1970: m.at / 1000), home: m.home, comp: m.comp, us: m.us, them: m.them, done: m.done)
-                g.yt = m.yt; g.live = m.live; g.open = m.open; g.cloud = m.films; g.air = m.air; g.films = was[m.id]?.films; g.keep = was[m.id]?.keep
+                g.yt = m.yt; g.live = m.live; g.open = m.open; g.cloud = m.films; g.air = m.air; g.link = m.link; g.views = m.views; g.films = was[m.id]?.films; g.keep = was[m.id]?.keep
                 return g
             }
             return x
@@ -96,7 +96,7 @@ struct Server {
     private static func body(_ t: Team, _ club: String) -> NSDictionary { ["club": club, "name": t.name, "parents": t.parents, "first": t.first, "open": t.open ?? false] }
     private static func body(_ s: Shirt) -> NSDictionary { ["no": s.no, "name": s.name, "pos": s.pos] }
     private static func body(_ g: Game, _ team: String) -> NSDictionary {
-        ["team": team, "opp": g.opp, "at": Int((g.at.timeIntervalSince1970 * 1000).rounded()), "home": g.home, "comp": g.comp, "us": g.us as Any? ?? NSNull(), "them": g.them as Any? ?? NSNull(), "done": g.done, "yt": g.yt as Any? ?? NSNull(), "live": g.live ?? false, "open": g.open ?? true]
+        ["team": team, "opp": g.opp, "at": Int((g.at.timeIntervalSince1970 * 1000).rounded()), "home": g.home, "comp": g.comp, "us": g.us as Any? ?? NSNull(), "them": g.them as Any? ?? NSNull(), "done": g.done, "yt": g.yt as Any? ?? NSNull(), "live": g.live ?? false, "open": g.open ?? true, "link": g.link as Any? ?? NSNull()]
     }
     /// What has to be sent after a change. First what is new, in the order the server needs it, then what went away.
     static func changes(_ a: Club, _ b: Club) -> [Op] {

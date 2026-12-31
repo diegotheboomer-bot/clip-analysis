@@ -59,9 +59,9 @@ struct MatchesPage: View {
             let film = hasVideo(g)
             VStack(spacing: 0) {
                 if film { Color.clear.aspectRatio(16 / 9, contentMode: .fit).overlay { shot(g) }.score(score).overlay { Image(systemName: "play.fill").font(.title2).foregroundStyle(.black).frame(width: 60, height: 60).background(Brand.cream, in: .circle) }.clipShape(.rect(cornerRadius: Brand.r)) }
-                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.head(17)); Text(day).small() }.lineLimit(1); Spacer(); if score.isEmpty { Text(fan ? "" : "Add score").font(.head(16)) } else if !film { Mark(score, 22) } }.padding(film ? 0 : 16).padding(.top, film ? 12 : 0)
+                HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) { Text(opp).font(.head(17)); HStack(spacing: 10) { Text(day).small(); Eyes(n: g.views) } }.lineLimit(1); Spacer(); if score.isEmpty { Text(fan ? "" : "Add score").font(.head(16)) } else if !film { Mark(score, 22) } }.padding(film ? 0 : 16).padding(.top, film ? 12 : 0)
             }.background(film ? .clear : Brand.card, in: .rect(cornerRadius: Brand.r)).contentShape(.rect)
-        }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
+        }.buttonStyle(Press()).accessibilityLabel(score.isEmpty ? "\(opp), add score" : "Play \(opp), \(score)").contextMenu { if !g.real, !fan { if let k = g.link { ShareLink("Share the link", item: Game.address(k)) }; Button("Change", systemImage: "pencil") { edit = g } } }
     }
     /// The picture of a match: our own, or the one YouTube makes of a live match.
     @ViewBuilder private func shot(_ g: Game) -> some View {
@@ -76,10 +76,10 @@ struct MatchesPage: View {
         Button { watch(g) } label: {
             HStack(spacing: 14) {
                 shot(g).frame(width: 112, height: 63).clipShape(.rect(cornerRadius: Brand.r2))
-                VStack(alignment: .leading, spacing: 2) { Text(g.opp).fontWeight(.semibold); Text("\(g.day), \(g.home ? "home" : "away")").small() }.lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) { Text(g.opp).fontWeight(.semibold); HStack(spacing: 10) { Text("\(g.day), \(g.home ? "home" : "away")").small(); Eyes(n: g.views) } }.lineLimit(1)
                 Spacer(minLength: 4); Group { if let s = g.score { Mark(s, 20) } else { Text(fan ? "" : "Add score").font(.text(15, "SemiBold")) } }.frame(minWidth: 48, alignment: .trailing)
             }.contentShape(.rect)
-        }.buttonStyle(Press()).contextMenu { if !g.real, !fan { Button("Change", systemImage: "pencil") { edit = g } } }
+        }.buttonStyle(Press()).contextMenu { if !g.real, !fan { if let k = g.link { ShareLink("Share the link", item: Game.address(k)) }; Button("Change", systemImage: "pencil") { edit = g } } }
     }
 }
 
@@ -91,13 +91,15 @@ struct OwnFilm: View {
     @State private var p = AVQueuePlayer()
     @State private var sure = false
     @State private var far: [URL]?          // the ones at Hauk
+    @State private var eyes: Int?
     private func play(_ l: [URL]) { for f in l { p.insert(AVPlayerItem(url: f), after: nil) }; p.play() }
     private var files: [URL] { (g.films ?? []).map { Air.folder.appending(path: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) } }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 RoundButton(icon: "chevron.left", name: "Back") { dismiss() }
-                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.head(17)); if g.live == true { LiveTag() } else { Text(g.day).small() } }.lineLimit(1); Spacer()
+                VStack(alignment: .leading, spacing: 0) { Text(g.opp).font(.head(17)); if g.live == true { HStack(spacing: 10) { LiveTag(); Eyes(n: eyes) } } else { HStack(spacing: 10) { Text(g.day).small(); Eyes(n: eyes ?? g.views) } } }.lineLimit(1); Spacer()
+                if let k = g.link { ShareLink(item: Game.address(k)) { Image(systemName: "link").font(.body.weight(.bold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Share the link") }
                 if !files.isEmpty { ShareLink(items: files) { Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("Save or share the video")
                 RoundButton(icon: "trash", name: "Delete the video") { sure = true } }
             }.padding(.horizontal, Brand.side).frame(height: 60)
@@ -105,6 +107,7 @@ struct OwnFilm: View {
         }.background(Brand.back.ignoresSafeArea())
             .onAppear { try? AVAudioSession.sharedInstance().setCategory(.playback); Turn.mask = .allButUpsideDown; play(files) }
             .task { if files.isEmpty, g.cloud ?? 0 > 0 { far = await Account.shared.films(g) ?? []; play(far ?? []) } }
+            .task { guard g.cloud ?? 0 > 0 else { return }; while !Task.isCancelled { if let n = await Account.shared.eyes(g.id, watching: true) { eyes = g.live == true ? n.now : n.all }; try? await Task.sleep(for: .seconds(30)) } }
             .onDisappear { p.pause(); Turn.to(.portrait) }
             .confirmationDialog("Delete this video from the phone?", isPresented: $sure, titleVisibility: .visible) { Button("Delete video", role: .destructive) {
                 for f in files { try? FileManager.default.removeItem(at: f) }
@@ -120,6 +123,8 @@ struct GameEdit: View {
     @Environment(\.dismiss) private var dismiss
     @State var g: Game
     @State var now = false
+    @State private var picked: Who?
+    private var who: Who { get { picked ?? g.who ?? Who.last(store.team) } nonmutating set { picked = newValue } }
     var body: some View {
         let old = store.team.games.contains { $0.id == g.id }, named = !g.opp.trimmingCharacters(in: .whitespaces).isEmpty
         NavigationStack {
@@ -133,51 +138,53 @@ struct GameEdit: View {
                     Picker("Kind", selection: $g.comp) { ForEach(["League", "Cup", "Friendly"], id: \.self) { Text($0).tag($0) } }
                 }
                 Section {
-                    if store.team.open == true { Picker("Who can watch", selection: Binding(get: { g.open != false }, set: { g.open = $0 })) { Text("Everyone").tag(true); Text("Only the team").tag(false) } }
-                } footer: { Text(store.team.open == true ? "Everyone: it is on your team page, anybody can watch it without an account." : "Only your team can watch. To show games to everyone, open Team, then People.") }
-                if now { Places() }
+                    WhoRows(who: Binding(get: { who }, set: { w in who = w; g.show(w) }))
+                    if !now, let k = g.link { ShareLink(item: Game.address(k)) { Label("Share the link", systemImage: "square.and.arrow.up.fill").fontWeight(.semibold).frame(minHeight: 40) } }
+                } header: { Text("Who can watch") } footer: { Text(who.says(store.team, tube: g.yt != nil)) }
+                if now { Places(who: nil, team: store.team, only: who == .team) }
                 if g.done { Section("Score") { Stepper("\(store.c.name): \(g.us ?? 0)", value: Binding(get: { g.us ?? 0 }, set: { g.us = $0; g.them = g.them ?? 0 }), in: 0...30); Stepper("\(g.opp): \(g.them ?? 0)", value: Binding(get: { g.them ?? 0 }, set: { g.them = $0; g.us = g.us ?? 0 }), in: 0...30) } }
                 if old { Button("Delete match", role: .destructive) { store.team.games.removeAll { $0.id == g.id }; dismiss() } }
             }
             .navigationTitle(g.done ? "Match" : old ? "Planned match" : "New match").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                if !now { ToolbarItem(placement: .confirmationAction) { Button("Save") { store.save(g); dismiss() }.disabled(!named) } }
+                if !now { ToolbarItem(placement: .confirmationAction) { Button("Save") { g.show(who); store.save(g); dismiss() }.disabled(!named) } }
             }
             .safeAreaInset(edge: .bottom) { if now { WideButton(title: "Open the camera", icon: "video.fill", fill: Brand.orange) { film(named) }.padding(.horizontal, Brand.side).padding(.bottom, 8) } }
         }.presentationDragIndicator(.visible)
     }
     private func film(_ named: Bool) {
+        let w = who; w.keep(store.team); g.show(w)
         if named { g.at = .now; store.save(g) }
         let x = named ? g : nil
-        dismiss(); Task { try? await Task.sleep(for: .milliseconds(450)); store.film(x) }
+        dismiss(); Task { try? await Task.sleep(for: .milliseconds(450)); store.film(x, w) }
     }
 }
 
 /// Where the video goes: tick one or more. The same choice before a match and on the camera page.
 struct Places: View {
+    let who: Binding<Who>?          // nil: it is asked above already
+    let team: Team
+    var only = false                // only the team
     @AppStorage("toYouTube") private var tube = true
     @AppStorage("toHauk") private var hauk = true
     @Environment(Store.self) private var store
-    @AppStorage("liveAll") private var all = false             // with the link only, until the club chooses otherwise: these are often children
     @AppStorage("liveHalf") private var half = 30
     @State private var sheet = false
     var body: some View {
-        let c = YouTube.shared.channel
+        let c = YouTube.shared.channel, keeps = Account.shared.keeps, shut = only || who?.wrappedValue == .team, y = tube && c != nil && !shut, h = keeps && hauk
+        if let who { Section { WhoRows(who: who) } header: { Text("Who can watch") } footer: { Text(who.wrappedValue.says(team)) } }
         Section {
-            tick("play.rectangle.fill", "YouTube, live", c?.name ?? "Connect your channel once", tube && c != nil) { if c == nil { sheet = true } else { tube.toggle() } }
-            tick("shield.fill", "Your club at Hauk", store.real ? Account.shared.keeps ? "Live in the app and on the website, and kept" : "Needs a plan" : "Comes with the club accounts", Account.shared.keeps && hauk) { hauk.toggle(); Air.shared.m.keep = hauk }.disabled(!Account.shared.keeps).opacity(Account.shared.keeps ? 1 : 0.45)
+            tick("shield.fill", "Hauk", store.real ? keeps ? "Live in the app and on the website, and kept" : "Needs a plan" : "Comes with the club accounts", h) { hauk.toggle(); Air.shared.m.keep = hauk }.disabled(!keeps).opacity(keeps ? 1 : 0.45)
+            tick("play.rectangle.fill", "YouTube", shut ? "Not possible for only the team" : c?.name ?? "Connect your channel once", y) { if c == nil { sheet = true } else { tube.toggle() } }.disabled(shut).opacity(shut ? 0.45 : 1)
             tick("iphone", "This iPhone", "Always recorded, also without internet", true) {}.allowsHitTesting(false)
-        } header: { Text("Where the video goes") } footer: { Text(tube && c != nil ? "Players under 16? YouTube wants an adult to be seen in the video too." : Account.shared.keeps && hauk ? "Everybody you allowed can watch in Hauk." : c == nil ? "YouTube is not connected, so nobody can watch live yet. Tap YouTube to connect." : "Only recorded. You find the video under Matches.") }
+        } header: { Text("Where the video goes") } footer: { Text(y ? "Players under 16? YouTube wants an adult to be seen in the video too." : h ? "" : "Nobody can watch live like this. It is only recorded, you find it under Matches.") }
         .sheet(isPresented: $sheet) { YouTubeSheet() }
-        Section {
-            if tube && c != nil { Picker("On YouTube", selection: $all) { Text("With the link").tag(false); Text("Everyone").tag(true) } }
-            Picker("Length", selection: $half) { ForEach([20, 25, 30, 35, 40, 45], id: \.self) { Text("2 × \($0) minutes").tag($0) } }
-        }
+        Section { Picker("Length", selection: $half) { ForEach([20, 25, 30, 35, 40, 45], id: \.self) { Text("2 × \($0) minutes").tag($0) } } }
     }
     private func tick(_ i: String, _ a: String, _ b: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            HStack(spacing: 12) { Image(systemName: i).font(.body.weight(.semibold)).frame(width: 30); VStack(alignment: .leading, spacing: 1) { Text(a).fontWeight(.semibold); Text(b).small() }.lineLimit(1).minimumScaleFactor(0.85); Spacer(); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Brand.orange : Brand.mute) }.frame(minHeight: 48).contentShape(.rect)
+            HStack(spacing: 14) { Tile(icon: i, on: on); VStack(alignment: .leading, spacing: 1) { Text(a).fontWeight(.semibold); Text(b).small() }.lineLimit(1).minimumScaleFactor(0.85); Spacer(); Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Brand.orange : Brand.mute) }.frame(minHeight: 48).contentShape(.rect)
         }.buttonStyle(Whole()).accessibilityLabel(a).accessibilityValue(on ? "On" : "Off")
     }
 }

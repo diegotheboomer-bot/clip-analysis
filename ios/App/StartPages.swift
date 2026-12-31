@@ -25,13 +25,13 @@ struct StartPage: View {
                         HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48).padding(.horizontal, Brand.side)
                         if step == 0 { Word(width: nil).padding(.top, 8).padding(.horizontal, Brand.side).transition(.opacity) }
                         if step == 1, a.invite == nil {
-                            VStack(alignment: .leading, spacing: 12) { good("Go live on YouTube"); good("Keep your games in one place"); good("Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
+                            VStack(alignment: .leading, spacing: 12) { good("Go live, public or private"); good("Keep your games in one place"); good("Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
                         }
                         Spacer(minLength: 10)
                         if step < 2 { StartCam().padding(.horizontal, step == 0 ? -22 : 24).frame(maxWidth: .infinity).offset(y: up ? 14 : 80).opacity(up ? 1 : 0).transition(.opacity) }
                     }
                 }
-                .background { Ground(low: step > 0).padding(.bottom, -110).ignoresSafeArea(edges: .top) }
+                .background { Ground(bird: step == 0).padding(.bottom, -110).ignoresSafeArea(edges: .top) }
             VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: -3) { ForEach(head, id: \.self) { Mark($0, 31) } }.accessibilityElement().accessibilityLabel(head.joined(separator: " ")).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 6 : 28)
             if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
@@ -81,12 +81,12 @@ struct StartCam: View { var body: some View { Image(uiImage: Pic.load("startcam.
 
 /// Our own ground: the orange that fades into black, with the hawk of the name in it.
 struct Ground: View {
-    var low = false
+    var bird = true         // not behind text
     private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (67, 16, 1, 0.88), (28, 10, 6, 0.95), (11, 11, 11, 1)]
     var body: some View {
         LinearGradient(stops: Self.fade.map { .init(color: Color(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255), location: $0.3) }, startPoint: .top, endPoint: .bottom)
             .overlay(alignment: .top) {
-                Image(uiImage: Pic.load("hawk.webp")).resizable().frame(width: 600, height: 600).mask { LinearGradient(stops: [.init(color: .black, location: 0.38), .init(color: .clear, location: 0.62)], startPoint: .top, endPoint: .bottom) }.offset(x: low ? 0 : -66, y: low ? -20 : 76)
+                Image(uiImage: Pic.load("hawk.webp")).resizable().frame(width: 600, height: 600).mask { LinearGradient(stops: [.init(color: .black, location: 0.38), .init(color: .clear, location: 0.62)], startPoint: .top, endPoint: .bottom) }.offset(x: -66, y: 76).opacity(bird ? 1 : 0)
             }.clipped().accessibilityHidden(true)
     }
 }

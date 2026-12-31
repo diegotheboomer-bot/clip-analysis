@@ -25,7 +25,7 @@ struct WatchPage: View {
                         VStack(alignment: .leading, spacing: 3) { Mark("Film your team", 19); Text("Start with your iPhone").font(.text(15)) }.multilineTextAlignment(.leading).fixedSize()
                         Spacer(minLength: 0)
                     }.foregroundStyle(.white).padding(.leading, 18).frame(height: 116)
-                        .background(alignment: .trailing) { FrontCam().frame(width: 200).offset(x: 62) }.background(Brand.orange).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
+                        .background(alignment: .trailing) { FrontCam().frame(width: 190).offset(x: 78) }.background(Brand.orange).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
                 }.buttonStyle(Press()).accessibilityElement(children: .combine).padding(.top, 14)
             }
             if word.count > 1 {
@@ -87,7 +87,7 @@ struct ShowCard: View {
             if let side {
                 HStack(spacing: 12) {
                     Button(action: side) {
-                        HStack(spacing: 12) { Badge(name: x.club, colour: x.colour, size: 40); VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Text(x.live ? x.teamName : "\(x.teamName), \(x.day)").small().lineLimit(1) }; Spacer(minLength: 4) }.contentShape(.rect)
+                        HStack(spacing: 12) { Badge(name: x.club, colour: x.colour, size: 40); VStack(alignment: .leading, spacing: 1) { Text(x.title).fontWeight(.semibold).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Text(x.live ? x.teamName : "\(x.teamName), \(x.day)").small().lineLimit(1); Eyes(n: x.live ? x.now : x.views, live: x.live) }; Spacer(minLength: 4) }.contentShape(.rect)
                     }.buttonStyle(Whole()).accessibilityHint("Opens the team page")
                     if !x.mine {
                         FollowButton(t: x.side, on: x.following)
@@ -150,7 +150,7 @@ struct SidePage: View {
         Button { play(x) } label: {
             HStack(spacing: 14) {
                 ShowShot(x: x).frame(width: 112, height: 63).clipShape(.rect(cornerRadius: Brand.r2))
-                VStack(alignment: .leading, spacing: 2) { Text(x.opp).fontWeight(.semibold); Text("\(x.day), \(x.home ? "home" : "away")").small() }.lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) { Text(x.opp).fontWeight(.semibold); HStack(spacing: 10) { Text("\(x.day), \(x.home ? "home" : "away")").small(); Eyes(n: x.views) } }.lineLimit(1)
                 Spacer(minLength: 4); Mark(x.score ?? "", 20)
             }.contentShape(.rect)
         }.buttonStyle(Press())
@@ -161,7 +161,7 @@ extension Server.Show {
     /// For looking around without an account server.
     static var samples: [Server.Show] {
         let now = Date.now.timeIntervalSince1970 * 1000
-        func s(_ id: String, _ club: String, _ team: String, _ opp: String, _ c: Int, _ img: String, _ a: Int, _ b: Int, days: Double = 0) -> Server.Show { let mine = club == "Northvale FC"; return .init(id: id, team: club + team, teamName: team, club: club, opp: opp, colour: c, at: now - days * 864e5, home: true, live: days == 0, mine: mine, open: true, following: mine, us: a, them: b, yt: nil, img: img) }
+        func s(_ id: String, _ club: String, _ team: String, _ opp: String, _ c: Int, _ img: String, _ a: Int, _ b: Int, days: Double = 0) -> Server.Show { let mine = club == "Northvale FC"; return .init(id: id, team: club + team, teamName: team, club: club, opp: opp, colour: c, at: now - days * 864e5, home: true, live: days == 0, mine: mine, open: true, following: mine, us: a, them: b, yt: nil, img: img, views: 40 + Int(days) * 13 + a * 21, now: days == 0 ? 18 + 7 * a : nil) }
         return [s("s1", "Northvale FC", "U13 Boys", "Westgate Colts", 0, "g2.jpg", 2, 1), s("s2", "Fairmont", "Women", "Lakeside", 1, "g3.jpg", 0, 0), s("s3", "Harbour Town", "First team", "Elm Park", 2, "g6.jpg", 1, 3), s("s4", "St. Aldric", "U18", "Northgate", 3, "g1.jpg", 1, 1),
                 s("real", "Northvale FC", "U13 Boys", "Riverside Rovers", 0, "last2.webp", 1, 1, days: 12), s("n2", "Northvale FC", "U13 Boys", "Brookfield", 0, "g2.jpg", 2, 1, days: 19), s("n3", "Northvale FC", "U13 Boys", "St. Aldric", 0, "g4.jpg", 3, 0, days: 26),
                 s("f2", "Fairmont", "Women", "Oakfield", 1, "g5.jpg", 4, 2, days: 3), s("h2", "Harbour Town", "First team", "Brookfield", 2, "g4.jpg", 2, 0, days: 5), s("f3", "Fairmont", "Women", "Riverside Rovers", 1, "g1.jpg", 1, 1, days: 10), s("f4", "Fairmont", "Women", "Elm Park", 1, "g6.jpg", 0, 2, days: 17), s("a2", "St. Aldric", "U18", "Westgate Colts", 3, "g3.jpg", 3, 3, days: 8)]

@@ -81,8 +81,9 @@ async function runs(env, me, team) {
   no(403, "only a coach");
 }
 const oneMatch = async (env, id) => await one(env, "SELECT * FROM matches WHERE id = ?", uid(id)) ?? no(404, "match");
-async function watches(env, me, id) {
+async function watches(env, me, id, key) {
   const m = await oneMatch(env, id);
+  if (key && (await shared(env, key))?.id === m.id) return m;
   if (await one(env, `SELECT 1 x FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club WHERE m.id = ?1 AND ${PUBLIC}`, id, Date.now())) return m;
   if (!me) no(401, "sign in");
   if (await isAdmin(env, me, m.club) || await one(env, "SELECT 1 x FROM people p JOIN teams t ON t.id = p.team WHERE p.team = ? AND p.user = ? AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1)", m.team, me.id)) return m;
@@ -90,9 +91,12 @@ async function watches(env, me, id) {
 }
 // A stranger sees a match only while the club has a plan, so nobody can put any video there for free; three reports take it away from strangers. ?2 is now.
 const PUBLIC = "t.open = 1 AND m.open = 1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3";
+// A match with a private link: whoever has the link can watch, nobody finds it otherwise. The same limits as for a public one: a plan, and not reported.
+const shared = async (env, key) => /^[0-9a-f]{32}$/.test(key ?? "") ? await one(env, "SELECT m.* FROM links l JOIN matches m ON m.id = l.match JOIN clubs c ON c.id = m.club WHERE l.key = ?1 AND c.paid > ?2 AND (SELECT count(*) FROM reports r WHERE r.match = m.id) < 3", key, Date.now()) : null;
 // Live here: YouTube has it, or the own pieces still come in. A phone that died is not live for ever.
 const LIVE = "(m.live = 1 AND m.done = 0 AND m.at > ?2 - 21600000 AND (m.yt IS NOT NULL OR EXISTS (SELECT 1 FROM airs x WHERE x.match = m.id AND x.done = 0 AND x.at > ?2 - 600000)))";
 const AIR = "EXISTS (SELECT 1 FROM airs x WHERE x.match = m.id)", READY = "(SELECT count(*) FROM films f WHERE f.match = m.id AND f.ready = 1)";
+const VIEWS = "coalesce((SELECT n FROM totals x WHERE x.match = m.id), 0)", NOW = "(SELECT count(*) FROM views x WHERE x.match = m.id AND x.at > ?2 - 75000)";
 const month = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth()); };
 const used = async (env, club) => (await one(env, "SELECT count(*) n FROM used WHERE club = ? AND at >= ?", club, month())).n;
 
@@ -107,7 +111,7 @@ async function me(env, u) {
       const base = { id: t.id, name: t.name, role, no: p?.no ?? "", waiting: !boss && (!p.ok || role === "parent" && !t.parents) };
       if (base.waiting) { teams.push(base); continue; }
       const staff = boss || role === "coach";
-      base.matches = (await all(env, `SELECT m.*, max(${READY}, m.done AND ${AIR}) films, ${AIR} air FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500`, t.id)).map(({ team, club, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, air: !!m.air, open: !!m.open }));
+      base.matches = (await all(env, `SELECT m.*, max(${READY}, m.done AND ${AIR}) films, ${AIR} air, ${VIEWS} views, (SELECT key FROM links l WHERE l.match = m.id) link FROM matches m WHERE team = ? ORDER BY at DESC LIMIT 500`, t.id)).map(({ team, club, link, ...m }) => ({ ...m, ...staff && { link }, home: !!m.home, done: !!m.done, live: !!m.live, air: !!m.air, open: !!m.open }));
       base.open = !!t.open;
       if (staff) base.squad = await all(env, "SELECT id, no, name, pos FROM squad WHERE team = ?", t.id);      // who watches never gets the players
       if (staff) {
@@ -127,15 +131,15 @@ async function me(env, u) {
 // What there is to watch, for anybody: u is null without an account, then the app sends the teams it follows itself.
 // First the own teams and the followed ones, then every public match. With a team: that team's page, with all its games. Planned games are not in it: strangers need not know where children play.
 const follows = q => JSON.stringify((q.get("f") || "").split(",").filter(x => /^[\w-]{8,40}$/.test(x)).slice(0, 100));
-async function feed(env, u, f, team = "") {
-  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, ${LIVE} live, m.yt, ${AIR} air, t.name teamName, t.open AND m.open open, c.name club, c.colour,
+async function feed(env, u, f, team = "", only = "") {
+  const l = await all(env, `SELECT m.id, m.team, m.opp, m.at, m.home, m.us, m.them, m.done, ${LIVE} live, m.yt, ${AIR} air, t.name teamName, t.open AND m.open open, c.name club, c.colour, ${VIEWS} views, CASE WHEN ${LIVE} THEN ${NOW} END now,
       max(${READY}, m.done AND ${AIR}) films,
       (EXISTS (SELECT 1 FROM admins a WHERE a.club = c.id AND a.user = ?1) OR EXISTS (SELECT 1 FROM people p WHERE p.team = t.id AND p.user = ?1 AND p.ok = 1 AND (p.role <> 'parent' OR t.parents = 1))) mine,
       (EXISTS (SELECT 1 FROM follows f WHERE f.team = t.id AND f.user = ?1) OR t.id IN (SELECT value FROM json_each(?3))) follow
     FROM matches m JOIN teams t ON t.id = m.team JOIN clubs c ON c.id = m.club
-    WHERE (m.yt IS NOT NULL OR films > 0 OR air) AND m.at < ?2 + 86400000 AND (${LIVE} OR m.done = 1 AND (?4 <> '' OR m.at > ?2 - 2592000000)) AND (?4 = '' OR t.id = ?4)
-      AND (mine OR ${PUBLIC} AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
-    ORDER BY ${LIVE} DESC, mine OR follow DESC, m.at DESC LIMIT 200`, u?.id ?? "", Date.now(), f, team);
+    WHERE (m.yt IS NOT NULL OR films > 0 OR air) AND m.at < ?2 + 86400000 AND (${LIVE} OR m.done = 1 AND (?4 <> '' OR ?5 <> '' OR m.at > ?2 - 2592000000)) AND (?4 = '' OR t.id = ?4) AND (?5 = '' OR m.id = ?5)
+      AND (mine OR ?5 <> '' OR ${PUBLIC} AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.match = m.id AND r.user = ?1))
+    ORDER BY ${LIVE} DESC, mine OR follow DESC, m.at DESC LIMIT 200`, u?.id ?? "", Date.now(), f, team, only);
   return l.map(({ mine, follow, ...m }) => ({ ...m, home: !!m.home, done: !!m.done, live: !!m.live, air: !!m.air, open: !!m.open, mine: !!mine, following: !!(mine || follow) }));
 }
 // Public teams: found by a part of the name of the club or team, or the ones somebody follows.
@@ -151,6 +155,25 @@ async function page(env, u, f, id) {
   if (!mine && !(t.open && t.paid > Date.now())) no(404, "team");
   const following = f.includes(`"${t.id}"`) || !!u && !!await one(env, "SELECT 1 x FROM follows WHERE user = ? AND team = ?", u.id, t.id);
   return { id: t.id, name: t.name, club: t.club, colour: t.colour, mine, following: mine || following, games: await feed(env, u, f, t.id) };
+}
+
+// What stands behind a private link. Before the match starts only when that is.
+async function behind(env, u, f, key) {
+  const m = await shared(env, key) ?? no(404, "link"), [game] = await feed(env, u, f, "", m.id);
+  if (game) return { game };
+  const t = await one(env, "SELECT t.name, c.name club FROM teams t JOIN clubs c ON c.id = t.club WHERE t.id = ?", m.team);
+  return { soon: { club: t.club, teamName: t.name, opp: m.opp, home: !!m.home, at: m.at, done: !!m.done } };
+}
+// How many watch. Whoever watches says so every half a minute, with a number their phone or browser made up: no name, no address. After two days only the total is left.
+async function seen(env, m, who) {
+  const now = Date.now();
+  if (who != null) {
+    if (!/^[0-9a-f]{32}$/.test(who)) no(400, "bad id");
+    const old = await one(env, "SELECT 1 x FROM views WHERE match = ? AND who = ?", m.id, who);
+    await run(env, "INSERT INTO views VALUES (?1, ?2, ?3) ON CONFLICT (match, who) DO UPDATE SET at = ?3", m.id, who, now);
+    if (!old) { await run(env, "INSERT INTO totals VALUES (?, 1) ON CONFLICT (match) DO UPDATE SET n = n + 1", m.id); await run(env, "DELETE FROM views WHERE at < ?", now - 2 * DAY); }
+  }
+  return { now: (await one(env, "SELECT count(*) n FROM views WHERE match = ? AND at > ?", m.id, now - 75000)).n, all: (await one(env, "SELECT n FROM totals WHERE match = ?", m.id))?.n ?? 0 };
 }
 
 async function wipe(env, where, ...v) {                   // the video files of matches that go away
@@ -325,8 +348,11 @@ async function signedIn(req, env, p) {
     case "GET feed": return json(await feed(env, u, f));
     case "GET teams": return json(await teams(env, u, f, q.get("q")));
     case "GET teams/page": return json(await page(env, u, f, id));
-    case "GET matches/air": return onAir(req, env, await watches(env, u, id));
-    case "GET matches/films": return look(req, env, await watches(env, u, id));
+    case "GET matches/air": return onAir(req, env, await watches(env, u, id, q.get("k")));
+    case "GET matches/films": return look(req, env, await watches(env, u, id, q.get("k")));
+    case "GET shared/": return json(await behind(env, u, f, id));
+    case "GET matches/seen": return json(await seen(env, await watches(env, u, id, q.get("k"))));
+    case "POST matches/seen": return json(await seen(env, await watches(env, u, id, q.get("k")), String((await req.json().catch(() => ({}))).who)));
   }
   if (!u) no(401, "sign in");
   if (a === "matches" && b === "film") return film(req, env, u, await oneMatch(env, id), p.slice(3));
@@ -389,6 +415,8 @@ async function signedIn(req, env, p) {
       const yt = d.yt == null ? null : /^[\w-]{11}$/.test(d.yt) ? d.yt : no(400, "bad video"), goals = v => v == null ? null : int(v, 0, 99);
       await run(env, "INSERT INTO matches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET team = excluded.team, opp = excluded.opp, at = excluded.at, home = excluded.home, comp = excluded.comp, us = excluded.us, them = excluded.them, done = excluded.done, yt = excluded.yt, live = excluded.live, open = excluded.open",
         id, t.id, t.club, text(d.opp, 60), int(d.at, 1, 1e13), bit(d.home), text(d.comp, 20, false), goals(d.us), goals(d.them), bit(d.done), yt, bit(d.live && !d.done), bit(d.open ?? old?.open ?? 1));
+      if (d.link === null) await run(env, "DELETE FROM links WHERE match = ?", id);          // an older app does not know links and sends nothing: then it stays
+      else if (d.link !== undefined) { if (!/^[0-9a-f]{32}$/.test(d.link)) no(400, "bad link"); await run(env, "INSERT INTO links VALUES (?, ?) ON CONFLICT (match) DO UPDATE SET key = excluded.key", id, d.link); }
       return ok;
     }
     case "DELETE matches/": { const m = await oneMatch(env, id); await runs(env, u, m.team); await wipe(env, "m.id = ?", id); await run(env, "DELETE FROM matches WHERE id = ?", id); return ok; }

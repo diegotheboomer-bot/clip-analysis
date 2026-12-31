@@ -141,7 +141,7 @@ enum Sample {
         guard y != nil && a.step == .on || a.m.site == true && [.ready, .starting, .on].contains(a.step) else { return }
         if a.m.game == nil { let g = Game(opp: "Training", at: .now, comp: "Friendly", open: false); guard let t = c.teams.firstIndex(where: { $0.name == a.m.team }) else { return }; c.teams[t].games.append(g); a.m.game = g.id }
         for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == a.m.game {
-            var x = c.teams[t].games[g]; if let y { x.yt = y }; x.live = true; if a.m.site == true { x.air = true }
+            var x = c.teams[t].games[g]; if x.live != true, let w = a.m.who { x.show(w) }; if let y { x.yt = y }; x.live = true; if a.m.site == true { x.air = true }
             if !a.m.them.isEmpty { x.us = a.m.count(true); x.them = a.m.count(false) }
             if x != c.teams[t].games[g] { c.teams[t].games[g] = x }
         } }
@@ -149,10 +149,11 @@ enum Sample {
     /// It did not start after all.
     @MainActor func notLive() { let id = Air.shared.m.game; for t in c.teams.indices { for g in c.teams[t].games.indices where c.teams[t].games[g].id == id && c.teams[t].games[g].live == true { c.teams[t].games[g].live = nil; c.teams[t].games[g].air = nil } } }
     /// Straight to the camera. What is ticked there stays as it was the last time.
-    @MainActor func film(_ g: Game?) {
+    @MainActor func film(_ g: Game?, _ who: Who? = nil) {
         let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team
         let d = UserDefaults.standard
-        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, all: d.bool(forKey: "liveAll"), half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true, keep: Account.shared.keeps && d.object(forKey: "toHauk") as? Bool ?? true)
+        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true, keep: Account.shared.keeps && d.object(forKey: "toHauk") as? Bool ?? true)
+        Air.shared.m.who = who ?? g?.who ?? Who.last(t)
         live = true
     }
     var toast = ""

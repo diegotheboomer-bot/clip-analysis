@@ -112,6 +112,17 @@ const tests = {
     await ok(fan, "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(fan), []); const b = await google("b@world.dev"); assert.equal((await see(b)).length, 1); for (const e of ["c@world.dev", "d@world.dev"]) await ok(await google(e), "POST", `/matches/${s.m1}/report`); assert.deepEqual(await see(b), []); assert.deepEqual(await see(s.dad), [s.m1]);
     await not(401, null, "GET", `/matches/${s.m1}/films`); await ok(s.boss, "PUT", "/teams/" + s.t1, team(false)); await not(404, null, "GET", `/teams/${s.t1}/page`); assert.equal((await ok(s.dad, "GET", `/teams/${s.t1}/page`)).games.length, 1); await ok(s.coach, "PUT", "/matches/" + s.m1, game(s.t1));
   },
+  async "a private link: whoever has it can watch, nobody finds it; the viewers are counted"() {
+    const m = id(), k = crypto.randomBytes(16).toString("hex"), k2 = crypto.randomBytes(16).toString("hex"), g = { ...game(s.t1, {}), at: Date.now(), open: false }, on = { ...g, yt: "abcdefghijk", live: true }, evil = `/matches/${m}/films?k=`;
+    await ok(s.coach, "PUT", "/matches/" + m, { ...g, link: k }); await not(400, s.coach, "PUT", "/matches/" + m, { ...g, link: "short" }); await not(403, s.dad, "PUT", "/matches/" + m, { ...g, link: k2 });
+    const w = await ok(null, "GET", "/shared/" + k); assert.equal(w.soon.opp, g.opp, "before the match"); assert.ok(!w.game && !/Adam|Kai|@/.test(JSON.stringify(w)));
+    await ok(s.coach, "PUT", "/matches/" + m, on); const x = (await ok(null, "GET", "/shared/" + k)).game; assert.ok(x.id === m && x.live && !x.mine, "an older app keeps the link"); assert.ok(!(await ok(null, "GET", "/feed")).some(x => x.id === m), "nobody finds it");
+    await ok(null, "GET", evil + k); for (const b of [k2, "", "0".repeat(32)]) await not(401, null, "GET", evil + b); await not(404, null, "GET", "/shared/" + k2); await not(401, null, "GET", `/matches/${s.m1}/films?k=${k}`);
+    const mine = async t => (await ok(t, "GET", "/me")).clubs[0].teams.find(t => t.id === s.t1).matches.find(x => x.id === m); assert.equal((await mine(s.coach)).link, k); assert.ok(!("link" in await mine(s.dad)), "only who runs the team gets the link");
+    const see = (who, q = "?k=" + k) => ok(null, "POST", `/matches/${m}/seen${q}`, { who }), a = "a".repeat(32), b = "b".repeat(32); assert.deepEqual(await see(a), { now: 1, all: 1 }); await see(a); assert.deepEqual(await see(b), { now: 2, all: 2 });
+    await not(401, null, "POST", `/matches/${m}/seen`, { who: a }); await not(400, null, "POST", `/matches/${m}/seen?k=${k}`, { who: "me" }); assert.deepEqual(await ok(s.coach, "GET", `/matches/${m}/seen`), { now: 2, all: 2 }); assert.equal((await mine(s.dad)).views, 2); const f = (await ok(s.dad, "GET", "/feed")).find(x => x.id === m); assert.deepEqual([f.views, f.now], [2, 2]);
+    await ok(s.coach, "PUT", "/matches/" + m, { ...on, link: k2 }); await not(404, null, "GET", "/shared/" + k); await ok(null, "GET", evil + k2); await ok(s.coach, "PUT", "/matches/" + m, { ...on, link: null }); await not(401, null, "GET", evil + k2); await ok(s.coach, "DELETE", "/matches/" + m);
+  },
   async "a recording: sent in pieces, watched, links run out"() {
     const film = crypto.randomBytes(6e6), P1 = 5 << 20, { id: f } = await ok(s.coach, "POST", `/matches/${s.m1}/film/new`, { size: film.length, seconds: 60 }), parts = [];
     assert.equal((await ok(s.coach, "POST", `/matches/${s.m1}/film/new`, { size: film.length, seconds: 60 })).id, f, "goes on after a break");

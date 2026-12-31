@@ -53,6 +53,8 @@ struct Game: Codable, Identifiable, Equatable {
     var live: Bool?               // being filmed and shown right now
     var air: Bool?                // the live picture is at Hauk itself, not only on YouTube
     var open: Bool?               // false: only the team, although the team shows its games to everybody
+    var link: String?             // the key of the private link: whoever has the link can watch
+    var views: Int?
     var score: String? { if let us, let them { "\(us)–\(them)" } else { nil } }
     static let uk = Locale(identifier: "en_GB")
     var day: String { at.formatted(.dateTime.day().month(.abbreviated).locale(Game.uk)) }

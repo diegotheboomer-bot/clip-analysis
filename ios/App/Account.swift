@@ -240,6 +240,13 @@ import SwiftUI
         struct F: Decodable { let url: URL }
         return (try? JSONDecoder().decode([F].self, from: d))?.map(\.url)
     }
+    /// How many watch, and how many have. Who watches is counted with a random number of this phone, no name. The one who films only asks.
+    func eyes(_ match: String, watching: Bool) async -> (now: Int, all: Int)? {
+        guard let s = server else { return nil }
+        if UserDefaults.standard.string(forKey: "eye") == nil { UserDefaults.standard.set(Game.key(), forKey: "eye") }
+        guard let d = try? await s.ask(watching ? "POST" : "GET", "/matches/\(match)/seen", watching ? ["who": UserDefaults.standard.string(forKey: "eye") ?? ""] : nil), let n = d["now"] as? Int, let a = d["all"] as? Int else { return nil }
+        return (n, a)
+    }
     /// One piece of a match that is live at Hauk (OwnLive.swift).
     func air(_ match: String, _ name: String, _ d: Data) async throws { guard let s = server, token != nil else { throw Server.Trouble.signIn }; _ = try await s.send("PUT", "/matches/\(match)/air/\(name)", d, wait: 40) }
     private struct Up: Codable { let id: String; var parts: [Part] = []; struct Part: Codable { let partNumber: Int; let etag: String } }

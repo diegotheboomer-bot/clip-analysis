@@ -15,6 +15,8 @@ struct CamLive: View {
     @State private var count = true         // keep the score
     @State private var only = false         // recording, nobody watches live
     @State private var end = false
+    @State private var who = Who.link
+    @State private var pick = false
     private var them: String { store.team.planned.first?.opp ?? "Westgate" }
     private func n(_ ours: Bool) -> Int { goals.filter { $0.ours == ours }.count }
 
@@ -32,6 +34,7 @@ struct CamLive: View {
     private var top: some View {
         HStack(spacing: 10) {
             if let began { TimelineView(.periodic(from: began, by: 1)) { t in LiveTag(text: (only ? "Rec " : "Live ") + clock(max(0, t.date.timeIntervalSince(began)))) }.padding(.leading, 4) } else { RoundButton(icon: "xmark", name: "Close") { dismiss() } }
+            if began != nil, !only { Eyes(n: 24, always: true).padding(.leading, 6) }
             Spacer()
             Text("Practice").font(.text(15, "SemiBold")).padding(.horizontal, 16).frame(height: 44).background(Brand.card2, in: .capsule)
         }.frame(height: 48)
@@ -41,14 +44,16 @@ struct CamLive: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: -3) { Mark(store.c.name, 26); Mark("v " + them, 26) }.minimumScaleFactor(0.6).padding(.top, 18)
             VStack(spacing: 0) {
+                Button { pick = true } label: { HStack(spacing: 14) { Tile(icon: who.icon, on: true); VStack(alignment: .leading, spacing: 1) { Text(who.name).font(.head(17)); Text(who.note).small() }.lineLimit(1); Spacer(minLength: 4); Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Brand.mute) }.frame(height: 64).contentShape(.rect) }.buttonStyle(Whole()).accessibilityHint("Change who can watch")
                 choice("Live on Hauk", "In the app and on our website", $hauk)
-                choice("Live on YouTube", "On the channel of your club", $tube)
+                choice("Live on YouTube", who == .team ? "Not possible for only the team" : "On the channel of your club", Binding(get: { tube && who != .team }, set: { tube = $0 })).disabled(who == .team).opacity(who == .team ? 0.45 : 1)
                 choice("Keep the score", "You tap the goals", $count)
             }.padding(.top, 8)
             Spacer(minLength: 10)
-            if hauk || tube { Button { only = false; began = .now } label: { Mark("Go live", 27).foregroundStyle(Brand.cream).frame(maxWidth: .infinity).frame(height: 84).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()) }
+            if hauk || tube && who != .team { Button { only = false; began = .now } label: { Mark("Go live", 27).foregroundStyle(Brand.cream).frame(maxWidth: .infinity).frame(height: 84).background(Brand.orange, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press()) }
             Button { only = true; began = .now } label: { Text("Only record").font(.head(16)).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 56) }.buttonStyle(Whole())
         }.padding(.horizontal, Brand.side)
+            .sheet(isPresented: $pick) { NavigationStack { Form { Section { WhoRows(who: $who) } footer: { Text(who.says(store.team)) } }.navigationTitle("Who can watch").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { pick = false } } } }.presentationDetents([.medium]) }
     }
     private func choice(_ a: String, _ b: String, _ on: Binding<Bool>) -> some View {
         Toggle(isOn: on) { VStack(alignment: .leading, spacing: 1) { Text(a).font(.head(17)); Text(b).small() }.lineLimit(1) }.tint(Brand.orange).frame(height: 64)
@@ -89,7 +94,7 @@ struct CamLive: View {
             HStack { Mark(ours ? "Who scored?" : "Goal", 24); Spacer(); Mark("\(n(true))–\(n(false))", 30) }
             if ours {
                 ScrollView { LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
-                    ForEach(l) { s in Button { if !goals.isEmpty { goals[goals.count - 1].no = s.no }; ask = false } label: { Mark(s.no, 24).frame(maxWidth: .infinity).frame(height: 66).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(s.no) scored") }
+                    ForEach(l) { s in Button { if !goals.isEmpty { goals[goals.count - 1].no = s.no }; ask = false } label: { Mark(s.no, 24).fixedSize().frame(maxWidth: .infinity).frame(height: 66).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(s.no) scored") }
                 } }.scrollIndicators(.hidden)
             } else { Text("For \(them).").small(); Spacer(minLength: 0) }
             HStack(spacing: 12) {
