@@ -49,6 +49,7 @@ async function load() {
   if (code) return token ? join() : enter();
   if (run) return token ? start() : enter();
   if (q.has("paid")) { say("Thank you. The plan is active in a moment."); q.delete("paid"); history.replaceState(null, "", location.pathname); }
+  if (q.get("game")) return only(q.get("game"));
   if (q.get("team")) return side(q.get("team"));
   draw(`<input id="find" type="search" placeholder="Find a team or club" aria-label="Find a team or club" style="margin-top:24px"><div id="hits"></div><div id="all">${teams.length ? `<h2>Teams you follow</h2>${sides(teams)}` : ""}${lives()}${me.clubs.map(club).join("")}`
     + (me.clubs.length ? "" : more()) + `</div>`, "front");
@@ -83,6 +84,26 @@ async function side(id) {
   on($("back"), () => { q.delete("team"); history.replaceState(null, "", location.pathname); return load(); });
   wire(() => side(id));
 }
+// a private link: one game, and nothing else of the club
+async function only(key) {
+  let x; try { x = await ask("GET", "/shared/" + encodeURIComponent(key)); } catch { draw(`<h1>This link does not work any more</h1><p>Ask your team for a new one.</p><button class="gap" id="back">See other games</button>`); return void on($("back"), leave); }
+  const m = x.game, again = () => only(key);
+  if (m?.live && m.air) return live(m.id, name(m), null, key);
+  if (m?.films && !m.live) return watch(m.id, name(m), null, key);
+  if (m) draw(`<h1>${E(name(m))}</h1><p>${E(m.teamName)}</p><a class="b w gap" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""} on YouTube</a>`);
+  else {
+    draw(`<h1>${E(name(x.soon))}</h1><p>${E(x.soon.teamName)}</p><p class="gap" style="color:#fff">${x.soon.done ? "There is no video of this match." : `Starts ${day(x.soon.at)}, ${new Date(x.soon.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}. This page opens the live picture by itself.`}</p><i id="wait"></i>`);
+    if (!x.soon.done) setTimeout(() => $("wait") && again().catch(() => {}), 20000);
+  }
+}
+const leave = () => { q.delete("game"); history.replaceState(null, "", location.pathname); return load(); };
+// the eye with how many watch. "who" is a random number of this browser, not a person
+const eye = n => n ? `<span class="eye"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4.5C6.4 4.5 2.3 8.4.8 12c1.5 3.600 5.600 7.500 11.200 7.500S21.700 15.600 23.200 12C21.700 8.400 17.600 4.500 12 4.500Zm0 12.200a4.700 4.700 0 1 1 0-9.400 4.700 4.700 0 0 1 0 9.400Zm0-2.400a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600Z"/></svg>${Intl.NumberFormat("en", { notation: "compact" }).format(n)}<em> views</em></span>` : "";
+let who = get("haukWho"); if (!/^[0-9a-f]{32}$/.test(who || "")) { who = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""); set("haukWho", who); }
+function seen(id, key, now) {
+  const v = document.querySelector("video"), tell = async () => { if (!v?.isConnected) return clearInterval(t); if (document.hidden && v.paused) return; try { const r = await fetch(`${base}/matches/${id}/seen${key ? "?k=" + key : ""}`, { method: "POST", headers: { ...(token && { Authorization: "Bearer " + token }), "Content-Type": "application/json" }, body: JSON.stringify({ who }) }), d = await r.json(); if (r.ok && $("eyes")) $("eyes").innerHTML = eye(now ? d.now : d.all); } catch {} };
+  const t = setInterval(tell, 30000); tell();
+}
 // a new team: two names, one choice, done
 function start() {
   let all = false;
@@ -98,14 +119,14 @@ function start() {
 const day = t => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }), score = m => m.us == null || m.them == null ? "" : `${m.us}–${m.them}`;
 // live games first, the own and followed teams before every club that shows its games to everybody (the server sorts them)
 const name = m => m.home ? `${m.club} – ${m.opp}` : `${m.opp} – ${m.club}`, goals = m => m.home || m.us == null ? score(m) : `${m.them}–${m.us}`;
-const card = (m, own) => `<div class="live"><button class="r" data-t="${E(m.team)}"><span>${m.live ? "<i></i>" : ""}${E(name(m))}<small>${E(m.teamName)}${m.live ? "" : ", " + day(m.at)}</small></span><b>${goals(m)}</b></button><div class="${m.mine || own ? "" : "two"} gap">${m.live && m.air ? `<button class="w" data-air="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch live</button>` : m.films && !m.live ? `<button class="w" data-m="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch</button>` : `<a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>`}${m.mine || own ? "" : heart(m.team, m.following, m.following ? "border-radius:12px" : "border-radius:12px;background:var(--card2);color:#fff")}</div></div>`;
+const card = (m, own) => `<div class="live"><button class="r" data-t="${E(m.team)}"><span>${m.live ? "<i></i>" : ""}${E(name(m))}<small>${E(m.teamName)}${m.live ? "" : ", " + day(m.at)}</small>${eye(m.live ? m.now : m.views)}</span><b>${goals(m)}</b></button><div class="${m.mine || own ? "" : "two"} gap">${m.live && m.air ? `<button class="w" data-air="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch live</button>` : m.films && !m.live ? `<button class="w" data-m="${E(m.id)}" data-h="${E(name(m))}" style="border-radius:12px">Watch</button>` : `<a class="b w" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">Watch${m.live ? " live" : ""}</a>`}${m.mine || own ? "" : heart(m.team, m.following, m.following ? "border-radius:12px" : "border-radius:12px;background:var(--card2);color:#fff")}</div></div>`;
 // for who has no team yet: what it does, and how to start
 const more = () => `<h2 class="big">Film your own team</h2><div class="pics">${[["last2", "Film the whole game", "With your iPhone today, with the Hauk camera later."], ["n2", "Go live on YouTube", "Everybody who cannot come watches from home."], ["n3", "Keep every game", "In one place for players and supporters."]].map(([i, t, p]) => `<div><img src="shop/${i}.webp" alt="" loading="lazy" width="800" height="450">${i === "n2" ? "<i>Live</i>" : ""}<b>${t}</b><p>${p}</p></div>`).join("")}</div>
   <h2 class="big">How to start</h2><ol class="g">${(gid ? ["Sign in here with Google and name your team", sells ? "Choose a plan" : "Plans open soon, until then it is free to look around", "Open Hauk on your iPhone and use the same Google account"] : ["Open Hauk on your iPhone", "Sign in with Google", "Give your team a name"]).map((t, i) => `<li class="r"><b>${i + 1}</b><span>${t}</span></li>`).join("")}</ol>
   <button data-run class="w gap">I run a team</button><p class="gap">Player, family or friend? Tap the link your coach sent you.</p>`;
 // the plan goes with the account: the same Google account in the app, nothing to type
 const inApp = () => `<h2>Now in the app</h2><ol class="g">${["Open Hauk on your iPhone", "Tap “I have an account or a plan”", `Continue with Google as ${E(me.email)}`].map((t, i) => `<li class="r"><b>${i + 1}</b><span>${t}</span></li>`).join("")}</ol><p class="gap">Your club and your plan are there by themselves.</p>`;
-const past = m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small></span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}" data-h="${E(name(m))}">${i}</button>` : `<a class="b r" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">${i}</a>`; };
+const past = m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small>${eye(m.views)}</span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}" data-h="${E(name(m))}">${i}</button>` : `<a class="b r" href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener">${i}</a>`; };
 const lives = () => [["Live from your teams", feed.filter(m => m.live && m.following)], ["Live now", feed.filter(m => m.live && !m.following)], ["Latest from your teams", feed.filter(m => !m.live && m.following && !m.mine)], ["New games", feed.filter(m => !m.live && !m.following)]].filter(x => x[1].length).map(([t, l]) => `<h2>${t}</h2>` + l.map(m => card(m)).join("")).join("") || (me.clubs.length ? "" : `<p style="margin-top:28px">No games yet. They show up here by themselves.</p>`);
 function club(c) {
   return `<h1 style="margin-top:44px">${E(c.name)}</h1>` + c.teams.map(t => {
@@ -114,7 +135,7 @@ function club(c) {
     const tube = m => `href="https://youtu.be/${E(m.yt)}" target="_blank" rel="noopener"`;
     return (c.teams.length > 1 ? `<h2>${E(t.name)}</h2>` : `<p>${E(t.name)}</p>`)
       + (next.length ? `<h2>Coming up</h2><div class="g">${next.map(m => `<div class="r"><span>${E(m.opp)}<small>${day(m.at)}, ${m.home ? "home" : "away"}</small></span><span>${new Date(m.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div>`).join("")}</div>` : "")
-      + (past.length ? `<h2>Results</h2><div class="g">${past.map(m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}${m.films || m.yt ? "" : ", no video"}</small></span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}" data-h="${E(m.opp)}">${i}</button>` : m.yt ? `<a class="b r" ${tube(m)}>${i}</a>` : `<div class="r">${i}</div>`; }).join("")}</div>` : "")
+      + (past.length ? `<h2>Results</h2><div class="g">${past.map(m => { const i = `<span>${E(m.opp)}<small>${day(m.at)}${m.films || m.yt ? "" : ", no video"}</small>${eye(m.views)}</span><b>${score(m)}</b>`; return m.films ? `<button class="r" data-m="${E(m.id)}" data-h="${E(m.opp)}">${i}</button>` : m.yt ? `<a class="b r" ${tube(m)}>${i}</a>` : `<div class="r">${i}</div>`; }).join("")}</div>` : "")
       + (t.matches.length ? "" : `<p class="gap">No matches yet.</p>`);
   }).join("") + (c.admin ? plan(c) : "");
 }
@@ -134,9 +155,9 @@ async function play(v, url) {
   hls.loadSource(url); hls.attachMedia(v);
 }
 // A live match: the picture, and beside it only "back to live" when somebody fell behind
-async function live(id, title, back) {
-  const a = await ask("GET", `/matches/${id}/air`);
-  draw(`<button class="t" id="back" style="padding:0">Back</button><h1>${E(title)}</h1><video id="v" controls playsinline autoplay></video><p id="how" class="gap" role="status">Live</p><button class="w gap" id="now" hidden>Back to live</button>`);
+async function live(id, title, back, key) {
+  const a = await ask("GET", `/matches/${id}/air${key ? "?k=" + key : ""}`);
+  draw(`<button class="t" id="back" style="padding:0">${back ? "Back" : "More games"}</button><h1>${E(title)}</h1><video id="v" controls playsinline autoplay></video><div class="line gap"><p id="how" role="status">Live</p><span id="eyes"></span></div><button class="w gap" id="now" hidden>Back to live</button>`);
   const v = $("v"), end = () => v.seekable.length ? v.seekable.end(v.seekable.length - 1) : 0;
   let over = false, last = 0;
   const t = setInterval(async () => {
@@ -149,15 +170,16 @@ async function live(id, title, back) {
     $("now").hidden = !behind;
   }, 1000);
   on($("now"), () => { v.currentTime = Math.max(0, end() - 10); return v.play(); });
-  on($("back"), back);
+  on($("back"), back ?? leave); seen(id, key, true);
   await play(v, a.url);
   v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });      // a browser may refuse sound before somebody touched the page
 }
-async function watch(id, title, back) {
-  const l = await ask("GET", `/matches/${id}/films`);
-  draw(`<button class="t" id="back" style="padding:0">Back</button><h1>${E(title)}</h1>${l.map(f => `<video controls playsinline preload="metadata" ></video>`).join("") || "<p>There is no video of this match.</p>"}`);
+async function watch(id, title, back, key) {
+  const l = await ask("GET", `/matches/${id}/films${key ? "?k=" + key : ""}`);
+  draw(`<button class="t" id="back" style="padding:0">${back ? "Back" : "More games"}</button><h1>${E(title)}</h1><span id="eyes"></span>${l.map(f => `<video controls playsinline preload="metadata" ></video>`).join("") || "<p>There is no video of this match.</p>"}`);
   l.forEach((f, i) => play(document.querySelectorAll("video")[i], f.url));
-  on($("back"), back);
+  if (l.length) seen(id, key, false);
+  on($("back"), back ?? leave);
 }
 async function join() {
   let i;
