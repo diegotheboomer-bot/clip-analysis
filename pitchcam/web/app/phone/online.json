@@ -11,7 +11,7 @@
   },
   "cam3d.json": {
    "path": "shop/cam3d.json",
-   "sha": "f786736c7de9cf9a5d0225fdb8aeb598785e66f2db2f82203b26e4548eb2d141"
+   "sha": "c0db1ce85be3bc165fd83c2911f2a43f8bb49c41d1d558bdb5c5f7196af5ed51"
   },
   "g1.jpg": {
    "path": "thumbs/g1.jpg",
@@ -39,7 +39,7 @@
   },
   "cam.webp": {
    "path": "phone/cam.webp",
-   "sha": "6f3f089ec9e9d551450f1a6dcebfe07d9e8b6c306c834275f63b514b1b9846a3"
+   "sha": "117201a71f8c28199388ca07463833c688dc7e04770185b994f4f08ffd722bcb"
   },
   "content.json": {
    "path": "phone/content.json",
@@ -47,7 +47,7 @@
   },
   "front.webp": {
    "path": "phone/front.webp",
-   "sha": "9f6aa5dbebe4555f1db2b308f6aa436c2514d6dd53dc2574d4e9f70989df20dd"
+   "sha": "e1cc7d4a4f86053d885b13da482e171dbbb60873b25bdd9142abd2d848af7098"
   },
   "google-g.webp": {
    "path": "phone/google-g.webp",
@@ -95,7 +95,7 @@
   },
   "word.webp": {
    "path": "phone/word.webp",
-   "sha": "ee6b95bb0d91300ab144d6a742450e597149e6defcdcc033803d36338d939b7b"
+   "sha": "592126604722a4d5a8613522e9994d83240776f854faae3bdc9cebbd733f875c"
   }
  }
 }

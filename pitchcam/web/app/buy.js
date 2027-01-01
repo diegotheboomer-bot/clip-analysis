@@ -35,7 +35,7 @@ const frameAt = t => { const d = t * SUM[N - 1]; let i = 0; while (i < N - 2 && 
 const SMALL = innerWidth < 800 ? { resizeWidth:720, resizeHeight:Math.round(720 * CUT[3] / CUT[2]), resizeQuality:"high" } : {};
 let at = -1, last = 0, busy = false, drawn = "";
 async function load(i) {
-  const m = new Image(); m.src = `shop/cam/${String(i).padStart(2, "0")}.webp?v=71`;
+  const m = new Image(); m.src = `shop/cam/${String(i).padStart(2, "0")}.webp?v=108`;
   try { await m.decode(); pics[i] = await createImageBitmap(m, ...CUT, SMALL); } catch { if (m.naturalWidth) { m.whole = true; pics[i] = m; } }
   drawn = ""; tick();
 }

@@ -1,7 +1,7 @@
 {
   "fill": {
     "linear-gradient": [
-      "extended-srgb:0.16863,0.17647,0.19216,1.00000",
+      "extended-srgb:0.08500,0.08500,0.09000,1.00000",
       "extended-srgb:0.00000,0.00000,0.00000,1.00000"
     ],
     "orientation": {
@@ -20,7 +20,7 @@
       "layers": [
         {
           "fill": {
-            "solid": "extended-srgb:1.00000,0.71765,0.53333,1.00000"
+            "solid": "extended-srgb:0.88600,0.35300,0.12200,1.00000"
           },
           "glass": false,
           "image-name": "eye.svg",
@@ -28,24 +28,16 @@
         },
         {
           "fill": {
-            "linear-gradient": [
-              "extended-srgb:1.00000,0.56078,0.29804,1.00000",
-              "extended-srgb:0.86667,0.32157,0.09020,1.00000"
-            ],
-            "orientation": {
-              "start": {
-                "x": 0.5,
-                "y": 0.41
-              },
-              "stop": {
-                "x": 0.5,
-                "y": 0.59
-              }
-            }
+            "solid": "extended-srgb:0.99200,0.96900,0.94100,1.00000"
           },
           "glass": true,
-          "image-name": "word.svg",
-          "name": "word"
+          "image-name": "head.svg",
+          "name": "head"
+        },
+        {
+          "glass": false,
+          "image-name": "trail.png",
+          "name": "trail"
         }
       ],
       "shadow": {

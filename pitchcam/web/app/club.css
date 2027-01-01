@@ -16,7 +16,7 @@ svg {flex:none}
 #topbar {min-height:76px;justify-content:space-between;gap:22px}
 .brand {gap:22px}
 .brand>a {padding-right:22px;border-right:1px solid var(--line2)}
-.brand img {display:block;width:94px;margin:3px 0}
+.brand img {display:block;width:112px;margin:3px 0}
 .menu {position:relative}
 .menu summary {gap:9px; list-style:none; font-size:15.7px; cursor:pointer; font-weight:550; letter-spacing:-.02em}
 .menu summary::-webkit-details-marker {display:none}
@@ -176,7 +176,7 @@ legend {padding:0;margin-bottom:12px}
 }
 @media(max-width:680px) {
   :root {--gutter:16px;--radius:17px}
-  .brand img {width:70px}
+  .brand img {width:84px}
   .brand .crest {display:none}
   .brand .cut {max-width:25vw;font-size:13.4px}
   .brand summary {gap:3px}
@@ -238,7 +238,7 @@ legend {padding:0;margin-bottom:12px}
 @media(max-width:365px) {
   .teamHead h1 {font-size:23.5px}
   .teamHead {gap:6px}
-  .brand img {width:56px}
+  .brand img {width:68px}
   .tools .btn {padding-inline:7px}
   nav a {font-size:12.3px;padding-inline:6px}
   .results .res {width:19px}
