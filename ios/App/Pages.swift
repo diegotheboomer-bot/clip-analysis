@@ -72,7 +72,8 @@ struct MatchesPage: View {
         }
         .background {
             Color.clear.overlay { shot(g) }.clipped()
-                .overlay { LinearGradient(stops: [.init(color: Brand.back.opacity(0.85), location: 0.15), .init(color: Brand.back.opacity(0.12), location: 0.5), .init(color: Brand.back.opacity(0.8), location: 0.8), .init(color: Brand.back, location: 1)], startPoint: .top, endPoint: .bottom) }
+                .overlay { LinearGradient(stops: [.init(color: Brand.back.opacity(0.85), location: 0.15), .init(color: Brand.back.opacity(0.12), location: 0.5), .init(color: Brand.back.opacity(0.8), location: 0.8)], startPoint: .top, endPoint: .bottom) }
+                .mask { LinearGradient(stops: [.init(color: .black, location: 0.68), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
                 .padding(.top, -220).padding(.bottom, -24).padding(.horizontal, -Brand.side).allowsHitTesting(false).accessibilityHidden(true)
         }
         .contextMenu { change(g) }
@@ -230,7 +231,7 @@ struct CameraPage: View {
     @State private var peek = false
     @State private var practice = false
     var body: some View {
-        Page(title: "Camera") {
+        Page(title: "Camera", low: 150) {
             HStack(spacing: 8) { Circle().fill(store.off ? .gray : .green).frame(width: 9, height: 9); Text(store.off ? "Off" : "Ready").fontWeight(.semibold) }
         } content: {
             ZStack {
@@ -259,7 +260,7 @@ struct Facts: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(list.indices, id: \.self) { i in
-                VStack(alignment: .leading, spacing: 3) { Mark(list[i].0, 25).minimumScaleFactor(0.6); Text(list[i].1).font(.text(14)).foregroundStyle(Brand.mute).lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, i > 0 ? 14 : 0)
+                VStack(alignment: .leading, spacing: 3) { Mark(list[i].0, 22).minimumScaleFactor(0.6).frame(height: 28); Text(list[i].1).font(.text(14)).foregroundStyle(Brand.mute).lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, i > 0 ? 14 : 0)
                     .overlay(alignment: .leading) { if i > 0 { Rectangle().fill(.white.opacity(0.14)).frame(width: 1) } }.accessibilityElement(children: .combine)
             }
         }

@@ -5,6 +5,7 @@ struct Page<T: View, C: View>: View {
     let title: String
     var teams = false        // the club and the team in place of the title
     var hero = false         // the page starts with a large picture that goes up behind the title
+    var low: CGFloat = 440   // how far down the light goes
     @ViewBuilder let side: T
     @ViewBuilder let content: C
     @State private var down: CGFloat = 0
@@ -15,20 +16,21 @@ struct Page<T: View, C: View>: View {
             .onScrollGeometryChange(for: CGFloat.self) { g in (min(max((g.contentOffset.y + g.contentInsets.top) / 120, 0), 1) * 20).rounded() / 20 } action: { _, v in down = v }
             .safeAreaBar(edge: .top) {
                 HStack(spacing: 10) { if teams { TeamHead() } else { Text(title).font(.head(30)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) }; Spacer(minLength: 4); side }.frame(height: 50).padding(.horizontal, Brand.side).padding(.bottom, 8)
-                .background { Glow().mask { VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 14) } }.padding(.bottom, -14).opacity(hero ? down : 1).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
+                .background { Glow(tall: low).mask { VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 14) } }.padding(.bottom, -14).opacity(hero ? down : 1).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
             }
-            .background { Glow().ignoresSafeArea() }
+            .background { Glow(tall: low).ignoresSafeArea() }
     }
 }
 
 /// The light over the pitch at the top of every page, going into the dark.
 struct Glow: View {
+    var tall: CGFloat = 440
     var body: some View {
         Brand.back.overlay(alignment: .top) {
             ZStack {
                 LinearGradient(stops: [.init(color: Color(red: 0.20, green: 0.27, blue: 0.16), location: 0), .init(color: Color(red: 0.13, green: 0.19, blue: 0.11), location: 0.45), .init(color: Brand.back, location: 1)], startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Color(red: 0.40, green: 0.45, blue: 0.50).opacity(0.75), .clear], center: .topTrailing, startRadius: 0, endRadius: 270)
-            }.frame(height: 440)
+                RadialGradient(colors: [Color(red: 0.40, green: 0.45, blue: 0.50).opacity(0.75), .clear], center: .topTrailing, startRadius: 0, endRadius: tall * 0.6)
+            }.frame(height: tall)
         }.clipped().accessibilityHidden(true)
     }
 }
