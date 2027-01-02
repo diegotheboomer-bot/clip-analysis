@@ -405,11 +405,11 @@ actor Pace: StreamBitRateStrategy {
         func cut(_ s: String) -> String { String((s.split(separator: " ").map(String.init).first { $0.count > 2 } ?? s).prefix(3)).uppercased() }
         return cut(a) == cut(b) ? (String(a.prefix(12)), String(b.prefix(12))) : (cut(a), cut(b))
     }
-    /// Small dark glass at the top left: both teams, the score, the clock. After a goal a second line says who scored it, the team and never the player.
+    /// Small dark glass at the top left: both teams, the score, the clock. After a goal the glass gets longer: GOAL on orange and the name of the team next to it, never the player.
     nonisolated static func picture(_ a: (String, Int), _ b: (String, Int), _ paint: (UIColor, UIColor), _ clock: String, _ goal: String) -> CIImage? {
         func font(_ n: String, _ s: CGFloat) -> UIFont { UIFont(name: n, size: s) ?? .systemFont(ofSize: s, weight: .bold) }
         let f = font("HaukHead-Regular", 31), n = font("HaukTitle-Regular", 43), t = font("HaukText-SemiBold", 28), h: CGFloat = 66, pad: CGFloat = 22, gap: CGFloat = 16, lean: CGFloat = 0.249
-        let cream = UIColor(red: 0.992, green: 0.969, blue: 0.941, alpha: 1), orange = UIColor(red: 1, green: 0.416, blue: 0.169, alpha: 1)
+        let cream = UIColor(red: 0.992, green: 0.969, blue: 0.941, alpha: 1), orange = UIColor(red: 0.945, green: 0.376, blue: 0.133, alpha: 1)
         func short(_ s: String) -> String { s.count > 18 ? s.prefix(17).trimmingCharacters(in: .whitespaces) + "…" : s }
         func wide(_ s: String, _ f: UIFont) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: f]).width) }
         let (an, bn) = letters(a.0, b.0), to = short(goal), stripe: CGFloat = 9, dash: CGFloat = 12
@@ -417,9 +417,9 @@ actor Pace: StreamBitRateStrategy {
         let names: CGFloat = wide(an, f) + wide(bn, f), numbers: CGFloat = wide("\(a.1)", n) + wide("\(b.1)", n)
         let space: CGFloat = pad * 2 + stripe * 2 + gap * 5.4 + dash
         let line: CGFloat = names + numbers + space + time
-        let low: CGFloat = goal.isEmpty ? 0 : pad * 2 + gap + wide("GOAL", n) + wide(to, f)
+        let block: CGFloat = wide("GOAL", n) + gap * 2.5, more: CGFloat = goal.isEmpty ? 0 : block + gap + wide(to, f) + pad * 0.5
         let form = UIGraphicsImageRendererFormat(); form.scale = 1; form.opaque = false; form.preferredRange = .standard
-        let im = UIGraphicsImageRenderer(size: CGSize(width: ceil(max(line, low)), height: goal.isEmpty ? h : h * 2 + 10), format: form).image { c in
+        let im = UIGraphicsImageRenderer(size: CGSize(width: ceil(line + more), height: h), format: form).image { c in
             let g = c.cgContext
             func glass(_ r: CGRect) {
                 UIColor(white: 0.04, alpha: 0.7).setFill(); UIBezierPath(roundedRect: r, cornerRadius: 18).fill()
@@ -437,7 +437,7 @@ actor Pace: StreamBitRateStrategy {
                 g.saveGState(); g.concatenate(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * h / 2, ty: 0)); k.setFill(); UIBezierPath(roundedRect: CGRect(x: x, y: h / 2 - 16, width: stripe, height: 32), cornerRadius: 3).fill(); g.restoreGState()
                 return x + stripe
             }
-            glass(CGRect(x: 0, y: 0, width: line, height: h))
+            glass(CGRect(x: 0, y: 0, width: line + more, height: h))
             var x = mark(paint.0, pad) + gap
             x = text(an, f, cream, x, h / 2) + gap
             x = text("\(a.1)", n, cream, x, h / 2, leans: true) + gap * 0.7
@@ -447,8 +447,9 @@ actor Pace: StreamBitRateStrategy {
             x = mark(paint.1, x)
             if !clock.isEmpty { x += gap; UIColor(white: 1, alpha: 0.25).setFill(); g.fill(CGRect(x: x, y: h / 2 - 17, width: 2, height: 34)); _ = text(clock, t, cream, x + gap, h / 2) }
             if !goal.isEmpty {
-                glass(CGRect(x: 0, y: h + 10, width: low, height: h)); let m = h * 1.5 + 10
-                x = text("GOAL", n, orange, pad, m, leans: true) + gap; _ = text(to, f, cream, x, m)
+                let from = line - pad * 0.5, k = lean * h / 2
+                orange.setFill(); let p = UIBezierPath(); p.move(to: CGPoint(x: from + k, y: 0)); p.addLine(to: CGPoint(x: from + block + k, y: 0)); p.addLine(to: CGPoint(x: from + block - k, y: h)); p.addLine(to: CGPoint(x: from - k, y: h)); p.close(); p.fill()
+                _ = text("GOAL", n, cream, from + gap * 1.25, h / 2, leans: true); _ = text(to, f, cream, from + block + gap, h / 2)
             }
         }
         return CIImage(image: im)
