@@ -37,7 +37,7 @@ body::before,body::after {content:none;display:none}
 .txt:hover,.clubPage .reviewBtn:hover,.scheduleLink:hover,.archive .panelHead a:hover,.textBtn:hover {color:var(--ink);text-decoration-color:var(--a)}
 
 /* top bar */
-#topbar {min-height:62px} .brand .menu summary {min-height:44px;font-weight:550;font-size:15px} .brand img {width:84px} .brand .crest {width:22px;height:22px}
+#topbar {min-height:62px} .brand .menu summary {min-height:44px;font-weight:550;font-size:15px} .brand img {width:100px} .brand .crest {width:22px;height:22px}
 nav {align-self:stretch;padding:0;gap:30px;background:none;box-shadow:none;border-radius:0}
 nav a {height:62px;padding:0;border-radius:0;font-size:15px;color:var(--mute);gap:7px} nav a:not([aria-current]):hover {background:none}
 nav a svg {display:none} nav [aria-current] {color:var(--ink)}
@@ -151,7 +151,7 @@ input::placeholder {color:#85858b} option {background:#1b1b1d} .modal h3 {font-s
   .cols {display:none} #library article:not([hidden]) {grid-template-columns:minmax(0,1fr) auto} #library time,#library .reviewBtn {display:none}
 }
 @media(max-width:680px) {
-  .clubPage main {gap:14px;padding-block:18px 26px} .brand .cut {font-size:15px;max-width:30vw} .brand>a {padding-right:12px} .brand img {width:68px} .account {gap:12px}
+  .clubPage main {gap:14px;padding-block:18px 26px} .brand .cut {font-size:15px;max-width:30vw} .brand>a {padding-right:12px} .brand img {width:82px} .account {gap:12px}
   .teamHead {gap:12px} .teamHead h1,.clubPage .head h1 {font-size:25px} .pickTeam summary,.pickTeam summary:hover {max-width:46vw;height:30px;font-size:16px;padding:0 0 0 12px} .pickTeam .pop {left:0;transform:none}
   .tools,.clubPage .head .act {width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:0} .clubPage .tools .btn,.clubPage .act .btn {height:46px;font-size:15px}
   .feature {grid-template-columns:minmax(0,1fr)} .clubPage .cover.first {grid-column:auto} .coverPic {min-height:0;aspect-ratio:16/9} .coverBody,.schedule.panel {padding:18px var(--pad)} .coverTools {align-self:stretch;margin-top:4px} .clubPage .coverTools .btn {height:46px;font-size:15px}
