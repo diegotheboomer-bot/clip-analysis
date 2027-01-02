@@ -38,6 +38,25 @@ def logo(x,y,z,width):
         solids+=mark.solids().vals()
     return cq.Workplane('XY').newObject([cq.Compound.makeCompound(solids)])
 
+def word(x,y,z,width):
+    """The name HAUK, four letters, as thin solids centred on x, y."""
+    path=svg2paths(str(Path(__file__).resolve().parents[2]/'pitchcam/brand/hauk-wordmark-mono.svg'))[0][0]
+    def trace(p):       # corners stay exact, curves get 12 steps
+        pts=[g.point(t) for g in p for t in (np.linspace(0,1,13)[:-1] if type(g).__name__!='Line' else (0,))]
+        return Polygon([(v.real,-v.imag) for v in pts]).buffer(0)
+    rings=list(map(trace,path.continuous_subpaths()))
+    outer=[r for r in rings if not any(o is not r and o.contains(r) for o in rings)]
+    letters=[Polygon(o.exterior,[r.exterior for r in rings if r is not o and o.contains(r)]) for o in outer]
+    a,c=min(p.bounds[0] for p in letters),max(p.bounds[2] for p in letters);b,d=min(p.bounds[1] for p in letters),max(p.bounds[3] for p in letters)
+    k=width/(c-a);solids=[]
+    for p in letters:
+        p=affinity.translate(affinity.scale(p,k,k,origin=(0,0)),x-k*(a+c)/2,y-k*(b+d)/2)
+        def outline(r,dz,h):return cq.Workplane('XY',origin=(0,0,z+dz)).polyline(list(r.coords)[:-1]).close().extrude(h)
+        mark=outline(p.exterior,0,.12)
+        for hole in p.interiors:mark=mark.cut(outline(hole,-1,2))
+        solids+=mark.solids().vals()
+    return cq.Workplane('XY').newObject([cq.Compound.makeCompound(solids)])
+
 def finish():
     import trimesh
     from OCP.BRepBndLib import BRepBndLib

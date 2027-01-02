@@ -11,7 +11,7 @@ HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent),str(HERE.parent/'arc_proto')]
 import cadquery as cq, numpy as np
 import common
-from common import add,finish,logo
+from common import add,finish,word
 from math import *
 from shapely.geometry import LineString
 from shapely.ops import substring
@@ -91,8 +91,8 @@ def ring(x,y,z,o,i,h):
 def ry(y,o,i,h):
     return yc(0,y,0,o,h).cut(yc(0,y-.5,0,i,h+1))
 from shell import profile,body
-LEDGE=4.0; RIM=6.5; OPEN=10.0; GROOVE=(7.1,2.4); POST=5.7
-# RIM: even shoulder between shell edge and lid. OPEN: rim width, so every part drops in from above.
+LEDGE=4.0; TOP=H+5; EDGE=10; OPEN=10.0; GROOVE=(7.1,2.4); POST=5.7
+# TOP, EDGE: body and lid are cut from one shape with one round edge, so no ledge shows where they meet. OPEN: rim width, so every part drops in from above.
 # GROOVE: inset and depth, with a soft cord pressed by a tongue on the lid. POST: screw distance from the floor edge.
 _n=NOSE+(H-EZ)*SLOPE-5.5   # the lean makes the rounded front edge 5.5 mm deeper, so the lid starts further back
 def plan(d,z,h):
@@ -100,8 +100,11 @@ def plan(d,z,h):
     return profile(d,z,h,_n,W,R,radians(YAW))
 def band(d,t,z,h):
     return plan(d,z,h).cut(plan(d+t,z-.5,h+1))
+def whole(d=0):
+    return body(d,W,R,TOP,NOSE,EZ,SLOPE,NY,EDGE,SIDE)
 def skin(d):
-    return body(d,W,R,H,NOSE,EZ,SLOPE,NY,ROLL,SIDE)
+    # Near the outside: the shared shape, cut at the joint. The inside of the wall keeps its own closed top, which becomes the rim.
+    return whole(d).cut(b(0,0,H+50,500,500,100)) if d<WALL-.5 else body(d,W,R,H,NOSE,EZ,SLOPE,NY,ROLL,SIDE)
 outer=skin(0)
 tub=outer.cut(skin(WALL)).cut(plan(OPEN,H-LEDGE,LEDGE+1))
 tub=tub.union(band(4.9,OPEN-4.9,H-LEDGE,LEDGE).intersect(outer)).cut(band(GROOVE[0],WIDTH,H-GROOVE[1],4))
@@ -122,7 +125,7 @@ gap=min(groove.distance(Point(p)) for p in centers)
 print('calc screws',len(centers),'max arc pitch',span,'min screw hole to groove',gap-1.7)
 print('calc minimum floor land',min(floor.boundary.distance(Point(p)) for p in centers)-3.2)
 assert gap-2.2>=1.2 and span<=74 and all(floor.contains(Point(p).buffer(3.2)) for p in centers)
-lid=plan(RIM,H,5).edges('>Z').fillet(3).union(band(GROOVE[0]+.4,1.2,H-GROOVE[1]+GD,2))
+lid=whole().intersect(b(0,0,H+50,500,500,100)).union(band(GROOVE[0]+.4,1.2,H-GROOVE[1]+GD,2))
 pocket=plan(OPEN+1.5,H-1,POCKET+1)
 for x,y in centers:pocket=pocket.cut(zc(x,y,H-2,7,9))
 lid=lid.cut(pocket)
@@ -159,10 +162,10 @@ add('GapPad',pl(b(41.26,36.74,low-pad/2,32,32,pad)),'91babc',(0,0,39))
 # Thin ribs keep the plastic lid flat. They run along the air, which crosses the battery and then turns forward.
 rib=[b(-46,y,top_in-.8,76,1.8,2.6).val() for y in (-26,3,32)]+[b(x,-8,top_in-.8,1.8,84,2.6).val() for x in (25,42,59)]
 lid=lid.union(cq.Workplane(obj=cq.Compound.makeCompound(rib)))
-# Logo: black printed piece, 1 mm deep in its own pocket.
+# Logo: the word HAUK, four black printed letters, each 1 mm deep in its own pocket.
 def thick(grow,z,h):
     out=[]
-    for q in logo(0,8,H+5,37).solids().vals():
+    for q in word(0,8,H+5,74).solids().vals():
         f=cq.Workplane(obj=q).faces('<Z').val()
         o=max(f.outerWire().offset2D(grow),key=lambda w:cq.Face.makeFromWires(w).Area()) if grow else f.outerWire()
         i=[max(w.offset2D(-grow),key=lambda w:cq.Face.makeFromWires(w).Area()) if grow else w for w in f.innerWires()]

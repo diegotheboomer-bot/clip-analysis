@@ -18,7 +18,7 @@ Untested design study: 206.4 x 227 x 60 mm (62 mm with the button). `arc_flow` w
 - **No SSD (24 Dec):** the camera records to the 64 GB on the board and uploads afterwards. See PARTS.md.
 - **Battery is held down** by two foam strips under the lid. Before this nothing held it from above.
 - **Lid is white plastic, no metal outside.** The simulation showed the fan carries the heat away, not the lid. The chip now has FriendlyElec's own heatsink for this board (T6HS, US$2).
-- **Lid fit:** covers the full top with an even shoulder. Nine screws from below. A soft cord in a groove keeps rain out of the joint.
+- **Lid fit:** covers the full top, with a 4 mm ledge in the body under its edge all round. The name is four black letters in pockets 1 mm deep. Nine screws from below. A soft cord in a groove keeps rain out of the joint.
 - **Assembly:** board, battery and cameras go in straight from above with the lid off. `insert_check.py` and `camera_path.py` test this.
 - **Button:** a real 16 mm waterproof push button through the lid, nut inside, 37 mm of free depth under it. Its push-on wires come off, so the lid lifts away.
 - **Behind the battery:** 42 mm of room for the fuse, heat cut-out, lever connectors and wires.
