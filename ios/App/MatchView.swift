@@ -247,7 +247,7 @@ struct Pitch: View {
             let i = Int(fx), j = Int(fy), a = fx - Double(i), c = fy - Double(j), n = j * w + i
             let up = b[n] * (1 - a) + b[n + 1] * a, down = b[n + w] * (1 - a) + b[n + w + 1] * a
             let t = pow(min(1, (up * (1 - c) + down * c) / top), 0.75), q = steps.firstIndex { t <= $0.0 } ?? 5, r = max(1, q)
-            let u = (t - steps[r - 1].0) / (steps[r].0 - steps[r - 1].0), s = min(max((t - 0.06) / 0.34, 0), 1), alpha = 0.92 * s * s * (3 - 2 * s), o = (y * w * k + x) * 4
+            let u = (t - steps[r - 1].0) / (steps[r].0 - steps[r - 1].0), s = min(max((t - 0.06) / 0.34, 0), 1), alpha = 0.92 * s * s * (3 - 2 * s), o = ((h * k - 1 - y) * w * k + x) * 4      // the first row of the numbers is the side of the camera: it belongs at the bottom, like in the video
             for z in 0..<3 { px[o + z] = UInt8((steps[r - 1].1[z] + (steps[r].1[z] - steps[r - 1].1[z]) * u) * alpha) }
             px[o + 3] = UInt8(255 * alpha)
         } }

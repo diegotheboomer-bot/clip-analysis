@@ -60,7 +60,7 @@ struct MatchData {
         share = num(s["A"]) / max(1, num(s["A"]) + num(s["B"]))
         for e in d["events"] as? [[Any]] ?? [] where e.count > 2 { count[(e[1] as? String ?? "") + String((e[2] as? String ?? " ").prefix(1)), default: 0] += 1 }
         let a1 = (d["shape"] as? [String: Any])?["A1"] as? [String: Any]
-        shape = (a1?["pos"] as? [[Any]] ?? []).map { CGPoint(x: 53.5 + num($0[0]), y: 36 + num($0[1])) }
+        shape = (a1?["pos"] as? [[Any]] ?? []).map { CGPoint(x: 53.5 + num($0[0]), y: 36 - num($0[1])) }
         them = MatchData.shirt((d["kit"] as? [String: String])?["B"] ?? "#808080")
     }
 
