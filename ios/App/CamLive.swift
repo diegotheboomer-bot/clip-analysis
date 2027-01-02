@@ -5,7 +5,7 @@ import SwiftUI
 struct CamLive: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
-    struct Goal: Identifiable { let id = UUID(); let ours: Bool; var no = "" }
+    struct Goal: Identifiable { let id = UUID(); let ours: Bool }
     @State private var began: Date?
     @State private var goals: [Goal] = []
     @State private var ask = false
@@ -24,7 +24,7 @@ struct CamLive: View {
         VStack(spacing: 0) {
             top.padding(.horizontal, Brand.side).padding(.bottom, 10)
             Loop().aspectRatio(16 / 9, contentMode: .fit).accessibilityLabel("Camera picture, a sample")
-            Group { if began == nil { before } else if ask { scorer } else { during } }.frame(maxHeight: .infinity, alignment: .top)
+            Group { if began == nil { before } else { during } }.frame(maxHeight: .infinity, alignment: .top)
         }
         .background(Brand.back.ignoresSafeArea()).animation(.snappy, value: ask)
         .alert("End the match?", isPresented: $end) { Button("End it", role: .destructive) { dismiss() }; Button("Keep going", role: .cancel) {} } message: { Text("This is only practice, nothing was sent or kept.") }
@@ -68,6 +68,10 @@ struct CamLive: View {
                 TimelineView(.periodic(from: began, by: 1)) { t in Mark(clock(max(0, t.date.timeIntervalSince(began))), 58) }.padding(.top, 24)
                 Text("\(store.c.name) v \(them)").small().padding(.bottom, 10)
             }
+            if ask, let g = goals.last {
+                HStack(spacing: 12) { Mark("Goal", 22).foregroundStyle(Brand.orange); Text(short(g.ours ? store.c.name : them)).font(.head(17)).lineLimit(1); Spacer(minLength: 4); Button("Undo") { _ = goals.popLast(); ask = false }.font(.head(16)).frame(minWidth: 60, minHeight: 44).buttonStyle(Whole()) }
+                    .padding(.horizontal, 18).frame(height: 62).background(Brand.card, in: .rect(cornerRadius: Brand.r))
+            }
             if part < 2 { plain(part == 0 ? "Half-time" : "Start the second half") { part += 1 } }
             if !count { plain("Show the score") { count = true } }
             Spacer(minLength: 0)
@@ -81,26 +85,9 @@ struct CamLive: View {
     private func short(_ t: String) -> String { t.split(separator: " ").first.map(String.init) ?? t }
     /// One large button for each team, ours is the light one. The strip below has the colour of the shirts.
     private func goal(_ ours: Bool) -> some View {
-        Button { goals.append(Goal(ours: ours)); ask = true } label: {
+        Button { let g = Goal(ours: ours); goals.append(g); ask = true; Task { try? await Task.sleep(for: .seconds(15)); if goals.last?.id == g.id { ask = false } } } label: {
             VStack(spacing: 6) { Mark("+ Goal", 26); Text(short(ours ? store.c.name : them)).font(.head(16)) }.foregroundStyle(ours ? Color.black : Brand.cream).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { Rectangle().fill(ours ? Brand.cream : Brand.card2).overlay(alignment: .bottom) { Rectangle().fill(ours ? Color(white: 0.6) : MatchData.shared.them).frame(height: 9) } }.clipShape(.rect(cornerRadius: Brand.r))
         }.buttonStyle(Press()).accessibilityLabel("Goal \(ours ? store.c.name : them)").sensoryFeedback(.success, trigger: n(ours))
-    }
-
-    /// Right after a goal: the number, or a goal taken back.
-    private var scorer: some View {
-        let ours = goals.last?.ours == true, l = store.team.squad.filter { !$0.no.isEmpty }
-        return VStack(alignment: .leading, spacing: 16) {
-            HStack { Mark(ours ? "Who scored?" : "Goal", 24); Spacer(); Mark("\(n(true))–\(n(false))", 30) }
-            if ours {
-                ScrollView { LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
-                    ForEach(l) { s in Button { if !goals.isEmpty { goals[goals.count - 1].no = s.no }; ask = false } label: { Mark(s.no, 24).fixedSize().frame(maxWidth: .infinity).frame(height: 66).background(Brand.card2, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Number \(s.no) scored") }
-                } }.scrollIndicators(.hidden)
-            } else { Text("For \(them).").small(); Spacer(minLength: 0) }
-            HStack(spacing: 12) {
-                Button { _ = goals.popLast(); ask = false } label: { Text("Undo goal").font(.head(17)).frame(maxWidth: .infinity).frame(height: 62).overlay { RoundedRectangle(cornerRadius: Brand.r).strokeBorder(Color(white: 0.36), lineWidth: 2) }.contentShape(.rect) }.buttonStyle(Press())
-                Button { ask = false } label: { Text(ours ? "Skip" : "Done").font(.head(17)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 62).background(Brand.cream, in: .rect(cornerRadius: Brand.r)) }.buttonStyle(Press())
-            }
-        }.padding(.horizontal, Brand.side).padding(.top, 20).padding(.bottom, 12).frame(maxHeight: .infinity).background(Brand.card)
     }
 }

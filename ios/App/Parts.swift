@@ -22,15 +22,12 @@ struct Page<T: View, C: View>: View {
     }
 }
 
-/// The light over the pitch at the top of every page, going into the dark.
+/// A faint grey light at the top of every page, going into the black.
 struct Glow: View {
     var tall: CGFloat = 440
     var body: some View {
         Brand.back.overlay(alignment: .top) {
-            ZStack {
-                LinearGradient(stops: [.init(color: Color(red: 0.20, green: 0.27, blue: 0.16), location: 0), .init(color: Color(red: 0.13, green: 0.19, blue: 0.11), location: 0.45), .init(color: Brand.back, location: 1)], startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Color(red: 0.40, green: 0.45, blue: 0.50).opacity(0.75), .clear], center: .topTrailing, startRadius: 0, endRadius: tall * 0.6)
-            }.frame(height: tall)
+            RadialGradient(colors: [Color(white: 0.17), .clear], center: .topTrailing, startRadius: 0, endRadius: tall * 0.8).frame(height: tall)
         }.clipped().accessibilityHidden(true)
     }
 }

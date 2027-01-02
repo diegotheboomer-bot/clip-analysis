@@ -73,7 +73,7 @@ struct StartCam: View { var body: some View { Image(uiImage: Pic.load("startcam.
 
 /// Our own ground: the orange that fades into the dark.
 struct Ground: View {
-    private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (62, 20, 8, 0.88), (26, 20, 14, 0.95), (10, 21, 16, 1)]
+    private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (62, 20, 8, 0.88), (26, 14, 10, 0.95), (11, 11, 12, 1)]
     var body: some View {
         LinearGradient(stops: Self.fade.map { .init(color: Color(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255), location: $0.3) }, startPoint: .top, endPoint: .bottom).accessibilityHidden(true)
     }

@@ -4,11 +4,11 @@ import SwiftUI
 enum Brand {
     static let name = "Hauk"
     static let orange = Color(red: 0.945, green: 0.376, blue: 0.133)   // only for our own buttons, never for a team or anything bad
-    static let back = Color(red: 0.039, green: 0.082, blue: 0.063)     // the green of a pitch at night
-    static let card = Color(red: 0.075, green: 0.133, blue: 0.106)
-    static let card2 = Color(red: 0.133, green: 0.200, blue: 0.169)
-    static let grass = Color(red: 0.051, green: 0.165, blue: 0.118)     // every pitch in the app
-    static let mute = Color(red: 0.66, green: 0.68, blue: 0.65)
+    static let back = Color(red: 0.043, green: 0.043, blue: 0.047)     // black; the only green is the grass in real pictures
+    static let card = Color(red: 0.094, green: 0.094, blue: 0.102)
+    static let card2 = Color(red: 0.153, green: 0.153, blue: 0.165)
+    static let grass = Color(red: 0.043, green: 0.043, blue: 0.047)     // every pitch in the app: black, the owner does not want it green
+    static let mute = Color(red: 0.67, green: 0.66, blue: 0.65)
     static let cream = Color(red: 0.992, green: 0.969, blue: 0.941)     // our white
     static let side: CGFloat = 21      // the same line as Apple's bar at the bottom
     /// Only two curves in the whole app: one for blocks, one for what lies inside a block. Round is for people, numbers and icon buttons.

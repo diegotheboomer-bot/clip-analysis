@@ -25,13 +25,9 @@ struct MatchView: View {
                 .aspectRatio(big ? nil : 16 / 9, contentMode: .fit).ignoresSafeArea(edges: big ? .all : [])
             if !big {
                 VStack(spacing: 6) {
-                    HStack(spacing: 8) {
-                        Crest(size: 36); Text(store.c.name).frame(maxWidth: .infinity, alignment: .leading)
-                        Mark(Sample.score, 31).fixedSize()
-                        Text(Sample.opp).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing); Badge(name: Sample.opp, colour: 1, size: 36, paint: d.them)
-                    }.font(.head(15)).lineLimit(2).minimumScaleFactor(0.8).frame(height: 54).accessibilityElement(children: .ignore).accessibilityLabel("\(Sample.opp), \(Sample.score), \(Sample.day)")
+                    EndScore(us: store.c.name, them: Sample.opp, score: Sample.score, paint: d.them).accessibilityElement(children: .ignore).accessibilityLabel("\(Sample.opp), \(Sample.score), \(Sample.day)")
                     if !fan { Tabs(names: ["Watch", "Team", "Players"], at: $tab) }
-                }.padding(.horizontal, Brand.side).padding(.top, 8)
+                }.padding(.horizontal, Brand.side).padding(.top, 14)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         switch tab { case 0: Watch(film: film, onlyMoments: fan, drag: $drag); case 1: team; default: people }
@@ -206,6 +202,7 @@ struct Pitch: View {
             let edge = 0.4, k = s.width / (107 + edge * 2)           // the lines start and end with the text above
             c.scaleBy(x: k, y: k); c.translateBy(x: edge, y: edge)
             let field = Path(roundedRect: CGRect(x: 0, y: 0, width: 107, height: 72), cornerRadius: 4.2, style: .continuous)      // round corners, the owner's wish
+            c.fill(field, with: .color(Brand.grass))      // the ground is the same shape as the line, so the corners are always the same curve
             if let heat { var h = c; h.clip(to: field); h.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(x: 0, y: 0, width: 107, height: 72)) }
             var p = field
             p.move(to: CGPoint(x: 53.5, y: 0)); p.addLine(to: CGPoint(x: 53.5, y: 72))
@@ -218,7 +215,7 @@ struct Pitch: View {
             }
             c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.3 : 0.5)), lineWidth: 0.45)
             for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(Brand.cream)) }
-        }.aspectRatio(107.8 / 72.8, contentMode: .fit).background(Brand.grass).clipShape(.rect(cornerRadius: 15, style: .continuous))
+        }.aspectRatio(107.8 / 72.8, contentMode: .fit)
     }
 }
 
@@ -256,5 +253,22 @@ struct Pitch: View {
         } }
         guard let d = CGDataProvider(data: Data(px) as CFData) else { return nil }
         return CGImage(width: w * k, height: h * k, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * k * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: d, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+}
+
+/// The final score under the video: each team on its own colour, cut at the lean of our letters.
+struct EndScore: View {
+    let us: String, them: String, score: String, paint: Color
+    private var n: [String] { score.components(separatedBy: "–") }
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 8) { Text(us).frame(maxWidth: .infinity, alignment: .leading); Mark(n.first ?? "", 36).fixedSize() }.padding(.leading, 16).padding(.trailing, 20).foregroundStyle(.black).frame(maxWidth: .infinity)
+            HStack(spacing: 8) { Mark(n.last ?? "", 36).fixedSize(); Text(them).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing) }.padding(.leading, 20).padding(.trailing, 16).foregroundStyle(.white).frame(maxWidth: .infinity)
+        }.font(.head(15)).lineLimit(2).minimumScaleFactor(0.8).frame(height: 62)
+            .background { Canvas { c, s in
+                let lean = s.height * 0.249 / 2, m = s.width / 2, gap: CGFloat = 3
+                c.fill(Path { p in p.addLines([CGPoint(x: 0, y: 0), CGPoint(x: m + lean - gap, y: 0), CGPoint(x: m - lean - gap, y: s.height), CGPoint(x: 0, y: s.height)]); p.closeSubpath() }, with: .color(Brand.cream))
+                c.fill(Path { p in p.addLines([CGPoint(x: m + lean + gap, y: 0), CGPoint(x: s.width, y: 0), CGPoint(x: s.width, y: s.height), CGPoint(x: m - lean + gap, y: s.height)]); p.closeSubpath() }, with: .color(paint))
+            } }.clipShape(.rect(cornerRadius: Brand.r2))
     }
 }

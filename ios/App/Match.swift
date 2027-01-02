@@ -152,7 +152,7 @@ enum Sample {
     @MainActor func film(_ g: Game?, _ who: Who? = nil) {
         let t = c.teams.first { t in t.games.contains { $0.id == g?.id } } ?? team
         let d = UserDefaults.standard
-        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true, keep: Account.shared.keeps && d.object(forKey: "toHauk") as? Bool ?? true)
+        Air.shared.m = Air.Match(game: g?.id, team: t.name, us: c.name, them: g?.opp ?? "", home: g?.home ?? true, half: d.object(forKey: "liveHalf") as? Int ?? 30, tube: d.object(forKey: "toYouTube") as? Bool ?? true, keep: Account.shared.keeps && d.object(forKey: "toHauk") as? Bool ?? true, paint: c.colour)
         Air.shared.m.who = who ?? g?.who ?? Who.last(t)
         live = true
     }

@@ -24,7 +24,7 @@ struct LivePage: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
     @State private var air = Air.shared
-    @State private var ask = false             // who scored?
+    @State private var ask = false             // just after a goal: take it back?
     @State private var end = false
     @State private var pinch: Double?
     @State private var marked = false
@@ -148,10 +148,8 @@ struct LivePage: View {
             .buttonStyle(Press()).accessibilityLabel("Goal \(name)")
     }
     private func scored(_ g: Air.Goal) -> some View {
-        let squad = store.c.teams.first { $0.name == air.m.team }?.squad ?? []
-        return HStack(spacing: 14) {
-            Text(g.ours && !squad.isEmpty ? "Who scored?" : "Goal \(g.ours ? air.m.us : air.m.them)").font(.head(16)).lineLimit(1).fixedSize()
-            if g.ours { ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(squad) { s in Button { air.scorer(s.no); ask = false } label: { Text(s.no).font(.head(16)).frame(width: 44, height: 44).background(.white.opacity(0.14), in: .circle) }.buttonStyle(Whole()).accessibilityLabel("Number \(s.no) scored") } } }.scrollIndicators(.hidden) } else { Spacer(minLength: 0) }
+        HStack(spacing: 14) {
+            Text("Goal \(g.ours ? air.m.us : air.m.them)").font(.head(16)).lineLimit(1)
             Button("Undo") { air.undo(); ask = false }.fontWeight(.semibold).frame(height: 44).buttonStyle(Whole())
         }.padding(.horizontal, 18).frame(height: 60).glassEffect(in: .rect(cornerRadius: Brand.r))
     }

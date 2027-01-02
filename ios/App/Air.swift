@@ -12,11 +12,12 @@ import VideoToolbox
     static let shared = Air()
     enum Step { case ready, starting, on, ending, over }
     enum Net { case none, good, weak, lost }
-    struct Goal: Codable, Identifiable { var id = UUID(); let ours: Bool; var no = ""; let at: Date; let clock: String }
+    struct Goal: Codable, Identifiable { var id = UUID(); let ours: Bool; let at: Date; let clock: String }
     /// Everything about the match that is being filmed. Kept on the phone, so that it goes on after the app was closed.
     struct Match: Codable {
         var game: String?, team = "", us = "", them = "", home = true, all = false, half = 30, tube = true, keep: Bool?      // keep: the recording goes to the club at Hauk afterwards; tube: also live on YouTube, otherwise only recorded
         var site: Bool?                    // live at Hauk itself, in the app and on the website
+        var paint: Int?                    // the colour of our club, for the score in the picture
         var who: Who?                      // who can watch, chosen before the start
         var show: Google.Show?
         var live: Bool { tube || site == true }
@@ -230,7 +231,6 @@ import VideoToolbox
     func turnOver() { if m.turns.count < 4 { m.turns.append(.now) } }
     func turnBack() { if !m.turns.isEmpty { m.turns.removeLast() } }
     func goal(_ ours: Bool) { m.goals.append(Goal(ours: ours, at: .now, clock: m.clock(.now))); flash = .now + 7 }
-    func scorer(_ no: String) { if !m.goals.isEmpty { m.goals[m.goals.count - 1].no = no; flash = .now + 7; draw(always: true) } }
     func undo() { if !m.goals.isEmpty { m.goals.removeLast(); flash = .distantPast; draw(always: true) } }
     func mark() { m.marks.append(.now) }
     @ObservationIgnored private var flash = Date.distantPast
@@ -239,21 +239,22 @@ import VideoToolbox
         guard ready, !m.them.isEmpty else { if !drawn.isEmpty { drawn = ""; Task { await Board.shared.show(nil) } }; return }
         let g = flash > .now ? m.goals.last : nil, c = m.clock(.now)
         let left = m.home ? (m.us, m.count(true)) : (m.them, m.count(false)), right = m.home ? (m.them, m.count(false)) : (m.us, m.count(true))
-        let goal = g.map { x in "Goal \(x.ours ? m.us : m.them)" + (x.no.isEmpty ? "" : ", number \(x.no)") } ?? ""
+        let goal = g.map { $0.ours ? m.us : m.them } ?? ""
         let all = "\(left)\(right)\(c)\(goal)"
         guard always || all != drawn else { return }
         drawn = all
-        let i = Board.picture(left, right, c, goal)
+        let k = m.paint ?? 0, ours = UIColor(Club.colours[min(max(k, 0), Club.colours.count - 1)]), other = UIColor(white: 0.6, alpha: 1)      // we do not know the colour of the other team
+        let i = Board.picture(left, right, m.home ? (ours, other) : (other, ours), c, goal)
         Task { await Board.shared.show(i) }
     }
-    /// The words under the video on YouTube. Shirt numbers only, never names: these are often children.
+    /// The words under the video on YouTube. Teams only, never a player: these are often children.
     func words(_ m: Match, from start: Date) -> String {
         var l: [(Date, String)] = [(start, "Start")]
         for (i, t) in m.turns.enumerated() { l.append((t, ["Kick-off", "Half-time", "Second half", "Full time"][i])) }
         var a = 0, b = 0
         for g in m.goals {
             if g.ours { a += 1 } else { b += 1 }
-            l.append((g.at.addingTimeInterval(-15), "Goal \(g.ours ? m.us : m.them) \(m.home ? "\(a)–\(b)" : "\(b)–\(a)")" + (g.no.isEmpty ? "" : ", number \(g.no)")))
+            l.append((g.at.addingTimeInterval(-15), "Goal \(g.ours ? m.us : m.them) \(m.home ? "\(a)–\(b)" : "\(b)–\(a)")"))
         }
         for t in m.marks { l.append((t.addingTimeInterval(-15), "Moment")) }
         return m.team + "\n\n" + l.sorted { $0.0 < $1.0 }.map { t, w in let s = Int(max(0, t.timeIntervalSince(start))); return (s >= 3600 ? "\(s / 3600):" + String(format: "%02d:%02d", s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)) + " " + w }.joined(separator: "\n")
@@ -399,23 +400,51 @@ actor Pace: StreamBitRateStrategy {
     }
     func show(_ i: CIImage?) { layer?.ciImage = i; layer?.isVisible = i != nil }
 
-    nonisolated static func picture(_ a: (String, Int), _ b: (String, Int), _ clock: String, _ goal: String) -> CIImage? {
-        let f = UIFont.systemFont(ofSize: 38, weight: .semibold), n = UIFont.monospacedDigitSystemFont(ofSize: 42, weight: .bold), t = UIFont.monospacedDigitSystemFont(ofSize: 36, weight: .semibold)
+    /// Dark glass at the top left: both teams, the score, the clock. After a goal a second line says who scored it, the team and never the player.
+    nonisolated static func picture(_ a: (String, Int), _ b: (String, Int), _ paint: (UIColor, UIColor), _ clock: String, _ goal: String) -> CIImage? {
+        func font(_ n: String, _ s: CGFloat) -> UIFont { UIFont(name: n, size: s) ?? .systemFont(ofSize: s, weight: .bold) }
+        let f = font("HaukHead-Regular", 32), n = font("HaukTitle-Regular", 52), t = font("HaukText-SemiBold", 29), h: CGFloat = 80, pad: CGFloat = 26, gap: CGFloat = 22, lean: CGFloat = 0.249
+        let cream = UIColor(red: 0.992, green: 0.969, blue: 0.941, alpha: 1), orange = UIColor(red: 1, green: 0.416, blue: 0.169, alpha: 1)
         func short(_ s: String) -> String { s.count > 18 ? s.prefix(17).trimmingCharacters(in: .whitespaces) + "…" : s }
         func wide(_ s: String, _ f: UIFont) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: f]).width) }
-        let score = "\(a.1)–\(b.1)", pad: CGFloat = 26, h: CGFloat = 76
-        let w = [wide(short(a.0), f) + pad * 2, wide(score, n) + pad * 2, wide(short(b.0), f) + pad * 2, clock.isEmpty ? 0 : max(wide(clock, t), wide("00:00", t)) + pad * 2]
-        let line = w.reduce(0, +), gw = goal.isEmpty ? 0 : wide(goal, f) + pad * 2, size = CGSize(width: max(line, gw), height: goal.isEmpty ? h : h * 2 + 10)
+        let an = short(a.0), bn = short(b.0), to = short(goal), stripe: CGFloat = 10, dash: CGFloat = 16
+        let time = clock.isEmpty ? 0 : gap * 2 + max(wide(clock, t), wide("00:00", t))
+        let names: CGFloat = wide(an, f) + wide(bn, f), numbers: CGFloat = wide("\(a.1)", n) + wide("\(b.1)", n)
+        let space: CGFloat = pad * 2 + stripe * 2 + gap * 5.4 + dash
+        let line: CGFloat = names + numbers + space + time
+        let low: CGFloat = goal.isEmpty ? 0 : pad * 2 + gap + wide("GOAL", n) + wide(to, f)
         let form = UIGraphicsImageRendererFormat(); form.scale = 1; form.opaque = false; form.preferredRange = .standard
-        let im = UIGraphicsImageRenderer(size: size, format: form).image { c in
-            let g = c.cgContext, black = UIColor(white: 0.03, alpha: 0.88)
-            func text(_ s: String, _ f: UIFont, _ ink: UIColor, _ r: CGRect) { (s as NSString).draw(at: CGPoint(x: r.midX - wide(s, f) / 2, y: r.midY - f.lineHeight / 2), withAttributes: [.font: f, .foregroundColor: ink]) }
-            g.saveGState(); UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: line, height: h), cornerRadius: 16).addClip()
-            black.setFill(); g.fill(CGRect(x: 0, y: 0, width: line, height: h))
-            UIColor.white.setFill(); g.fill(CGRect(x: w[0], y: 0, width: w[1], height: h))
-            text(short(a.0), f, .white, CGRect(x: 0, y: 0, width: w[0], height: h)); text(score, n, .black, CGRect(x: w[0], y: 0, width: w[1], height: h))
-            text(short(b.0), f, .white, CGRect(x: w[0] + w[1], y: 0, width: w[2], height: h)); text(clock, t, .white, CGRect(x: line - w[3], y: 0, width: w[3], height: h)); g.restoreGState()
-            if !goal.isEmpty { let r = CGRect(x: 0, y: h + 10, width: gw, height: h); UIColor.white.setFill(); UIBezierPath(roundedRect: r, cornerRadius: 16).fill(); text(goal, f, .black, r) }
+        let im = UIGraphicsImageRenderer(size: CGSize(width: ceil(max(line, low)), height: goal.isEmpty ? h : h * 2 + 12), format: form).image { c in
+            let g = c.cgContext
+            func glass(_ r: CGRect) {
+                UIColor(white: 0.04, alpha: 0.7).setFill(); UIBezierPath(roundedRect: r, cornerRadius: 20).fill()
+                let e = UIBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: 19); e.lineWidth = 2; UIColor(white: 1, alpha: 0.18).setStroke(); e.stroke()
+            }
+            /// Writes from x on, in the middle of the line, and gives back where it ends.
+            func text(_ s: String, _ f: UIFont, _ ink: UIColor, _ x: CGFloat, _ mid: CGFloat, leans: Bool = false) -> CGFloat {
+                let y = mid + f.capHeight / 2 - f.ascender, w = wide(s, f)
+                g.saveGState()
+                if leans { g.concatenate(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * mid, ty: 0)) }
+                (s as NSString).draw(at: CGPoint(x: x, y: y), withAttributes: [.font: f, .foregroundColor: ink]); g.restoreGState()
+                return x + w
+            }
+            func mark(_ k: UIColor, _ x: CGFloat) -> CGFloat {
+                g.saveGState(); g.concatenate(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * h / 2, ty: 0)); k.setFill(); UIBezierPath(roundedRect: CGRect(x: x, y: h / 2 - 19, width: stripe, height: 38), cornerRadius: 3).fill(); g.restoreGState()
+                return x + stripe
+            }
+            glass(CGRect(x: 0, y: 0, width: line, height: h))
+            var x = mark(paint.0, pad) + gap
+            x = text(an, f, cream, x, h / 2) + gap
+            x = text("\(a.1)", n, cream, x, h / 2, leans: true) + gap * 0.7
+            UIColor(white: 1, alpha: 0.45).setFill(); g.fill(CGRect(x: x, y: h / 2 - 2, width: dash, height: 4)); x += dash + gap * 0.7
+            x = text("\(b.1)", n, cream, x, h / 2, leans: true) + gap
+            x = text(bn, f, cream, x, h / 2) + gap
+            x = mark(paint.1, x)
+            if !clock.isEmpty { x += gap; UIColor(white: 1, alpha: 0.25).setFill(); g.fill(CGRect(x: x, y: h / 2 - 17, width: 2, height: 34)); _ = text(clock, t, cream, x + gap, h / 2) }
+            if !goal.isEmpty {
+                glass(CGRect(x: 0, y: h + 12, width: low, height: h)); let m = h * 1.5 + 12
+                x = text("GOAL", n, orange, pad, m, leans: true) + gap; _ = text(to, f, cream, x, m)
+            }
         }
         return CIImage(image: im)
     }
