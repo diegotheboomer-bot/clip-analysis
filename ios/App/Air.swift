@@ -400,25 +400,30 @@ actor Pace: StreamBitRateStrategy {
     }
     func show(_ i: CIImage?) { layer?.ciImage = i; layer?.isVisible = i != nil }
 
-    /// Dark glass at the top left: both teams, the score, the clock. After a goal a second line says who scored it, the team and never the player.
+    /// Three letters for each team, like on TV. Two teams that would get the same letters keep a longer piece of their names.
+    nonisolated static func letters(_ a: String, _ b: String) -> (String, String) {
+        func cut(_ s: String) -> String { String((s.split(separator: " ").map(String.init).first { $0.count > 2 } ?? s).prefix(3)).uppercased() }
+        return cut(a) == cut(b) ? (String(a.prefix(12)), String(b.prefix(12))) : (cut(a), cut(b))
+    }
+    /// Small dark glass at the top left: both teams, the score, the clock. After a goal a second line says who scored it, the team and never the player.
     nonisolated static func picture(_ a: (String, Int), _ b: (String, Int), _ paint: (UIColor, UIColor), _ clock: String, _ goal: String) -> CIImage? {
         func font(_ n: String, _ s: CGFloat) -> UIFont { UIFont(name: n, size: s) ?? .systemFont(ofSize: s, weight: .bold) }
-        let f = font("HaukHead-Regular", 32), n = font("HaukTitle-Regular", 52), t = font("HaukText-SemiBold", 29), h: CGFloat = 80, pad: CGFloat = 26, gap: CGFloat = 22, lean: CGFloat = 0.249
+        let f = font("HaukHead-Regular", 31), n = font("HaukTitle-Regular", 43), t = font("HaukText-SemiBold", 28), h: CGFloat = 66, pad: CGFloat = 22, gap: CGFloat = 16, lean: CGFloat = 0.249
         let cream = UIColor(red: 0.992, green: 0.969, blue: 0.941, alpha: 1), orange = UIColor(red: 1, green: 0.416, blue: 0.169, alpha: 1)
         func short(_ s: String) -> String { s.count > 18 ? s.prefix(17).trimmingCharacters(in: .whitespaces) + "…" : s }
         func wide(_ s: String, _ f: UIFont) -> CGFloat { ceil((s as NSString).size(withAttributes: [.font: f]).width) }
-        let an = short(a.0), bn = short(b.0), to = short(goal), stripe: CGFloat = 10, dash: CGFloat = 16
+        let (an, bn) = letters(a.0, b.0), to = short(goal), stripe: CGFloat = 9, dash: CGFloat = 12
         let time = clock.isEmpty ? 0 : gap * 2 + max(wide(clock, t), wide("00:00", t))
         let names: CGFloat = wide(an, f) + wide(bn, f), numbers: CGFloat = wide("\(a.1)", n) + wide("\(b.1)", n)
         let space: CGFloat = pad * 2 + stripe * 2 + gap * 5.4 + dash
         let line: CGFloat = names + numbers + space + time
         let low: CGFloat = goal.isEmpty ? 0 : pad * 2 + gap + wide("GOAL", n) + wide(to, f)
         let form = UIGraphicsImageRendererFormat(); form.scale = 1; form.opaque = false; form.preferredRange = .standard
-        let im = UIGraphicsImageRenderer(size: CGSize(width: ceil(max(line, low)), height: goal.isEmpty ? h : h * 2 + 12), format: form).image { c in
+        let im = UIGraphicsImageRenderer(size: CGSize(width: ceil(max(line, low)), height: goal.isEmpty ? h : h * 2 + 10), format: form).image { c in
             let g = c.cgContext
             func glass(_ r: CGRect) {
-                UIColor(white: 0.04, alpha: 0.7).setFill(); UIBezierPath(roundedRect: r, cornerRadius: 20).fill()
-                let e = UIBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: 19); e.lineWidth = 2; UIColor(white: 1, alpha: 0.18).setStroke(); e.stroke()
+                UIColor(white: 0.04, alpha: 0.7).setFill(); UIBezierPath(roundedRect: r, cornerRadius: 18).fill()
+                let e = UIBezierPath(roundedRect: r.insetBy(dx: 1, dy: 1), cornerRadius: 17); e.lineWidth = 2; UIColor(white: 1, alpha: 0.18).setStroke(); e.stroke()
             }
             /// Writes from x on, in the middle of the line, and gives back where it ends.
             func text(_ s: String, _ f: UIFont, _ ink: UIColor, _ x: CGFloat, _ mid: CGFloat, leans: Bool = false) -> CGFloat {
@@ -429,7 +434,7 @@ actor Pace: StreamBitRateStrategy {
                 return x + w
             }
             func mark(_ k: UIColor, _ x: CGFloat) -> CGFloat {
-                g.saveGState(); g.concatenate(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * h / 2, ty: 0)); k.setFill(); UIBezierPath(roundedRect: CGRect(x: x, y: h / 2 - 19, width: stripe, height: 38), cornerRadius: 3).fill(); g.restoreGState()
+                g.saveGState(); g.concatenate(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * h / 2, ty: 0)); k.setFill(); UIBezierPath(roundedRect: CGRect(x: x, y: h / 2 - 16, width: stripe, height: 32), cornerRadius: 3).fill(); g.restoreGState()
                 return x + stripe
             }
             glass(CGRect(x: 0, y: 0, width: line, height: h))
@@ -442,7 +447,7 @@ actor Pace: StreamBitRateStrategy {
             x = mark(paint.1, x)
             if !clock.isEmpty { x += gap; UIColor(white: 1, alpha: 0.25).setFill(); g.fill(CGRect(x: x, y: h / 2 - 17, width: 2, height: 34)); _ = text(clock, t, cream, x + gap, h / 2) }
             if !goal.isEmpty {
-                glass(CGRect(x: 0, y: h + 12, width: low, height: h)); let m = h * 1.5 + 12
+                glass(CGRect(x: 0, y: h + 10, width: low, height: h)); let m = h * 1.5 + 10
                 x = text("GOAL", n, orange, pad, m, leans: true) + gap; _ = text(to, f, cream, x, m)
             }
         }
