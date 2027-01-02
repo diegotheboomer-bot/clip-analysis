@@ -4,39 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Watch · Hauk</title>
+<meta name="theme-color" content="#0b0b0b">
+<title>Hauk</title>
 <link rel="icon" href="hauk-icon.svg">
-<style>
-@font-face { font-family:Archivo; src:url(archivo.woff2) format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap }
-:root { color-scheme:dark; --card:#131418; --card2:#1d1f24; --mute:#a3a8b0; --a:#e25a1f }
-* { box-sizing:border-box; min-width:0 } [hidden] { display:none!important }
-body { margin:0; background:#000; color:#fff; font:17px/1.45 Archivo,system-ui,sans-serif }
-/* our own ground: orange, the name and the camera; full on the first page, a slim band on the others */
-#top { background:var(--a); padding-top:env(safe-area-inset-top); overflow:hidden } header { display:flex; align-items:center; justify-content:space-between; height:64px } header img { height:16px } #top .t { color:#fff }
-#hero { display:none } .front #hero, .mid #hero { display:block } .mid #hero h1 { display:none } #hero h1 { font-size:clamp(38px,10.4vw,56px); line-height:1; margin:14px 0 0; font-weight:800; letter-spacing:-.02em } #hero img { display:block; width:100%; height:auto; margin:22px 0 -26px } .mid #hero img { width:70%; margin:0 auto -18px }
-header, #hero, main { width:min(620px,100%); margin:auto; padding-inline:max(20px,env(safe-area-inset-left)) }
-main { padding-bottom:60px }
-h1 { font-size:34px; line-height:1.1; margin:28px 0 8px } h2 { font-size:20px; margin:34px 0 12px } p { margin:0; color:var(--mute) }
-button, .b { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; border:0; padding:0; border-radius:20px; background:var(--card2); color:#fff; font:600 17px Archivo,system-ui,sans-serif; text-decoration:none; cursor:pointer }
-.w { background:#fff; color:#000 } .t { width:auto; min-height:44px; background:none; color:var(--mute) } button:disabled { opacity:.4 } :focus-visible { outline:2px solid #fff; outline-offset:2px }
-input { width:100%; height:56px; border:0; border-radius:20px; padding:0 16px; background:var(--card); color:#fff; font:18px Archivo,system-ui,sans-serif } label { display:block; margin:22px 0 8px; font-weight:600 }
-.g { background:var(--card); border-radius:20px; padding:0 16px } .g > * + * { border-top:1px solid #2b2d33 }
-.r { display:flex; align-items:center; gap:12px; min-height:64px; width:100%; border-radius:0; background:none; text-align:left; justify-content:flex-start } .r > :first-child { flex:1; font-weight:600; line-height:1.45 } .r small { display:block; color:var(--mute); font-size:15px; line-height:1.45; font-weight:400 } .r b { font-size:19px; font-variant-numeric:tabular-nums }
-.live { background:var(--card); border-radius:20px; padding:16px; margin-top:16px } .live i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px } .live .r { padding:0 } .live .b { border-radius:12px }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:8px } [aria-pressed=true] { background:#fff; color:#000 }
-video { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:20px; margin-top:12px } #say { min-height:28px; margin:14px 0; color:#fff; font-weight:600 } .gap { margin-top:12px }
-.big { font-size:26px; line-height:1.15; margin-top:52px } .pics { display:grid; gap:26px } .pics img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:20px; margin-bottom:12px } .pics b { font-size:19px }
-ol { list-style:none; margin:0 } .r > b:first-child { flex:none; width:26px; font-size:22px } #g { margin-top:24px; min-height:44px; color-scheme:light }
-#hero { isolation:isolate } #top { position:relative; isolation:isolate } #lines { position:absolute; inset:0; width:100%; height:100%; z-index:-1 } body:not(.front):not(.mid) #lines { display:none } .pics div { position:relative } .pics i { position:absolute; left:12px; top:12px; padding:5px 12px; border-radius:20px; background:rgb(0 0 0/.7); font:600 14px Archivo,system-ui,sans-serif }
-@media (min-width:720px) { .front #lines { display:none } .pics { grid-template-columns:repeat(3,1fr); gap:20px } } @media (prefers-reduced-motion:no-preference) { #hero img { animation:up .8s cubic-bezier(.2,1.1,.4,1) both } @keyframes up { from { transform:translateY(70px); opacity:0 } } }
-@media (min-width:720px) { body.front header, body.front #hero, body.front main { width:min(900px,100%) } .front #hero { display:flex; align-items:center; gap:24px } .front #hero h1 { flex:1; padding-bottom:50px } .front #hero img { width:52%; margin:-20px 0 -26px } }
-.onair { color:#fff; font-weight:700 } .onair::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--a); margin-right:8px }
-.eye { display:inline-flex; align-items:center; gap:6px; color:var(--mute); font-size:15px; font-weight:600; font-variant-numeric:tabular-nums } .eye svg { flex:none } .eye em { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } .line { display:flex; align-items:center; justify-content:space-between; min-height:28px } .line .eye { color:#fff; font-size:17px }
-</style>
+<link rel="apple-touch-icon" href="phone/icon.png">
+<link rel="stylesheet" href="my.css?v=3">
 </head>
 <body>
-<div id="top"><svg id="lines" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true"><path fill="#000" opacity=".07" d="M-100 182H-33.3333L-422.222 340H-600ZM33.3333 182H100L-66.6667 340H-244.444ZM166.667 182H233.333L288.889 340H111.111ZM300 182H366.667L644.444 340H466.667ZM433.333 182H500L1000 340H822.222Z"/><g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"><path vector-effect="non-scaling-stroke" d="M0 182H400"/><ellipse vector-effect="non-scaling-stroke" cx="200" cy="276" rx="250" ry="66"/></g></svg><header><img src="hauk-wordmark.svg" alt="Hauk"><button class="t" id="out" hidden>Sign out</button></header><div id="hero"><h1>Watch your<br>team's games</h1><img src="phone/front.webp" width="1400" height="721" alt="The Hauk camera"></div></div>
+<header id="top"><a href="my.html" data-go="" aria-label="Hauk, first page"><img src="hauk-wordmark.svg" alt="Hauk"></a><nav id="nav"><a href="?p=watch" data-go="watch">Watch</a><a href="?p=club" data-go="club">My club</a></nav><button class="t" id="out" hidden>Sign out</button></header>
 <main><div id="p"></div><p id="say" role="status"></p></main>
-<script src="my.js?v=10"></script>
+<dialog id="d"></dialog>
+<script src="my.js?v=13"></script>
 </body>
 </html>
