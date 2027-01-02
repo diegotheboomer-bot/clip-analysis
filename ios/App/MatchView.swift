@@ -24,13 +24,19 @@ struct MatchView: View {
             PlayerView(film: film, big: big, back: leave, turn: { Turn.to(big ? .portrait : .landscapeRight) }, drag: $drag)
                 .aspectRatio(big ? nil : 16 / 9, contentMode: .fit).ignoresSafeArea(edges: big ? .all : [])
             if !big {
+                VStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        Crest(size: 36); Text(store.c.name).frame(maxWidth: .infinity, alignment: .leading)
+                        Mark(Sample.score, 31).fixedSize()
+                        Text(Sample.opp).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing); Badge(name: Sample.opp, colour: 1, size: 36, paint: d.them)
+                    }.font(.head(15)).lineLimit(2).minimumScaleFactor(0.8).frame(height: 54).accessibilityElement(children: .ignore).accessibilityLabel("\(Sample.opp), \(Sample.score), \(Sample.day)")
+                    if !fan { Tabs(names: ["Watch", "Team", "Players"], at: $tab) }
+                }.padding(.horizontal, Brand.side).padding(.top, 8)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack { VStack(alignment: .leading, spacing: 2) { Text(Sample.opp).font(.head(21)); Text(Sample.day).small() }.lineLimit(1); Spacer(); Mark(Sample.score, 33) }
                         switch tab { case 0: Watch(film: film, onlyMoments: fan, drag: $drag); case 1: team; default: people }
-                    }.padding(Brand.side).padding(.top, 2)
+                    }.padding(.horizontal, Brand.side).padding(.bottom, Brand.side)
                 }.scrollIndicators(.hidden)
-                .safeAreaInset(edge: .bottom) { if !fan { Bar(names: ["Watch", "Team", "Players"], at: $tab).padding(.horizontal, Brand.side).padding(.bottom, 4) } }
             }
         }
         .background(Brand.back.ignoresSafeArea()).statusBarHidden(big).persistentSystemOverlays(big ? .hidden : .automatic)
@@ -42,10 +48,10 @@ struct MatchView: View {
         }
         .onChange(of: tab) { if tab != 2, sel == "?" { sel = "20"; film.pick = nil } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in film.play(false) }
-        .overlay(alignment: .bottom) { ToastView().padding(.bottom, big ? 20 : 84) }
+        .overlay(alignment: .bottom) { ToastView().padding(.bottom, 20) }
     }
 
-    private func facts(_ p: MatchData.Player) -> some View { HStack(spacing: 8) { fact(String(format: "%.1f", p.km), "km covered"); fact(p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"); fact("\(p.minutes)", "min tracked") }.padding(16).card() }
+    private func facts(_ p: MatchData.Player) -> some View { Facts(list: [(String(format: "%.1f", p.km), "km covered"), (p.top > 0 ? "\(Int(p.top.rounded()))" : "–", "km/h top"), ("\(p.minutes)", "min tracked")]) }
     /// Every tap the next moment where this player is well in the picture, with the ring on.
     private func see(_ p: MatchData.Player) {
         guard !p.views.isEmpty else { return }
@@ -61,7 +67,7 @@ struct MatchView: View {
             ForEach([("Passes found", "pass"), ("Balls won", "won"), ("Shots found", "shot")], id: \.1) { t, k in
                 HStack { Text("\(d.count[k + "A"] ?? 0)").frame(width: 60, alignment: .leading); Spacer(); Text(t).fontWeight(.regular).foregroundStyle(Brand.mute); Spacer(); Text("\(d.count[k + "B"] ?? 0)").foregroundStyle(d.them).frame(width: 60, alignment: .trailing) }.fontWeight(.semibold)
             }
-        }.padding(16).card().padding(.top, 18)
+        }.padding(.top, 20)
         Text("Possession counts only the time when one team had the ball.").small().padding(.top, 10)
         Title("How we stood")
         Pitch(dots: d.shape.map { ($0, 1.9) }).padding(.top, 12).accessibilityLabel("Average places of our outfield players in the first half")
@@ -88,14 +94,25 @@ struct MatchView: View {
             }.padding(.vertical, 14)
             WideButton(title: "Skip this one") { next() }
         } else if let p = d.players.first(where: { $0.no == sel }) {
-            HStack { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.head(21)).submitLabel(.done).autocorrectionDisabled(); Text("Number \(sel)").small() }.frame(height: 44).padding(.top, 14)
-            WideButton(title: "See in the video", icon: "play.fill", fill: Brand.cream, ink: .black) { see(p) }
-            Pitch(heat: Heat.of(p)).padding(.top, 8).accessibilityLabel("Heat map of number \(p.no)")
+            HStack(spacing: 20) {
+                Mark(sel, 70).fixedSize().accessibilityLabel("Number \(sel)")
+                VStack(alignment: .leading, spacing: 2) { TextField("Add a name", text: Binding(get: { store.typed(sel) }, set: { store.setName(sel, $0) })).font(.head(24)).submitLabel(.done).autocorrectionDisabled(); Text("Against \(Sample.opp)").small().lineLimit(1) }
+            }.padding(.top, 18)
+            facts(p).padding(.top, 14)
+            Title("Where \(store.name(sel)) played", note: "Attack →")
+            Pitch(heat: Heat.of(p)).accessibilityLabel("Heat map of number \(p.no)")
             HStack(spacing: 10) { Text("Less time"); Capsule().fill(LinearGradient(colors: Heat.colours, startPoint: .leading, endPoint: .trailing)).frame(height: 6); Text("More time") }.small().padding(.vertical, 6).accessibilityHidden(true)
-            facts(p).padding(.top, 8)
+            WideButton(title: "See in the video", icon: "play.fill", fill: Brand.cream, ink: .black) { see(p) }.padding(.top, 8)
+            let runs = d.moments.filter { !$0.shot && $0.player == "A" + sel }
+            if !runs.isEmpty {
+                Title("Fast runs")
+                VStack(spacing: 0) { ForEach(Array(runs.enumerated()), id: \.element.id) { i, m in
+                    if i > 0 { Divider() }
+                    Button { film.pick = m.player; film.go(m.t - 2); film.play(true) } label: { HStack { Mark(clock(m.t), 20).frame(width: 84, alignment: .leading); Text("\(m.speed) km/h").fontWeight(.semibold); Spacer(); Image(systemName: "play.fill").font(.footnote).foregroundStyle(Brand.mute) }.frame(height: 56).contentShape(.rect) }.buttonStyle(Whole()).accessibilityLabel("Fast run at \(clock(m.t)), \(m.speed) kilometres per hour")
+                } }.group()
+            }
         }
     }
-    private func fact(_ v: String, _ t: String) -> some View { VStack(alignment: .leading, spacing: 2) { Mark(v, 25); Text(t).small().lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading) }
     /// Shows the next player whose shirt could not be read.
     private func next() {
         asked += 1; let my = asked; quiz = nil; film.pick = nil; ask = "Finding a player without a number."
@@ -123,23 +140,23 @@ struct Watch: View {
         if !onlyMoments { VStack(alignment: .leading, spacing: 12) {
             let o = d.owner(at: Double(film.sec))
             HStack { Text("Possession").font(.head(19)); Spacer(); HStack(spacing: 7) { Circle().fill(Owners.colour(o, d.them)).frame(width: 10, height: 10); Text(o == .us ? "We have it" : o == .them ? "They have it" : "Disputed").font(.text(15, "SemiBold")) }.accessibilityElement(children: .combine).accessibilityLabel("Now") }
-            Owners(film: film, drag: $drag).frame(height: 150)
+            let us = Int((d.share * 100).rounded())
+            HStack(spacing: 12) { Mark("\(us)%", 22).fixedSize(); GeometryReader { g in HStack(spacing: 3) { Capsule().fill(Brand.cream).frame(width: (g.size.width - 3) * d.share); Capsule().fill(d.them) } }.frame(height: 8); Mark("\(100 - us)%", 22).fixedSize().foregroundStyle(d.them) }.accessibilityElement(children: .ignore).accessibilityLabel("Us \(us) per cent, them \(100 - us)")
+            Owners(film: film, drag: $drag).frame(height: 130)
             HStack(spacing: 16) { key("Us", Brand.cream); key("Them", d.them); Spacer(); Text("Flat: disputed").small() }
-        }.padding(16).card().padding(.top, 20) }
-        Title("Moments")
-        VStack(spacing: 0) {
-            ForEach(Array(d.moments.enumerated()), id: \.element.id) { i, m in
+        }.padding(.top, 20) }
+        Title("Moments", note: "\(d.moments.count) found")
+        ScrollView(.horizontal) { HStack(alignment: .top, spacing: 12) {
+            ForEach(d.moments) { m in
                 let on = Double(film.sec) >= m.t - 5 && Double(film.sec) < m.t + 9
-                if i > 0 { Divider().padding(.leading, 121) }
                 Button { film.pick = m.player; film.go(m.t - (m.shot ? 5 : 2)); film.play(true) } label: {
-                    HStack(spacing: 14) {
-                        Pic(name: m.img).frame(width: 107, height: 60).clipShape(.rect(cornerRadius: Brand.r2))
-                        VStack(alignment: .leading, spacing: 1) { Text(m.shot ? "Shot" : "Fast run").fontWeight(.semibold); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().lineLimit(1).minimumScaleFactor(0.8) }
-                        Spacer(); Text(clock(m.t)).fontWeight(.semibold).monospacedDigit().foregroundStyle(on ? Brand.orange : Brand.cream)
-                    }.padding(.vertical, 10).contentShape(.rect)
-                }.buttonStyle(Press())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Pic(name: m.img).frame(width: 164, height: 94).overlay(alignment: .bottomLeading) { ZStack(alignment: .bottomLeading) { LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom); Mark(clock(m.t), 18).padding(.leading, 11).padding(.bottom, 7) } }.clipShape(.rect(cornerRadius: Brand.r2)).overlay { if on { RoundedRectangle(cornerRadius: Brand.r2).strokeBorder(Brand.orange, lineWidth: 2.5) } }.padding(.bottom, 7)
+                        Text(m.shot ? "Shot" : "Fast run").font(.text(16, "SemiBold")); Text(m.shot ? (m.us ? "Ours" : Sample.opp) : "\(store.name(String(m.player?.dropFirst() ?? ""))), \(m.speed) km/h").small().minimumScaleFactor(0.8)
+                    }.lineLimit(1).frame(width: 164, alignment: .leading).contentShape(.rect)
+                }.buttonStyle(Press()).accessibilityElement(children: .combine)
             }
-        }.group()
+        } }.scrollIndicators(.hidden).scrollClipDisabled()
         }
     }
     private func key(_ t: String, _ c: Color) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 9, height: 9); Text(t) }.small() }
@@ -186,34 +203,22 @@ struct Pitch: View {
     var heat: CGImage?
     var body: some View {
         Canvas { c, s in
-            let edge = 4.5, k = s.width / (107 + edge * 2)           // grass around the lines, so all four corners show
+            let edge = 0.4, k = s.width / (107 + edge * 2)           // the lines start and end with the text above
             c.scaleBy(x: k, y: k); c.translateBy(x: edge, y: edge)
-            let field = Path(roundedRect: CGRect(x: 0, y: 0, width: 107, height: 72), cornerRadius: 7, style: .continuous)      // round corners, the owner's wish
+            let field = Path(roundedRect: CGRect(x: 0, y: 0, width: 107, height: 72), cornerRadius: 4.2, style: .continuous)      // round corners, the owner's wish
             if let heat { var h = c; h.clip(to: field); h.draw(Image(decorative: heat, scale: 1).interpolation(.high), in: CGRect(x: 0, y: 0, width: 107, height: 72)) }
             var p = field
             p.move(to: CGPoint(x: 53.5, y: 0)); p.addLine(to: CGPoint(x: 53.5, y: 72))
             p.addEllipse(in: CGRect(x: 44.35, y: 26.85, width: 18.3, height: 18.3))
             for (x, r) in [(0.0, 1.0), (107.0, -1.0)] {
                 for (w, h) in [(16.5, 40.3), (5.5, 18.3)] { p.addRect(CGRect(x: r > 0 ? x : x - w, y: 36 - h / 2, width: w, height: h)) }
-                p.addRect(CGRect(x: r > 0 ? -2 : 107, y: 32.3, width: 2, height: 7.4))
                 let sx: Double = x + r * 11, a: Double = 53.05, mid: Double = r > 0 ? 0 : 180, ax: Double = sx + r * 5.5, ay: Double = r > 0 ? 28.69 : 43.31
                 p.move(to: CGPoint(x: ax, y: ay))
                 p.addArc(center: CGPoint(x: sx, y: 36), radius: 9.15, startAngle: .degrees(mid - a), endAngle: .degrees(mid + a), clockwise: false)
             }
             c.stroke(p, with: .color(.white.opacity(heat == nil ? 0.3 : 0.5)), lineWidth: 0.45)
             for (q, r) in dots { c.fill(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(Brand.cream)) }
-        }.aspectRatio(116 / 81, contentMode: .fit).background(Brand.card).clipShape(.rect(cornerRadius: Brand.r))
-    }
-}
-
-/// A floating glass bar with one sliding highlight.
-struct Bar: View {
-    let names: [String]
-    @Binding var at: Int
-    var body: some View {
-        HStack(spacing: 0) { ForEach(names.indices, id: \.self) { i in Button { withAnimation(.spring(duration: 0.4, bounce: 0.25)) { at = i } } label: { Text(names[i]).font(.head(15)).foregroundStyle(at == i ? Brand.orange : Brand.cream).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect) }.buttonStyle(Whole()).accessibilityAddTraits(at == i ? .isSelected : []) } }
-            .background { GeometryReader { g in Capsule().fill(.white.opacity(0.1)).frame(width: g.size.width / CGFloat(names.count)).offset(x: g.size.width / CGFloat(names.count) * CGFloat(at)) } }
-            .padding(5).frame(height: 60).glassEffect(.regular.interactive()).sensoryFeedback(.selection, trigger: at)
+        }.aspectRatio(107.8 / 72.8, contentMode: .fit).background(Brand.grass).clipShape(.rect(cornerRadius: 15, style: .continuous))
     }
 }
 

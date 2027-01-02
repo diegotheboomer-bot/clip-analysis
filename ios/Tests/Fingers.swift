@@ -53,7 +53,7 @@ final class Fingers: XCTestCase {
     }
     func testOnlyPlayers() {
         open(["-tab", "1", "-part", "1"])
-        XCTAssertTrue(app.buttons["U13 Boys"].firstMatch.waitForExistence(timeout: 10)); app.buttons["U13 Boys"].firstMatch.tap()      // another test may have left its own team open
+        tap("Change team"); tap("U13 Boys")      // another test may have left its own team open
         let maya = app.buttons["Let in Maya Lindqvist"].firstMatch
         XCTAssertTrue(maya.waitForExistence(timeout: 10))
         let sw = app.switches["Supporters can join"].firstMatch
@@ -85,7 +85,7 @@ final class Fingers: XCTestCase {
         open(["-tab", "3", "-google", "http://localhost:8124"]); app.buttons["YouTube"].firstMatch.tap()
         if app.buttons["Connect YouTube"].firstMatch.waitForExistence(timeout: 4) { tap("Connect YouTube") }
         waitFor("the channel does not appear") { app.staticTexts["Ready to go live."].exists }
-        tap("Close"); tap("Matches"); tap("U13 Boys"); tap("Film this match")
+        tap("Close"); tap("Matches"); tap("Change team"); tap("U13 Boys"); tap("Film this match")
         XCTAssertTrue(app.buttons["Close the camera"].firstMatch.waitForExistence(timeout: 10), "the camera page does not open")
         waitFor("the camera does not start", 20) { app.buttons["Go live"].firstMatch.isEnabled }
         RunLoop.current.run(until: .now + 3); keep("5-before"); tap("Go live")

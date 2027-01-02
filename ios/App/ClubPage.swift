@@ -8,9 +8,10 @@ struct Crest: View {
 }
 struct Badge: View {
     let name: String, colour: Int, size: CGFloat
+    var paint: Color?          // the other team, when we know nothing but its shirt
     var body: some View {
         let short = name.split(separator: " ").prefix(3).compactMap(\.first).map(String.init).joined()
-        Image(systemName: "shield.fill").resizable().scaledToFit().foregroundStyle(Club.colours[min(max(colour, 0), Club.colours.count - 1)])
+        Image(systemName: "shield.fill").resizable().scaledToFit().foregroundStyle(paint ?? Club.colours[min(max(colour, 0), Club.colours.count - 1)])
             .overlay { Text(short).font(.custom("HaukHead-Regular", fixedSize: size * 0.3)).foregroundStyle(colour == 0 || colour == 4 ? .black : .white).offset(y: -size * 0.04) }.frame(width: size, height: size).accessibilityHidden(true)
     }
 }
@@ -26,13 +27,20 @@ struct ClubPage: View {
             EmptyView()
         } content: {
             Button { sheet = .club } label: {
-                HStack(spacing: 16) {
-                    Crest(size: 56)
-                    VStack(alignment: .leading, spacing: 2) { Text(store.c.name).font(.head(21)).minimumScaleFactor(0.7); Text("\(store.c.teams.count) teams, \(store.people.count) people").small() }.lineLimit(1)
-                    Spacer(minLength: 4); Text("Change").font(.text(15, "SemiBold")).foregroundStyle(Brand.mute)
-                }.padding(.vertical, 8).contentShape(.rect)
+                VStack(spacing: 3) {
+                    Crest(size: 84).padding(.bottom, 9)
+                    Text(store.c.name).font(.head(29)).minimumScaleFactor(0.6); Text("\(store.c.teams.count) \(store.c.teams.count == 1 ? "team" : "teams"), \(store.people.count) people").small()
+                    Text("Change").font(.text(15, "SemiBold")).foregroundStyle(Brand.cream.opacity(0.85)).padding(.top, 6)
+                }.lineLimit(1).frame(maxWidth: .infinity).contentShape(.rect)
             }.buttonStyle(Whole()).accessibilityLabel("\(store.c.name), change name and colour")
             if !asks.isEmpty { Title("Wants to join"); Waiting(list: asks, showTeam: true) }
+            if store.c.games > 0 {
+                Title("Plan", more: "Details") { sheet = .plan }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) { Mark("\(store.usedGames)", 27); Text("of \(store.c.games) games this month") }
+                    GeometryReader { g in Capsule().fill(.white.opacity(0.13)).overlay(alignment: .leading) { Capsule().fill(Brand.cream).frame(width: g.size.width * min(1, CGFloat(store.usedGames) / CGFloat(store.c.games))) } }.frame(height: 8)
+                }.accessibilityElement(children: .combine)
+            }
             Title("Teams", more: "Add") { sheet = .team }
             Rows(list: store.c.teams) { t in
                 Button { store.c.cur = t.id; show(1) } label: { Row(icon: "tshirt.fill", title: t.name, note: "\(t.squad.count) players", value: t.planned.first.map { "Plays \($0.day)" } ?? "") }.buttonStyle(Whole()).accessibilityLabel("Open team \(t.name)")

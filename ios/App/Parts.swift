@@ -3,43 +3,69 @@ import SwiftUI
 /// The top of a page: title and round buttons on one line, the page scrolls away softly under it.
 struct Page<T: View, C: View>: View {
     let title: String
-    var teams = false
+    var teams = false        // the club and the team in place of the title
+    var hero = false         // the page starts with a large picture that goes up behind the title
     @ViewBuilder let side: T
     @ViewBuilder let content: C
+    @State private var down: CGFloat = 0
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Brand.side).padding(.top, 6).padding(.bottom, 24) }
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "low") ? .bottom : nil)      // the build takes a picture of the lower half too
             .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: CGFloat.self) { g in (min(max((g.contentOffset.y + g.contentInsets.top) / 120, 0), 1) * 20).rounded() / 20 } action: { _, v in down = v }
             .safeAreaBar(edge: .top) {
-                VStack(spacing: 2) {
-                    HStack(spacing: 10) { Mark(title, 31).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader); Spacer(); side }.frame(height: 48).padding(.horizontal, Brand.side)
-                    if teams { TeamChips() }
-                }.padding(.bottom, 8)
-                .background { VStack(spacing: 0) { Brand.back; LinearGradient(colors: [Brand.back, Brand.back.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14) }.padding(.bottom, -14).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
+                HStack(spacing: 10) { if teams { TeamHead() } else { Text(title).font(.head(30)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) }; Spacer(minLength: 4); side }.frame(height: 50).padding(.horizontal, Brand.side).padding(.bottom, 8)
+                .background { Glow().mask { VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 14) } }.padding(.bottom, -14).opacity(hero ? down : 1).ignoresSafeArea().allowsHitTesting(false) }      // nothing shows through behind the title
             }
-            .background(Brand.back.ignoresSafeArea())
+            .background { Glow().ignoresSafeArea() }
     }
 }
 
-/// One tap from team to team; the choice counts for every page.
-struct TeamChips: View {
+/// The light over the pitch at the top of every page, going into the dark.
+struct Glow: View {
+    var body: some View {
+        Brand.back.overlay(alignment: .top) {
+            ZStack {
+                LinearGradient(stops: [.init(color: Color(red: 0.20, green: 0.27, blue: 0.16), location: 0), .init(color: Color(red: 0.13, green: 0.19, blue: 0.11), location: 0.45), .init(color: Brand.back, location: 1)], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Color(red: 0.40, green: 0.45, blue: 0.50).opacity(0.75), .clear], center: .topTrailing, startRadius: 0, endRadius: 270)
+            }.frame(height: 440)
+        }.clipped().accessibilityHidden(true)
+    }
+}
+
+/// The club and the team. A tap changes the team, and that counts for every page.
+struct TeamHead: View {
     @Environment(Store.self) private var store
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 24) {
-                ForEach(store.c.teams) { t in
-                    let on = store.team.id == t.id
-                    Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { Text(t.name).font(.head(17)).foregroundStyle(on ? Brand.cream : Brand.mute).frame(height: 44).overlay(alignment: .bottom) { if on { Capsule().fill(Brand.orange).frame(height: 4).padding(.bottom, 2) } } }
-                        .buttonStyle(Whole()).accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }.padding(.horizontal, Brand.side)
-        }.scrollIndicators(.hidden).sensoryFeedback(.selection, trigger: store.c.cur)
+        let many = store.c.teams.count > 1
+        Menu {
+            ForEach(store.c.teams) { t in Button { withAnimation(.snappy) { store.c.cur = t.id } } label: { if store.team.id == t.id { Label(t.name, systemImage: "checkmark") } else { Text(t.name) } } }
+        } label: {
+            HStack(spacing: 11) {
+                Crest(size: 42)
+                VStack(alignment: .leading, spacing: 0) { Text(store.c.name).font(.head(17)).foregroundStyle(Brand.cream); HStack(spacing: 5) { Text(store.team.name).font(.text(15)); if many { Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)) } }.foregroundStyle(Brand.cream.opacity(0.8)) }.lineLimit(1)
+            }.contentShape(.rect)
+        }.disabled(!many).sensoryFeedback(.selection, trigger: store.c.cur).accessibilityLabel("Change team").accessibilityValue(store.team.name)
+    }
+}
+
+/// Parts of a page next to each other, with a line under the open one.
+struct Tabs: View {
+    let names: [String]
+    @Binding var at: Int
+    var body: some View {
+        HStack(spacing: 28) {
+            ForEach(names.indices, id: \.self) { i in
+                Button { withAnimation(.snappy) { at = i } } label: { Text(names[i]).font(.head(17)).foregroundStyle(at == i ? Brand.cream : Brand.mute).frame(height: 46).overlay(alignment: .bottom) { if at == i { Capsule().fill(Brand.orange).frame(height: 3) } } }.buttonStyle(Whole()).accessibilityAddTraits(at == i ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }.lineLimit(1).overlay(alignment: .bottom) { Divider() }.sensoryFeedback(.selection, trigger: at)
     }
 }
 
 struct RoundButton: View {
     let icon: String, name: String, act: () -> Void
-    var body: some View { Button(action: act) { Image(systemName: icon).font(.system(size: 18, weight: .heavy)).foregroundStyle(Brand.cream).frame(width: 46, height: 46).background(Brand.card2, in: .circle) }.buttonStyle(Press()).accessibilityLabel(name) }
+    var body: some View { Button(action: act) { Image(systemName: icon).font(.system(size: 18, weight: .heavy)).foregroundStyle(Brand.cream).frame(width: 46, height: 46).contentShape(.circle) }.buttonStyle(Whole()).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(name) }
 }
 
 /// The heading of a block, with one thing to do or to know on the same line.
@@ -55,8 +81,8 @@ struct Title: View {
 }
 
 extension View {
-    /// What belongs together lies on one ground. One per group, never one inside another.
-    func group() -> some View { padding(.horizontal, 16).card() }
+    /// What belongs together: open lines with a thin one at the end, no box around them.
+    func group() -> some View { overlay(alignment: .bottom) { Divider() } }
 }
 
 struct Face: View {
@@ -72,7 +98,7 @@ struct Rows<D: Identifiable, V: View>: View {
         VStack(spacing: 0) { ForEach(Array(list.enumerated()), id: \.element.id) { i, x in if i > 0 { Thin() }; row(x) } }.group()
     }
 }
-struct Thin: View { var body: some View { Divider().padding(.leading, 52) } }
+struct Thin: View { var body: some View { Divider() } }
 struct Row: View {
     var icon = ""
     var face = ""
@@ -104,7 +130,7 @@ struct Waiting: View {
                     VStack(alignment: .leading, spacing: 1) { Text(x.person.name).fontWeight(.semibold); Text(showTeam ? "\(x.person.role.rawValue), \(x.team.name)" : x.person.detail).small() }.lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 4)
                     Button { withAnimation { store.answer(x.person, in: x.team.id, false) } } label: { Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Brand.mute).frame(width: 44, height: 44) }.buttonStyle(Whole()).accessibilityLabel("Decline \(x.person.name)")
-                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.text(15, "Bold")).foregroundStyle(.black).padding(.horizontal, 14).frame(height: 40).background(Brand.cream, in: .rect(cornerRadius: Brand.r2)) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
+                    Button { withAnimation { store.answer(x.person, in: x.team.id, true) } } label: { Text("Let in").font(.text(15, "Bold")).foregroundStyle(.black).padding(.horizontal, 16).frame(height: 40).background(Brand.cream, in: .capsule) }.buttonStyle(Press()).accessibilityLabel("Let in \(x.person.name)")
                 }.frame(height: 66)
             }
         }.group()
@@ -120,7 +146,7 @@ struct Edit<C: View>: View {
     @ViewBuilder let content: C
     var body: some View {
         NavigationStack {
-            Form { content }.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            Form { content.listRowBackground(Brand.card) }.scrollContentBackground(.hidden).background(Brand.back).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) { Button("Save") { save(); dismiss() }.disabled(!ok) }

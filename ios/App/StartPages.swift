@@ -14,16 +14,15 @@ struct StartPage: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @FocusState private var typing: Bool
     init(want: Binding<String>) { _want = want; _step = State(initialValue: Account.shared.base != nil && (Account.shared.invite != nil || ["run", "in"].contains(want.wrappedValue)) ? 1 : 0) }
-    private var head: [String] { step == 0 ? ["What do you", "want to do?"] : step == 1 ? a.invite != nil ? ["You are", "invited"] : want == "run" ? ["Your team", "on Hauk"] : ["Sign in"] : step == 2 ? ["Your email"] : ["Your code"] }
-    private var line: String { step == 0 ? "" : step == 1 ? a.invite != nil ? "Sign in, and you are in your team." : "Do you have a plan from our website? Use the same Google account, then it is here by itself." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
+    private var head: [String] { step == 0 ? ["Your games,", "live and saved"] : step == 1 ? a.invite != nil ? ["You are", "invited"] : want == "run" ? ["Your team", "on Hauk"] : ["Sign in"] : step == 2 ? ["Your email"] : ["Your code"] }
+    private var line: String { step == 0 ? "Film a match, go live and keep every game." : step == 1 ? a.invite != nil ? "Sign in, and you are in your team." : "Do you have a plan from our website? Use the same Google account, then it is here by itself." : step == 2 ? "We send you a code. No password to remember." : "We sent it to \(mail). It works for 10 minutes." }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // our own ground: the orange, the name and the camera; smaller as soon as somebody types
             Color.clear.frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity)
                 .overlay {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48).padding(.horizontal, Brand.side)
-                        if step == 0 { Word(width: nil).padding(.top, 8).padding(.horizontal, Brand.side).transition(.opacity) }
+                        HStack { if step > 0 { RoundButton(icon: "chevron.left", name: "Back") { a.trouble = ""; code = ""; if step == 1 { want = ""; a.invite = nil }; step -= 1 } }; if step == 0 { Word(width: 124) }; Spacer(); if step > 0 { Word(width: 112) } }.frame(height: 48).padding(.horizontal, Brand.side)
                         if step == 1, a.invite == nil {
                             VStack(alignment: .leading, spacing: 12) { good("Go live, public or private"); good("Keep your games in one place"); good("Players and supporters watch") }.padding(.top, 18).padding(.horizontal, Brand.side).layoutPriority(1).transition(.opacity)
                         }
@@ -31,21 +30,21 @@ struct StartPage: View {
                         if step < 2 { StartCam().padding(.horizontal, step == 0 ? -22 : 24).frame(maxWidth: .infinity).offset(y: up ? 14 : 80).opacity(up ? 1 : 0).transition(.opacity) }
                     }
                 }
-                .background { Ground(bird: step == 0).padding(.bottom, -110).ignoresSafeArea(edges: .top) }
+                .background { Ground().padding(.bottom, -110).ignoresSafeArea(edges: .top) }
             VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: -3) { ForEach(head, id: \.self) { Mark($0, 31) } }.accessibilityElement().accessibilityLabel(head.joined(separator: " ")).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 6 : 28)
-            if !line.isEmpty { Text(line).foregroundStyle(Brand.mute).padding(.top, 10) }
+            VStack(alignment: .leading, spacing: -3) { ForEach(head, id: \.self) { Text($0).font(.head(38)).lineLimit(1).minimumScaleFactor(0.7) } }.accessibilityElement().accessibilityLabel(head.joined(separator: " ")).accessibilityAddTraits(.isHeader).padding(.top, step < 2 ? 6 : 28)
+            if !line.isEmpty { Text(line).foregroundStyle(Brand.cream.opacity(0.8)).padding(.top, 10) }
             if step == 2 { field(TextField("name@example.com", text: $mail).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)) }
             if step == 3 { field(TextField("6 numbers", text: $code).textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()) }
             Text(a.trouble).font(.text(15, "SemiBold")).frame(minHeight: step == 0 ? 0 : 44, alignment: .leading)
             VStack(spacing: 12) {
                 if step == 0 {
-                    big("play.fill", "Watch games", "No account needed", Brand.cream, .black, Brand.orange) { if a.base == nil { Fan.on(true) }; want = "watch" }
-                    big("video.fill", "I run a team", "Film your games and share them", Brand.card2, Brand.cream, Color(white: 0.24)) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
+                    WideButton(title: "Watch games", icon: "play.fill", fill: Brand.cream, ink: .black) { if a.base == nil { Fan.on(true) }; want = "watch" }
+                    WideButton(title: "I run a team", icon: "video.fill", fill: .white.opacity(0.14)) { want = "run"; if a.base == nil { Fan.on(false) } else { step = 1 } }
                     if a.base != nil { Button("I have an account or a plan") { want = "in"; step = 1 }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
                 } else if step == 1 {
                     Button { Task { await a.google { u, s in try await web.authenticate(using: u, callback: .customScheme(s), preferredBrowserSession: nil, additionalHeaderFields: [:]) } } } label: {
-                        HStack(spacing: 10) { Image(uiImage: Pic.load("google-g.webp")).resizable().frame(width: 20, height: 20).accessibilityHidden(true); Text(a.busy ? "One moment" : "Continue with Google") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 62).background { RoundedRectangle(cornerRadius: 13).fill(Brand.cream).modifier(Slant(foot: 0.5)) }.padding(.horizontal, 8)
+                        HStack(spacing: 10) { Image(uiImage: Pic.load("google-g.webp")).resizable().frame(width: 20, height: 20).accessibilityHidden(true); Text(a.busy ? "One moment" : "Continue with Google") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .capsule)
                     }.buttonStyle(Press())
                     if Sample.t.email != false { WideButton(title: "Continue with email") { a.trouble = ""; step = 2 } }
                     if want == "run", a.invite == nil { Button("Look around in a sample club") { Fan.on(false); demo = true }.fontWeight(.semibold).foregroundStyle(Brand.mute).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(Whole()) }
@@ -58,14 +57,7 @@ struct StartPage: View {
             .onChange(of: a.invite) { if a.invite != nil, step == 0 { step = 1 } }
             .onAppear { withAnimation(calm ? nil : .spring(duration: 0.8, bounce: 0.22).delay(0.1)) { up = true } }
     }
-    private func good(_ t: String) -> some View { HStack(spacing: 14) { RoundedRectangle(cornerRadius: 3).fill(Brand.cream).frame(width: 11, height: 19).modifier(Slant(foot: 0.5)).accessibilityHidden(true); Text(t).font(.head(17)) } }
-    /// A slanted button like the letters of the name, with its symbol on a field of its own.
-    private func big(_ i: String, _ t: String, _ n: String, _ fill: Color, _ ink: Color, _ cell: Color, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            HStack(spacing: 0) { Image(systemName: i).font(.title2).foregroundStyle(Brand.cream).frame(width: 74); VStack(alignment: .leading, spacing: 2) { Text(t).font(.head(19)); Text(n).font(.text(14)).opacity(0.75) }.padding(.leading, 14); Spacer(minLength: 0) }.foregroundStyle(ink).frame(height: 78)
-                .background { Rectangle().fill(fill).overlay(alignment: .leading) { Rectangle().fill(cell).frame(width: 74) }.clipShape(.rect(cornerRadius: 13)).modifier(Slant(foot: 0.5)) }.padding(.horizontal, 8).contentShape(.rect)
-        }.buttonStyle(Press()).accessibilityElement(children: .combine)
-    }
+    private func good(_ t: String) -> some View { HStack(spacing: 14) { Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy)).accessibilityHidden(true); Text(t).font(.head(17)) } }
     private func field(_ f: some View) -> some View { f.font(.text(19)).autocorrectionDisabled().focused($typing).padding(.horizontal, 16).frame(height: 56).card().padding(.top, 20).onAppear { typing = true } }
 }
 
@@ -76,18 +68,14 @@ struct Word: View {
 }
 struct FrontCam: View { var body: some View { Image(uiImage: Pic.load("front.webp")).resizable().scaledToFit().accessibilityHidden(true) } }
 
-/// The camera of the start pages. Its lower edge goes into the black.
+/// The camera of the start pages. Its lower edge goes into the dark.
 struct StartCam: View { var body: some View { Image(uiImage: Pic.load("startcam.webp")).resizable().scaledToFit().mask { LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: .black.opacity(0.35), location: 1)], startPoint: .top, endPoint: .bottom) }.accessibilityHidden(true) } }
 
-/// Our own ground: the orange that fades into black, with the hawk of the name in it.
+/// Our own ground: the orange that fades into the dark.
 struct Ground: View {
-    var bird = true         // not behind text
-    private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (67, 16, 1, 0.88), (28, 10, 6, 0.95), (11, 11, 11, 1)]
+    private static let fade: [(Double, Double, Double, Double)] = [(232, 95, 34, 0), (226, 90, 31, 0.38), (210, 74, 18, 0.54), (176, 53, 6, 0.66), (122, 32, 2, 0.78), (62, 20, 8, 0.88), (26, 20, 14, 0.95), (10, 21, 16, 1)]
     var body: some View {
-        LinearGradient(stops: Self.fade.map { .init(color: Color(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255), location: $0.3) }, startPoint: .top, endPoint: .bottom)
-            .overlay(alignment: .top) {
-                Image(uiImage: Pic.load("hawk.webp")).resizable().frame(width: 600, height: 600).mask { LinearGradient(stops: [.init(color: .black, location: 0.38), .init(color: .clear, location: 0.62)], startPoint: .top, endPoint: .bottom) }.offset(x: -66, y: 76).opacity(bird ? 1 : 0)
-            }.clipped().accessibilityHidden(true)
+        LinearGradient(stops: Self.fade.map { .init(color: Color(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255), location: $0.3) }, startPoint: .top, endPoint: .bottom).accessibilityHidden(true)
     }
 }
 

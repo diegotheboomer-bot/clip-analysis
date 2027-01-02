@@ -13,7 +13,7 @@ struct TeamPage: View {
             if store.runs { RoundButton(icon: "person.badge.plus", name: "Invite people") { invite = true } }
         } content: {
             if !store.runs { Text("In this team you only watch. Its matches are under Matches.").foregroundStyle(Brand.mute).padding(.top, 20) } else {
-            Picker("Show", selection: $part.animation(.snappy)) { Text("Squad").tag(0); Text(t.waiting.isEmpty ? "People" : "People, \(t.waiting.count) waiting").tag(1) }.pickerStyle(.segmented).controlSize(.large).padding(.top, 4)
+            Tabs(names: ["Squad", t.waiting.isEmpty ? "People" : "People, \(t.waiting.count) waiting"], at: $part).padding(.top, 4)
             if part == 0 { squad(t) } else { people(t) }
             }
         }
@@ -24,12 +24,14 @@ struct TeamPage: View {
     }
 
     @ViewBuilder private func squad(_ t: Team) -> some View {
-        ForEach(Shirt.places + [""], id: \.self) { p in
-            let l = t.squad.filter { $0.pos == p }
-            if !l.isEmpty {
-                Title(p.isEmpty ? "No position yet" : l.count == 1 ? p : p + "s")
-                Rows(list: l) { x in Button { shirt = x } label: { line(x) }.buttonStyle(Whole()).accessibilityLabel("Number \(x.no), \(x.name), change") }
-            }
+        let on = Bench.starts(t), rest = t.squad.filter { x in !on.contains { $0.id == x.id } }
+        if !on.isEmpty {
+            Eleven(list: on) { shirt = $0 }.padding(.top, 20)
+            Text("Tap a player to change the position or the team that starts.").small().padding(.top, 10)
+        }
+        if !rest.isEmpty {
+            Title(on.isEmpty ? "Players" : "Substitutes")
+            Rows(list: rest) { x in Button { shirt = x } label: { line(x) }.buttonStyle(Whole()).accessibilityLabel("Number \(x.no), \(x.name), change") }
         }
         WideButton(title: "Add player", icon: "plus") { shirt = Shirt(no: "", name: "") }.padding(.top, 24)
         Text("The numbers here are matched with the shirts in the video, so the analysis can show names.").small().padding(.top, 14)
@@ -38,8 +40,8 @@ struct TeamPage: View {
         HStack(spacing: 12) {
             Mark(x.no.isEmpty ? "?" : x.no, 19).frame(width: 44, alignment: .leading)
             Text(x.name.isEmpty ? "Add a name" : x.name).fontWeight(.semibold).foregroundStyle(x.name.isEmpty ? Brand.mute : Brand.cream).lineLimit(1)
-            Spacer(minLength: 0)
-        }.frame(height: 50).contentShape(.rect)
+            Spacer(minLength: 8); Text(x.pos.isEmpty ? "No position yet" : x.pos).small().lineLimit(1)
+        }.frame(height: 54).contentShape(.rect)
     }
 
     @ViewBuilder private func people(_ t: Team) -> some View {
@@ -65,17 +67,52 @@ struct TeamPage: View {
     }
 }
 
+/// Who starts. Without a choice it is filled by position: 1, 4, 3, 3. The choice is kept on this phone only.
+enum Bench {
+    static func choice(_ id: String) -> Bool? { UserDefaults.standard.object(forKey: "starts-" + id) as? Bool }
+    static func set(_ id: String, _ v: Bool) { UserDefaults.standard.set(v, forKey: "starts-" + id) }
+    static func starts(_ t: Team) -> [Shirt] {
+        zip(Shirt.places, [1, 4, 3, 3]).flatMap { p, most in
+            let l = t.squad.filter { $0.pos == p && choice($0.id) != false }, sure = l.filter { choice($0.id) == true }
+            let fill = l.filter { choice($0.id) == nil }.prefix(max(0, most - sure.count)).map(\.id)
+            return l.filter { choice($0.id) == true || fill.contains($0.id) }
+        }
+    }
+}
+/// The team that starts on the same pitch as everywhere, keeper on the left, attacking to the right.
+struct Eleven: View {
+    let list: [Shirt], tap: (Shirt) -> Void
+    var body: some View {
+        Pitch().overlay { GeometryReader { g in
+            ForEach(Array(zip(Shirt.places, [0.085, 0.31, 0.59, 0.86])), id: \.0) { p, x in
+                let l = list.filter { $0.pos == p }, n = CGFloat(l.count), d = min(34, g.size.height / max(1, n) - 20)
+                ForEach(Array(l.enumerated()), id: \.element.id) { i, s in
+                    Button { tap(s) } label: {
+                        VStack(spacing: 2) {
+                            Text(s.no.isEmpty ? "?" : s.no).font(.custom("HaukHead-Regular", fixedSize: d * 0.42)).foregroundStyle(.black).frame(width: d, height: d).background(Brand.cream, in: .circle)
+                            Text(s.name.split(separator: " ").first.map(String.init) ?? "").font(.custom("HaukText-SemiBold", fixedSize: 12)).foregroundStyle(Brand.cream).lineLimit(1).frame(height: 14)
+                        }.frame(width: 72).contentShape(.rect)
+                    }.buttonStyle(Press()).accessibilityLabel("Number \(s.no), \(s.name), change").position(x: g.size.width * x, y: g.size.height * (CGFloat(i) + 0.5) / n)
+                }
+            }
+        } }
+    }
+}
+
 struct ShirtEdit: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var x: Shirt
+    @State private var starts = true
+    @State private var was = true
     var body: some View {
         let old = store.team.squad.contains { $0.id == x.id }, twice = store.team.squad.contains { $0.id != x.id && $0.no == x.no && !x.no.isEmpty }
-        Edit(title: old ? "Player" : "New player", ok: !x.name.trimmingCharacters(in: .whitespaces).isEmpty && !twice, save: { store.save(x) }) {
+        Edit(title: old ? "Player" : "New player", ok: !x.name.trimmingCharacters(in: .whitespaces).isEmpty && !twice, save: { if starts != was { Bench.set(x.id, starts) }; store.save(x) }) {
             Section { TextField("Name", text: $x.name).autocorrectionDisabled(); TextField("Shirt number", text: $x.no).keyboardType(.numberPad) } footer: { if twice { Text("Number \(x.no) is already taken in this team.") } }
             Picker("Position", selection: $x.pos) { Text("Not set").tag(""); ForEach(Shirt.places, id: \.self) { Text($0).tag($0) } }
+            if old, !x.pos.isEmpty { Toggle("Starts the match", isOn: $starts).tint(Brand.orange) }
             if old { Button("Remove from the squad", role: .destructive) { store.team.squad.removeAll { $0.id == x.id }; dismiss() } }
-        }.presentationDetents([.medium, .large])
+        }.presentationDetents([.medium, .large]).onAppear { starts = Bench.starts(store.team).contains { $0.id == x.id }; was = starts }
     }
 }
 
@@ -113,7 +150,7 @@ struct InviteSheet: View {
             Spacer(minLength: 20)
             if store.real, !Account.shared.trouble.isEmpty { Text(Account.shared.trouble).font(.text(15, "SemiBold")).padding(.bottom, 10) }
             ShareLink(item: link ?? URL(string: "https://diegotheboomer-bot.github.io/clip-analysis/app/join.html")!, message: Text("Join \(store.team.name) of \(store.c.name)")) {
-                HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Send link") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .rect(cornerRadius: Brand.r))
+                HStack(spacing: 8) { Image(systemName: "square.and.arrow.up"); Text("Send link") }.font(.head(16)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54).background(Brand.cream, in: .capsule)
             }.buttonStyle(Press()).disabled(store.real && link == nil).opacity(store.real && link == nil ? 0.4 : 1)
         }.padding(22).presentationDetents([.height(440)]).task { if store.real { link = await Account.shared.link(team: store.team.id) } }
     }

@@ -3,11 +3,12 @@ import SwiftUI
 /// The name and the colours, in one place.
 enum Brand {
     static let name = "Hauk"
-    static let orange = Color(red: 0.886, green: 0.353, blue: 0.122)   // only for our own buttons, never for a team or anything bad
-    static let back = Color(red: 0.043, green: 0.043, blue: 0.043)
-    static let card = Color(red: 0.090, green: 0.090, blue: 0.102)
-    static let card2 = Color(red: 0.153, green: 0.153, blue: 0.169)
-    static let mute = Color(red: 0.66, green: 0.64, blue: 0.61)
+    static let orange = Color(red: 0.945, green: 0.376, blue: 0.133)   // only for our own buttons, never for a team or anything bad
+    static let back = Color(red: 0.039, green: 0.082, blue: 0.063)     // the green of a pitch at night
+    static let card = Color(red: 0.075, green: 0.133, blue: 0.106)
+    static let card2 = Color(red: 0.133, green: 0.200, blue: 0.169)
+    static let grass = Color(red: 0.051, green: 0.165, blue: 0.118)     // every pitch in the app
+    static let mute = Color(red: 0.66, green: 0.68, blue: 0.65)
     static let cream = Color(red: 0.992, green: 0.969, blue: 0.941)     // our white
     static let side: CGFloat = 21      // the same line as Apple's bar at the bottom
     /// Only two curves in the whole app: one for blocks, one for what lies inside a block. Round is for people, numbers and icon buttons.
@@ -41,12 +42,11 @@ struct WideButton: View {
     var icon: String?
     var fill = Brand.card2
     var ink = Brand.cream
-    var inside = false
     let act: () -> Void
     var body: some View {
         Button(action: act) {
-            HStack(spacing: 12) { if let icon { Image(systemName: icon).font(.system(size: 21, weight: .heavy)) }; Text(title).lineLimit(1).minimumScaleFactor(0.8) }
-                .font(.head(18)).foregroundStyle(ink).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 62).background(fill, in: .rect(cornerRadius: inside ? Brand.r2 : Brand.r))
+            HStack(spacing: 10) { if let icon { Image(systemName: icon).font(.system(size: 18, weight: .bold)) }; Text(title).lineLimit(1).minimumScaleFactor(0.8) }
+                .font(.head(17)).foregroundStyle(ink).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 54).background(fill, in: .capsule)
         }.buttonStyle(Press())
     }
 }
@@ -82,7 +82,7 @@ struct Mark: View {
 
 struct LiveTag: View {
     var text = "Live"
-    var body: some View { Text(text.uppercased()).font(.head(13)).monospacedDigit().foregroundStyle(Brand.cream).padding(.horizontal, 11).frame(height: 28).background { RoundedRectangle(cornerRadius: 6).fill(Brand.orange).modifier(Slant(foot: 0.5)) }.accessibilityLabel(text) }
+    var body: some View { Text(text).font(.head(14)).monospacedDigit().foregroundStyle(Brand.cream).padding(.horizontal, 12).frame(height: 28).background(Brand.orange, in: .capsule).accessibilityLabel(text) }
 }
 
 extension View {

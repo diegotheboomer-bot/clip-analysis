@@ -51,6 +51,7 @@ struct Home: View {
     @AppStorage("viewer") private var sample = false          // somebody who only watches, see Viewer.swift
     private var viewer: Bool { store.real ? store.watches : sample }
     @State private var match = false
+    @State private var part = 0            // the page of the match that opens
     @State private var cut = false
     /// For our checks: "-knock YES" knocks on YouTube's real address, "-air YES" opens the camera page.
     private func probe() {
@@ -62,18 +63,19 @@ struct Home: View {
     private let checking = UserDefaults.standard.object(forKey: "match") != nil
     var body: some View {
         @Bindable var st = store
+        let first = part == 0 ? UserDefaults.standard.integer(forKey: "match") : part
         ZStack { if viewer {
         TabView(selection: $tab) {
             Tab("Watch", systemImage: "play.rectangle.fill", value: 0) { WatchPage(open: { match = true }).tint(Brand.cream) }
-            Tab("Team", systemImage: "shield", value: 1) { MatchesPage(viewer: true) { match = true }.tint(Brand.cream) }
+            Tab("Team", systemImage: "shield.fill", value: 1) { MatchesPage(viewer: true) { match = true }.tint(Brand.cream) }
             Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage().tint(Brand.cream) }
         }.tint(Brand.orange).onAppear { if tab == 2 { tab = 0 }; if !store.real { store.c.cur = Fan.team } }
         } else {
         TabView(selection: $tab) {
-            Tab("Matches", systemImage: "play.rectangle", value: 0) { MatchesPage { match = true }.tint(Brand.cream) }
-            Tab("Team", systemImage: "person.2", value: 1) { TeamPage().tint(Brand.cream) }
-            Tab("Camera", systemImage: "video", value: 2) { CameraPage().tint(Brand.cream) }
-            if store.boss { Tab("Club", systemImage: "shield", value: 3) { ClubPage { tab = $0 }.tint(Brand.cream) } } else { Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage().tint(Brand.cream) } }
+            Tab("Matches", systemImage: "play.rectangle.fill", value: 0) { MatchesPage(stats: { part = 1; match = true }) { part = 0; match = true }.tint(Brand.cream) }
+            Tab("Team", systemImage: "person.2.fill", value: 1) { TeamPage().tint(Brand.cream) }
+            Tab("Camera", systemImage: "video.fill", value: 2) { CameraPage().tint(Brand.cream) }
+            if store.boss { Tab("Club", systemImage: "shield.fill", value: 3) { ClubPage { tab = $0 }.tint(Brand.cream) } } else { Tab("You", systemImage: "person.crop.circle", value: 3) { FanPage().tint(Brand.cream) } }
         }.tint(Brand.orange)
         } }
         .id(store.fresh)
@@ -84,7 +86,7 @@ struct Home: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 74) }
         .sheet(isPresented: $st.sheet) { GoLiveSheet() }
-        .fullScreenCover(isPresented: $match) { MatchView(store, fan: viewer, tab: UserDefaults.standard.integer(forKey: "match"), start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
+        .fullScreenCover(isPresented: $match) { MatchView(store, fan: viewer, tab: first, start: (UserDefaults.standard.object(forKey: "at") as? String).flatMap(Double.init), plays: !checking || UserDefaults.standard.object(forKey: "at") != nil, leave: { match = false }) }
         .fullScreenCover(isPresented: $st.live) { LivePage() }
         .alert("Your match was cut off", isPresented: $cut) {
             Button("Go on live") { if let m = Air.left() { Air.shared.takeUp(m); store.goingLive = m.game; store.live = true } }

@@ -30,7 +30,7 @@ struct RemindButton: View {
     let g: Game
     var body: some View {
         let on = Remind.shared.on.contains(g.id)
-        WideButton(title: on ? "Reminder is on" : "Remind me", icon: on ? "bell.fill" : "bell", inside: true) { Task { await Remind.shared.flip(g, store) } }.task { await Remind.shared.load() }
+        WideButton(title: on ? "Reminder is on" : "Remind me", icon: on ? "bell.fill" : "bell") { Task { await Remind.shared.flip(g, store) } }.task { await Remind.shared.load() }
     }
 }
 

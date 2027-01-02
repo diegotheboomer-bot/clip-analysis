@@ -5,29 +5,29 @@ struct MatchesPage: View {
     @Environment(Store.self) private var store
     var viewer = false          // only watches: nothing to film or change
     private var fan: Bool { viewer || !store.runs }
+    var stats: (() -> Void)?
     let open: () -> Void
+    @State private var every = false      // all earlier games under each other
     @State private var edit: Game?
     @State private var own: Game?
     var body: some View {
         let t = store.team, seen = t.played.filter { !fan || $0.films == nil || $0.yt != nil }, big = seen.first(where: hasVideo), going = t.games.filter { $0.done && $0.keep == true }, rest = seen.filter { $0.id != big?.id }
-        Page(title: viewer && store.c.teams.count < 2 ? t.name : "Matches", teams: !viewer || store.c.teams.count > 1) {
-            if fan { Crest(size: 40) } else { RoundButton(icon: "plus", name: "New match") { edit = Game(opp: "", at: Calendar.current.date(bySettingHour: 11, minute: 0, second: 0, of: .now.addingTimeInterval(7 * 86400)) ?? .now) } }
+        let hero = big != nil && going.isEmpty && (store.real || Sample.t.news.isEmpty) && !t.games.contains { $0.live == true && !$0.done }
+        Page(title: "Matches", teams: true, hero: hero) {
+            if !fan { RoundButton(icon: "plus", name: "New match") { edit = Game(opp: "", at: Calendar.current.date(bySettingHour: 11, minute: 0, second: 0, of: .now.addingTimeInterval(7 * 86400)) ?? .now) } }
         } content: {
             if !Sample.t.news.isEmpty, !store.real { Text(Sample.t.news).fontWeight(.semibold).padding(.vertical, 12) }
             ForEach(t.games.filter { $0.live == true && !$0.done }) { LiveCard(g: $0).padding(.top, 8) }
             if !going.isEmpty { Title("On the way to your club"); Rows(list: going) { g in Row(icon: "arrow.up.circle.fill", title: g.opp, note: Account.shared.sent[g.id] == nil ? Account.shared.stop.isEmpty ? "Waits for Wi-Fi, app open" : Account.shared.stop : "Sending, keep the app open", value: Account.shared.sent[g.id].map { "\(Int($0 * 100))%" } ?? "", arrow: false) } }
-            if fan {          // who watches wants the video first
-                if let g = big { latest(g).padding(.top, 8) }
-                if let g = t.planned.first { Title("Next match"); next(g) }
-            } else {
-                if let g = t.planned.first { Title("Next match"); next(g) }
-                if let g = big { Title("Last match"); latest(g) }
-            }
+            if let g = big { if hero { large(g) } else { Title("Last match"); latest(g) } }
+            if let g = t.planned.first { Title("Next match"); next(g) }
             if t.games.isEmpty, !fan {
                 VStack(spacing: 6) { Text("No matches yet").font(.head(17)); Text("Plan the first one, then the camera is ready for it.").small().multilineTextAlignment(.center); WideButton(title: "Plan a match", fill: Brand.cream, ink: .black) { edit = Game(opp: "", at: .now.addingTimeInterval(7 * 86400)) }.padding(.top, 14) }.frame(maxWidth: .infinity).padding(.top, 40)
             }
             if t.planned.count > 1 { Title("Coming up"); Rows(list: Array(t.planned.dropFirst())) { g in if fan { planned(g) } else { Button { edit = g } label: { planned(g) }.buttonStyle(Whole()) } } }
-            if !rest.isEmpty { Title("Results", note: season(t)); VStack(spacing: 0) { ForEach(Array(rest.enumerated()), id: \.element.id) { i, g in if i > 0 { Divider() }; result(g).padding(.vertical, 12) } }.group() }
+            if !rest.isEmpty { Title("Earlier", more: rest.count > 2 ? every ? "Show less" : "See all" : "") { withAnimation(.snappy) { every.toggle() } } }
+            if !rest.isEmpty, !every { ScrollView(.horizontal) { LazyHStack(alignment: .top, spacing: 12) { ForEach(rest) { small($0) } } }.scrollIndicators(.hidden).scrollClipDisabled() }
+            if !rest.isEmpty, every { if !season(t).isEmpty { Text(season(t)).small() }; VStack(spacing: 0) { ForEach(Array(rest.enumerated()), id: \.element.id) { i, g in if i > 0 { Divider() }; result(g).padding(.vertical, 12) } }.group() }
             if t.games.isEmpty, fan { VStack(spacing: 6) { Text("No matches yet").font(.head(17)); Text("They appear here as soon as the coach plans one.").small() }.frame(maxWidth: .infinity).padding(.top, 60) }
             if !store.real { Text(Sample.t.foot).small().padding(.top, 28) }
         }
@@ -36,23 +36,59 @@ struct MatchesPage: View {
     }
     private func next(_ g: Game) -> some View {
         VStack(spacing: 8) {
-            if fan { planned(g); RemindButton(g: g) } else {
-                Button { edit = g } label: { planned(g) }.buttonStyle(Whole()).accessibilityLabel("Next match, \(g.opp), change")
-                WideButton(title: "Film this match", icon: "video.fill", fill: Brand.orange, inside: true) { store.film(g) }
+            if fan { planned(g); RemindButton(g: g).padding(.bottom, 16) } else {
+                HStack(spacing: 10) {
+                    Button { edit = g } label: { planned(g, arrow: false) }.buttonStyle(Whole()).accessibilityLabel("Next match, \(g.opp), change")
+                    Button { store.film(g) } label: { HStack(spacing: 7) { Image(systemName: "video.fill").font(.system(size: 14, weight: .bold)); Text("Film") }.font(.head(16)).foregroundStyle(Brand.cream).padding(.horizontal, 16).frame(height: 44).background(Brand.orange, in: .capsule) }.buttonStyle(Press()).fixedSize().accessibilityLabel("Film this match")
+                }.padding(.vertical, 4)
             }
-        }.padding(.top, 4).padding(.bottom, 16).group()
+        }.group()
     }
     /// The day on the left, then who and when. The same line for the next match and the ones after it.
-    private func planned(_ g: Game) -> some View {
+    private func planned(_ g: Game, arrow: Bool = true) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: -2) { Mark(g.at.formatted(.dateTime.day().locale(Game.uk)), 25); Text(g.at.formatted(.dateTime.month(.abbreviated).locale(Game.uk))).small() }.frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) { Text(g.opp).font(.head(17)); Text("\(g.at.formatted(.dateTime.weekday(.wide).locale(Game.uk))) \(g.time), \(g.home ? "home" : "away")").small() }
-            Spacer(minLength: 8); if !fan { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
+            Spacer(minLength: 8); if !fan, arrow { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Brand.mute).accessibilityHidden(true) }
         }.lineLimit(1).frame(height: 62).contentShape(.rect)
     }
     private func hasVideo(_ g: Game) -> Bool { g.img != nil || g.yt != nil || g.films != nil || g.cloud ?? 0 > 0 }
     private func watch(_ g: Game) { if g.real { open() } else if let y = g.yt, let u = URL(string: "https://youtu.be/" + y) { UIApplication.shared.open(u) } else if g.films != nil || g.cloud ?? 0 > 0 { own = g } else if g.score == nil, !fan { edit = g } else { store.say(store.real ? "There is no video of this match" : "Sample, only the match of 17 December has video") } }
-    /// The newest match, large. The one with the real video takes its texts from our site.
+    /// The newest match as the top of the page: the picture goes up behind the title, the score lies on it.
+    private func large(_ g: Game) -> some View {
+        let opp = g.real ? Sample.opp : g.opp, score = g.real ? Sample.score : g.score ?? ""
+        return VStack(spacing: 0) {
+            Color.clear.frame(height: 96)
+            HStack(spacing: 10) { Text("Last match, \(g.day)").font(.text(15)); Eyes(n: g.views) }.foregroundStyle(Brand.cream.opacity(0.85))
+            HStack(spacing: 6) {
+                half(store.c.name, store.c.colour, nil)
+                Mark(score.isEmpty ? "–" : score, 54).fixedSize().frame(maxWidth: .infinity)
+                half(opp, 1, g.real ? MatchData.shared.them : Color(white: 0.36))
+            }.padding(.top, 10).accessibilityElement(children: .ignore).accessibilityLabel("\(store.c.name) against \(opp), \(score)")
+            HStack(spacing: 10) {
+                WideButton(title: "Watch", icon: "play.fill", fill: Brand.cream, ink: .black) { watch(g) }.accessibilityLabel("Play \(opp), \(score)")
+                if g.real, let stats { WideButton(title: "Match stats", fill: .white.opacity(0.16)) { stats() } } else if score.isEmpty, !fan { WideButton(title: "Add score", fill: .white.opacity(0.16)) { edit = g } }
+            }.padding(.top, 20)
+        }
+        .background {
+            Color.clear.overlay { shot(g) }.clipped()
+                .overlay { LinearGradient(stops: [.init(color: Brand.back.opacity(0.85), location: 0.15), .init(color: Brand.back.opacity(0.12), location: 0.5), .init(color: Brand.back.opacity(0.8), location: 0.8), .init(color: Brand.back, location: 1)], startPoint: .top, endPoint: .bottom) }
+                .padding(.top, -220).padding(.bottom, -24).padding(.horizontal, -Brand.side).allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .contextMenu { change(g) }
+    }
+    private func half(_ n: String, _ c: Int, _ paint: Color?) -> some View { VStack(spacing: 7) { Badge(name: n, colour: c, size: 54, paint: paint); Text(n).font(.head(15)).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8) }.frame(width: 104) }
+    @ViewBuilder private func change(_ g: Game) -> some View { if !g.real, !fan { if let k = g.link { ShareLink("Share the link", item: Game.address(k)) }; Button("Change", systemImage: "pencil") { edit = g } } }
+    /// An earlier match as a picture.
+    private func small(_ g: Game) -> some View {
+        Button { watch(g) } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                shot(g).frame(width: 164, height: 94).overlay(alignment: .bottomLeading) { ZStack(alignment: .bottomLeading) { LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom); Mark(g.score ?? "", 18).padding(.leading, 11).padding(.bottom, 7) } }.clipShape(.rect(cornerRadius: Brand.r2)).padding(.bottom, 7)
+                Text(g.opp).font(.text(16, "SemiBold")); HStack(spacing: 8) { Text(g.score == nil && !fan ? "Add score" : g.day).small(); Eyes(n: g.views) }
+            }.lineLimit(1).frame(width: 164, alignment: .leading).contentShape(.rect)
+        }.buttonStyle(Press()).accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityLabel("Play \(g.opp), \(g.score ?? "no score")").contextMenu { change(g) }
+    }
+    /// The newest match, smaller, when something else is at the top. The one with the real video takes its texts from our site.
     private func latest(_ g: Game) -> some View {
         let opp = g.real ? Sample.opp : g.opp, score = g.real ? Sample.score : g.score ?? "", day = g.real ? Sample.day : g.when
         return Button { watch(g) } label: {
@@ -128,7 +164,7 @@ struct GameEdit: View {
     var body: some View {
         let old = store.team.games.contains { $0.id == g.id }, named = !g.opp.trimmingCharacters(in: .whitespaces).isEmpty
         NavigationStack {
-            Form {
+            Form { Group {
                 if !old { Picker("When", selection: $now.animation()) { Text("Film now").tag(true); Text("Plan for later").tag(false) }.pickerStyle(.segmented).controlSize(.large).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                 Section("Match") {
                     TextField(now ? "Opponent, empty for a training" : "Opponent", text: $g.opp).autocorrectionDisabled()
@@ -144,7 +180,7 @@ struct GameEdit: View {
                 if now { Places(who: nil, team: store.team, only: who == .team) }
                 if g.done { Section("Score") { Stepper("\(store.c.name): \(g.us ?? 0)", value: Binding(get: { g.us ?? 0 }, set: { g.us = $0; g.them = g.them ?? 0 }), in: 0...30); Stepper("\(g.opp): \(g.them ?? 0)", value: Binding(get: { g.them ?? 0 }, set: { g.them = $0; g.us = g.us ?? 0 }), in: 0...30) } }
                 if old { Button("Delete match", role: .destructive) { store.team.games.removeAll { $0.id == g.id }; dismiss() } }
-            }
+            }.listRowBackground(Brand.card) }.scrollContentBackground(.hidden).background(Brand.back)
             .navigationTitle(g.done ? "Match" : old ? "Planned match" : "New match").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -208,13 +244,26 @@ struct CameraPage: View {
                 WideButton(title: peek ? "Show camera" : "Check picture") { if store.off { store.say("Switch the camera on first") } else { withAnimation { peek.toggle() } } }
                 if !store.real { WideButton(title: "Try the live page") { practice = true } }
             }
-            Title("Power"); VStack(spacing: 0) { row("Battery", "82%"); Divider(); row("Heat", "Normal") }.group()
-            Title("Recording"); VStack(spacing: 0) { row("Room to record", "2 h 40"); Divider(); row("Internet", "Phone hotspot"); Divider(); row("Last match", store.upload) }.group()
+            Facts(list: [("82%", "battery"), ("2 h 40", "left to film"), ("Normal", "heat")]).padding(.top, 28)
+            Title("Recording"); VStack(spacing: 0) { row("Internet", "Phone hotspot"); Divider(); row("Last match", store.upload) }.group()
             WideButton(title: store.off ? "Switch on again" : "Save and switch off") { withAnimation { store.off.toggle(); peek = false }; store.say(store.off ? "Now press the button out" : "Camera is ready") }.padding(.top, 20)
             Text("Filming and going live are real, for now with the camera of this iPhone. The numbers above are samples until your Hauk Cam is connected.").small().padding(.top, 24)
         }.fullScreenCover(isPresented: $practice) { CamLive() }.onAppear { if UserDefaults.standard.integer(forKey: "camlive") > 0 { practice = true } }
     }
     private func row(_ a: String, _ b: String) -> some View { HStack { Text(a); Spacer(); Text(b).foregroundStyle(Brand.mute) }.frame(height: 54) }
+}
+
+/// Three numbers next to each other with a thin line between them.
+struct Facts: View {
+    let list: [(String, String)]
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(list.indices, id: \.self) { i in
+                VStack(alignment: .leading, spacing: 3) { Mark(list[i].0, 25).minimumScaleFactor(0.6); Text(list[i].1).font(.text(14)).foregroundStyle(Brand.mute).lineLimit(1).minimumScaleFactor(0.8) }.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, i > 0 ? 14 : 0)
+                    .overlay(alignment: .leading) { if i > 0 { Rectangle().fill(.white.opacity(0.14)).frame(width: 1) } }.accessibilityElement(children: .combine)
+            }
+        }
+    }
 }
 
 /// A short piece of the follow camera, again and again.

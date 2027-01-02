@@ -18,11 +18,11 @@ struct WatchPage: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(Brand.mute).accessibilityHidden(true)
                 TextField("Find a team or club", text: $word).autocorrectionDisabled().submitLabel(.search)
                 if !word.isEmpty { Button { word = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Brand.mute).frame(width: 44, height: 54) }.accessibilityLabel("Clear") }
-            }.frame(height: 54).padding(.leading, 16).padding(.trailing, word.isEmpty ? 16 : 0).card().padding(.top, 4)
+            }.frame(height: 50).padding(.leading, 18).padding(.trailing, word.isEmpty ? 16 : 0).background(.white.opacity(0.1), in: .capsule).padding(.top, 4)
             if let run, word.isEmpty {
                 Button(action: run) {
                     HStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 3) { Mark("Film your team", 19); Text("Start with your iPhone").font(.text(15)) }.multilineTextAlignment(.leading).fixedSize()
+                        VStack(alignment: .leading, spacing: 3) { Text("Film your team").font(.head(20)); Text("Start with your iPhone").font(.text(15)) }.multilineTextAlignment(.leading).fixedSize()
                         Spacer(minLength: 0)
                     }.foregroundStyle(.white).padding(.leading, 18).frame(height: 116)
                         .background(alignment: .trailing) { FrontCam().frame(width: 190).offset(x: 78) }.background(Brand.orange).clipShape(.rect(cornerRadius: Brand.r)).contentShape(.rect)
@@ -105,7 +105,7 @@ struct FollowButton: View {
     var done: (Bool) -> Void = { _ in }
     var body: some View {
         Button { Task { let v = !on; if await Account.shared.follow(t, v) { done(v) } } } label: {
-            Text(on ? "Following" : "Follow").font(.head(wide ? 16 : 14)).foregroundStyle(on ? Brand.cream : .black).padding(.horizontal, wide ? 14 : 16).frame(maxWidth: wide ? .infinity : nil).frame(height: wide ? 54 : 40).background { RoundedRectangle(cornerRadius: wide ? Brand.r : 10).fill(on ? Brand.card2 : Brand.cream).modifier(Slant(foot: wide ? 0 : 0.5, k: wide ? 0 : 0.249)) }
+            Text(on ? "Following" : "Follow").font(.head(wide ? 16 : 14)).foregroundStyle(on ? Brand.cream : .black).padding(.horizontal, wide ? 14 : 16).frame(maxWidth: wide ? .infinity : nil).frame(height: wide ? 54 : 40).background(on ? Brand.card2 : Brand.cream, in: .capsule)
         }.buttonStyle(Press()).accessibilityLabel("\(on ? "Stop following" : "Follow") \(t.club) \(t.name)")
     }
 }
