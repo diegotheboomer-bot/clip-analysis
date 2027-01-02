@@ -161,6 +161,7 @@ struct GameEdit: View {
     @State var g: Game
     @State var now = false
     @State private var picked: Who?
+    @State private var kit: Int?       // the shirts of the other team, for the score in the live picture
     private var who: Who { get { picked ?? g.who ?? Who.last(store.team) } nonmutating set { picked = newValue } }
     var body: some View {
         let old = store.team.games.contains { $0.id == g.id }, named = !g.opp.trimmingCharacters(in: .whitespaces).isEmpty
@@ -169,6 +170,7 @@ struct GameEdit: View {
                 if !old { Picker("When", selection: $now.animation()) { Text("Film now").tag(true); Text("Plan for later").tag(false) }.pickerStyle(.segmented).controlSize(.large).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                 Section("Match") {
                     TextField(now ? "Opponent, empty for a training" : "Opponent", text: $g.opp).autocorrectionDisabled()
+                    if named, !g.done { Shirts(at: Binding(get: { kit ?? Kit.of(g.opp) }, set: { kit = $0 })) }
                     Picker("Team", selection: Binding(get: { store.c.cur }, set: { store.c.cur = $0 })) { ForEach(store.c.teams) { Text($0.name).tag($0.id) } }.disabled(old)
                     Picker("Where", selection: $g.home) { Text("Home").tag(true); Text("Away").tag(false) }
                     if !now { DatePicker("When", selection: $g.at).environment(\.locale, Game.uk) }
@@ -185,16 +187,34 @@ struct GameEdit: View {
             .navigationTitle(g.done ? "Match" : old ? "Planned match" : "New match").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                if !now { ToolbarItem(placement: .confirmationAction) { Button("Save") { g.show(who); store.save(g); dismiss() }.disabled(!named) } }
+                if !now { ToolbarItem(placement: .confirmationAction) { Button("Save") { g.show(who); Kit.keep(kit, g.opp); store.save(g); dismiss() }.disabled(!named) } }
             }
             .safeAreaInset(edge: .bottom) { if now { WideButton(title: "Open the camera", icon: "video.fill", fill: Brand.orange) { film(named) }.padding(.horizontal, Brand.side).padding(.bottom, 8) } }
         }.presentationDragIndicator(.visible)
     }
     private func film(_ named: Bool) {
         let w = who; w.keep(store.team); g.show(w)
-        if named { g.at = .now; store.save(g) }
+        if named { g.at = .now; Kit.keep(kit, g.opp); store.save(g) }
         let x = named ? g : nil
         dismiss(); Task { try? await Task.sleep(for: .milliseconds(450)); store.film(x, w) }
+    }
+}
+
+/// The shirt colour of another team. It is kept on this phone by the name of the team, so the next match against them knows it already.
+enum Kit {
+    private static func key(_ t: String) -> String { "kit-" + t.trimmingCharacters(in: .whitespaces).lowercased() }
+    static func of(_ t: String) -> Int? { UserDefaults.standard.object(forKey: key(t)) as? Int }
+    static func keep(_ k: Int?, _ t: String) { if let k { UserDefaults.standard.set(k, forKey: key(t)) } }
+}
+struct Shirts: View {
+    @Binding var at: Int?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Their shirts")
+            HStack(spacing: 0) { ForEach(Club.colours.indices, id: \.self) { i in
+                Button { at = i } label: { Circle().fill(Club.colours[i]).overlay { Circle().strokeBorder(.white.opacity(0.25)) }.frame(width: 30, height: 30).padding(4).overlay { if at == i { Circle().strokeBorder(Brand.cream, lineWidth: 2) } }.frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel("Colour \(i + 1)").accessibilityAddTraits(at == i ? .isSelected : [])
+            } }.padding(.horizontal, -4)
+        }.padding(.top, 4)
     }
 }
 

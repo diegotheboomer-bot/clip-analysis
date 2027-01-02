@@ -241,7 +241,7 @@ import VideoToolbox
         let all = "\(left)\(right)\(c)"
         guard always || all != drawn else { return }
         drawn = all
-        let k = m.paint ?? 0, ours = UIColor(Club.colours[min(max(k, 0), Club.colours.count - 1)]), other = UIColor(white: 0.6, alpha: 1)      // we do not know the colour of the other team
+        let k = m.paint ?? 0, ours = UIColor(Club.colours[min(max(k, 0), Club.colours.count - 1)]), theirs = Kit.of(m.them).map { UIColor(Club.colours[min(max($0, 0), Club.colours.count - 1)]) }, other = theirs ?? UIColor(white: 0.6, alpha: 1)      // grey: nobody chose the colour of the other team
         let i = Board.picture(left, right, m.home ? (ours, other) : (other, ours), c)
         Task { await Board.shared.show(i) }
     }
